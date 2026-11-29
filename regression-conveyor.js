@@ -25,46 +25,51 @@ const check=(i,p)=>{ w.eval(`idx=${i};load();`+(p?`prog=${p};`:"")); $("checkBtn
 
 console.log("【A】全練習 お手本=正解 / 初期=未完成 / 半分回路=未完成");
 const n=w.eval("LESSONS.length");
-ok(n===6,"練習5問＋自由制作の6件");
+ok(n===7,"はじめに＋練習5問＋自由制作の7件");
 for(let i=0;i<n;i++){
   if(w.eval(`!!LESSONS[${i}].free`))continue;
   const nm=w.eval(`LESSONS[${i}].name`);
   ok(check(i,"clone(L().ref)"), `${nm}: お手本が正解`);
   ok(!check(i), `${nm}: 初期は未完成`);
   if(w.eval(`!!LESSONS[${i}].halfway`)) ok(!check(i,"clone(L().halfway)"), `${nm}: 半分回路は未完成`);
-  ok(w.eval(`LESSONS[${i}].hints.length>=2`), `${nm}: ヒントが2段以上ある`);
+  if(!w.eval(`!!LESSONS[${i}].tut`)) ok(w.eval(`LESSONS[${i}].hints.length>=2`), `${nm}: ヒントが2段以上ある`);
 }
 
 console.log("【B】典型的な誤答が落ちる");
 const HOLD='R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"})';
 const LAMP='R([C("X2")],{t:"OUT",dev:"Y1"})';
 const wrong=[
- [0,'[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})]',"練習1: 自己保持にした（はなしても止まらない）"],
- [0,'[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})]',"練習1: 停止ボタンでも回る"],
- [0,'[R([C("X0",true)],{t:"OUT",dev:"Y0"})]',"練習1: b接点にした"],
- [1,'[R([C("X0"),C("X1",true)],{t:"OUT",dev:"Y0"})]',"練習2: 自己保持なし"],
- [1,'[R([PAR([C("X0")],[C("Y0")]),C("X1")],{t:"OUT",dev:"Y0"})]',"練習2: 停止を a接点 にした"],
- [1,'[R([PAR([C("X0"),C("X1",true)],[C("Y0")])],{t:"OUT",dev:"Y0"})]',"練習2: 停止を並列の枝の中に入れた（止まらない）"],
- [2,'[R([C("X0"),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: 自己保持なし"],
- [2,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: 停止ボタンなし"],
- [2,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: センサを a接点 にした"],
- [2,'['+HOLD+',R([C("Y0")],{t:"OUT",dev:"Y1"})]',"練習3: ランプを運転中にした"],
- [2,'['+HOLD+']',"練習3: ランプなし"],
- [3,'['+HOLD+','+LAMP+',R([C("X2")],{t:"OUT",dev:"Y2"})]',"練習4: タイマなしですぐ鳴る"],
- [3,'['+HOLD+','+LAMP+',R([C("X2")],{t:"TON",dev:"T0",k:30}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: 3秒にした（鳴る前に箱が取られる）"],
- [3,'['+HOLD+','+LAMP+',R([C("X2")],{t:"TON",dev:"T0",k:5}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: 0.5秒にした"],
- [3,'['+HOLD+','+LAMP+',R([C("X0")],{t:"TON",dev:"T0",k:10}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: タイマを運転ボタンで動かした"],
- [4,'[R([PAR([C("X0")],[C("M0")])],{t:"OUT",dev:"M0"}),R([C("M0"),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習5: 停止ボタンなし"],
- [4,'[R([PAR([C("X0")],[C("M0")]),C("X1",true)],{t:"OUT",dev:"M0"}),R([C("M0"),C("X2",true)],{t:"OUT",dev:"Y0"})]',"練習5: ランプなし"],
- [4,'[R([PAR([C("X0")],[C("M0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"M0"}),R([C("M0")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習5: 運転中のリレーをセンサで切った（1個で止まる）"],
+ [0,'[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 並列なし（停止ボタンで回らない）"],
+ [0,'[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサの b接点 なし（箱が落ちる）"],
+ [0,'[R([PAR([C("X0")],[C("X1")]),C("X2")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサが a接点 のまま"],
+ [0,'[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})]',"はじめに: ランプの行なし"],
+ [0,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 下の枝が Y0 のまま"],
+ [1,'[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})]',"練習1: 自己保持にした（はなしても止まらない）"],
+ [1,'[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})]',"練習1: 停止ボタンでも回る"],
+ [1,'[R([C("X0",true)],{t:"OUT",dev:"Y0"})]',"練習1: b接点にした"],
+ [2,'[R([C("X0"),C("X1",true)],{t:"OUT",dev:"Y0"})]',"練習2: 自己保持なし"],
+ [2,'[R([PAR([C("X0")],[C("Y0")]),C("X1")],{t:"OUT",dev:"Y0"})]',"練習2: 停止を a接点 にした"],
+ [2,'[R([PAR([C("X0"),C("X1",true)],[C("Y0")])],{t:"OUT",dev:"Y0"})]',"練習2: 停止を並列の枝の中に入れた（止まらない）"],
+ [3,'[R([C("X0"),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: 自己保持なし"],
+ [3,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: 停止ボタンなし"],
+ [3,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習3: センサを a接点 にした"],
+ [3,'['+HOLD+',R([C("Y0")],{t:"OUT",dev:"Y1"})]',"練習3: ランプを運転中にした"],
+ [3,'['+HOLD+']',"練習3: ランプなし"],
+ [4,'['+HOLD+','+LAMP+',R([C("X2")],{t:"OUT",dev:"Y2"})]',"練習4: タイマなしですぐ鳴る"],
+ [4,'['+HOLD+','+LAMP+',R([C("X2")],{t:"TON",dev:"T0",k:30}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: 3秒にした（鳴る前に箱が取られる）"],
+ [4,'['+HOLD+','+LAMP+',R([C("X2")],{t:"TON",dev:"T0",k:5}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: 0.5秒にした"],
+ [4,'['+HOLD+','+LAMP+',R([C("X0")],{t:"TON",dev:"T0",k:10}),R([C("T0")],{t:"OUT",dev:"Y2"})]',"練習4: タイマを運転ボタンで動かした"],
+ [5,'[R([PAR([C("X0")],[C("M0")])],{t:"OUT",dev:"M0"}),R([C("M0"),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習5: 停止ボタンなし"],
+ [5,'[R([PAR([C("X0")],[C("M0")]),C("X1",true)],{t:"OUT",dev:"M0"}),R([C("M0"),C("X2",true)],{t:"OUT",dev:"Y0"})]',"練習5: ランプなし"],
+ [5,'[R([PAR([C("X0")],[C("M0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"M0"}),R([C("M0")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"練習5: 運転中のリレーをセンサで切った（1個で止まる）"],
 ];
 wrong.forEach(([i,p,nm])=>ok(!check(i,p), nm+" が落ちる"));
 
 console.log("【C】別の組み方でも、動きが同じなら正解");
-ok(check(3,'['+HOLD+','+LAMP+',R([C("Y1")],{t:"TON",dev:"T0",k:10}),R([C("T0")],{t:"OUT",dev:"Y2"})]'),
+ok(check(4,'['+HOLD+','+LAMP+',R([C("Y1")],{t:"TON",dev:"T0",k:10}),R([C("T0")],{t:"OUT",dev:"Y2"})]'),
    "練習4: タイマを到着ランプ Y1 で動かしても正解");
-ok(check(2,'['+LAMP+',R([PAR([C("X0")],[C("Y0")]),C("X2",true),C("X1",true)],{t:"OUT",dev:"Y0"})]')===
-   check(2,'['+LAMP+','+HOLD+']'), "練習3: 直列の順番を入れかえても結果は同じ");
+ok(check(3,'['+LAMP+',R([PAR([C("X0")],[C("Y0")]),C("X2",true),C("X1",true)],{t:"OUT",dev:"Y0"})]')===
+   check(3,'['+LAMP+','+HOLD+']'), "練習3: 直列の順番を入れかえても結果は同じ");
 
 console.log("【D】機械の動き（教材のコードとは別に数えた値と突き合わせる）");
 { // 速さ 0.012/スキャン。0→0.98 は 82 スキャン（0.012×82=0.984）。右端で止まって 40 スキャンで取られ、20 スキャンで次の箱
@@ -81,7 +86,7 @@ console.log("【D】機械の動き（教材のコードとは別に数えた値
 }
 
 console.log("【E】操作盤と編集");
-w.eval("idx=1;load();prog=clone(L().ref);drawLadder();");
+w.eval("idx=2;load();prog=clone(L().ref);drawLadder();");
 ok($("machbox").style.display!=="none" && $("mach").innerHTML.length>200,"機械の絵が描画される");
 ok(d.querySelectorAll("#xrow .xbtn").length===2,"押すボタンが2つ出る");
 ok(d.querySelectorAll("#xrow .sens").length===1,"センサが押せない枠で出る");
@@ -95,7 +100,7 @@ ok(!w.eval("running"),"動いている間に接点を押すと止まる");
 ok($("pop").classList.contains("show"),"そのまま編集が開く");
 w.eval("closePop();");
 $("runBtn").click(); ok(w.eval("running"),"「動かす」で動く"); $("runBtn").click(); ok(!w.eval("running"),"「止める」で止まる");
-w.eval("idx=2;load();"); $("hintBtn").click();
+w.eval("idx=3;load();"); $("hintBtn").click();
 ok($("hintbox").innerHTML.includes("ヒント1"),"ヒントが段階表示される");
 ok(/版/.test($("scanbar").textContent) && $("scanbar").textContent.includes(w.eval("VER")),"版が画面に出る");
 { const c=d.body.cloneNode(true); c.querySelectorAll("script").forEach(x=>x.remove());
@@ -103,8 +108,52 @@ ok(/版/.test($("scanbar").textContent) && $("scanbar").textContent.includes(w.e
   ok(!m,"画面に英語の見出しが残っていない"+(m?"　→ "+m[0]:"")); }
 ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf8")),"ライトモード固定");
 
-ok(usedModal.length===0,"confirm / alert を使っていない"+(usedModal.length?"　→ "+usedModal.join(" / "):""));
-w.eval("stop()");
-console.log("\n"+(fail?("不合格 "+fail+" 件"):"すべて合格"));
-console.log("実行時エラー: "+(errs.length?[...new Set(errs)].join("\n"):"なし"));
-process.exit(fail||errs.length?1:0);
+
+/* 【F】はじめに：黄色いわくの所だけを押し続けて、最後の手順まで行けるか（生徒と同じ進み方をする） */
+(async()=>{
+  console.log("【F】はじめに（使い方の手引き）");
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  w.eval("idx=0;load();");
+  ok(d.body.classList.contains("tuton"),"はじめにを開くと手引きが出る");
+  ok($("tut").textContent.includes("手順 1"),"手順1から始まる");
+  ok(w.eval("TUT.every(t=>TP[t.pre])"),"どの手順にも「この手順の形」がある");
+  ok(w.eval("JSON.stringify(TP.i())===JSON.stringify(clone(LESSONS[0].ref))"),"最後の形はお手本と同じ");
+  ok(w.eval("JSON.stringify(TP.a())===JSON.stringify(clone(LESSONS[0].start))"),"最初の形は初期の回路と同じ");
+  w.eval("window.__seen=[0]; {const td=tutDraw; tutDraw=function(){ td(); if(__seen[__seen.length-1]!==tutStep) __seen.push(tutStep); };}");
+  const N=w.eval("TUT.length"); let guard=0, held=null, seen=new Set();
+  const up=()=>{ if(held!==null){ const b=d.querySelector('#xrow .xbtn[data-x="'+held+'"]'); if(b&&b.onmouseup) b.onmouseup({preventDefault(){}}); held=null; } };
+  while(w.eval("tutStep")<N-1 && guard++<400){
+    const st=w.eval("tutStep"); seen.add(st);
+    if($("tutNext")){ $("tutNext").click(); continue; }
+    const el=d.querySelector(".tut-hi");
+    if(!el){ await sleep(60); continue; }
+    if(el.classList.contains("xbtn")){            // 押し続ける手順
+      if(held===null){ held=el.dataset.x; el.onmousedown({preventDefault(){}}); }
+      await sleep(120);
+      if(w.eval("tutStep")!==st) up();
+    }else{ up(); el.click(); await sleep(30); w.eval("tutTick()"); }
+  }
+  up();
+  ok(w.eval("tutStep")===N-1,"黄色いわくだけを押して最後の手順まで進める（止まった手順: "+(w.eval("tutStep")+1)+"）");
+  ok(w.eval("__seen.join(',')")===[...Array(N).keys()].join(","),"手順を1つも飛ばさず、順番どおりに出る（"+w.eval("__seen.join(',')")+"）");
+  ok(w.eval("!!done[0]"),"途中の「できたか確かめる」で正解になる");
+  ok(w.eval("JSON.stringify(prog)===JSON.stringify(clone(LESSONS[0].ref))"),"組み上がった回路がお手本と同じ");
+  ok(d.querySelector(".tut-hi")===$("nx"),"最後は「次へ」を囲む");
+  // 途中でこわしても「この手順の形に直す」で戻れる
+  w.eval("tutStep=8;tutDraw();prog=[R([C('M1')],{t:'OUT',dev:'Y2'})];drawLadder();");
+  $("tutFix").click();
+  ok(w.eval("JSON.stringify(prog)===JSON.stringify(TP.e())"),"「この手順の形に直す」で、その手順の回路に戻る");
+  $("tutBack").click();
+  ok(w.eval("tutStep")===7 && w.eval("JSON.stringify(prog)===JSON.stringify(TP.d())"),"「1つ戻る」で前の手順と回路に戻る");
+  w.eval("idx=1;load();");
+  ok(!d.body.classList.contains("tuton") && !d.querySelector(".tut-hi"),"練習1に移ると手引きは消える");
+  w.eval("idx=0;load();");
+  ok(w.eval("tutStep")===0,"はじめにを開き直すと手順1に戻る");
+
+  ok(usedModal.length===0,"confirm / alert を使っていない"+(usedModal.length?"　→ "+usedModal.join(" / "):""));
+  w.eval("stop()");
+  console.log("\n"+(fail?("不合格 "+fail+" 件"):"すべて合格"));
+  console.log("実行時エラー: "+(errs.length?[...new Set(errs)].join("\n"):"なし"));
+  process.exit(fail||errs.length?1:0);
+  
+})();

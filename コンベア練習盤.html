@@ -535,6 +535,53 @@ input[type=number],input[type=text],textarea{box-shadow:none;font-size:15px}
   #monPanel .sectstate{flex:1 1 auto;order:0}
 }
 .dpick .dnm{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-weight:400;font-size:13px;margin-left:6px;pointer-events:none}
+/* ===== はじめに（使い方の手引き） ===== */
+.tabs{flex-direction:row;flex-wrap:wrap}
+.tabrow{display:contents}
+#tut{display:none}
+body.tuton #tut{display:block}
+body.tuton #gWrap{display:none}
+.tutstep{font-size:13px;color:var(--dim);margin-bottom:2px}
+.tutbar{display:block;height:6px;background:var(--panel2);border-radius:3px;margin:2px 0 8px;overflow:hidden}
+.tutbar i{display:block;height:100%;background:var(--blue)}
+.tuttext{font-size:15px;line-height:1.75}
+#tut .btnrow{margin-top:8px}
+/* いま押す所：黄色の太いわく */
+.tut-hi{outline:4px solid var(--lamp) !important;outline-offset:3px;border-radius:8px;position:relative;z-index:2}
+#ladder .tut-hi{background:var(--lamp-bg)}
+/* 手引きの間は、選ぶ画面を右によせて、手順の文がかくれないようにする */
+body.tuton .pop{justify-content:flex-end;padding-right:6%}
+body.tuton .goal{position:relative;z-index:60}
+/* 広い画面では、手順の文を上に横いっぱいに出す（左の列に入れると縦に長くなり、1画面に収まらない） */
+@media(min-width:821px){
+  body.tuton .colside{display:contents}
+  body.tuton .goal{grid-column:1/-1;grid-row:1;margin-bottom:0;padding:9px 12px}
+  body.tuton .goal h2{display:none}
+  body.tuton #machbox{grid-column:1;grid-row:2;margin-bottom:0}
+  body.tuton #monPanel{grid-column:1;grid-row:3}
+  body.tuton main{grid-column:2;grid-row:2/span 2}
+  body.tuton .cols{row-gap:8px}
+  /* 選ぶ画面は右下によせる。上の手順の文と重ならないようにする */
+  body.tuton .pop{align-items:flex-end;padding-bottom:12px}
+  body.tuton .popbox{max-height:calc(100vh - 215px)}
+  body.tuton .pkgrp{margin-bottom:7px}
+  #tut{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+  body.tuton #tut{display:grid}
+  #tut .tutstep{grid-column:1} #tut .tutbar{grid-column:1} #tut .tuttext{grid-column:1}
+  #tut .btnrow{grid-column:2;grid-row:1/span 3;margin-top:0;flex-direction:column;align-items:stretch;gap:2px}
+  .tutbar{margin:2px 0 5px}
+  .tuttext{line-height:1.6}
+}
+@media(max-width:820px){
+  /* せまい画面では、手順を画面の下に固定する（ラダー図まで下がっても読める） */
+  body.tuton{padding-bottom:200px}
+  body.tuton .goal{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:12px 12px 0 0;
+    border:none;border-top:4px solid var(--blue);box-shadow:0 -4px 14px #00000030;padding:10px 12px;max-height:46vh;overflow:auto}
+  body.tuton .goal h2{display:none}
+  body.tuton .pop{justify-content:center;padding:10px 10px 210px;align-items:flex-start}
+  body.tuton .popbox{max-height:calc(100vh - 230px)}
+  .tuttext{line-height:1.6}
+}
 </style>
 </head>
 <body>
@@ -560,6 +607,7 @@ input[type=number],input[type=text],textarea{box-shadow:none;font-size:15px}
         <p id="gBody"></p>
         <p class="hint" id="gHint"></p>
       </div>
+      <div id="tut"></div>
     </div>
     <div class="board" id="machbox" style="display:none">
       <svg id="mach" viewBox="0 0 560 190"></svg>
@@ -650,7 +698,7 @@ input[type=number],input[type=text],textarea{box-shadow:none;font-size:15px}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-29a";
+const VER="2026-11-29b";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -757,6 +805,17 @@ const MACHINES={
 };
 
 const LESSONS=[
+{id:0,kind:"t",name:"はじめに",machine:"conv",closed:true,tut:true,
+ title:"はじめに　使い方を覚える",
+ body:"", hint:"",
+ start:[R([C("X0")],{t:"OUT",dev:"Y0"})],
+ ref:  [R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),
+        R([C("X2")],{t:"OUT",dev:"Y1"})],
+ press:[{d:"X0",a:5,n:50},{d:"X1",a:60,n:60}], len:170,
+ watch:["Y0","Y1"],
+ okMsg:"例題のとおりに動きました。",
+ posMsg:"箱の位置がずれています。手順の文の下にある「この手順の形に直す」を押すと、正しい形に戻せます。",
+ after:"どちらのボタンでもベルトが回り、箱が着いたら止まってランプがつきます。"},
 {id:1,kind:"q",name:"練習1 押している間",machine:"conv",closed:true,
  hints:["運転ボタンは X0 です。いまの回路は、ちがうボタンにつながっています。",
   "接点をタップして、デバイスを X0 に変えてください。"],
@@ -903,6 +962,7 @@ function nav(){
 
 /* 最初の回路に戻す。組んだものが消えるので、変わっているときだけ確認する */
 function resetProg(){
+  if(running){ stop(); drawDev(); }
   const st=clone(L().start);
   const go=()=>{ prog=clone(L().start); plc=newPLC(); marks=new Map(); sel=null; scanIdx=-1;
     if(mach) mstate=mach.init(); stop(); drawLadder(); drawDev(); };
@@ -1272,7 +1332,7 @@ $("gFold").onclick=()=>{ folded=!folded;
   $("gFold").textContent=folded?"課題文を開く":"たたむ"; };
 
 $("resetProg").onclick=resetProg;
-$("addRung").onclick=()=>{ prog.push(R([C("X0")],{t:"OUT",dev:"Y0"})); redrawLive(); };
+$("addRung").onclick=()=>{ if(running){stop();} prog.push(R([C("X0")],{t:"OUT",dev:"Y0"})); redrawLive(); };
 
 function drawHints(){
   const l=L(), lv=hintLv[l.id]||0, box=$("hintbox");
@@ -1344,7 +1404,7 @@ function setMode(){
   $("monState").textContent = running
     ? "動いています"
     : "止まっています。ボタンを押すと動き出します";
-  ["addRung","resetProg"].forEach(id=>{ if($(id)) $(id).disabled=running||stepping; });
+  ["addRung","resetProg"].forEach(id=>{ if($(id)) $(id).disabled=stepping; });
 }
 function start(){
   running=true; $("runBtn").textContent="■ 止める"; $("runBtn").className="stop";
@@ -1571,6 +1631,136 @@ $("btnDl").onclick=async ()=>{
 $("btnBack").onclick=()=>{$("submitPanel").style.display="none";
   $("recWrap").style.display="none"; $("msg").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});};
+
+/* ================= かき直しを減らす =================
+   動いている間は 0.05 秒ごとに画面をかき直している。中身が同じでも要素を作り直すと、
+   指を置いてからはなすまでの間に押した要素が消えて、タップが効かないことがある（実機の Chrome で確認）。
+   中身が前と同じときは作り直さない。 */
+{ const desc=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+  ["ladder","xrow","yrow","mach","mtbox","toolbox","scanbar"].forEach(id=>{
+    const el=$(id); if(!el||!desc) return; let last=null;
+    Object.defineProperty(el,"innerHTML",{configurable:true,
+      get(){ return desc.get.call(this); },
+      set(h){ h=String(h); if(h===last) return; last=h; desc.set.call(this,h); }});
+  }); }
+
+/* ================= はじめに（使い方の手引き） =================
+   例題を1つ、本物の画面の上でいっしょに組む。いま押す所を黄色で囲み、できたら自動で次へ進む。
+   ok   … その手順ができたかを、回路や機械の状態で見る（押した順番ではなく結果で見る）
+   hi   … いま押す所（選ぶ画面が開いているときは、その中の押す所）
+   pre  … その手順をはじめるときの回路。「この手順の形に直す」で入れる */
+const TP={
+ a:()=>[R([C("X0")],{t:"OUT",dev:"Y0"})],
+ b:()=>[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})],
+ c:()=>[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})],
+ d:()=>[R([PAR([C("X0")],[C("X1")]),C("X0")],{t:"OUT",dev:"Y0"})],
+ e:()=>[R([PAR([C("X0")],[C("X1")]),C("X2")],{t:"OUT",dev:"Y0"})],
+ f:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})],
+ g:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X0")],{t:"OUT",dev:"Y0"})],
+ h:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y0"})],
+ i:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]
+};
+const popOpen=()=>$("pop").classList.contains("show");
+const q1=sel=>document.querySelector(sel);
+const tPar=()=>prog[0]&&prog[0].elems.find(e=>e.t==="p");
+const tDevs=()=>{const p=tPar(); return p?p.br.map(b=>b[0]&&b[0].dev):[];};
+const tX2=()=>prog[0]&&prog[0].elems.find(e=>e.t==="c"&&e.dev==="X2");
+const tPath=(pred)=>{ const i=prog[0]?prog[0].elems.findIndex(pred):-1; return i<0?null:"r0."+i; };
+const TUT=[
+ {pre:"a", text:"この画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。<br>これから例題を1つ、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。"},
+ {pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0（運転ボタン）を押すと、Y0（ベルトのモータ）が回る」という意味です。",
+  hi:()=>q1("#ladder .rung")},
+ {pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
+  ok:()=>mstate&&mstate.pos>=0.12, hi:()=>q1('#xrow .xbtn[data-x="0"]')},
+ {pre:"a", text:"次は回路を変えます。ラダー図の<b>接点 X0</b> を押し、出てきた画面で<b>「下に並列で足す」</b>を押してください。<br>並列は「どちらかが入れば電気が通る」形です。",
+  ok:()=>!!tPar(), hi:()=>popOpen()?$("pPar"):q1('#ladder .el[data-path="r0.0"]')},
+ {pre:"b", text:"下の枝に接点 Y0 が入りました。これを停止ボタンに変えます。<b>下の枝の接点</b>を押し、<b>X1 停止ボタン</b>を選んでください。",
+  ok:()=>{const v=tDevs(); return v.includes("X0")&&v.includes("X1");},
+  hi:()=>popOpen()?q1('#popbox .dpick[data-d="X1"]'):q1('#ladder .el[data-path="r0.0.b1.0"]')},
+ {pre:"c", text:"確かめます。こんどは<b>停止ボタン</b>を押し続けてください。こちらでもベルトが回れば、並列ができています。",
+  ok:()=>running&&!!plc.X["1"]&&!!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="1"]')},
+ {pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>並列の右にある<b>「＋」</b>を押してください。そこに接点が1つ入ります。",
+  ok:()=>prog[0].elems.length>=2, hi:()=>q1('#ladder .ins[data-ins="r0.1"]')},
+ {pre:"d", text:"入った接点を押して、<b>X2 到着センサ</b>を選んでください。",
+  ok:()=>!!tX2(), hi:()=>popOpen()?q1('#popbox .dpick[data-d="X2"]'):q1('#ladder .el[data-path="r0.1"]')},
+ {pre:"e", text:"もう一度その接点を押し、<b>「a接点 → b接点」</b>を押してください。接点にななめの線がつきます。<br>b接点は、ふだんは電気を通していて、<b>入ると切れる</b>接点です。",
+  ok:()=>{const e=tX2(); return !!e&&e.neg;},
+  hi:()=>popOpen()?$("pNeg"):q1('#ladder .el[data-path="'+(tPath(e=>e.t==="c"&&e.dev==="X2")||"r0.1")+'"]')},
+ {pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると b接点 が切れて、ボタンを押していてもベルトが止まります。",
+  ok:()=>mstate&&mstate.pos>=0.98&&!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="0"]')},
+ {pre:"f", text:"箱が着いたらランプをつける行を作ります。<b>「＋ 行を足す」</b>を押してください。",
+  ok:()=>prog.length>=2, hi:()=>$("addRung")},
+ {pre:"g", text:"2行目の<b>接点</b>を押して、<b>X2 到着センサ</b>に変えてください。",
+  ok:()=>prog[1]&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
+  hi:()=>popOpen()?q1('#popbox .dpick[data-d="X2"]'):q1('#ladder .el[data-path="r1.0"]')},
+ {pre:"h", text:"2行目の右はしの<b>コイル</b>を押して、<b>Y1 到着ランプ</b>を選び、<b>「閉じる」</b>を押してください。",
+  ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!popOpen(),
+  hi:()=>popOpen()?(prog[1]&&prog[1].coil.dev==="Y1"?$("pClose"):q1('#popbox .dpick[data-d="Y1"]')):q1('#ladder .coil[data-coil="1"]')},
+ {pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、下の「この手順の形に直す」を押してから、もう一度確かめてください。",
+  ok:()=>!!done[0], hi:()=>$("checkBtn")},
+ {pre:"i", last:true, text:"これで使い方は終わりです。<br>こまったときは<b>「ヒントを見る」</b>で手がかりが出ます。<b>「最初からやり直す」</b>で元の回路に戻せます。接点を消すときは、接点を押して「この接点を消す」です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
+  hi:()=>$("nx")}
+];
+let tutStep=0, tutShown=-1;
+const tutOn=()=>!!L().tut && $("submitPanel").style.display!=="block";
+function tutDraw(){
+  const on=tutOn();
+  document.body.classList.toggle("tuton",on);
+  if(!on){ tutShown=-1; return; }
+  const t=TUT[tutStep], n=TUT.length;
+  $("tut").innerHTML=
+    `<div class="tutstep">手順 ${tutStep+1} ／ ${n}</div>
+     <div class="tutbar"><i style="width:${Math.round((tutStep+1)/n*100)}%"></i></div>
+     <div class="tuttext">${t.text}</div>
+     <div class="btnrow">
+       ${t.ok||t.last?"":`<button id="tutNext">わかりました。次へ</button>`}
+       ${tutStep>0?`<button id="tutBack" class="quiet">1つ戻る</button>`:""}
+       ${t.ok?`<button id="tutFix" class="quiet">この手順の形に直す</button>`:""}
+     </div>`;
+  if($("tutNext")) $("tutNext").onclick=()=>{ tutStep++; tutDraw(); };
+  if($("tutBack")) $("tutBack").onclick=()=>{ tutStep--; tutSet(); };
+  if($("tutFix"))  $("tutFix").onclick=tutSet;
+  tutShown=tutStep;
+  tutMark(true);
+}
+/* その手順をはじめる形に、回路と機械を戻す */
+function tutSet(){
+  stop(); closePop(); sel=null;
+  prog=TP[TUT[tutStep].pre](); plc=newPLC(); marks=new Map(); scanIdx=-1;
+  if(mach) mstate=mach.init();
+  if(tutStep<TUT.length-2) delete done[0];
+  $("verdict").className="verdict";
+  drawLadder(); drawDev(); tutDraw();
+}
+/* いま押す所に黄色いわくをつける。選ぶ画面が開いていて、押す所がその中にないときは「閉じる」を囲む */
+function tutTarget(){
+  if(!tutOn()) return null;
+  const t=TUT[tutStep]; let el=t.hi?t.hi():null;
+  if(popOpen() && !(el&&$("popbox").contains(el))) el=$("pClose")||$("okBtn");
+  return el;
+}
+function tutMark(scroll){
+  document.querySelectorAll(".tut-hi").forEach(e=>e.classList.remove("tut-hi"));
+  const el=tutTarget(); if(!el) return;
+  el.classList.add("tut-hi");
+  if(scroll && window.innerWidth<=820){ try{ el.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }
+}
+function tutTick(){
+  if(!tutOn()){ if(document.body.classList.contains("tuton")) tutDraw(); return; }
+  if(tutShown!==tutStep){ tutDraw(); return; }
+  const t=TUT[tutStep];
+  if(t.ok && t.ok()){ tutStep++; tutDraw(); return; }
+  tutMark(false);
+}
+/* 画面をかき直すたびに、わくをつけ直す（動いている間は 0.05 秒ごとにかき直している） */
+{ const dl=drawLadder, dd=drawDev, pp=pop, cp=closePop, ld=load, os=openSubmit;
+  drawLadder=function(){ dl.apply(this,arguments); tutMark(false); };
+  drawDev=function(){ dd.apply(this,arguments); tutMark(false); };
+  pop=function(){ pp.apply(this,arguments); tutMark(false); };
+  closePop=function(){ cp.apply(this,arguments); tutMark(false); };
+  load=function(){ tutStep=0; tutShown=-1; ld.apply(this,arguments); tutDraw(); };
+  openSubmit=function(){ os.apply(this,arguments); tutDraw(); }; }
+setInterval(tutTick,200);
 
 load();
 </script>
