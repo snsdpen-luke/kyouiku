@@ -20,6 +20,7 @@ const $=id=>d.getElementById(id);
 const errs=[]; w.onerror=(m,s,l,c,e)=>{errs.push((e&&e.stack||m).split("\n")[0]);return true;};
 let fail=0;
 const ok=(cond,msg)=>{ if(!cond){fail++;console.log("  ✗ "+msg);} else console.log("  ✓ "+msg); };
+const yes2=()=>{ const b=$("okBtn"); if(b) b.click(); };
 const judge=()=>$("verdict").className.includes("ok");
 const check=(i,p)=>{ w.eval(`idx=${i};load();`+(p?`prog=${p};`:"")); $("checkBtn").click(); return judge(); };
 
@@ -97,8 +98,57 @@ ok(w.eval("running"),"止まっていても、操作盤のボタンを押すと�
 ok($("runBtn").textContent.includes("止める"),"動いている間は「止める」ボタンになる");
 d.querySelector("#ladder .el").click();
 ok(!w.eval("running"),"動いている間に接点を押すと止まる");
-ok($("pop").classList.contains("show"),"そのまま編集が開く");
-w.eval("closePop();");
+ok(!$("pop").classList.contains("show") && $("pal").textContent.includes("えらんだ部品"),"選ぶ画面は出ず、その部品にできることが下に出る");
+w.eval("sel=null;drawLadder();");
+
+console.log("【E2】組み方：部品をえらぶ → 置く場所を押す");
+{ const P=()=>w.eval("JSON.stringify(prog)"), J=x=>w.eval("JSON.stringify("+x+")");
+  const pb=(dv,neg)=>d.querySelector(`#pal .pbtn[data-pd="${dv}"][data-pn="${neg?1:0}"]`);
+  w.eval("idx=6;load();");                                   // 自由に組む：X0 → Y0
+  ok(d.querySelectorAll("#ladder .slot").length===0,"部品を持っていない間は、置く場所（点線）を出さない");
+  ok(d.querySelectorAll("#pal .pbtn").length===6,"部品箱にボタンとセンサが「通る・切れる」の2つずつ出る");
+  ok(/運転/.test(d.querySelector("#ladder .el .dv").textContent),"ラダー図の接点に名前が出る");
+  ok(d.querySelector("#ladder .el .cont .bar"),"接点の記号（┤├）は残っている");
+  pb("X1",true).click();
+  ok(w.eval("pick&&pick.dev==='X1'&&pick.neg"),"部品箱を押すと、その部品を持つ");
+  ok(d.querySelectorAll("#ladder .ins.slot").length===2 && d.querySelectorAll("#ladder .pslot").length===1 && !!$("rowSlot"),"置ける場所が出る（横2・下1・新しい行1）");
+  d.querySelector('#ladder .ins[data-ins="r0.1"]').click();
+  ok(P()===J('[R([C("X0"),C("X1",true)],{t:"OUT",dev:"Y0"})]'),"「＋ここ」で、持っている部品が直列に入る（X0 のままにならない）");
+  ok(w.eval("pick===null") && d.querySelectorAll("#ladder .slot").length===0,"置いたら手ばなし、点線は消える");
+  pb("Y0",false)||$("pal").querySelector('[data-act="more"]').click();
+  ok(!!pb("Y0",false),"「ほかの部品を出す」でモータ・リレー・タイマが出る");
+  pb("Y0",false).click(); d.querySelector('#ladder .pslot[data-par="r0.0"]').click();
+  ok(P()===J('[R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"})]'),"「＋下に並べる」で並列になる");
+  pb("M0",false).click(); d.querySelector('#ladder .pslot[data-par="r0.0"]').click();
+  ok(w.eval("prog[0].elems[0].br.length===3"),"並列にもう1本、枝を足せる");
+  // とりかえる・通る/切れる・消す
+  d.querySelector('#ladder .el[data-path="r0.0.b2.0"]').click();
+  pb("X2",true).click();
+  ok(w.eval("prog[0].elems[0].br[2][0].dev==='X2'&&prog[0].elems[0].br[2][0].neg&&sel===null"),"置いた部品をえらんで部品箱を押すと、とりかわる");
+  d.querySelector('#ladder .el[data-path="r0.0.b2.0"]').click(); $("pal").querySelector('[data-act="neg"]').click();
+  ok(w.eval("!prog[0].elems[0].br[2][0].neg"),"「通る／切れる」を変えられる");
+  $("pal").querySelector('[data-act="del"]').click();
+  ok(w.eval("prog[0].elems[0].br.length===2"),"枝の部品を消すと、空の枝は残らない");
+  d.querySelector('#ladder .el[data-path="r0.0.b1.0"]').click(); $("pal").querySelector('[data-act="del"]').click();
+  ok(P()===J('[R([C("X0"),C("X1",true)],{t:"OUT",dev:"Y0"})]'),"枝が1本になったら並列をやめて、元の直列に戻る");
+  d.querySelector('#ladder .el[data-path="r0.1"]').click(); $("pal").querySelector('[data-act="del"]').click();
+  d.querySelector('#ladder .el[data-path="r0.0"]').click(); $("pal").querySelector('[data-act="del"]').click();
+  ok(w.eval("prog[0].elems.length===1") && $("pop").classList.contains("show"),"行の最後の1つは消せず、理由を知らせる");
+  w.eval("closePop();sel=null;drawLadder();");
+  // 新しい行と右はしの部品
+  pb("X2",false).click(); $("rowSlot").click();
+  ok(w.eval("prog.length===2&&prog[1].elems[0].dev==='X2'&&prog[1].coil.dev==='Y1'"),"新しい行ができ、右はしは、まだ使っていない出力になる（二重にならない）");
+  ok(w.eval("sel&&sel.path==='coil1'") && $("pal").textContent.includes("動かす物"),"そのまま右はしの部品を選ぶ所が出る");
+  $("pal").querySelector('[data-cd="T0"]').click();
+  ok(w.eval("prog[1].coil.t==='TON'&&prog[1].coil.k===10&&sel!==null"),"タイマをえらぶと 1.0 秒で入り、時間を決められる");
+  $("pal").querySelector('[data-k="5"]').click();
+  ok(w.eval("prog[1].coil.k===15") && /1\.5秒/.test($("pal").textContent),"＋で 0.5 秒ずつふえる");
+  $("pal").querySelector('[data-cd="Y2"]').click();
+  ok(w.eval("prog[1].coil.t==='OUT'&&prog[1].coil.dev==='Y2'&&prog[1].coil.k===undefined&&sel===null"),"出力をえらぶと決まって、とじる");
+  d.querySelector('#ladder .coil[data-coil="1"]').click(); $("pal").querySelector('[data-act="delrow"]').click(); yes2();
+  ok(w.eval("prog.length===1"),"「この行を消す」で行が消える");
+  ok(d.querySelectorAll("#refladder .slot").length===0,"お手本の図には点線が出ない");
+}
 $("runBtn").click(); ok(w.eval("running"),"「動かす」で動く"); $("runBtn").click(); ok(!w.eval("running"),"「止める」で止まる");
 w.eval("idx=3;load();"); $("hintBtn").click();
 ok($("hintbox").innerHTML.includes("ヒント1"),"ヒントが段階表示される");
@@ -140,13 +190,15 @@ ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf
   ok(w.eval("JSON.stringify(prog)===JSON.stringify(clone(LESSONS[0].ref))"),"組み上がった回路がお手本と同じ");
   ok(d.querySelector(".tut-hi")===$("nx"),"最後は「次へ」を囲む");
   // 途中でこわしても「この手順の形に直す」で戻れる
-  w.eval("tutStep=8;tutDraw();prog=[R([C('M1')],{t:'OUT',dev:'Y2'})];drawLadder();");
+  w.eval("tutStep=7;tutDraw();prog=[R([C('M1')],{t:'OUT',dev:'Y2'})];pick=null;drawLadder();");
   $("tutFix").click();
-  ok(w.eval("JSON.stringify(prog)===JSON.stringify(TP.e())"),"「この手順の形に直す」で、その手順の回路に戻る");
+  ok(w.eval("JSON.stringify(prog)===JSON.stringify(TP.c())&&pick&&pick.dev==='X2'&&pick.neg"),"「この手順の形に直す」で、その手順の回路と、持っている部品に戻る");
   $("tutBack").click();
-  ok(w.eval("tutStep")===7 && w.eval("JSON.stringify(prog)===JSON.stringify(TP.d())"),"「1つ戻る」で前の手順と回路に戻る");
+  ok(w.eval("tutStep")===6 && w.eval("JSON.stringify(prog)===JSON.stringify(TP.c())&&pick===null"),"「1つ戻る」で前の手順と回路に戻る");
   w.eval("idx=1;load();");
   ok(!d.body.classList.contains("tuton") && !d.querySelector(".tut-hi"),"練習1に移ると手引きは消える");
+  { const css=fs.readFileSync(TARGET,"utf8").split("</style>")[0];
+    ok(!/[\n{}]\s*#tut\{display:(grid|block)/.test(css),"手引きの箱は、はじめに以外では出ない（#tut を出す CSS は body.tuton つきだけ）"); }
   w.eval("idx=0;load();");
   ok(w.eval("tutStep")===0,"はじめにを開き直すと手順1に戻る");
 

@@ -474,8 +474,9 @@ button{font-size:15px;min-height:44px;background:var(--blue);border:1px solid va
 button:active{box-shadow:none}
 button.ghost{background:#fff;border-color:var(--edge);color:var(--txt);box-shadow:none}
 button.quiet{background:none;border-color:transparent;color:var(--dim);font-weight:400;text-decoration:underline;padding:10px 8px}
-button.run{background:var(--blue);border-color:var(--blue);box-shadow:none;margin-left:auto}
-button.stop{background:#fff;color:var(--txt);border:2px solid var(--txt);box-shadow:none;margin-left:auto}
+button.run{background:var(--blue);border-color:var(--blue);box-shadow:none}
+#resetBtn{margin-left:auto;padding:10px 4px}
+button.stop{background:#fff;color:var(--txt);border:2px solid var(--txt);box-shadow:none}
 .btnrow .grow{flex:1 1 auto}
 .pop{background:#1f2328a8}
 .popbox{background:#fff;box-shadow:0 12px 32px #00000040}
@@ -496,6 +497,9 @@ table{font-size:14px}
 input[type=number],input[type=text],textarea{box-shadow:none;font-size:15px}
 /* 横長で高さのない画面（Chromebook）では、機械の絵を少し小さくして1画面に収める */
 @media(min-width:821px) and (max-height:820px){
+  .rung.picking{padding-bottom:48px}
+  .rslot{margin:4px 8px;min-height:44px}
+  #pal{padding:6px 8px 2px}
   #mach{max-height:132px}
   .mrow{margin-bottom:0}.tbox{padding:5px 10px;line-height:1.6}.blab{margin-bottom:4px}
   .tmr{margin-top:4px}
@@ -535,6 +539,56 @@ input[type=number],input[type=text],textarea{box-shadow:none;font-size:15px}
   #monPanel .sectstate{flex:1 1 auto;order:0}
 }
 .dpick .dnm{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-weight:400;font-size:13px;margin-left:6px;pointer-events:none}
+/* ===== 部品箱と、置く場所（青い点線） ===== */
+#addRung{display:none}
+#pal{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px 4px;background:var(--panel2)}
+.palhead{font-size:14px;margin-bottom:6px;line-height:1.6}
+.palrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}
+.pbtn{display:flex;align-items:center;gap:6px;background:#fff;color:var(--txt);border:2px solid var(--edge);
+  padding:3px 8px;min-height:44px;text-align:left;font-weight:400}
+.pbtn .pt b{display:block;font-size:14px;line-height:1.3}
+.pbtn .pt small{display:block;font-size:13px;color:var(--dim);line-height:1.3}
+.pbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pbtn.on .pt small{color:#dbe6ff}
+.pbtn.on .cont .bar,.pbtn.on .cont .slash{background:#fff}
+.cont.mini{width:26px;height:24px;flex:0 0 26px}
+.cont.mini .bar{height:22px;width:3px;display:block}
+.cont.mini .gap{width:9px;display:block}
+.cont.mini .slash{width:22px;height:3px;display:block}
+.tsec{font-size:14px;gap:10px}
+.pmore{font-weight:400;font-size:14px;padding:6px 10px}
+.palhead{margin-bottom:4px}
+.slot{border:2px dashed var(--blue);background:var(--blue-lo);color:#17408f;font-weight:700;font-size:13px;
+  border-radius:8px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-tap-highlight-color:transparent}
+.ins.slot{flex:0 0 auto;width:auto;min-height:44px;padding:0 6px;color:#17408f;font-size:13px}
+.ins.slot:hover{background:var(--blue);color:#fff}
+.pcol{position:relative;display:flex;align-items:center}
+.pslot{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:3px;padding:0 8px;min-height:40px;
+  display:flex;align-items:center;z-index:1}
+.rung.picking{padding-bottom:54px}
+.rslot{margin:8px;min-height:46px;display:flex;align-items:center;padding:0 12px}
+.el .dv .nm,.coil .dv .nm{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-weight:400;font-size:13px;margin-left:4px}
+@media(max-width:560px){
+  .ins.slot{flex:0 0 auto;width:auto;padding:0 3px}
+  .el .dv .nm,.coil .dv .nm{display:block;margin-left:0;text-align:center}
+  .pbtn{flex:1 1 46%}
+}
+/* せまい画面では「＋」だけにして、横にはみ出さないようにする */
+@media(max-width:1150px){ .ins.slot .sl{display:none} .ins.slot{min-width:30px;justify-content:center;font-size:16px} }
+/* 部品を持っている間・えらんでいる間は「前へ・次へ」をしまう（その分、縦に長くなるため） */
+body.picking #navrow{display:none}
+@media(min-width:821px) and (max-width:1150px){
+  .tab,.tab.sub{font-size:13px;padding:8px 8px}
+  .tabs{gap:5px}
+}
+@media(min-width:821px) and (max-width:1150px) and (max-height:820px){
+  .rung{min-height:50px;padding:2px 12px 2px 0}
+  .el,.coil{padding-top:1px;padding-bottom:1px}
+  .palhead{margin-bottom:2px}.palrow{margin-bottom:4px;gap:5px}
+  .btnrow{margin-top:6px}
+  #progPanel{padding:8px 10px}
+  .secthead{margin-bottom:5px}
+}
 /* ===== はじめに（使い方の手引き） ===== */
 .tabs{flex-direction:row;flex-wrap:wrap}
 .tabrow{display:contents}
@@ -560,13 +614,12 @@ body.tuton .goal{position:relative;z-index:60}
   body.tuton #machbox{grid-column:1;grid-row:2;margin-bottom:0}
   body.tuton #monPanel{grid-column:1;grid-row:3}
   body.tuton main{grid-column:2;grid-row:2/span 2}
-  body.tuton .cols{row-gap:8px}
+  body.tuton .cols{row-gap:8px;grid-template-rows:auto auto 1fr}
   /* 選ぶ画面は右下によせる。上の手順の文と重ならないようにする */
   body.tuton .pop{align-items:flex-end;padding-bottom:12px}
   body.tuton .popbox{max-height:calc(100vh - 215px)}
   body.tuton .pkgrp{margin-bottom:7px}
-  #tut{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
-  body.tuton #tut{display:grid}
+  body.tuton #tut{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
   #tut .tutstep{grid-column:1} #tut .tutbar{grid-column:1} #tut .tuttext{grid-column:1}
   #tut .btnrow{grid-column:2;grid-row:1/span 3;margin-top:0;flex-direction:column;align-items:stretch;gap:2px}
   .tutbar{margin:2px 0 5px}
@@ -616,6 +669,7 @@ body.tuton .goal{position:relative;z-index:60}
       <div class="secthead">
         <span class="sectt">操作盤</span>
         <span class="sectstate" id="monState"></span>
+        <button id="resetBtn" class="quiet">機械を戻す</button>
         <button id="runBtn" class="run">▶ 動かす</button>
       </div>
       <div class="io2">
@@ -642,6 +696,7 @@ body.tuton .goal{position:relative;z-index:60}
         <span class="sectstate" id="progState"></span>
       </div>
       <div class="ladderwrap"><div id="ladder"></div></div>
+      <div id="pal"></div>
       <div class="btnrow" id="edrow">
         <button id="checkBtn">できたか確かめる</button>
         <button id="hintBtn" class="ghost">ヒントを見る</button>
@@ -653,11 +708,7 @@ body.tuton .goal{position:relative;z-index:60}
       <div class="verdict" id="verdict"></div>
       <div id="hintbox" class="hintbox"></div>
       <div class="btnrow" id="navrow"></div>
-      <details class="more">
-        <summary>つかえるデバイスを見る・機械を最初に戻す</summary>
-        <div id="toolbox"></div>
-        <div class="btnrow"><button id="resetBtn" class="ghost">機械を最初の状態に戻す</button></div>
-      </details>
+      <div id="toolbox" style="display:none"></div>
     </div>
 
     <div class="panel" id="refbox" style="display:none">
@@ -698,7 +749,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-29b";
+const VER="2026-11-29c";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -748,12 +799,12 @@ const MACHINES={
   name:"ベルトコンベア",
   spd:0.012,
   io:[
-   {dev:"X0",role:"btn",  lab:"運転ボタン"},
-   {dev:"X1",role:"btn",  lab:"停止ボタン"},
-   {dev:"X2",role:"sens", lab:"到着センサ"},
-   {dev:"Y0",role:"out",  lab:"ベルトのモータ"},
-   {dev:"Y1",role:"out",  lab:"到着ランプ"},
-   {dev:"Y2",role:"out",  lab:"ブザー"}
+   {dev:"X0",role:"btn",  lab:"運転ボタン", short:"運転"},
+   {dev:"X1",role:"btn",  lab:"停止ボタン", short:"停止"},
+   {dev:"X2",role:"sens", lab:"到着センサ", short:"センサ"},
+   {dev:"Y0",role:"out",  lab:"ベルトのモータ", short:"モータ"},
+   {dev:"Y1",role:"out",  lab:"到着ランプ", short:"ランプ"},
+   {dev:"Y2",role:"out",  lab:"ブザー", short:"ブザー"}
   ],
   // pos：箱の位置（0＝左端に置いた所、1＝右端。1.12 をこえると落ちる。-1＝箱がない）
   init(){return {pos:0,belt:0,hold:0,empty:0,taken:0,fall:0};},
@@ -818,10 +869,10 @@ const LESSONS=[
  after:"どちらのボタンでもベルトが回り、箱が着いたら止まってランプがつきます。"},
 {id:1,kind:"q",name:"練習1 押している間",machine:"conv",closed:true,
  hints:["運転ボタンは X0 です。いまの回路は、ちがうボタンにつながっています。",
-  "接点をタップして、デバイスを X0 に変えてください。"],
+  "ラダー図の接点を押してえらび、部品箱の「運転ボタン（押すと通る）」を押すと、とりかえられます。"],
  title:"練習1　押している間だけベルトを回す",
  body:"上の絵が本物の機械、そのすぐ下が<b>操作盤</b>です。<br><b>運転ボタン X0 を押している間だけ</b>ベルトのモータ <b>Y0</b> が回るようにしてください。指をはなしたら止まります。",
- hint:"いまの回路は、停止ボタン X1 で回るようになっています。接点をタップして X0 に変えます。",
+ hint:"いまの回路は、停止ボタン X1 で回るようになっています。接点を運転ボタン X0 にとりかえます。",
  start:[R([C("X1")],{t:"OUT",dev:"Y0"})],
  ref:  [R([C("X0")],{t:"OUT",dev:"Y0"})],
  press:[{d:"X0",a:5,n:30},{d:"X1",a:45,n:10},{d:"X0",a:60,n:16}], len:100,
@@ -929,7 +980,7 @@ function tabs(){
 function load(){
   stop();
   const l=L();
-  prog=clone(l.start); plc=newPLC(); marks=new Map(); sel=null; scanIdx=-1;
+  prog=clone(l.start); plc=newPLC(); marks=new Map(); sel=null; scanIdx=-1; pick=null; palMore=false;
   mach = l.machine ? MACHINES[l.machine] : null;
   mstate = mach ? mach.init() : null;
   $("machbox").style.display = mach ? "" : "none";
@@ -964,7 +1015,7 @@ function nav(){
 function resetProg(){
   if(running){ stop(); drawDev(); }
   const st=clone(L().start);
-  const go=()=>{ prog=clone(L().start); plc=newPLC(); marks=new Map(); sel=null; scanIdx=-1;
+  const go=()=>{ prog=clone(L().start); plc=newPLC(); marks=new Map(); sel=null; pick=null; scanIdx=-1;
     if(mach) mstate=mach.init(); stop(); drawLadder(); drawDev(); };
   if(JSON.stringify(prog)===JSON.stringify(st)){ go(); return; }
   ask("いま組んでいる回路を消して、最初の状態に戻します。よろしいですか。", go, "戻す");
@@ -1071,7 +1122,7 @@ function drawTools(){
     .filter(([,l])=>l.length).map(([k,l])=>
       `<div class="toolrow"><span class="tk">${DEVLAB[k]}</span><span>${
         l.map(d=>`<b>${d}</b>`).join("")}</span></div>`).join("")
-   +`<div class="toolnote">接点をタップすると、この中から選べます。<br>
+   +`<div class="toolnote">部品箱に出ている部品は、この中の物です。<br>
       <b>Y</b> と <b>M</b> はリレーなので、その接点を条件に使えます。
       <button class="linkbtn" id="relayHelp">リレーってなに？</button></div>`;
   if($("relayHelp")) $("relayHelp").onclick=relayHelp;
@@ -1130,12 +1181,20 @@ function relayHelp(){
 }
 
 /* ================= ラダー描画 ================= */
+/* ===== 組み方：部品箱から部品をえらぶ（pick）→ 青い点線の場所を押して置く =====
+   pick … いま手に持っている部品 {dev,neg}。null なら何も持っていない（点線は出さない）
+   sel  … 置いてある部品をえらんだ状態（入れかえ・消す・右はしの部品の変更） */
+let pick=null, palMore=false;
+const ioOf=d=>mach&&mach.io.find(x=>x.dev===d);
+const devName=d=>{const io=ioOf(d); return io?io.lab:(d[0]==="M"?"内部リレー":d[0]==="T"?"タイマ":d);};
+const devShort=d=>{const io=ioOf(d); return io?(io.short||io.lab):(d[0]==="M"?"リレー":d[0]==="T"?"タイマ":"");};
+const formWord=(d,neg)=>{const io=ioOf(d); return (io&&io.role==="btn"?"押すと":"入ると")+(neg?"切れる":"通る");};
 function contHTML(el,path){
   const m=marks.get(el)||{};
   const hot=m.out?"hot":"";
   const slash=el.neg?`<div class="slash"></div>`:"";
   return `<div class="el ${sel&&sel.path===path?"sel":""}" data-path="${path}">
-    <div class="dv">${el.dev}</div>
+    <div class="dv">${el.dev}<span class="nm">${devShort(el.dev)}</span></div>
     <div class="cont ${hot}"><div class="bar"></div><div class="gap"></div><div class="bar"></div>${slash}</div>
   </div>`;
 }
@@ -1147,7 +1206,7 @@ function elHTML(el,path,first){
   // 行の先頭にある並列は、左の母線そのものが分岐点になる（実機のラダーと同じ）
   return `<div class="par ${m.out?"hot":""} ${first?"first":""}">${rows}</div>`;
 }
-const insHTML=(path,i)=>`<div class="ins" data-ins="${path}.${i}" title="ここに接点を入れる">＋</div>`;
+const insHTML=(path,i,end)=>(pick&&(end||/^r\d+$/.test(path)))?`<div class="ins slot" data-ins="${path}.${i}">＋<span class="sl">ここ</span></div>`:"";
 function serHTML(els,path){
   if(!els.length)return `<div class="wire grow"></div>`;
   let h="";
@@ -1158,10 +1217,13 @@ function serHTML(els,path){
       h+=`<div class="wire ${m.in?"hot":""}"></div>`;
       h+=insHTML(path,i);                     // この接点の「左」に入れる
     }
-    h+=elHTML(el,path+"."+i,headPar);
+    // 行のいちばん外側にある部品の下には「下に並べる」（並列）の場所を出す
+    if(pick && /^r\d+$/.test(path))
+      h+=`<div class="pcol">${elHTML(el,path+"."+i,headPar)}<div class="slot pslot" data-par="${path}.${i}">＋下に並べる</div></div>`;
+    else h+=elHTML(el,path+"."+i,headPar);
   });
   const last=marks.get(els[els.length-1])||{};
-  h+=insHTML(path,els.length);                // いちばん右に入れる
+  h+=insHTML(path,els.length,true);           // いちばん右に入れる
   h+=`<div class="wire ${last.out?"hot":""}"></div>`;
   return h;
 }
@@ -1170,13 +1232,14 @@ function ladderHTML(){
     const rm=marks.get(r)||{};
     const coilOn=rm.on;
     const kt=r.coil.t==="TON"?` K${r.coil.k}`:"";
-    return `<div class="rung ${scanIdx===ri?"scanning":""}" data-r="${ri}">
+    const nm=r.coil.t==="TON"?(r.coil.k/10).toFixed(1)+"秒":devShort(r.coil.dev);
+    return `<div class="rung ${scanIdx===ri?"scanning":""} ${pick?"picking":""}" data-r="${ri}">
       <div class="rungno" data-r="${ri}">${ri+1}<span class="rmore">⋮</span></div>
       <div class="rail hot"></div>
       <div class="series">${serHTML(r.elems,"r"+ri)}
         <div class="wire grow ${coilOn?"hot":""}"></div>
         <div class="coil ${sel&&sel.path==="coil"+ri?"sel":""}" data-coil="${ri}">
-          <div class="dv">${r.coil.dev}${kt}</div>
+          <div class="dv">${r.coil.dev}${kt}<span class="nm">${nm}</span></div>
           <div class="coilsym ${coilOn?"on":""}"></div>
         </div>
         <div class="wire" style="min-width:10px;flex:0 0 10px"></div>
@@ -1185,27 +1248,128 @@ function ladderHTML(){
     </div>`;
   }).join("");
 }
+function stopForEdit(){ if(running){ stop(); drawDev(); } }
 function drawLadder(){
-  $("ladder").innerHTML=ladderHTML();
+  $("ladder").innerHTML=ladderHTML()+(pick?`<div class="slot rslot" id="rowSlot">＋ 新しい行をここに作る</div>`:"");
   document.querySelectorAll("#ladder .el").forEach(el=>{
-    el.onclick=e=>{e.stopPropagation();openEl(el.dataset.path);};
+    el.onclick=e=>{e.stopPropagation(); stopForEdit(); pick=null; sel={path:el.dataset.path}; drawLadder();};
   });
   document.querySelectorAll("#ladder .coil").forEach(el=>{
-    el.onclick=e=>{e.stopPropagation();openCoil(+el.dataset.coil);};
+    el.onclick=e=>{e.stopPropagation(); stopForEdit(); pick=null; sel={path:"coil"+el.dataset.coil}; drawLadder();};
   });
   document.querySelectorAll("#ladder .ins").forEach(el=>{
-    el.onclick=e=>{e.stopPropagation();
-      if(running){ stop(); drawDev(); }
+    el.onclick=e=>{e.stopPropagation(); if(!pick)return; stopForEdit();
       const L2=locate(el.dataset.ins);
-      L2.arr.splice(L2.i,0,C("X0"));
+      L2.arr.splice(L2.i,0,C(pick.dev,pick.neg)); pick=null;
       redrawLive();};
   });
+  document.querySelectorAll("#ladder .pslot").forEach(el=>{
+    el.onclick=e=>{e.stopPropagation(); if(!pick)return; stopForEdit();
+      const L2=locate(el.dataset.par), cur=L2.arr[L2.i], n=C(pick.dev,pick.neg);
+      if(cur.t==="c") L2.arr[L2.i]=PAR([cur],[n]); else cur.br.push([n]);
+      pick=null; redrawLive();};
+  });
+  if($("rowSlot")) $("rowSlot").onclick=e=>{e.stopPropagation(); if(!pick)return; stopForEdit();
+    const used=prog.map(r=>r.coil.dev), outs=mach?mach.io.filter(x=>x.role==="out").map(x=>x.dev):DEVS.Y;
+    prog.push(R([C(pick.dev,pick.neg)],{t:"OUT",dev:outs.find(d=>!used.includes(d))||outs[0]}));
+    pick=null; sel={path:"coil"+(prog.length-1)};       // 右はしの部品をすぐ選べるようにする
+    redrawLive();};
   document.querySelectorAll("#ladder .rungno").forEach(el=>{
     el.onclick=e=>{e.stopPropagation();
       if(running){ stop(); drawDev(); }
       openRung(+el.dataset.r);};
   });
+  document.body.classList.toggle("picking",!!pick||!!sel);
+  drawPal();
 }
+/* 部品箱。置いてある部品をえらんでいるときは、その部品にできること（入れかえ・消す）を出す */
+function palBtn(d,neg){
+  const on=pick&&pick.dev===d&&pick.neg===neg;
+  return `<button class="pbtn ${on?"on":""}" data-pd="${d}" data-pn="${neg?1:0}">
+    <span class="cont mini"><span class="bar"></span><span class="gap"></span><span class="bar"></span>${neg?`<span class="slash"></span>`:""}</span>
+    <span class="pt"><b>${devName(d)}</b><small>${d}　${formWord(d,neg)}</small></span></button>`;
+}
+function drawPal(){
+  const box=$("pal"); if(!box) return;
+  const outs=mach?mach.io.filter(x=>x.role==="out").map(x=>x.dev):DEVS.Y;
+  if(sel&&sel.path.startsWith("coil")){
+    const ri=+sel.path.slice(4), c=prog[ri]&&prog[ri].coil;
+    if(!c){ sel=null; }
+    else{
+      box.innerHTML=`<div class="palhead"><b>${ri+1}行目の右はしの部品（コイル）</b>：この行で動かす物をえらんでください。</div>
+        <div class="palrow">${[...outs,...DEVS.M,...DEVS.T].map(d=>
+          `<button class="pbtn ${c.dev===d?"on":""}" data-cd="${d}"><span class="pt"><b>${devName(d)}</b><small>${d}</small></span></button>`).join("")}</div>
+        ${c.t==="TON"?`<div class="palrow tsec">タイマの時間（たつと ${c.dev} が入ります）
+          <button class="ghost" data-k="-5">−</button><b>${(c.k/10).toFixed(1)}秒</b><button class="ghost" data-k="5">＋</button></div>`:""}
+        <div class="palrow"><button class="ghost" data-act="done">これでよい</button>
+          <button class="quiet" data-act="delrow">この行を消す</button></div>`;
+      return;
+    }
+  }
+  let head;
+  if(sel){
+    const {el}=locate(sel.path);
+    if(!el||el.t!=="c"){ sel=null; return drawPal(); }
+    head=`<div class="palhead"><b>えらんだ部品：${el.dev} ${devName(el.dev)}</b>（${formWord(el.dev,el.neg)}＝${el.neg?"b接点":"a接点"}）</div>
+      <div class="palrow"><button class="ghost" data-act="neg">${el.neg?"「通る」（a接点）に変える":"「切れる」（b接点）に変える"}</button>
+        <button class="ghost" data-act="del">この部品を消す</button>
+        <button class="quiet" data-act="done">やめる</button></div>
+      <div class="palhead">下の部品を押すと、その部品にとりかえます。</div>`;
+  }else if(pick){
+    head=`<div class="palhead"><b>② 青い点線の場所を押すと、そこに入ります。</b></div>`;
+  }else{
+    head=`<div class="palhead"><b>① 部品箱</b>：入れたい部品を押してください。</div>`;
+  }
+  const main=mach?mach.io.filter(x=>x.role!=="out").map(x=>x.dev):DEVS.X;
+  const grp=ds=>ds.map(d=>palBtn(d,false)+palBtn(d,true)).join("");
+  box.innerHTML=head+`<div class="palrow">${grp(main)}${palMore?grp([...outs,...DEVS.M,...DEVS.T]):""}
+    <button class="ghost pmore" data-act="more">${palMore?"しまう":"ほかの部品…"}</button></div>`;
+}
+/* 部品を1つ取りのぞく。枝が空になったら枝ごと消し、枝が1本になったら並列をやめる */
+function rmEl(arr,t){
+  for(let i=0;i<arr.length;i++){
+    const e=arr[i];
+    if(e===t){ arr.splice(i,1); return true; }
+    if(e.t==="p") for(let b=0;b<e.br.length;b++) if(rmEl(e.br[b],t)){
+      if(!e.br[b].length) e.br.splice(b,1);
+      if(e.br.length===1) arr.splice(i,1,...e.br[0]); else if(!e.br.length) arr.splice(i,1);
+      return true; }
+  }
+  return false;
+}
+$("pal").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const d=b.dataset;
+  if(d.act==="more"){ palMore=!palMore; drawPal(); return; }
+  stopForEdit();
+  if(d.pd){                                   // 部品箱の部品
+    const neg=d.pn==="1";
+    if(sel&&!sel.path.startsWith("coil")){   // 置いてある部品をえらんでいる → とりかえる
+      const {el}=locate(sel.path); if(el&&el.t==="c"){ el.dev=d.pd; el.neg=neg; }
+      sel=null; pick=null; redrawLive(); return; }
+    sel=null; pick=(pick&&pick.dev===d.pd&&pick.neg===neg)?null:{dev:d.pd,neg};
+    drawLadder(); return;
+  }
+  const coilRi=sel&&sel.path.startsWith("coil")?+sel.path.slice(4):-1;
+  if(d.cd&&coilRi>=0){                         // 右はしの部品
+    const c=prog[coilRi].coil;
+    if(d.cd[0]==="T"){ c.t="TON"; c.dev=d.cd; if(!c.k)c.k=10; redrawLive(); return; }   // 時間を決めるので、とじない
+    c.t="OUT"; c.dev=d.cd; delete c.k; sel=null; redrawLive(); return;
+  }
+  if(d.k&&coilRi>=0){ const c=prog[coilRi].coil; c.k=Math.max(5,Math.min(600,(c.k||10)+(+d.k))); redrawLive(); return; }
+  if(d.act==="done"){ sel=null; drawLadder(); return; }
+  if(d.act==="delrow"&&coilRi>=0){
+    if(prog.length<=1){ tell("行は1つ以上必要です。"); return; }
+    ask(`${coilRi+1}行目を消します。よろしいですか。`,()=>{ prog.splice(coilRi,1); sel=null; redrawLive(); },"消す"); return;
+  }
+  if(sel&&(d.act==="neg"||d.act==="del")){
+    const L2=locate(sel.path), el=L2.el; if(!el) return;
+    if(d.act==="neg"){ el.neg=!el.neg; redrawLive(); return; }
+    const row=prog[L2.ri].elems, cnt=a=>a.reduce((n,x)=>n+(x.t==="p"?x.br.reduce((m,br)=>m+cnt(br),0):1),0);
+    if(cnt(row)<=1){ tell("行に部品が1つは必要です。\n行ごと消すときは、右はしの部品を押して「この行を消す」を押します。"); return; }
+    rmEl(row,el); sel=null; redrawLive();
+  }
+};
 function redrawLive(){ marks=new Map(); scanOnce(plc,prog,marks); drawLadder(); drawDev(); }
 
 /* 行番号をタップしたときのメニュー。右端にボタンを置くと図の横幅を食うので左に寄せた */
@@ -1360,10 +1524,10 @@ $("hintBtn").onclick=()=>{
 };
 /* お手本を別枠に描く。自分の回路（prog）は触らない */
 function drawRefLadder(program){
-  const sp=prog, sm=marks, ss=sel;
-  prog=program; marks=new Map(); sel=null;
+  const sp=prog, sm=marks, ss=sel, sk=pick;
+  prog=program; marks=new Map(); sel=null; pick=null;
   $("refladder").innerHTML=ladderHTML();
-  prog=sp; marks=sm; sel=ss;
+  prog=sp; marks=sm; sel=ss; pick=sk;
 }
 function closeRef(){ $("refbox").style.display="none"; $("ansBtn").textContent="お手本を見る"; }
 $("refClose").onclick=closeRef;
@@ -1399,11 +1563,11 @@ function setMode(){
   if($("runBtn"))  $("runBtn").disabled  = stepping;
   $("progState").textContent = stepping
     ? "1スキャンを上から下へたどっています"
-    : running ? "動いている間は見るだけです。接点を押すと止まって直せます"
-              : "接点やコイルを押すと変えられます";
+    : running ? "動いている間は見るだけです。部品を押すと止まって直せます"
+              : "部品箱からえらんで、青い点線の場所に置きます";
   $("monState").textContent = running
     ? "動いています"
-    : "止まっています。ボタンを押すと動き出します";
+    : "止まっています";
   ["addRung","resetProg"].forEach(id=>{ if($(id)) $(id).disabled=stepping; });
 }
 function start(){
@@ -1637,7 +1801,7 @@ $("btnBack").onclick=()=>{$("submitPanel").style.display="none";
    指を置いてからはなすまでの間に押した要素が消えて、タップが効かないことがある（実機の Chrome で確認）。
    中身が前と同じときは作り直さない。 */
 { const desc=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
-  ["ladder","xrow","yrow","mach","mtbox","toolbox","scanbar"].forEach(id=>{
+  ["ladder","pal","xrow","yrow","mach","mtbox","toolbox","scanbar"].forEach(id=>{
     const el=$(id); if(!el||!desc) return; let last=null;
     Object.defineProperty(el,"innerHTML",{configurable:true,
       get(){ return desc.get.call(this); },
@@ -1651,13 +1815,8 @@ $("btnBack").onclick=()=>{$("submitPanel").style.display="none";
    pre  … その手順をはじめるときの回路。「この手順の形に直す」で入れる */
 const TP={
  a:()=>[R([C("X0")],{t:"OUT",dev:"Y0"})],
- b:()=>[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})],
  c:()=>[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})],
- d:()=>[R([PAR([C("X0")],[C("X1")]),C("X0")],{t:"OUT",dev:"Y0"})],
- e:()=>[R([PAR([C("X0")],[C("X1")]),C("X2")],{t:"OUT",dev:"Y0"})],
  f:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})],
- g:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X0")],{t:"OUT",dev:"Y0"})],
- h:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y0"})],
  i:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]
 };
 const popOpen=()=>$("pop").classList.contains("show");
@@ -1665,40 +1824,41 @@ const q1=sel=>document.querySelector(sel);
 const tPar=()=>prog[0]&&prog[0].elems.find(e=>e.t==="p");
 const tDevs=()=>{const p=tPar(); return p?p.br.map(b=>b[0]&&b[0].dev):[];};
 const tX2=()=>prog[0]&&prog[0].elems.find(e=>e.t==="c"&&e.dev==="X2");
-const tPath=(pred)=>{ const i=prog[0]?prog[0].elems.findIndex(pred):-1; return i<0?null:"r0."+i; };
+const tHas=(d,neg)=>!!pick&&pick.dev===d&&pick.neg===neg;
+const palB=(d,neg)=>q1(`#pal .pbtn[data-pd="${d}"][data-pn="${neg?1:0}"]`);
+const tCoilSel=()=>!!sel&&sel.path.startsWith("coil");
+/* pk … その手順をはじめるときに手に持っている部品。sl … えらんである部品 */
 const TUT=[
  {pre:"a", text:"この画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。<br>これから例題を1つ、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。"},
- {pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0（運転ボタン）を押すと、Y0（ベルトのモータ）が回る」という意味です。",
+ {pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0 運転ボタンを押すと、Y0 ベルトのモータが回る」という意味です。",
   hi:()=>q1("#ladder .rung")},
  {pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
   ok:()=>mstate&&mstate.pos>=0.12, hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {pre:"a", text:"次は回路を変えます。ラダー図の<b>接点 X0</b> を押し、出てきた画面で<b>「下に並列で足す」</b>を押してください。<br>並列は「どちらかが入れば電気が通る」形です。",
-  ok:()=>!!tPar(), hi:()=>popOpen()?$("pPar"):q1('#ladder .el[data-path="r0.0"]')},
- {pre:"b", text:"下の枝に接点 Y0 が入りました。これを停止ボタンに変えます。<b>下の枝の接点</b>を押し、<b>X1 停止ボタン</b>を選んでください。",
+ {pre:"a", text:"次は部品を足します。ラダー図の下の<b>部品箱</b>から、<b>「停止ボタン（押すと通る）」</b>を押してください。<br>部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
+  ok:()=>tHas("X1",false)||tDevs().includes("X1"), hi:()=>palB("X1",false)},
+ {pre:"a", pk:["X1",false], text:"運転ボタンの下の<b>「＋下に並べる」</b>を押してください。<br>上下に並べると「<b>どちらか</b>が入れば電気が通る」形になります。これを<b>並列</b>と言います。",
   ok:()=>{const v=tDevs(); return v.includes("X0")&&v.includes("X1");},
-  hi:()=>popOpen()?q1('#popbox .dpick[data-d="X1"]'):q1('#ladder .el[data-path="r0.0.b1.0"]')},
+  hi:()=>pick?q1('#ladder .pslot[data-par="r0.0"]'):palB("X1",false)},
  {pre:"c", text:"確かめます。こんどは<b>停止ボタン</b>を押し続けてください。こちらでもベルトが回れば、並列ができています。",
   ok:()=>running&&!!plc.X["1"]&&!!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="1"]')},
- {pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>並列の右にある<b>「＋」</b>を押してください。そこに接点が1つ入ります。",
-  ok:()=>prog[0].elems.length>=2, hi:()=>q1('#ladder .ins[data-ins="r0.1"]')},
- {pre:"d", text:"入った接点を押して、<b>X2 到着センサ</b>を選んでください。",
-  ok:()=>!!tX2(), hi:()=>popOpen()?q1('#popbox .dpick[data-d="X2"]'):q1('#ladder .el[data-path="r0.1"]')},
- {pre:"e", text:"もう一度その接点を押し、<b>「a接点 → b接点」</b>を押してください。接点にななめの線がつきます。<br>b接点は、ふだんは電気を通していて、<b>入ると切れる</b>接点です。",
+ {pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>部品箱から<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。",
+  ok:()=>tHas("X2",true)||(!!tX2()&&tX2().neg), hi:()=>palB("X2",true)},
+ {pre:"c", pk:["X2",true], text:"並列の右にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
   ok:()=>{const e=tX2(); return !!e&&e.neg;},
-  hi:()=>popOpen()?$("pNeg"):q1('#ladder .el[data-path="'+(tPath(e=>e.t==="c"&&e.dev==="X2")||"r0.1")+'"]')},
- {pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると b接点 が切れて、ボタンを押していてもベルトが止まります。",
+  hi:()=>pick?q1('#ladder .ins[data-ins="r0.1"]'):palB("X2",true)},
+ {pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると電気が切れて、ボタンを押していてもベルトが止まります。",
   ok:()=>mstate&&mstate.pos>=0.98&&!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {pre:"f", text:"箱が着いたらランプをつける行を作ります。<b>「＋ 行を足す」</b>を押してください。",
-  ok:()=>prog.length>=2, hi:()=>$("addRung")},
- {pre:"g", text:"2行目の<b>接点</b>を押して、<b>X2 到着センサ</b>に変えてください。",
-  ok:()=>prog[1]&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
-  hi:()=>popOpen()?q1('#popbox .dpick[data-d="X2"]'):q1('#ladder .el[data-path="r1.0"]')},
- {pre:"h", text:"2行目の右はしの<b>コイル</b>を押して、<b>Y1 到着ランプ</b>を選び、<b>「閉じる」</b>を押してください。",
-  ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!popOpen(),
-  hi:()=>popOpen()?(prog[1]&&prog[1].coil.dev==="Y1"?$("pClose"):q1('#popbox .dpick[data-d="Y1"]')):q1('#ladder .coil[data-coil="1"]')},
- {pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、下の「この手順の形に直す」を押してから、もう一度確かめてください。",
+ {pre:"f", text:"箱が着いたらランプをつける行を作ります。部品箱から<b>「到着センサ（入ると通る）」</b>を押してください。ななめの線がない方です。",
+  ok:()=>tHas("X2",false)||prog.length>=2, hi:()=>palB("X2",false)},
+ {pre:"f", pk:["X2",false], text:"いちばん下の<b>「＋ 新しい行をここに作る」</b>を押してください。",
+  ok:()=>prog.length>=2&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
+  hi:()=>pick?$("rowSlot"):palB("X2",false)},
+ {pre:"i", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
+  ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!tCoilSel(),
+  hi:()=>tCoilSel()?q1('#pal .pbtn[data-cd="Y1"]'):q1('#ladder .coil[data-coil="1"]')},
+ {pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、右の「この手順の形に直す」を押してから、もう一度確かめてください。",
   ok:()=>!!done[0], hi:()=>$("checkBtn")},
- {pre:"i", last:true, text:"これで使い方は終わりです。<br>こまったときは<b>「ヒントを見る」</b>で手がかりが出ます。<b>「最初からやり直す」</b>で元の回路に戻せます。接点を消すときは、接点を押して「この接点を消す」です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
+ {pre:"i", last:true, text:"これで使い方は終わりです。<br>置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
   hi:()=>$("nx")}
 ];
 let tutStep=0, tutShown=-1;
@@ -1725,8 +1885,10 @@ function tutDraw(){
 }
 /* その手順をはじめる形に、回路と機械を戻す */
 function tutSet(){
-  stop(); closePop(); sel=null;
-  prog=TP[TUT[tutStep].pre](); plc=newPLC(); marks=new Map(); scanIdx=-1;
+  stop(); closePop();
+  const t=TUT[tutStep];
+  prog=TP[t.pre](); plc=newPLC(); marks=new Map(); scanIdx=-1;
+  pick=t.pk?{dev:t.pk[0],neg:t.pk[1]}:null; sel=t.sl?{path:t.sl}:null;
   if(mach) mstate=mach.init();
   if(tutStep<TUT.length-2) delete done[0];
   $("verdict").className="verdict";
