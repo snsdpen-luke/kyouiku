@@ -44,6 +44,7 @@ PAGES = [
     ("コイルとコンデンサ.html",    "rlc/index.html",      "電気回路α：RLC回路から学ぶコイルとコンデンサ（30分の序論）"),
     ("生まれ変わりのサイコロ.html", "umare/index.html",   "総合的な探究 Lesson01「壁」の冒頭。生まれと進路と壁の人生ゲーム"),
     ("制御ボード.html",            "seigyoban/index.html", "電子計測制御：温室制御ボード（6時間で組み上げ、学年末の評価にも使う）"),
+    ("コンベア練習盤.html",        "conveyor/index.html", "電子計測制御：ラダーでコンベアを動かす練習（5問＋自由。スマホでも使える）"),
 ]
 
 # 来校者に配る URL は https://kyouiku-free.github.io/mart/（個人名の出ない別の箱）。横に clone してあればそこにも写す。
