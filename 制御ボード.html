@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>温室制御ボード</title>
+<!--
+  電子計測制御：温室制御ボード（6時間で1枚のボードを組み上げ、学年末の評価にも使う）
+  ルール表（もし〜なら〜）で、模型の温室を自動で動かす。判定は決まった場面を早送りで流して「動作で」行う。
+  単一HTML・外から何も読まない・通信なし。confirm / alert は使わない（ask / tell を使う）。
+  ルールの動き方（授業で教える約束）：
+    1回ごとに、まず全部の行の「もし」を調べる（そのときのセンサと段階・経過で）。
+    次に、当てはまった行の「なら」を上から順に行う。同じ部品に2つの命令があれば、下の行が勝つ。
+    命令されなかった部品は、前の状態のまま。段階を書きかえる命令をすると、経過は 0 に戻る。
+-->
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --ink:#222629; --sub:#5d656c; --line:#d9dde1; --panel:#f5f6f7;
+  --accent:#1f5fbf; --accent-soft:#e6eefa; --yellow:#f2c200; --yellow-soft:#fff6cc;
+  --ok:#1f5fbf; --ng:#8a5a00; --ng-soft:#fff6cc;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-num:ui-monospace,"Cascadia Mono","Menlo","Noto Sans Mono",monospace;
+  --fs:clamp(15px,0.45vw + 10px,17px);
+  --tap:44px;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs);line-height:1.55;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.app{min-height:100%;display:flex;flex-direction:column;gap:8px;padding:8px 12px 12px;max-width:1500px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.top h1{font-size:1.15em;margin:0}
+.ver{margin-left:auto;color:var(--sub);font-size:14px}
+.sbar{background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:10px;padding:6px 10px;font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;flex:1;min-height:0}
+@media (min-width:900px){
+  body{overflow:hidden}
+  .app{height:100%;height:100dvh}
+  .col{min-height:0;overflow:auto}
+}
+@media (max-width:899px){ body{overflow:hidden} .app{height:100%;height:100dvh} .main{grid-template-columns:1fr;overflow:auto;min-height:0;align-content:start} }
+@media (min-width:900px) and (max-width:1199px){ #left .boardwrap{max-width:calc(27vh * 400 / 230)} .stat{font-size:13px;grid-template-columns:repeat(3,1fr)} #left .btn{padding:0 8px} #left .row{gap:4px} #left .graph svg{height:70px} }
+.col{display:flex;flex-direction:column;gap:8px}
+.box{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.btn{min-height:var(--tap);min-width:var(--tap);border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{color:var(--sub);font-size:14px}
+.num{font-family:var(--f-num);font-weight:700;min-width:3.2em;text-align:center}
+/* ボード */
+.boardwrap{position:relative;width:100%;aspect-ratio:400/230;max-width:calc(38vh * 400 / 230);margin:0 auto}
+.boardwrap svg{width:100%;height:100%;display:block}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:4px;font-size:14px}
+.stat div{background:var(--panel);border-radius:8px;padding:3px 8px}
+.stat b{font-family:var(--f-num)}
+.graph svg{width:100%;height:90px;display:block}
+.legend{font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+/* 時間の札 */
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs .btn{padding:0 10px}
+.tabs .btn .ok{color:var(--accent);font-weight:700}
+.lesson h2{font-size:1.1em;margin:2px 0 4px}
+.lesson p{margin:4px 0}
+.task{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.task.done{border-color:var(--accent);background:var(--accent-soft)}
+.task .res{grid-column:1/-1;font-size:14px}
+.task .res.ok{color:var(--accent);font-weight:700}
+.task .res.ng{color:var(--ng);background:var(--ng-soft);border-radius:6px;padding:2px 6px}
+.task .tid{font-family:var(--f-num);font-weight:700;margin-right:6px}
+.task .acts{display:flex;gap:4px;flex-wrap:wrap}
+details.hint{font-size:14px;margin:4px 0}
+details.hint summary{min-height:32px;cursor:pointer;color:var(--accent)}
+textarea{width:100%;min-height:4.2em;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px}
+.tnote{background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:10px;padding:6px 10px;font-size:14px;margin:6px 0}
+/* ルール表 */
+.rules{display:flex;flex-direction:column;gap:6px}
+.rule{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:5px 6px;display:grid;grid-template-columns:2em 1fr auto;gap:4px 6px;align-items:center}
+.rule.hit{border-left-color:var(--accent)}
+.rule .no{font-family:var(--f-num);font-weight:700;text-align:center;color:var(--sub)}
+.rule .body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rule .line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rule .kw{font-weight:700;color:var(--sub);font-size:14px;min-width:2.4em}
+.rule select,.rule input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:#fff;max-width:100%}
+.rule input{width:4.6em;font-family:var(--f-num)}
+.rule .tools{display:flex;flex-direction:column;gap:3px}
+.rule .tools .btn{min-height:36px;min-width:40px;padding:0 6px}
+.rhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.rhead h2{font-size:1.05em;margin:0}
+.small{font-size:14px;color:var(--sub)}
+pre.out{white-space:pre-wrap;background:var(--panel);border-radius:8px;padding:8px;font-size:14px;max-height:14em;overflow:auto;margin:6px 0}
+.veil{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.veil.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%}
+.modal .row{justify-content:flex-end;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sbar" id="sbar" hidden></div>
+  <header class="top">
+    <h1>温室制御ボード</h1>
+    <span class="small">ルール表で、模型の温室を自動で動かします</span>
+    <span class="ver" id="ver"></span>
+  </header>
+  <div class="main">
+    <!-- 左：ボード -->
+    <section class="col" id="left">
+      <div class="box">
+        <div class="boardwrap"><svg id="board" viewBox="0 0 400 230" role="img" aria-label="温室のボード"></svg></div>
+        <div class="row" style="margin-top:4px">
+          <span class="lbl">運転スイッチ</span><button class="btn" id="swBtn">オフ</button>
+          <span class="lbl">明るさ</span><button class="btn" id="luxM" aria-label="明るさを下げる">−</button><span class="num" id="luxV"></span><button class="btn" id="luxP" aria-label="明るさを上げる">＋</button>
+          <span class="lbl">外の気温</span><button class="btn" id="airM" aria-label="外の気温を下げる">−</button><span class="num" id="airV"></span><button class="btn" id="airP" aria-label="外の気温を上げる">＋</button>
+        </div>
+      </div>
+      <div class="box">
+        <div class="row">
+          <button class="btn pri" id="runBtn">▶ 動かす</button>
+          <button class="btn" id="stepBtn">1回進める</button>
+          <button class="btn" id="resetBtn">はじめから</button>
+          <span class="lbl">速さ</span>
+          <button class="btn on" data-sp="1">×1</button><button class="btn" data-sp="5">×5</button><button class="btn" data-sp="20">×20</button>
+        </div>
+        <div class="small" id="planMsg" hidden></div>
+        <div class="stat" id="stat" style="margin-top:6px"></div>
+      </div>
+      <div class="box graph">
+        <svg id="graph" viewBox="0 0 300 110" preserveAspectRatio="none" aria-label="温度のグラフ"></svg>
+        <div class="legend"><i style="background:#222629;height:3px"></i>温度<i style="background:#fff0a8"></i>ヒーターがオン<i style="background:#bcd3f3"></i>ファンの強さ<span style="margin-left:10px">（縦は 0〜40℃、横は直近 150 回）</span></div>
+      </div>
+    </section>
+    <!-- 右：課題とルール表 -->
+    <section class="col" id="right">
+      <div class="box">
+        <div class="tabs" id="tabs"></div>
+        <div class="lesson" id="lesson"></div>
+      </div>
+      <div class="box">
+        <div class="rhead"><h2>ルール表</h2>
+          <div class="row"><button class="btn" id="addBtn">＋ 行を足す</button><button class="btn" id="clrBtn">全部消す</button></div></div>
+        <p class="small" style="margin:4px 0">1回ごとに、全部の行の「もし」を調べてから、当てはまった行を上から順に行います。同じ部品に命令が2つあれば、下の行が勝ちます。</p>
+        <div class="rules" id="rules"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="veil" id="veil"><div class="modal" role="dialog"><div id="mMsg"></div>
+  <div class="row"><button class="btn" id="mNo">やめる</button><button class="btn pri" id="mYes">はい</button></div></div></div>
+
+<script>
+"use strict";
+const VER = "2026-11-29a";
+const SENSEI = /#sensei/.test(location.hash);
+const KEY = SENSEI ? "seigyoban-sensei-v1" : "seigyoban-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- 保存（使えなくても動く） ---------- */
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+};
+const blank = () => ({ rules: [], pass: {}, memo: {}, tab: 1, no: "", exam: "" });
+let st = Object.assign(blank(), store.get(KEY) || {});
+const save = () => store.set(KEY, st);
+
+/* ---------- ダイアログ ---------- */
+let onYes = null;
+function ask(msg, fn, label) { $("mMsg").innerHTML = msg; $("mYes").textContent = label || "はい"; $("mYes").hidden = false; $("mNo").textContent = "やめる"; onYes = fn; $("veil").classList.add("on"); }
+function tell(msg) { $("mMsg").innerHTML = msg; $("mYes").hidden = true; $("mNo").textContent = "とじる"; onYes = null; $("veil").classList.add("on"); }
+$("mYes").onclick = () => { $("veil").classList.remove("on"); const f = onYes; onYes = null; if (f) f(); };
+$("mNo").onclick = () => { $("veil").classList.remove("on"); onYes = null; };
+
+/* =====================================================
+   模型（MODEL）：1回 ＝ 1秒。温度は次の式で変わる
+     T ← T + LOSS×(外の気温 − T) + (ヒーターがオンなら HEAT) − FAN×(ファンの強さ/100) + ゆらぎ
+   ゆらぎは ±NOISE の一様乱数（種を決めてあるので、判定は毎回同じ結果になる）
+   ===================================================== */
+const MODEL = { LOSS: 0.02, HEAT: 0.4, FAN: 0.6, NOISE: 0.1 };
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const r1 = x => Math.round(x * 10) / 10;
+
+/* ---------- ルールの部品 ---------- */
+const CKEYS = [["always", "いつも"], ["sw", "運転スイッチ"], ["lux", "明るさ"], ["temp", "温度"], ["step", "段階"], ["el", "経過（秒）"]];
+const OPS = [["<", "＜"], [">", "＞"], ["<=", "≦"], [">=", "≧"], ["=", "＝"]];
+const OUTS = [["lamp", "運転ランプ"], ["light", "照明"], ["heater", "ヒーター"], ["sig", "信号"], ["fan", "ファン"], ["step", "段階"]];
+const SIGV = [["blue", "青"], ["yellow", "黄"], ["red", "赤"], ["off", "消す"]];
+const NAME = Object.fromEntries([...CKEYS, ...OUTS]);
+const newCond = () => ({ k: "always", op: "<", n: 0, v: "on" });
+const newRule = () => ({ c: [newCond()], a: { o: "lamp", v: "on", n: 0, m: "num", b: 26, g: 10 } });
+
+function condVal(k, s) { return k === "lux" ? s.lux : k === "temp" ? r1(s.T) : k === "step" ? s.step : k === "el" ? s.el : 0; }
+function condOk(c, s) {
+  if (c.k === "always") return true;
+  if (c.k === "sw") return (c.v === "on") === !!s.sw;
+  const x = condVal(c.k, s), n = Number(c.n);
+  switch (c.op) { case "<": return x < n; case ">": return x > n; case "<=": return x <= n; case ">=": return x >= n; case "=": return x === n; }
+  return false;
+}
+const ruleOk = (r, s) => r.c.every(c => condOk(c, s));
+
+/* ---------- 1回分を進める ---------- */
+function initState(o) {
+  o = o || {};
+  return { t: 0, T: o.T0 != null ? o.T0 : 20, air: o.air != null ? o.air : 20, sw: o.sw ? 1 : 0, lux: o.lux != null ? o.lux : 60,
+    lamp: 0, light: 0, heater: 0, sig: "off", fan: 0, step: 1, el: 0, hsw: 0, rnd: rng(o.seed || 7), hits: [] };
+}
+function tick(s, rules) {
+  const snap = { sw: s.sw, lux: s.lux, T: s.T, step: s.step, el: s.el };
+  const hits = rules.map(r => ruleOk(r, snap));
+  let wroteStep = false;
+  const heater0 = s.heater;
+  rules.forEach((r, i) => {
+    if (!hits[i]) return;
+    const a = r.a;
+    if (a.o === "lamp" || a.o === "light" || a.o === "heater") s[a.o] = a.v === "on" ? 1 : 0;
+    else if (a.o === "sig") s.sig = a.v;
+    else if (a.o === "fan") {
+      const f = a.m === "p" ? (r1(snap.T) - Number(a.b)) * Number(a.g) : Number(a.n);
+      s.fan = Math.max(0, Math.min(100, Math.round(f)));
+    } else if (a.o === "step") { s.step = Math.round(Number(a.n)); wroteStep = true; }
+  });
+  s.el = wroteStep ? 0 : s.el + 1;
+  if (s.heater !== heater0) s.hsw++;
+  s.T += MODEL.LOSS * (s.air - s.T) + (s.heater ? MODEL.HEAT : 0) - MODEL.FAN * s.fan / 100 + (s.rnd() * 2 - 1) * MODEL.NOISE;
+  s.t++;
+  s.hits = hits;
+  return s;
+}
+// 場面（判定に使う）：phases は {n:回数, sw, lux, air}
+function simulate(rules, sc) {
+  const s = initState(Object.assign({}, sc, sc.phases[0]));
+  const tr = [];
+  for (const ph of sc.phases) {
+    for (let i = 0; i < ph.n; i++) {
+      if (ph.sw != null) s.sw = ph.sw ? 1 : 0;
+      if (ph.lux != null) s.lux = ph.lux;
+      if (ph.air != null) s.air = ph.air;
+      tick(s, rules);
+      tr.push({ t: s.t, sw: s.sw, lux: s.lux, T: s.T, lamp: s.lamp, light: s.light, heater: s.heater, sig: s.sig, fan: s.fan, step: s.step, el: s.el, hsw: s.hsw });
+    }
+  }
+  return tr;
+}
+
+/* ---------- 場面と判定 ---------- */
+const SC = {
+  base: { T0: 20, air: 20, seed: 11, phases: [{ n: 5, sw: 1, lux: 60 }] },
+  sw: { T0: 20, air: 20, seed: 12, phases: [{ n: 4, sw: 0, lux: 60 }, { n: 4, sw: 1 }, { n: 4, sw: 0 }, { n: 4, sw: 1 }] },
+  lux: { T0: 20, air: 20, seed: 13, phases: [{ n: 3, sw: 1, lux: 80 }, { n: 3, lux: 20 }, { n: 3, lux: 60 }, { n: 3, lux: 10 }, { n: 3, lux: 45 }, { n: 3, lux: 25 }] },
+  lux2: { T0: 20, air: 20, seed: 14, phases: [{ n: 3, sw: 1, lux: 80 }, { n: 3, lux: 20 }, { n: 3, sw: 0, lux: 10 }, { n: 3, sw: 1, lux: 10 }, { n: 3, sw: 0, lux: 80 }, { n: 3, sw: 0, lux: 25 }] },
+  cold: { T0: 15, air: 10, seed: 21, phases: [{ n: 300, sw: 1, lux: 60 }] },
+  sig: { T0: 20, air: 20, seed: 31, phases: [{ n: 40, sw: 1, lux: 60 }] },
+  sig2: { T0: 20, air: 20, seed: 32, phases: [{ n: 20, sw: 1, lux: 60 }, { n: 10, sw: 0 }, { n: 36, sw: 1 }] },
+  hot1: { T0: 30, air: 38, seed: 41, phases: [{ n: 300, sw: 1, lux: 60 }] },
+  hot2: { T0: 30, air: 32, seed: 42, phases: [{ n: 300, sw: 1, lux: 60 }] },
+};
+const LIMIT = { cold1: [22, 28], cold2: [21, 29], coldFrom: 80, hsw: 20, hot: [26, 30], hotFrom: 100, dfan: 40 };
+const onoff = v => v ? "オン" : "オフ";
+const SIGN = Object.fromEntries(SIGV);
+// 信号の並びを調べる：青→黄→赤→青… 青と赤は 5±1 回、黄は 2±1 回
+function sigCheck(list, label) {
+  if (list.some(v => v === "off")) return "信号が消えている時間がありました" + label + "。";
+  const runs = [];
+  list.forEach(v => { if (runs.length && runs[runs.length - 1].v === v) runs[runs.length - 1].n++; else runs.push({ v, n: 1 }); });
+  if (runs[0].v !== "blue") return "はじめに点いたのは「" + SIGN[runs[0].v] + "」でした" + label + "。";
+  const ORD = ["blue", "yellow", "red"], LEN = { blue: 5, yellow: 2, red: 5 };
+  for (let i = 0; i < runs.length; i++) {
+    const want = ORD[i % 3];
+    if (runs[i].v !== want) return (i + 1) + "番目に点いたのは「" + SIGN[runs[i].v] + "」でした（ほしいのは「" + SIGN[want] + "」）" + label + "。";
+    if (i < runs.length - 1 && Math.abs(runs[i].n - LEN[want]) > 1) return (i + 1) + "番目の「" + SIGN[want] + "」は " + runs[i].n + " 秒でした（ほしいのは " + LEN[want] + " 秒）" + label + "。";
+  }
+  if (runs.length < 6) return "信号が2周しませんでした（変わった回数 " + (runs.length - 1) + " 回）" + label + "。";
+  return "";
+}
+const TASKS = {
+  "1-1": { L: 1, text: "運転ランプを点けてください。", sc: "base",
+    judge(r) { const tr = simulate(r, SC.base); return tr[tr.length - 1].lamp ? "" : "5秒たっても、運転ランプは消えたままでした。"; } },
+  "1-2": { L: 1, text: "1-1 の行を消さずに残したまま、運転ランプを消してください。", sc: "base",
+    judge(r) {
+      if (!r.some(x => x.a.o === "lamp" && x.a.v === "on")) return "運転ランプを「オン」にする行が、表にありません。1-1 の行は残したままにします。";
+      const tr = simulate(r, SC.base); return tr[tr.length - 1].lamp ? "5秒たっても、運転ランプは点いたままでした。" : "";
+    } },
+  "2-1": { L: 2, text: "運転スイッチがオンのとき運転ランプが点き、オフのとき消えるようにしてください。", sc: "sw",
+    judge(r) {
+      const tr = simulate(r, SC.sw);
+      for (const i of [3, 7, 11, 15]) if (tr[i].lamp !== tr[i].sw) return "スイッチを" + onoff(tr[i].sw) + "にして4秒たっても、運転ランプは" + onoff(tr[i].lamp) + "でした（" + (i + 1) + "秒目）。";
+      return "";
+    } },
+  "3-1": { L: 3, text: "明るさが 30 より小さいとき照明を点け、そうでないときは消してください。", sc: "lux",
+    judge(r) {
+      const tr = simulate(r, SC.lux);
+      for (let i = 2; i < tr.length; i += 3) { const want = tr[i].lux < 30 ? 1 : 0; if (tr[i].light !== want) return "明るさ " + tr[i].lux + " のとき、照明は" + onoff(tr[i].light) + "でした（" + (i + 1) + "秒目）。"; }
+      return "";
+    } },
+  "3-2": { L: 3, text: "3-1 に加えて、運転スイッチがオフのときは、明るさに関係なく照明を消してください。", sc: "lux2",
+    judge(r) {
+      const tr = simulate(r, SC.lux2);
+      for (let i = 2; i < tr.length; i += 3) { const want = tr[i].sw && tr[i].lux < 30 ? 1 : 0; if (tr[i].light !== want) return "スイッチ" + onoff(tr[i].sw) + "・明るさ " + tr[i].lux + " のとき、照明は" + onoff(tr[i].light) + "でした（" + (i + 1) + "秒目）。"; }
+      return "";
+    } },
+  "4-1": { L: 4, text: "寒い日（外の気温 10℃）に、ヒーターで温室を 25℃ くらいに保ってください。" + LIMIT.coldFrom + "秒目から後は " + LIMIT.cold1[0] + "〜" + LIMIT.cold1[1] + "℃ に入れば合格です。", sc: "cold",
+    judge(r) {
+      const tr = simulate(r, SC.cold);
+      for (let i = LIMIT.coldFrom; i < tr.length; i++) if (tr[i].T < LIMIT.cold1[0] || tr[i].T > LIMIT.cold1[1]) return (i + 1) + "秒目に温度が " + r1(tr[i].T) + "℃ になりました。";
+      return "";
+    }, info(r) { const tr = simulate(r, SC.cold); return "300秒で、ヒーターのオンとオフが切り替わった回数：" + tr[tr.length - 1].hsw + " 回"; } },
+  "4-2": { L: 4, text: "同じ寒い日に、" + LIMIT.coldFrom + "秒目から後を " + LIMIT.cold2[0] + "〜" + LIMIT.cold2[1] + "℃ に保ち、300秒でヒーターの切り替えを " + LIMIT.hsw + " 回以下にしてください。", sc: "cold",
+    judge(r) {
+      const tr = simulate(r, SC.cold);
+      for (let i = LIMIT.coldFrom; i < tr.length; i++) if (tr[i].T < LIMIT.cold2[0] || tr[i].T > LIMIT.cold2[1]) return (i + 1) + "秒目に温度が " + r1(tr[i].T) + "℃ になりました。";
+      const n = tr[tr.length - 1].hsw;
+      return n > LIMIT.hsw ? "ヒーターの切り替えは " + n + " 回でした。" : "";
+    }, info(r) { const tr = simulate(r, SC.cold); return "300秒で、ヒーターのオンとオフが切り替わった回数：" + tr[tr.length - 1].hsw + " 回"; } },
+  "5-1": { L: 5, text: "信号を、青 5秒 → 黄 2秒 → 赤 5秒 → 青… の順に繰り返してください（どれも ±1秒まで）。", sc: "sig",
+    judge(r) { return sigCheck(simulate(r, SC.sig).map(x => x.sig), ""); } },
+  "5-2": { L: 5, text: "5-1 に加えて、運転スイッチがオフの間は赤のまま止め、オンにもどしたら青から始めてください。", sc: "sig2",
+    judge(r) {
+      const tr = simulate(r, SC.sig2);
+      for (let i = 21; i < 30; i++) if (tr[i].sig !== "red") return "スイッチがオフの間（" + (i + 1) + "秒目）、信号は「" + SIGN[tr[i].sig] + "」でした。";
+      const m = sigCheck(tr.slice(0, 20).map(x => x.sig).concat([]), "（はじめの20秒）");
+      if (m && !/2周/.test(m)) return m;
+      return sigCheck(tr.slice(30).map(x => x.sig), "（スイッチをオンにもどしたあと）");
+    } },
+  "6-1": { L: 6, text: "暑い日に、ファンの強さを温度に合わせて変え、" + LIMIT.hotFrom + "秒目から後を " + LIMIT.hot[0] + "〜" + LIMIT.hot[1] + "℃ に保ってください。外の気温 38℃ の日と 32℃ の日の両方で確かめます。ファンの強さが1秒で " + LIMIT.dfan + " より大きく変わってはいけません。", sc: "hot1",
+    judge(r) {
+      for (const k of ["hot1", "hot2"]) {
+        const tr = simulate(r, SC[k]), air = SC[k].air;
+        for (let i = LIMIT.hotFrom; i < tr.length; i++) {
+          if (tr[i].T < LIMIT.hot[0] || tr[i].T > LIMIT.hot[1]) return "外の気温 " + air + "℃ の日、" + (i + 1) + "秒目に温度が " + r1(tr[i].T) + "℃ になりました。";
+          const d = Math.abs(tr[i].fan - tr[i - 1].fan);
+          if (d > LIMIT.dfan) return "外の気温 " + air + "℃ の日、" + (i + 1) + "秒目にファンの強さが " + tr[i - 1].fan + " から " + tr[i].fan + " に変わりました。";
+        }
+      }
+      return "";
+    }, info(r) { return ["hot1", "hot2"].map(k => { const tr = simulate(r, SC[k]); const last = tr.slice(-50); return "外 " + SC[k].air + "℃ の日：最後の50秒の温度 " + r1(Math.min(...last.map(x => x.T))) + "〜" + r1(Math.max(...last.map(x => x.T))) + "℃、ファン " + Math.min(...last.map(x => x.fan)) + "〜" + Math.max(...last.map(x => x.fan)); }).join("／"); } },
+};
+const FINAL = ["2-1", "3-2", "4-2", "5-2", "6-1"];
+function judgeAll(rules) { return FINAL.map(id => ({ id, msg: TASKS[id].judge(rules) })); }
+
+/* ---------- 6時間の中身 ---------- */
+const LESSONS = [
+  { n: 1, title: "部品に命令する", lead: "ルール表に行を足し、ボードの部品を動かします。「もし」と「なら」の2つで1行です。",
+    tasks: ["1-1", "1-2"], hint: "1-2 では、同じ運転ランプに命令する行が2つになります。「1回進める」を押して、どちらの行が左に青い線を出しているかを見てください。",
+    q: "同じ部品に命令する行が2つあるとき、どちらが効きましたか。表のどこを見て分かりましたか。",
+    note: "最初の10分は自由に触らせる。ボードの部品の名前と、命令できる部品・センサの区別だけ口で言う。1-2 は「下の行が勝つ」を自分で見つけさせる。" },
+  { n: 2, title: "スイッチで切り替える", lead: "入力（スイッチ）を見て、出力（ランプ）を変えます。",
+    tasks: ["2-1"], hint: "スイッチをオフにしたとき、運転ランプに命令している行はありますか。命令されない部品は、前の状態のままです。",
+    q: "スイッチでランプを点けたり消したりするのに、行はいくつ要りましたか。なぜその数ですか。",
+    note: "1行だけで作った生徒は「一度点いたら消えない」に出会う。ここが本時の山。命令されない部品は前のまま（保持）という約束を、生徒の言葉でまとめさせる。" },
+  { n: 3, title: "センサで測って判断する", lead: "明るさセンサの値（数）を見て、照明を点けます。",
+    tasks: ["3-1", "3-2"], hint: "3-2 は「スイッチがオフ」と「暗い」が同時に起きる場面があります。そのとき照明に命令している行を、上から全部たどってください。",
+    q: "「明るさ 30」という区切りの数は、どう決めるのがよいと思いますか。区切りの数をもっと大きくすると、何が起きますか。",
+    note: "センサは世の中を数にする部品。「しきい値」という言葉は、生徒が区切りの数の話をしたあとで出す。3-2 は「かつ」を使う方法と、下の行で上書きする方法の両方がある。" },
+  { n: 4, title: "温度をオン・オフで保つ", lead: "温度を測って、ヒーターをオン・オフします。グラフと「ヒーター切り替え」の回数を見てください。",
+    tasks: ["4-1", "4-2"], hint: "4-1 で合格したら、×1 の速さで温度のグラフと切り替えの回数を見てください。オンにする温度とオフにする温度は、同じでなければいけませんか。",
+    q: "4-1 と 4-2 で、ヒーターの切り替えの回数はどう変わりましたか。なぜ変わったのですか。本物の機械で切り替えが多いと、何が困りますか。",
+    note: "4-1 は1つの区切りで合格するが、切り替えが100回をこえる（バタバタ）。4-2 で、オンとオフの温度をずらす（ヒステリシス）に生徒が自分で行きつくのが狙い。言葉は後で出す。" },
+  { n: 5, title: "順番に動かす", lead: "信号を、決まった順番と時間で動かします。「段階」は今どこにいるかの番号、「経過」はその段階になってからの秒数です。",
+    tasks: ["5-1", "5-2"], hint: "段階を書きかえる命令をすると、経過は 0 にもどります。ボードの「段階」と「経過」を見ながら、1回ずつ進めてみてください。",
+    q: "「段階」と「経過」がないと、信号の順番を作れないのはなぜですか。",
+    note: "順序制御（シーケンス制御）。センサを見ずに、時間と段階だけで動く制御もあることに気づかせる。5-2 はスイッチで止める＝非常停止の考え方につなげる。" },
+  { n: 6, title: "目標に近づける", lead: "ファンの強さを、温度と目標の差に合わせて変えます。ファンの「差に比例」を使います。",
+    tasks: ["6-1"], hint: "ファンをオン・オフだけで動かすと、強さが 0 と 100 で行き来します。「差に比例」のかける数を、大きくしたときと小さくしたときで、温度のグラフを見比べてください。",
+    q: "4時間目のヒーターと6時間目のファンでは、温度の保ち方がどうちがいますか。グラフの形で説明してください。",
+    note: "フィードバック制御（比例制御）。目標との差を測り、差が大きいほど強く動かす。かける数を大きくすると目標に近づくが、どこまでも大きくはできないこと（ファンは100まで）に触れる。後半は「総合」で全部をまとめる。" },
+];
+
+/* ---------- 先生用の見本 ---------- */
+const C = (k, a, b) => Object.assign(newCond(), { k }, typeof a === "string" && !OPS.some(o => o[0] === a) ? { v: a } : { op: a, n: b });
+const R = (conds, a) => ({ c: conds, a: Object.assign({ o: "lamp", v: "on", n: 0, m: "num", b: 26, g: 10 }, a) });
+const SAMPLE = {
+  "1-1": [R([C("always")], { o: "lamp", v: "on" })],
+  "1-2": [R([C("always")], { o: "lamp", v: "on" }), R([C("always")], { o: "lamp", v: "off" })],
+  "2-1": [R([C("sw", "on")], { o: "lamp", v: "on" }), R([C("sw", "off")], { o: "lamp", v: "off" })],
+  "3-1": [R([C("lux", "<", 30)], { o: "light", v: "on" }), R([C("lux", ">=", 30)], { o: "light", v: "off" })],
+  "3-2": [R([C("lux", "<", 30)], { o: "light", v: "on" }), R([C("lux", ">=", 30)], { o: "light", v: "off" }), R([C("sw", "off")], { o: "light", v: "off" })],
+  "4-1": [R([C("temp", "<", 25)], { o: "heater", v: "on" }), R([C("temp", ">=", 25)], { o: "heater", v: "off" })],
+  "4-2": [R([C("temp", "<", 23)], { o: "heater", v: "on" }), R([C("temp", ">", 27)], { o: "heater", v: "off" })],
+  "5-1": [R([C("step", "=", 1)], { o: "sig", v: "blue" }), R([C("step", "=", 2)], { o: "sig", v: "yellow" }), R([C("step", "=", 3)], { o: "sig", v: "red" }),
+    R([C("step", "=", 1), C("el", ">=", 4)], { o: "step", n: 2 }), R([C("step", "=", 2), C("el", ">=", 1)], { o: "step", n: 3 }), R([C("step", "=", 3), C("el", ">=", 4)], { o: "step", n: 1 })],
+  "6-1": [R([C("always")], { o: "fan", m: "p", b: 27, g: 20 })],
+};
+SAMPLE["5-2"] = SAMPLE["5-1"].concat([R([C("sw", "off")], { o: "step", n: 1 }), R([C("sw", "off")], { o: "sig", v: "red" })]);
+SAMPLE["all"] = [...SAMPLE["2-1"], ...SAMPLE["3-2"], ...SAMPLE["4-2"], ...SAMPLE["5-2"], ...SAMPLE["6-1"]];
+const clone = x => JSON.parse(JSON.stringify(x));
+
+/* =====================================================
+   画面：ボード
+   ===================================================== */
+let live = initState({ sw: 0, lux: 60, air: 20, T0: 20 });
+let hist = [];
+let running = false, speed = 1, plan = null, planIdx = 0, planLeft = 0, timer = null, fanAng = 0;
+
+function boardSVG() {
+  return `
+  <defs><clipPath id="gh"><rect x="20" y="70" width="260" height="150"/></clipPath></defs>
+  <rect x="0" y="0" width="400" height="230" fill="#fff"/>
+  <!-- 外の明るさ -->
+  <g id="sky"><circle id="sun" cx="40" cy="30" r="14" fill="#f2c200"/><text x="62" y="28" font-size="12" fill="#5d656c">明るさ</text><text id="tLux" x="62" y="44" font-size="14" font-weight="700" fill="#222629"></text></g>
+  <text x="150" y="28" font-size="12" fill="#5d656c">外の気温</text><text id="tAir" x="150" y="44" font-size="14" font-weight="700" fill="#222629"></text>
+  <!-- 温室 -->
+  <polygon points="15,72 150,48 285,72" fill="#f5f6f7" stroke="#5d656c" stroke-width="2"/>
+  <rect x="20" y="70" width="260" height="150" fill="#fbfcfd" stroke="#5d656c" stroke-width="2"/>
+  <line x1="150" y1="50" x2="150" y2="220" stroke="#d9dde1"/>
+  <!-- 照明 -->
+  <line x1="150" y1="70" x2="150" y2="82" stroke="#5d656c" stroke-width="2"/>
+  <g id="light"><circle id="bulb" cx="150" cy="92" r="11" fill="#e5e7ea" stroke="#5d656c"/><g id="rays" stroke="#f2c200" stroke-width="2"><line x1="132" y1="92" x2="124" y2="92"/><line x1="168" y1="92" x2="176" y2="92"/><line x1="138" y1="106" x2="132" y2="112"/><line x1="162" y1="106" x2="168" y2="112"/></g></g>
+  <text x="150" y="122" font-size="11" text-anchor="middle" fill="#5d656c">照明</text>
+  <!-- 植物 -->
+  <g fill="#9aa3ab"><rect x="140" y="196" width="20" height="22" rx="3"/><path d="M150 196 C140 180 128 178 124 170 C138 170 148 178 150 190 C152 176 162 168 176 168 C172 178 160 182 150 196Z"/></g>
+  <!-- 温度センサ -->
+  <g><rect x="42" y="86" width="10" height="44" rx="5" fill="#fff" stroke="#5d656c"/><circle cx="47" cy="136" r="8" fill="#222629"/><rect id="merc" x="45" y="100" width="4" height="34" fill="#222629"/></g>
+  <text x="60" y="104" font-size="11" fill="#5d656c">温度</text><text id="tT" x="60" y="122" font-size="15" font-weight="700" fill="#222629"></text>
+  <!-- ヒーター -->
+  <g><rect id="heatBox" x="36" y="186" width="70" height="26" rx="5" fill="#f5f6f7" stroke="#5d656c"/>
+  <polyline id="coil" points="42,199 48,191 54,207 60,191 66,207 72,191 78,207 84,191 90,207 96,191 100,199" fill="none" stroke="#9aa3ab" stroke-width="2"/></g>
+  <text x="71" y="182" font-size="11" text-anchor="middle" fill="#5d656c">ヒーター</text>
+  <!-- ファン -->
+  <g transform="translate(236,150)"><circle r="30" fill="#fff" stroke="#5d656c" stroke-width="2"/>
+  <g id="blades" fill="#bcd3f3" stroke="#1f5fbf"><ellipse rx="7" ry="22" cy="-12" transform="rotate(0) translate(0,-1)"/><ellipse rx="7" ry="22" cy="-12" transform="rotate(120)"/><ellipse rx="7" ry="22" cy="-12" transform="rotate(240)"/></g>
+  <circle r="5" fill="#222629"/></g>
+  <text x="236" y="198" font-size="11" text-anchor="middle" fill="#5d656c">ファン</text><text id="tFan" x="236" y="212" font-size="12" font-weight="700" text-anchor="middle" fill="#222629"></text>
+  <!-- 右：運転ランプと信号 -->
+  <rect x="300" y="60" width="90" height="160" rx="10" fill="#f5f6f7" stroke="#d9dde1"/>
+  <text x="345" y="78" font-size="11" text-anchor="middle" fill="#5d656c">運転ランプ</text>
+  <circle id="lamp" cx="345" cy="96" r="11" fill="#e5e7ea" stroke="#5d656c"/>
+  <text x="345" y="126" font-size="11" text-anchor="middle" fill="#5d656c">信号</text>
+  <rect x="327" y="132" width="36" height="84" rx="8" fill="#222629"/>
+  <circle id="sRed" cx="345" cy="146" r="10" fill="#555"/><circle id="sYel" cx="345" cy="174" r="10" fill="#555"/><circle id="sBlu" cx="345" cy="202" r="10" fill="#555"/>
+  <text x="300" y="28" font-size="12" fill="#5d656c">運転スイッチ</text><text id="tSw" x="300" y="44" font-size="14" font-weight="700" fill="#222629"></text>`;
+}
+function drawBoard() {
+  const s = live;
+  $("tLux").textContent = s.lux; $("tAir").textContent = s.air + "℃"; $("tT").textContent = r1(s.T).toFixed(1) + "℃";
+  $("tSw").textContent = onoff(s.sw); $("tFan").textContent = "強さ " + s.fan;
+  $("sun").setAttribute("fill", s.lux >= 30 ? "#f2c200" : s.lux >= 10 ? "#f7de75" : "#c9ced3");
+  $("bulb").setAttribute("fill", s.light ? "#f2c200" : "#e5e7ea"); $("rays").style.display = s.light ? "" : "none";
+  $("lamp").setAttribute("fill", s.lamp ? "#1f5fbf" : "#e5e7ea");
+  $("sRed").setAttribute("fill", s.sig === "red" ? "#e03c31" : "#555"); $("sYel").setAttribute("fill", s.sig === "yellow" ? "#f2c200" : "#555"); $("sBlu").setAttribute("fill", s.sig === "blue" ? "#1f9fd6" : "#555");
+  $("heatBox").setAttribute("fill", s.heater ? "#fff0a8" : "#f5f6f7"); $("coil").setAttribute("stroke", s.heater ? "#c99a00" : "#9aa3ab");
+  const h = Math.max(0, Math.min(40, s.T)) / 40 * 40; $("merc").setAttribute("y", 134 - h); $("merc").setAttribute("height", h);
+  $("blades").setAttribute("transform", "rotate(" + fanAng.toFixed(1) + ")");
+  $("swBtn").textContent = onoff(s.sw); $("swBtn").classList.toggle("on", !!s.sw);
+  $("luxV").textContent = s.lux; $("airV").textContent = s.air + "℃";
+  $("stat").innerHTML = `<div>時間 <b>${s.t}</b> 秒</div><div>段階 <b>${s.step}</b></div><div>経過 <b>${s.el}</b> 秒</div><div>温度 <b>${r1(s.T).toFixed(1)}</b>℃</div><div>ヒーター切替 <b>${s.hsw}</b> 回</div>`;
+  document.querySelectorAll(".rule").forEach((el, i) => el.classList.toggle("hit", !!s.hits[i]));
+  drawGraph();
+}
+function drawGraph() {
+  const N = 150, W = 300, H = 110, hs = hist.slice(-N), dx = W / N;
+  let bands = "", fans = "", pts = [];
+  hs.forEach((p, i) => {
+    const x = i * dx;
+    if (p.h) bands += `<rect x="${x.toFixed(1)}" y="0" width="${(dx + .3).toFixed(1)}" height="${H}" fill="#fff0a8"/>`;
+    if (p.f) fans += `<rect x="${x.toFixed(1)}" y="${(H - p.f / 100 * 30).toFixed(1)}" width="${(dx + .3).toFixed(1)}" height="${(p.f / 100 * 30).toFixed(1)}" fill="#bcd3f3"/>`;
+    pts.push(x.toFixed(1) + "," + (H - Math.max(0, Math.min(40, p.T)) / 40 * H).toFixed(1));
+  });
+  let grid = ""; for (let c = 10; c < 40; c += 10) { const y = H - c / 40 * H; grid += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#d9dde1" stroke-width=".5"/><text x="2" y="${y - 2}" font-size="8" fill="#5d656c">${c}℃</text>`; }
+  $("graph").innerHTML = bands + fans + grid + (pts.length > 1 ? `<polyline points="${pts.join(" ")}" fill="none" stroke="#222629" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` : "");
+}
+function liveTick() {
+  if (plan) {
+    while (planLeft <= 0 && planIdx < plan.phases.length - 1) { planIdx++; planLeft = plan.phases[planIdx].n; }
+    if (planLeft <= 0) { stopRun(); $("planMsg").textContent = "場面が終わりました。"; return; }
+    const ph = plan.phases[planIdx]; if (ph.sw != null) live.sw = ph.sw ? 1 : 0; if (ph.lux != null) live.lux = ph.lux; if (ph.air != null) live.air = ph.air;
+    planLeft--;
+  }
+  tick(live, st.rules);
+  hist.push({ T: live.T, h: live.heater, f: live.fan }); if (hist.length > 400) hist.splice(0, hist.length - 400);
+}
+function loop() {
+  if (!running) return;
+  const n = speed >= 20 ? 5 : 1;
+  for (let i = 0; i < n && running; i++) liveTick();
+  drawBoard();
+  timer = setTimeout(loop, speed >= 20 ? 1000 / 4 : 1000 / speed);
+}
+function startRun() { if (running) return; running = true; $("runBtn").textContent = "■ 止める"; loop(); }
+function stopRun() { running = false; clearTimeout(timer); $("runBtn").textContent = "▶ 動かす"; }
+function resetLive(sc) {
+  stopRun();
+  const keep = { sw: live.sw, lux: live.lux, air: live.air };
+  plan = sc ? clone(sc) : null; planIdx = 0; planLeft = sc ? sc.phases[0].n : 0;
+  live = sc ? initState(Object.assign({}, sc, sc.phases[0])) : initState(Object.assign({ T0: keep.air }, keep));
+  hist = []; $("planMsg").hidden = !sc;
+  setInputsLocked(!!sc);
+  drawBoard();
+}
+function setInputsLocked(b) { ["swBtn", "luxM", "luxP", "airM", "airP"].forEach(id => $(id).disabled = b); if (b) $("planMsg").textContent = "判定の場面を動かしています。「はじめから」で自由に動かせます。"; }
+$("runBtn").onclick = () => running ? stopRun() : startRun();
+$("stepBtn").onclick = () => { stopRun(); liveTick(); drawBoard(); };
+$("resetBtn").onclick = () => resetLive(null);
+document.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { speed = +b.dataset.sp; document.querySelectorAll("[data-sp]").forEach(x => x.classList.toggle("on", x === b)); });
+$("swBtn").onclick = () => { live.sw = live.sw ? 0 : 1; drawBoard(); };
+$("luxM").onclick = () => { live.lux = Math.max(0, live.lux - 10); drawBoard(); };
+$("luxP").onclick = () => { live.lux = Math.min(100, live.lux + 10); drawBoard(); };
+$("airM").onclick = () => { live.air = Math.max(0, live.air - 1); drawBoard(); };
+$("airP").onclick = () => { live.air = Math.min(40, live.air + 1); drawBoard(); };
+// ファンの羽の回転（見えていないときと、動きを減らす設定のときは回さない）
+const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lastT = 0;
+function spin(ts) {
+  if (!document.hidden && live.fan > 0 && !reduce) { fanAng = (fanAng + (ts - lastT) * live.fan * 0.012) % 360; const b = $("blades"); if (b) b.setAttribute("transform", "rotate(" + fanAng.toFixed(1) + ")"); }
+  lastT = ts; requestAnimationFrame(spin);
+}
+
+/* =====================================================
+   画面：ルール表
+   ===================================================== */
+const opt = (list, v) => list.map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("");
+function condHTML(c, i, j) {
+  let h = `<select data-i="${i}" data-j="${j}" data-f="k" aria-label="何を見るか">${opt(CKEYS, c.k)}</select>`;
+  if (c.k === "sw") h += `<span>が</span><select data-i="${i}" data-j="${j}" data-f="v">${opt([["on", "オン"], ["off", "オフ"]], c.v)}</select>`;
+  else if (c.k !== "always") h += `<select data-i="${i}" data-j="${j}" data-f="op" aria-label="くらべ方">${opt(OPS, c.op)}</select><input type="number" inputmode="decimal" step="any" data-i="${i}" data-j="${j}" data-f="n" value="${esc(c.n)}" aria-label="数">`;
+  return h;
+}
+function actHTML(a, i) {
+  let h = `<select data-i="${i}" data-a="o" aria-label="どの部品に">${opt(OUTS, a.o)}</select><span>を</span>`;
+  if (a.o === "sig") h += `<select data-i="${i}" data-a="v">${opt(SIGV, a.v)}</select>`;
+  else if (a.o === "fan") {
+    h += `<select data-i="${i}" data-a="m">${opt([["num", "強さを決める"], ["p", "差に比例"]], a.m)}</select>`;
+    h += a.m === "p" ? `<span>（温度 −</span><input type="number" step="any" data-i="${i}" data-a="b" value="${esc(a.b)}" aria-label="目標の温度"><span>）×</span><input type="number" step="any" data-i="${i}" data-a="g" value="${esc(a.g)}" aria-label="かける数">`
+      : `<input type="number" step="1" data-i="${i}" data-a="n" value="${esc(a.n)}" aria-label="強さ 0から100"><span class="small">（0〜100）</span>`;
+  } else if (a.o === "step") h += `<input type="number" step="1" data-i="${i}" data-a="n" value="${esc(a.n)}" aria-label="段階の番号"><span>にする</span>`;
+  else h += `<select data-i="${i}" data-a="v">${opt([["on", "オン"], ["off", "オフ"]], a.v)}</select>`;
+  return h;
+}
+function renderRules() {
+  const R = st.rules;
+  $("rules").innerHTML = R.length ? R.map((r, i) => `
+    <div class="rule" data-i="${i}">
+      <span class="no">${i + 1}</span>
+      <div class="body">
+        <div class="line"><span class="kw">もし</span>${condHTML(r.c[0], i, 0)}${r.c[1] ? `<span class="kw">かつ</span>${condHTML(r.c[1], i, 1)}<button class="btn" data-x="delc" data-i="${i}" aria-label="かつを外す">×</button>` : `<button class="btn" data-x="addc" data-i="${i}">＋かつ</button>`}</div>
+        <div class="line"><span class="kw">なら</span>${actHTML(r.a, i)}</div>
+      </div>
+      <div class="tools"><button class="btn" data-x="up" data-i="${i}" aria-label="上へ" ${i ? "" : "disabled"}>↑</button><button class="btn" data-x="dn" data-i="${i}" aria-label="下へ" ${i < R.length - 1 ? "" : "disabled"}>↓</button><button class="btn" data-x="del" data-i="${i}" aria-label="この行を消す">✕</button></div>
+    </div>`).join("") : `<p class="small">まだ行がありません。「＋ 行を足す」を押してください。</p>`;
+  document.querySelectorAll(".rule").forEach((el, i) => el.classList.toggle("hit", !!live.hits[i]));
+}
+function edited() { save(); }
+$("rules").addEventListener("change", e => {
+  const t = e.target, i = +t.dataset.i; if (isNaN(i)) return;
+  const r = st.rules[i];
+  if (t.dataset.f) { const c = r.c[+t.dataset.j]; c[t.dataset.f] = t.dataset.f === "n" ? (t.value === "" ? 0 : Number(t.value)) : t.value; if (t.dataset.f === "k") renderRules(); }
+  else if (t.dataset.a) { const f = t.dataset.a; r.a[f] = ["n", "b", "g"].includes(f) ? (t.value === "" ? 0 : Number(t.value)) : t.value; if (f === "o") { r.a.v = r.a.o === "sig" ? "blue" : "on"; renderRules(); } if (f === "m") renderRules(); }
+  edited();
+});
+$("rules").addEventListener("click", e => {
+  const b = e.target.closest("button[data-x]"); if (!b) return;
+  const i = +b.dataset.i, R = st.rules;
+  if (b.dataset.x === "del") R.splice(i, 1);
+  if (b.dataset.x === "up" && i > 0) [R[i - 1], R[i]] = [R[i], R[i - 1]];
+  if (b.dataset.x === "dn" && i < R.length - 1) [R[i + 1], R[i]] = [R[i], R[i + 1]];
+  if (b.dataset.x === "addc") R[i].c.push(newCond());
+  if (b.dataset.x === "delc") R[i].c.length = 1;
+  edited(); renderRules();
+});
+$("addBtn").onclick = () => { if (st.rules.length >= 30) { tell("行は 30 行までです。"); return; } st.rules.push(newRule()); edited(); renderRules(); };
+$("clrBtn").onclick = () => ask("ルール表の行を全部消しますか。合格の記録とふりかえりは消えません。", () => { st.rules = []; edited(); renderRules(); }, "全部消す");
+
+/* ---------- 文章にする（提出用） ---------- */
+function condText(c) {
+  if (c.k === "always") return "いつも";
+  if (c.k === "sw") return "運転スイッチが" + (c.v === "on" ? "オン" : "オフ");
+  return NAME[c.k] + " " + OPS.find(o => o[0] === c.op)[1] + " " + c.n;
+}
+function actText(a) {
+  if (a.o === "sig") return "信号を" + SIGN[a.v] + (a.v === "off" ? "" : "にする");
+  if (a.o === "fan") return a.m === "p" ? "ファンを（温度 − " + a.b + "）× " + a.g + " の強さにする" : "ファンを強さ " + a.n + " にする";
+  if (a.o === "step") return "段階を " + a.n + " にする";
+  return NAME[a.o] + "を" + onoff(a.v === "on");
+}
+const ruleText = (r, i) => (i + 1) + ". もし " + r.c.map(condText).join(" かつ ") + " なら " + actText(r.a);
+
+/* =====================================================
+   画面：時間ごとの課題
+   ===================================================== */
+const results = {};
+function tabsHTML() {
+  const t = [1, 2, 3, 4, 5, 6].map(n => { const L = LESSONS[n - 1]; const done = L.tasks.every(id => st.pass[id]); return `<button class="btn${st.tab === n ? " on" : ""}" data-tab="${n}">${n}時間目${done ? ' <span class="ok">✓</span>' : ""}</button>`; });
+  t.push(`<button class="btn${st.tab === 7 ? " on" : ""}" data-tab="7">総合${st.pass.all ? ' <span class="ok">✓</span>' : ""}</button>`);
+  t.push(`<button class="btn${st.tab === 8 ? " on" : ""}" data-tab="8">提出</button>`);
+  return t.join("");
+}
+function taskHTML(id) {
+  const T = TASKS[id], res = results[id], p = st.pass[id];
+  return `<div class="task${p ? " done" : ""}"><div><span class="tid">${id}</span>${esc(T.text)}</div>
+    <div class="acts"><button class="btn pri" data-judge="${id}">判定</button><button class="btn" data-show="${id}">場面を見る</button>${SENSEI ? `<button class="btn" data-sample="${id}">見本</button>` : ""}</div>
+    ${res ? `<div class="res ${res.ok ? "ok" : "ng"}">${esc(res.msg)}</div>` : p ? `<div class="res ok">合格（${esc(p)}）</div>` : ""}</div>`;
+}
+function renderLesson() {
+  $("tabs").innerHTML = tabsHTML();
+  const n = st.tab;
+  let h = "";
+  if (n <= 6) {
+    const L = LESSONS[n - 1];
+    h = `<h2>${n}時間目　${esc(L.title)}</h2><p>${esc(L.lead)}</p>${L.tasks.map(taskHTML).join("")}
+      <details class="hint"><summary>どこを見ればよいか</summary>${esc(L.hint)}</details>
+      <p style="margin-top:8px"><b>ふりかえり</b>　${esc(L.q)}</p><textarea data-memo="${n}" aria-label="ふりかえり">${esc(st.memo[n] || "")}</textarea>
+      ${SENSEI ? `<div class="tnote"><b>先生用メモ</b>　${esc(L.note)}</div>` : ""}`;
+  } else if (n === 7) {
+    const r = results.all;
+    h = `<h2>総合　1枚のボードで全部を動かす</h2>
+      <p>今のルール表1枚で、2-1・3-2・4-2・5-2・6-1 を全部まとめて判定します。前の時間の行を消したり、ほかの行とぶつけたりしていないかを確かめます。合格したら、寒い日と暑い日の場面を動かして、ヒーターとファンが同時に動いていないかも見てください。</p>
+      <div class="row"><button class="btn" data-show="4-2">寒い日の場面</button><button class="btn" data-show="6-1">暑い日の場面</button></div>
+      <div class="row"><button class="btn pri" id="allBtn">総合判定</button>${SENSEI ? `<button class="btn" data-sample="all">見本（全部入り）</button>` : ""}</div>
+      ${r ? `<div class="task${r.ok ? " done" : ""}" style="display:block">${r.list.map(x => `<div class="small">${x.id}：${x.msg ? "まだ　" + esc(x.msg) : "合格"}</div>`).join("")}</div>` : st.pass.all ? `<p class="small">総合判定に合格しました（${esc(st.pass.all)}）。</p>` : ""}
+      ${SENSEI ? `<div class="tnote"><b>先生用メモ</b>　学年末の評価は3つの観点で見る。①動いたか（総合判定と、当日の新しい注文の動作）②条件を正しく使えたか（提出の表：かつ・順番・保持・段階）③理由を説明できたか（ふりかえりと当日の説明）。当日の注文は紙で配る（このページには書かない。ソースは誰でも読めるため）。</div>` : ""}`;
+  } else {
+    h = `<h2>提出</h2>
+      <p>出席番号を入れて「提出の文章を作る」を押し、できた文章を先生の指示する場所に貼ってください。</p>
+      <div class="row"><span class="lbl">出席番号（4けた）</span><input id="noIn" inputmode="numeric" maxlength="4" value="${esc(st.no)}" style="width:6em;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px"></div>
+      <p style="margin-top:8px"><b>テストの説明</b>　先生から新しい注文が出たときに、どの行で何をしたのか、なぜそうしたのかを書いてください。</p>
+      <textarea id="examIn" aria-label="テストの説明">${esc(st.exam || "")}</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn pri" id="mkBtn">提出の文章を作る</button><button class="btn" id="cpBtn">コピー</button></div>
+      <pre class="out" id="out" hidden></pre>
+      ${SENSEI ? `<div class="tnote"><b>先生用：提出を読む</b>　生徒の提出の文章を下に貼って「読みこむ」を押すと、その表がこのボードに入ります（先生用の保存箱に入ります。生徒の記録は変わりません）。
+        <textarea id="readIn" aria-label="提出の文章"></textarea><div class="row"><button class="btn" id="readBtn">読みこむ</button></div><div id="readOut" class="small"></div></div>` : ""}`;
+  }
+  $("lesson").innerHTML = h;
+}
+function stamp() { const d = new Date(); const z = x => String(x).padStart(2, "0"); return (d.getMonth() + 1) + "/" + d.getDate() + " " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+function submission() {
+  const lines = ["温室制御ボード 提出（版 " + VER + "）", "出席番号：" + (st.no || "（未入力）")];
+  const ids = Object.keys(TASKS);
+  lines.push("合格した課題：" + (ids.filter(id => st.pass[id]).map(id => id + "（" + st.pass[id] + "）").join("、") || "なし"));
+  const now = judgeAll(st.rules);
+  lines.push("総合判定（今の表）：" + (now.every(x => !x.msg) ? "合格" : "まだ（" + now.filter(x => x.msg).map(x => x.id).join("・") + "）"));
+  lines.push("", "― ふりかえり ―");
+  LESSONS.forEach(L => lines.push(L.n + "時間目：" + ((st.memo[L.n] || "").trim() || "（なし）")));
+  lines.push("", "― テストの説明 ―", (st.exam || "").trim() || "（なし）");
+  lines.push("", "― ルール表 ―");
+  st.rules.forEach((r, i) => lines.push(ruleText(r, i)));
+  if (!st.rules.length) lines.push("（行なし）");
+  lines.push("", "コード：SB1:" + btoa(unescape(encodeURIComponent(JSON.stringify(st.rules)))));
+  return lines.join("\n");
+}
+function readSubmission(text) {
+  const m = /SB1:([A-Za-z0-9+/=]+)/.exec(text || "");
+  if (!m) return null;
+  try { const r = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return Array.isArray(r) ? r : null; } catch (e) { return null; }
+}
+$("lesson").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.judge) {
+    const id = b.dataset.judge, msg = TASKS[id].judge(st.rules), info = TASKS[id].info ? "　" + TASKS[id].info(st.rules) : "";
+    if (!msg) { st.pass[id] = st.pass[id] || stamp(); save(); results[id] = { ok: true, msg: "合格です。" + info }; }
+    else results[id] = { ok: false, msg: "まだです。" + msg + info };
+    renderLesson();
+  } else if (b.dataset.show) { resetLive(SC[TASKS[b.dataset.show].sc]); startRun(); }
+  else if (b.dataset.sample) { const id = b.dataset.sample; ask("今のルール表を、" + (id === "all" ? "全部入りの" : id + " の") + "見本に入れかえますか。", () => { st.rules = clone(SAMPLE[id]); save(); renderRules(); }, "入れかえる"); }
+  else if (b.id === "allBtn") { const list = judgeAll(st.rules), ok = list.every(x => !x.msg); if (ok) { st.pass.all = st.pass.all || stamp(); save(); } results.all = { ok, list }; renderLesson(); }
+  else if (b.id === "mkBtn") { $("out").textContent = submission(); $("out").hidden = false; }
+  else if (b.id === "cpBtn") {
+    const t = submission(); $("out").textContent = t; $("out").hidden = false;
+    const done = () => tell("コピーしました。先生の指示する場所に貼ってください。");
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($("out")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); tell("自動でコピーできませんでした。選ばれている文章を Ctrl＋C でコピーしてください。"); };
+    try { navigator.clipboard.writeText(t).then(done, fallback); } catch (err) { fallback(); }
+  } else if (b.id === "readBtn") {
+    const r = readSubmission($("readIn").value);
+    if (!r) { $("readOut").textContent = "コード（SB1:…）が見つかりませんでした。"; return; }
+    st.rules = r; save(); renderRules();
+    const list = judgeAll(r); $("readOut").textContent = "読みこみました（" + r.length + "行）。総合判定：" + list.map(x => x.id + (x.msg ? " まだ" : " 合格")).join("、");
+  }
+});
+$("lesson").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.memo) { st.memo[t.dataset.memo] = t.value; save(); }
+  if (t.id === "noIn") { st.no = t.value.replace(/\D/g, "").slice(0, 4); save(); }
+  if (t.id === "examIn") { st.exam = t.value; save(); }
+});
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; st.tab = +b.dataset.tab; save(); renderLesson(); });
+
+/* ---------- はじめ ---------- */
+$("ver").textContent = "版 " + VER;
+if (SENSEI) { $("sbar").hidden = false; $("sbar").textContent = "先生用の画面です。各課題に「見本」ボタン、各時間に先生用メモ、提出のタブに「提出を読む」が出ます。記録は生徒とは別の箱に入ります。"; }
+$("board").innerHTML = boardSVG();
+renderRules(); renderLesson(); drawBoard();
+if (window.requestAnimationFrame) requestAnimationFrame(spin);
+</script>
+</body>
+</html>
