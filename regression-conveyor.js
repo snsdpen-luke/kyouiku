@@ -167,6 +167,8 @@ ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf
   ok(d.body.classList.contains("tuton"),"はじめにを開くと手引きが出る");
   ok($("tut").textContent.includes("手順 1"),"手順1から始まる");
   ok(w.eval("TUT.every(t=>TP[t.pre])"),"どの手順にも「この手順の形」がある");
+  ok(w.eval("TUT.every(t=>t.act&&t.act.length<=30)"),"どの手順にも、1行の「やること」がある");
+  ok(!!$("tutTip")&&$("tut").querySelector(".tutdo"),"吹き出しと「やること」の行がある");
   ok(w.eval("JSON.stringify(TP.i())===JSON.stringify(clone(LESSONS[0].ref))"),"最後の形はお手本と同じ");
   ok(w.eval("JSON.stringify(TP.a())===JSON.stringify(clone(LESSONS[0].start))"),"最初の形は初期の回路と同じ");
   w.eval("window.__seen=[0]; {const td=tutDraw; tutDraw=function(){ td(); if(__seen[__seen.length-1]!==tutStep) __seen.push(tutStep); };}");

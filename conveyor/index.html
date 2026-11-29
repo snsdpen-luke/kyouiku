@@ -595,13 +595,37 @@ body.picking #navrow{display:none}
 #tut{display:none}
 body.tuton #tut{display:block}
 body.tuton #gWrap{display:none}
-.tutstep{font-size:13px;color:var(--dim);margin-bottom:2px}
-.tutbar{display:block;height:6px;background:var(--panel2);border-radius:3px;margin:2px 0 8px;overflow:hidden}
+.tuthead{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.tutstep{font-size:13px;color:var(--dim);white-space:nowrap}
+.tutbar{display:block;flex:1;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}
 .tutbar i{display:block;height:100%;background:var(--blue)}
-.tuttext{font-size:15px;line-height:1.75}
+/* いま、やること：1行で大きく出す。手順が変わるたびに黄色く光って知らせる */
+.tutdo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;line-height:1.4;margin-bottom:4px;
+  border-radius:8px;padding:4px 6px;margin-left:-6px;animation:tutNew 1.4s ease-out 1}
+.tutdo .lab{flex:0 0 auto;font-size:13px;background:var(--blue);color:#fff;border-radius:6px;padding:3px 8px;white-space:nowrap}
+@keyframes tutNew{0%,35%{background:var(--lamp-hi)}100%{background:transparent}}
+.tuttext{font-size:14px;line-height:1.7;color:var(--dim)}
+.tuttext b{color:var(--txt)}
+body.tuton .goal{border:2px solid var(--blue);border-left-width:8px;box-shadow:0 2px 10px #2563eb26}
+#tutNext{animation:tutBtn 1.1s ease-in-out infinite}
+@keyframes tutBtn{0%,100%{box-shadow:0 0 0 0 #f5b301}50%{box-shadow:0 0 0 7px #f5b30066}}
 #tut .btnrow{margin-top:8px}
 /* いま押す所：黄色の太いわく */
-.tut-hi{outline:4px solid var(--lamp) !important;outline-offset:3px;border-radius:8px;position:relative;z-index:2}
+.tut-hi{outline:4px solid var(--lamp) !important;outline-offset:3px;border-radius:8px;position:relative;z-index:2;
+  animation:tutPulse 1s ease-in-out infinite}
+@keyframes tutPulse{0%,100%{outline-offset:3px;outline-color:var(--lamp)}50%{outline-offset:9px;outline-color:#f5b30059}}
+/* 押す所を指す吹き出し。上に出せないときは下に出す。押すじゃまをしない */
+#tutTip{position:fixed;left:0;top:0;z-index:58;display:none;pointer-events:none;background:var(--lamp);color:#1b1f24;
+  font-size:15px;font-weight:700;line-height:1.2;padding:7px 12px;border-radius:10px;white-space:nowrap;
+  box-shadow:0 3px 10px #00000040;animation:tutBob .9s ease-in-out infinite}
+#tutTip.show{display:block}
+#tutTip i{position:absolute;bottom:-8px;width:0;height:0;margin-left:-9px;border-left:9px solid transparent;
+  border-right:9px solid transparent;border-top:9px solid var(--lamp)}
+#tutTip.below i{bottom:auto;top:-8px;border-top:none;border-bottom:9px solid var(--lamp)}
+@keyframes tutBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#tutTip.below{animation-name:tutBob2}
+@keyframes tutBob2{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.tut-hi,#tutTip,#tutNext,.tutdo{animation:none}}
 #ladder .tut-hi{background:var(--lamp-bg)}
 /* 手引きの間は、選ぶ画面を右によせて、手順の文がかくれないようにする */
 body.tuton .pop{justify-content:flex-end;padding-right:6%}
@@ -620,16 +644,16 @@ body.tuton .goal{position:relative;z-index:60}
   body.tuton .popbox{max-height:calc(100vh - 215px)}
   body.tuton .pkgrp{margin-bottom:7px}
   body.tuton #tut{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
-  #tut .tutstep{grid-column:1} #tut .tutbar{grid-column:1} #tut .tuttext{grid-column:1}
+  #tut .tuthead{grid-column:1} #tut .tutdo{grid-column:1} #tut .tuttext{grid-column:1}
   #tut .btnrow{grid-column:2;grid-row:1/span 3;margin-top:0;flex-direction:column;align-items:stretch;gap:2px}
-  .tutbar{margin:2px 0 5px}
-  .tuttext{line-height:1.6}
+  .tuttext{line-height:1.5} .tutdo{margin-bottom:1px;padding-top:2px;padding-bottom:2px} .tuthead{margin-bottom:2px}
 }
 @media(max-width:820px){
   /* せまい画面では、手順を画面の下に固定する（ラダー図まで下がっても読める） */
   body.tuton{padding-bottom:200px}
   body.tuton .goal{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;border-radius:12px 12px 0 0;
-    border:none;border-top:4px solid var(--blue);box-shadow:0 -4px 14px #00000030;padding:10px 12px;max-height:46vh;overflow:auto}
+    border:none;border-top:6px solid var(--blue);box-shadow:0 -4px 14px #00000030;padding:10px 12px;max-height:46vh;overflow:auto}
+  .tutdo{font-size:17px}
   body.tuton .goal h2{display:none}
   body.tuton .pop{justify-content:center;padding:10px 10px 210px;align-items:flex-start}
   body.tuton .popbox{max-height:calc(100vh - 230px)}
@@ -749,7 +773,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-29c";
+const VER="2026-11-29d";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -1829,36 +1853,36 @@ const palB=(d,neg)=>q1(`#pal .pbtn[data-pd="${d}"][data-pn="${neg?1:0}"]`);
 const tCoilSel=()=>!!sel&&sel.path.startsWith("coil");
 /* pk … その手順をはじめるときに手に持っている部品。sl … えらんである部品 */
 const TUT=[
- {pre:"a", text:"この画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。<br>これから例題を1つ、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。"},
- {pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0 運転ボタンを押すと、Y0 ベルトのモータが回る」という意味です。",
+ {act:"説明を読んで、「わかりました。次へ」を押します", pre:"a", text:"この画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。<br>これから例題を1つ、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。"},
+ {act:"ラダー図の読み方を見て、「わかりました。次へ」を押します", tip:"ここがラダー図の1行です", pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0 運転ボタンを押すと、Y0 ベルトのモータが回る」という意味です。",
   hi:()=>q1("#ladder .rung")},
- {pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
+ {act:"操作盤の「運転ボタン」を押し続けます", tip:"ここを押し続けます", pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
   ok:()=>mstate&&mstate.pos>=0.12, hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {pre:"a", text:"次は部品を足します。ラダー図の下の<b>部品箱</b>から、<b>「停止ボタン（押すと通る）」</b>を押してください。<br>部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
+ {act:"部品箱の「停止ボタン　押すと通る」を押します", pre:"a", text:"次は部品を足します。ラダー図の下の<b>部品箱</b>から、<b>「停止ボタン（押すと通る）」</b>を押してください。<br>部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
   ok:()=>tHas("X1",false)||tDevs().includes("X1"), hi:()=>palB("X1",false)},
- {pre:"a", pk:["X1",false], text:"運転ボタンの下の<b>「＋下に並べる」</b>を押してください。<br>上下に並べると「<b>どちらか</b>が入れば電気が通る」形になります。これを<b>並列</b>と言います。",
+ {act:"「＋下に並べる」を押します", pre:"a", pk:["X1",false], text:"運転ボタンの下の<b>「＋下に並べる」</b>を押してください。<br>上下に並べると「<b>どちらか</b>が入れば電気が通る」形になります。これを<b>並列</b>と言います。",
   ok:()=>{const v=tDevs(); return v.includes("X0")&&v.includes("X1");},
   hi:()=>pick?q1('#ladder .pslot[data-par="r0.0"]'):palB("X1",false)},
- {pre:"c", text:"確かめます。こんどは<b>停止ボタン</b>を押し続けてください。こちらでもベルトが回れば、並列ができています。",
+ {act:"操作盤の「停止ボタン」を押し続けます", tip:"ここを押し続けます", pre:"c", text:"確かめます。こんどは<b>停止ボタン</b>を押し続けてください。こちらでもベルトが回れば、並列ができています。",
   ok:()=>running&&!!plc.X["1"]&&!!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="1"]')},
- {pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>部品箱から<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。",
+ {act:"部品箱の「到着センサ　入ると切れる」を押します", pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>部品箱から<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。",
   ok:()=>tHas("X2",true)||(!!tX2()&&tX2().neg), hi:()=>palB("X2",true)},
- {pre:"c", pk:["X2",true], text:"並列の右にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
+ {act:"並列の右にある、青い点線の「＋」を押します", pre:"c", pk:["X2",true], text:"並列の右にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
   ok:()=>{const e=tX2(); return !!e&&e.neg;},
   hi:()=>pick?q1('#ladder .ins[data-ins="r0.1"]'):palB("X2",true)},
- {pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると電気が切れて、ボタンを押していてもベルトが止まります。",
+ {act:"「運転ボタン」を押し続けて、箱を右はしまで運びます", tip:"ここを押し続けます", pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると電気が切れて、ボタンを押していてもベルトが止まります。",
   ok:()=>mstate&&mstate.pos>=0.98&&!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {pre:"f", text:"箱が着いたらランプをつける行を作ります。部品箱から<b>「到着センサ（入ると通る）」</b>を押してください。ななめの線がない方です。",
+ {act:"部品箱の「到着センサ　入ると通る」を押します", pre:"f", text:"箱が着いたらランプをつける行を作ります。部品箱から<b>「到着センサ（入ると通る）」</b>を押してください。ななめの線がない方です。",
   ok:()=>tHas("X2",false)||prog.length>=2, hi:()=>palB("X2",false)},
- {pre:"f", pk:["X2",false], text:"いちばん下の<b>「＋ 新しい行をここに作る」</b>を押してください。",
+ {act:"「＋ 新しい行をここに作る」を押します", pre:"f", pk:["X2",false], text:"いちばん下の<b>「＋ 新しい行をここに作る」</b>を押してください。",
   ok:()=>prog.length>=2&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
   hi:()=>pick?$("rowSlot"):palB("X2",false)},
- {pre:"i", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
+ {act:"「到着ランプ Y1」を押します", pre:"i", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
   ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!tCoilSel(),
   hi:()=>tCoilSel()?q1('#pal .pbtn[data-cd="Y1"]'):q1('#ladder .coil[data-coil="1"]')},
- {pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、右の「この手順の形に直す」を押してから、もう一度確かめてください。",
+ {act:"「できたか確かめる」を押します", pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、右の「この手順の形に直す」を押してから、もう一度確かめてください。",
   ok:()=>!!done[0], hi:()=>$("checkBtn")},
- {pre:"i", last:true, text:"これで使い方は終わりです。<br>置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
+ {act:"「次へ →」を押して、練習1へ進みます", pre:"i", last:true, text:"これで使い方は終わりです。<br>置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
   hi:()=>$("nx")}
 ];
 let tutStep=0, tutShown=-1;
@@ -1866,11 +1890,11 @@ const tutOn=()=>!!L().tut && $("submitPanel").style.display!=="block";
 function tutDraw(){
   const on=tutOn();
   document.body.classList.toggle("tuton",on);
-  if(!on){ tutShown=-1; return; }
+  if(!on){ tutShown=-1; tutTip(null); return; }
   const t=TUT[tutStep], n=TUT.length;
   $("tut").innerHTML=
-    `<div class="tutstep">手順 ${tutStep+1} ／ ${n}</div>
-     <div class="tutbar"><i style="width:${Math.round((tutStep+1)/n*100)}%"></i></div>
+    `<div class="tuthead"><span class="tutstep">手順 ${tutStep+1} ／ ${n}</span><span class="tutbar"><i style="width:${Math.round((tutStep+1)/n*100)}%"></i></span></div>
+     <div class="tutdo"><span class="lab">やること</span><span>${t.act}</span></div>
      <div class="tuttext">${t.text}</div>
      <div class="btnrow">
        ${t.ok||t.last?"":`<button id="tutNext">わかりました。次へ</button>`}
@@ -1902,11 +1926,33 @@ function tutTarget(){
   return el;
 }
 function tutMark(scroll){
-  document.querySelectorAll(".tut-hi").forEach(e=>e.classList.remove("tut-hi"));
-  const el=tutTarget(); if(!el) return;
+  const el=tutTarget();
+  document.querySelectorAll(".tut-hi").forEach(e=>{ if(e!==el) e.classList.remove("tut-hi"); });
+  if(!el){ tutTip(null); return; }
   el.classList.add("tut-hi");
   if(scroll && window.innerWidth<=820){ try{ el.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }
+  tutTip(el);
 }
+/* 吹き出し「ここを押します」を、押す所のすぐ上（入らなければ下）に出す。画面の外にあるときは出さない */
+const tipEl=document.createElement("div"); tipEl.id="tutTip"; tipEl.innerHTML="<span></span><i></i>";
+document.body.appendChild(tipEl);
+function tutTip(el){
+  try{
+    if(!el||!tutOn()){ tipEl.className=""; return; }
+    const r=el.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight;
+    if(!r.width||r.bottom<0||r.top>vh){ tipEl.className=""; return; }
+    const tx=(popOpen()?"":TUT[tutStep].tip)||"ここを押します";
+    if(tipEl.firstChild.textContent!==tx) tipEl.firstChild.textContent=tx;
+    tipEl.classList.add("show");
+    const w=tipEl.offsetWidth, h=tipEl.offsetHeight, below=r.top-h-16<4;
+    const cx=r.left+r.width/2, x=Math.max(6,Math.min(vw-w-6,cx-w/2));
+    tipEl.style.left=x+"px"; tipEl.style.top=(below?r.bottom+16:r.top-h-16)+"px";
+    tipEl.classList.toggle("below",below);
+    tipEl.lastChild.style.left=Math.max(14,Math.min(w-14,cx-x))+"px";
+  }catch(e){}
+}
+window.addEventListener("scroll",()=>tutMark(false),{passive:true});
+window.addEventListener("resize",()=>tutMark(false));
 function tutTick(){
   if(!tutOn()){ if(document.body.classList.contains("tuton")) tutDraw(); return; }
   if(tutShown!==tutStep){ tutDraw(); return; }
