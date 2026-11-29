@@ -80,6 +80,7 @@ h1{font-size:17px;margin:0;letter-spacing:.02em}
 @media(max-width:820px){
   .cols{grid-template-columns:minmax(0,1fr)}
   .colside{position:static;max-height:none;overflow:visible}
+  .colside.hasmach{order:-1}
 }
 /* 高さの狭い横長画面（Chromebook 1366x768 など）では余白をさらに詰める */
 /* 4:3 など横が足りない画面では、回路の寸法をさらに詰めて横スクロールを避ける */
@@ -489,7 +490,7 @@ textarea{width:100%;min-height:80px;padding:11px;font-family:inherit;font-size:1
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-09-14b";
+const VER="2026-11-29a";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -654,6 +655,62 @@ const MACHINES={
     ${st.short?`<text x="20" y="96" fill="#d93b2b" font-size="16" font-weight="700">短絡！ 上昇と下降が同時にONです</text>`:""}
     `;
   }
+ },
+ conv:{
+  name:"ベルトコンベア",
+  spd:0.012,
+  io:[
+   {dev:"X0",role:"btn",  lab:"運転ボタン"},
+   {dev:"X1",role:"btn",  lab:"停止ボタン"},
+   {dev:"X2",role:"sens", lab:"到着センサ"},
+   {dev:"Y0",role:"out",  lab:"ベルトのモータ"},
+   {dev:"Y1",role:"out",  lab:"到着ランプ"}
+  ],
+  // pos：箱の位置（0＝左端に置いた所、1＝右端。1.12 をこえると落ちる。-1＝箱がない）
+  init(){return {pos:0,belt:0,hold:0,empty:0,taken:0,fall:0};},
+  // スキャン前：箱が右端に来ていればセンサが入る
+  sense(st,p){ p.X["2"]= st.pos>=0.98; },
+  // スキャン後：モータが回ればベルトと箱が進む
+  act(st,p,spd){
+    const run=!!p.Y["0"];
+    if(run) st.belt=(st.belt+1)%8;
+    if(st.pos<0){                       // 箱がない：1秒たつと次の箱が置かれる
+      if(++st.empty>=20){st.pos=0;st.empty=0;}
+      return;
+    }
+    if(run) st.pos+=spd;
+    if(st.pos>1.12){st.fall++;st.pos=-1;st.hold=0;return;}   // 端をこえて落ちた
+    if(st.pos>=0.98 && !run){           // 右端で止まっている：2秒で人が取っていく
+      if(++st.hold>=40){st.taken++;st.pos=-1;st.hold=0;}
+    }else st.hold=0;
+  },
+  draw(st,p){
+    const run=!!p.Y["0"], s=st.pos>=0.98, L=50, R=450, bw=56;
+    const bx=st.pos<0?null:L+st.pos*(R-L-bw);
+    const dx=-st.belt*5;
+    let marks="";
+    for(let x=L+dx;x<R;x+=40) if(x>=L) marks+=`<line x1="${x}" y1="128" x2="${x+14}" y2="128" stroke="#8b8271" stroke-width="3"/>`;
+    const tilt=st.pos>1?Math.min(40,(st.pos-1)*330):0;
+    return `
+    <rect x="0" y="0" width="560" height="190" fill="#ffffff"/>
+    <rect x="${L}" y="120" width="${R-L}" height="16" rx="8" fill="#e2dccd" stroke="#8b8271" stroke-width="2"/>
+    ${marks}
+    <circle cx="${L+8}" cy="128" r="11" fill="#cdc5b3" stroke="#8b8271" stroke-width="2"/>
+    <circle cx="${R-8}" cy="128" r="11" fill="#cdc5b3" stroke="#8b8271" stroke-width="2"/>
+    <rect x="${L+20}" y="136" width="10" height="38" fill="#a89e89"/>
+    <rect x="${R-30}" y="136" width="10" height="38" fill="#a89e89"/>
+    <rect x="${R+18}" y="70" width="8" height="66" fill="#8b8271"/>
+    <rect x="${R+12}" y="84" width="20" height="16" rx="3" fill="${s?"#f59e0b":"#cdc5b3"}" stroke="#8b8271" stroke-width="2"/>
+    <text x="${R-70}" y="62" fill="${s?"#b45309":"#948b77"}" font-size="17">到着センサ ${s?"ON":"OFF"}</text>
+    ${bx!==null?`<g transform="rotate(${tilt} ${R-10} 120)"><rect x="${bx}" y="78" width="${bw}" height="42" rx="3" fill="#c98a4b" stroke="#8a5a2b" stroke-width="2"/>
+      <line x1="${bx}" y1="92" x2="${bx+bw}" y2="92" stroke="#8a5a2b" stroke-width="2"/>
+      <text x="${bx+16}" y="112" fill="#ffffff" font-size="16" font-weight="700">箱</text></g>`:""}
+    <text x="20" y="28" fill="${run?"#15a34a":"#948b77"}" font-size="19" font-weight="700">${run?"▶ ベルトのモータ ON":"■ ベルトのモータ OFF"}</text>
+    <text x="20" y="54" fill="#6d6555" font-size="17">運んだ箱 ${st.taken} 個</text>
+    ${st.pos<0&&st.fall===0?`<text x="${L}" y="70" fill="#948b77" font-size="17">次の箱を置いています…</text>`:""}
+    ${st.fall?`<text x="250" y="28" fill="#d93b2b" font-size="18" font-weight="700">箱が端から落ちました（${st.fall} 個）</text>`:""}
+    `;
+  }
  }
 };
 
@@ -794,6 +851,22 @@ const LESSONS=[
  press:[{d:"X1",a:5},{d:"X0",a:30},{d:"X0",a:150}], len:280,
  watch:["Y0","Y1"],
  after:"リミットスイッチで止める、相手が動いていたら動かない——この2つが機械を守ります。実機のエレベーターも考え方は同じです。"},
+{id:14,kind:"q",name:"課題6 コンベア",machine:"conv",closed:true,
+ hints:["ベルトのモータ Y0 は、課題4の正転と同じ「自己保持＋止める条件」の形です。止めるきっかけは2つあります。停止ボタンと、箱が右端に着いたこと。",
+  "1行目：Y0＝（X0 と Y0 の並列）＋ X1 の b接点 ＋ X2 の b接点。\n2行目：Y1＝X2 の a接点。",
+  "1行目は停止ボタンまでできています。箱が右端に着いたら止まるように、もう1つ足してください。"],
+ halfway:[R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"}), R([C("X2")],{t:"OUT",dev:"Y1"})],
+ title:"課題6　ベルトコンベアで箱を運ぶ",
+ body:"<b>運転ボタン X0</b> を押すとベルトが回り続け、箱が右へ進みます。<b>停止ボタン X1</b> を押すと止まります。<br>箱が右端に着くと<b>到着センサ X2</b> が勝手に入ります。そこでベルトを止め、<b>到着ランプ Y1</b> をつけてください。止めないと箱が落ちます。",
+ hint:"ベルトは運転ボタンで自己保持します。止める条件は、停止ボタンの b接点 と 到着センサの b接点。ランプは到着センサの a接点 だけで点きます。",
+ start:[R([C("X0")],{t:"OUT",dev:"Y0"}), R([C("X0")],{t:"OUT",dev:"Y1"})],
+ ref:  [R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),
+        R([C("X2")],{t:"OUT",dev:"Y1"})],
+ press:[{d:"X0",a:5},{d:"X0",a:100},{d:"X0",a:140},{d:"X1",a:170},{d:"X0",a:200}], len:300,
+ watch:["Y0","Y1"],
+ okMsg:"箱が正しく運ばれました。",
+ posMsg:"箱が止まるべき所で止まっていないようです。<br>到着センサ X2 の b接点 でベルトを止める条件になっているか確かめてください。",
+ after:"人が押すボタンと、機械が入れるセンサ。この2つで止める条件を作るのが、工場の搬送ラインの基本です。"},
 {id:12,kind:"free",name:"自由に組む",
  title:"自由制作　好きな回路を組んでみよう",
  body:"制限はありません。行を足し、接点・コイル・タイマを自由に組んで動かしてください。思いついた装置を再現してみましょう。",
@@ -832,6 +905,7 @@ function load(){
   mach = l.machine ? MACHINES[l.machine] : null;
   mstate = mach ? mach.init() : null;
   $("machbox").style.display = mach ? "" : "none";
+  document.querySelector(".colside").classList.toggle("hasmach",!!mach);
   tabs();
   folded=false; $("gWrap").style.display=""; $("gFold").textContent="たたむ";
   closeRef();
@@ -1399,17 +1473,17 @@ $("checkBtn").onclick=()=>{
     }
     if(!bd){
       if(!done[l.id]){done[l.id]=true;tabs();}
-      flash("ok",`<b>正解です</b>かごが正しく動きました。<br>${l.after}`);
+      flash("ok",`<b>正解です</b>${l.okMsg||"かごが正しく動きました。"}<br>${l.after}`);
       nav();
     }else if(bd.dev){
       flash("bad",`<b>仕様とちがう動きがあります</b>
         <b>${bd.dev}</b>（${MACHINES[l.machine].io.find(x=>x.dev===bd.dev).lab}）が
         ${(bd.at*SCAN).toFixed(1)}秒の時点で「${bd.mine?"ON":"OFF"}」ですが、正しくは「${bd.want?"ON":"OFF"}」です。<br>
-        RUNを押して、かごの動きとセンサを目で追ってみてください。`);
+        RUNを押して、${l.machine==="conv"?"箱":"かご"}の動きとセンサを目で追ってみてください。`);
     }else{
-      flash("bad",`<b>かごの位置がちがいます</b>${(bd.at*SCAN).toFixed(1)}秒の時点で、
-        かごが止まるべき所で止まっていないようです。<br>リミットスイッチの b接点 で
-        モータを止める条件になっているか確かめてください。`);
+      flash("bad",`<b>${l.machine==="conv"?"箱":"かご"}の位置がちがいます</b>${(bd.at*SCAN).toFixed(1)}秒の時点で、
+        ${l.posMsg||`かごが止まるべき所で止まっていないようです。<br>リミットスイッチの b接点 で
+        モータを止める条件になっているか確かめてください。`}`);
     }
     return;
   }

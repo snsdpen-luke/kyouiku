@@ -71,6 +71,12 @@ const wrong=[
  [10,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1")],[C("Y1")]),C("X2",true)],{t:"OUT",dev:"Y1"})]',"正逆転: インターロックなし"],
  [11,'[R([PAR([C("X1")],[C("Y0")]),C("X3",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X0")],[C("Y1")]),C("X2",true)],{t:"OUT",dev:"Y1"})]',"エレベーター: インターロックなし"],
  [11,'[R([PAR([C("X1")],[C("Y0")]),C("Y1",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X0")],[C("Y1")]),C("Y0",true)],{t:"OUT",dev:"Y1"})]',"エレベーター: リミットで止めない"],
+ [12,'[R([C("X0"),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]',"コンベア: 自己保持なし"],
+ [12,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]',"コンベア: 停止ボタンなし"],
+ [12,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]',"コンベア: センサで止めない（箱が落ちる）"],
+ [12,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2")],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]',"コンベア: センサを a接点 にした"],
+ [12,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("Y0")],{t:"OUT",dev:"Y1"})]',"コンベア: ランプを運転中にした"],
+ [12,'[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"})]',"コンベア: ランプなし"],
 ];
 wrong.forEach(([i,p,nm])=>{ w.eval(`idx=${i};load();prog=${p};`); $("checkBtn").click();
   ok(!judge(), nm+" が落ちる"); });
