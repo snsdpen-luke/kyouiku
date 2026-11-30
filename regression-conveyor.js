@@ -137,7 +137,8 @@ console.log("【E2】組み方：部品をえらぶ → 置く場所を押す");
   w.eval("closePop();sel=null;drawLadder();");
   // 新しい行と右はしの部品
   pb("X2",false).click(); $("rowSlot").click();
-  ok(w.eval("prog.length===2&&prog[1].elems[0].dev==='X2'&&prog[1].coil.dev==='Y1'"),"新しい行ができ、右はしは、まだ使っていない出力になる（二重にならない）");
+  ok(w.eval("prog.length===2&&prog[1].elems[0].dev==='X2'&&prog[1].coil.dev==='?'"),"新しい行ができ、右はしは、えらぶまで空（？）");
+  ok(w.eval("(()=>{const p=newPLC();p.X['2']=true;scanOnce(p,prog,null);return JSON.stringify(p.Y)+JSON.stringify(p.M);})()").indexOf("true")<0,"空（？）の行は何も動かさない");
   ok(w.eval("sel&&sel.path==='coil1'") && $("pal").textContent.includes("動かす物"),"そのまま右はしの部品を選ぶ所が出る");
   $("pal").querySelector('[data-cd="T0"]').click();
   ok(w.eval("prog[1].coil.t==='TON'&&prog[1].coil.k===10&&sel!==null"),"タイマをえらぶと 1.0 秒で入り、時間を決められる");

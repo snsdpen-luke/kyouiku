@@ -633,6 +633,8 @@ body.picking #navrow{display:none}
   body:not(.tuton) #gGoal li{margin:1px 0;font-size:15px}
   body:not(.tuton) #gBody{margin:1px 0 0;line-height:1.5}
 }
+#ladder .coil.empty .dv{color:var(--blue);font-weight:700}
+#ladder .coil.empty .coilsym{opacity:.35}
 /* ===== はじめに（使い方の手引き） ===== */
 .tabs{flex-direction:row;flex-wrap:wrap}
 .tabrow{display:contents}
@@ -818,7 +820,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-30a";
+const VER="2026-11-30b";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -1313,14 +1315,15 @@ function ladderHTML(){
     const rm=marks.get(r)||{};
     const coilOn=rm.on;
     const kt=r.coil.t==="TON"?` K${r.coil.k}`:"";
-    const nm=r.coil.t==="TON"?(r.coil.k/10).toFixed(1)+"秒":devShort(r.coil.dev);
+    const emp=r.coil.dev==="?";
+    const nm=emp?"えらぶ":r.coil.t==="TON"?(r.coil.k/10).toFixed(1)+"秒":devShort(r.coil.dev);
     return `<div class="rung ${scanIdx===ri?"scanning":""} ${pick?"picking":""}" data-r="${ri}">
       <div class="rungno" data-r="${ri}">${ri+1}<span class="rmore">⋮</span></div>
       <div class="rail hot"></div>
       <div class="series">${serHTML(r.elems,"r"+ri)}
         <div class="wire grow ${coilOn?"hot":""}"></div>
-        <div class="coil ${sel&&sel.path==="coil"+ri?"sel":""}" data-coil="${ri}">
-          <div class="dv">${r.coil.dev}${kt}<span class="nm">${nm}</span></div>
+        <div class="coil ${emp?"empty":""} ${sel&&sel.path==="coil"+ri?"sel":""}" data-coil="${ri}">
+          <div class="dv">${emp?"？":r.coil.dev}${kt}<span class="nm">${nm}</span></div>
           <div class="coilsym ${coilOn?"on":""}"></div>
         </div>
         <div class="wire" style="min-width:10px;flex:0 0 10px"></div>
@@ -1351,8 +1354,7 @@ function drawLadder(){
       pick=null; redrawLive();};
   });
   if($("rowSlot")) $("rowSlot").onclick=e=>{e.stopPropagation(); if(!pick)return; stopForEdit();
-    const used=prog.map(r=>r.coil.dev), outs=mach?mach.io.filter(x=>x.role==="out").map(x=>x.dev):DEVS.Y;
-    prog.push(R([C(pick.dev,pick.neg)],{t:"OUT",dev:outs.find(d=>!used.includes(d))||outs[0]}));
+    prog.push(R([C(pick.dev,pick.neg)],{t:"OUT",dev:"?"}));   // 右はしは、えらぶまで空（？）。先に入れると、えらぶ前から答えが見えてしまう
     pick=null; sel={path:"coil"+(prog.length-1)};       // 右はしの部品をすぐ選べるようにする
     redrawLive();};
   document.querySelectorAll("#ladder .rungno").forEach(el=>{
@@ -1377,12 +1379,12 @@ function drawPal(){
     const ri=+sel.path.slice(4), c=prog[ri]&&prog[ri].coil;
     if(!c){ sel=null; }
     else{
-      box.innerHTML=`<div class="palhead"><b>${ri+1}行目の右はしの部品（コイル）</b>：この行で動かす物をえらんでください。</div>
+      box.innerHTML=`<div class="palhead"><b>${ri+1}行目の右はしの部品（コイル）</b>：この行で動かす物をえらんでください。${c.dev==="?"?"まだ決まっていません（？）。":""}</div>
         <div class="palrow">${[...outs,...DEVS.M,...DEVS.T].map(d=>
           `<button class="pbtn ${c.dev===d?"on":""}" data-cd="${d}"><span class="pt"><b>${devName(d)}</b><small>${d}</small></span></button>`).join("")}</div>
         ${c.t==="TON"?`<div class="palrow tsec">タイマの時間（たつと ${c.dev} が入ります）
           <button class="ghost" data-k="-5">−</button><b>${(c.k/10).toFixed(1)}秒</b><button class="ghost" data-k="5">＋</button></div>`:""}
-        <div class="palrow"><button class="ghost" data-act="done">これでよい</button>
+        <div class="palrow">${c.dev==="?"?"":`<button class="ghost" data-act="done">これでよい</button>`}
           <button class="quiet" data-act="delrow">この行を消す</button></div>`;
       return;
     }
@@ -1897,6 +1899,7 @@ $("btnBack").onclick=()=>{$("submitPanel").style.display="none";
 const TP={
  a:()=>[R([C("X0")],{t:"OUT",dev:"Y0"})],
  f:()=>[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"})],
+ h:()=>[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"?"})],
  i:()=>[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]
 };
 const popOpen=()=>$("pop").classList.contains("show");
@@ -1926,7 +1929,7 @@ const TUT=[
  {act:"「＋ 新しい行をここに作る」を押します", pre:"f", pk:["X2",false], text:"いちばん下の<b>「＋ 新しい行をここに作る」</b>を押してください。",
   ok:()=>prog.length>=2&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
   hi:()=>pick?$("rowSlot"):palB("X2",false)},
- {act:"「到着ランプ Y1」を押します", pre:"i", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
+ {act:"「到着ランプ Y1」を押します", pre:"h", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。まだ決まっていないので<b>「？」</b>になっています。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
   ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!tCoilSel(),
   hi:()=>tCoilSel()?q1('#pal .pbtn[data-cd="Y1"]'):q1('#ladder .coil[data-coil="1"]')},
  {act:"「できたか確かめる」を押します", pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。上の<b>ゴール</b>の動きになっているかを、自動で調べます。<br>ちがうと出たら、「この手順の形に直す」を押してから、もう一度確かめてください。",
