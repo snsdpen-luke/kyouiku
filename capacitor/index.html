@@ -191,12 +191,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-11-30b";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-11-30c";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor";              // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサのしくみと公式";   // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["導入", "しくみ", "公式", "計算", "つなぎ方", "まとめ"];
+const SECS = ["導入", "しくみ", "公式", "計算", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -210,8 +210,6 @@ const TERMS = {
   "比誘電率": "誘電率が真空の何倍かを表す数。記号は εr。空気はほぼ 1、パラフィン 2.2、雲母 7.0 など。大きい物をはさむと C が大きくなります。",
   "静電エネルギー": "コンデンサにたくわえられたエネルギー。W ＝ ½QV ＝ ½CV²。単位は J（ジュール）。",
   "マイクロ・ピコ": "小さい数を表す言葉。µ（マイクロ）は100万分の1（10⁻⁶）、n（ナノ）は10億分の1（10⁻⁹）、p（ピコ）は1兆分の1（10⁻¹²）です。",
-  "並列": "部品を横に並べて、両はしをそれぞれ1つにまとめるつなぎ方。",
-  "直列": "部品を1列に、順番につなぐつなぎ方。",
 };
 
 // 計算のもと（モデル）。シミュレーターも問題の答えも、ここだけを使う。
@@ -222,19 +220,22 @@ const MODEL = {
   C: (er, Am2, lm) => er * MODEL.eps0 * Am2 / lm,   // 静電容量 C ＝ ε0εr A/l [F]（教科書 p.71 式(2)）
   Q: (C, V) => C * V,                               // 電気量 Q ＝ CV [C]
   W: (C, V) => 0.5 * C * V * V,                     // 静電エネルギー W ＝ ½CV² [J]
-  par: (a, b) => a + b,                             // 並列：面積が足されるのと同じ
-  ser: (a, b) => 1 / (1 / a + 1 / b),               // 直列：間隔が足されるのと同じ
   lines: (S, V, d) => 12 * S * V / d,               // 線のシミュレーター：電気力線の本数（面積の倍数・電池の数・間隔 mm）
   tauIn: 0.5, tauOut: 0.4,                          // 充電・放電の速さ（見せるための時定数）[秒]
   D: [0.5, 1, 2, 4],                                // 数のシミュレーターの間隔 [mm]
-  unitC: 10e-6,                                     // つなぎ方のシミュレーター：1個の C [F]
+  // タッチパネル：指からの板の遠さ（0＝真下、1＝となり）と手ぶくろで、電気の量の変化（真下・素手を 1 とする）
+  sense: (dist, glove) => (glove ? 0.15 : 1) * (dist === 0 ? 1 : dist === 1 ? 0.3 : 0),
+  senseMin: 0.5,                                    // これより小さい変化は、読み取れない
 };
 
 // 分野（採点の内訳）。問題の ch に書く
-const CH = { G: "しくみ", F: "公式", K: "計算", N: "つなぎ方" };
+const CH = { G: "しくみ", F: "公式", K: "計算" };
 
 // 問題。id は保存に使うので、一度配ったら変えない。
 const Q = [
+  { id: "Y0", ch: "G", t: "one", q: "手ぶくろをすると、タッチパネルが反応しにくくなりました。なぜだと思いますか。<b>予想</b>して選びましょう。",
+    o: ["指と下の板の間隔が、広がるから", "画面を押す力が、弱くなるから", "手ぶくろが電気をすい取るから", "指の温度が伝わらなくなるから"],
+    e: "タッチパネルは、指を「もう1枚の板」として使うコンデンサです。板の間隔が広がると、ためられる電気がへります。このあと、間隔と電気の量の関係を調べます。", term: "コンデンサ" },
   { id: "Y1", ch: "G", t: "one", q: "電池（電圧）はそのままで、板の<b>間隔をせまく</b>すると、電気力線はどうなると思いますか。<b>予想</b>して選びましょう。",
     o: ["こみあう（本数がふえる）", "まばらになる（本数がへる）", "本数も間かくも変わらない", "線の向きが逆になる"],
     e: "「<b>電圧＝線のこみぐあい×間隔</b>」の関係があります（教科書の平等電界 E ＝ V/l）。電圧が同じで、間隔が半分なら、こみぐあいは2倍です。次のページで確かめましょう。", term: "電気力線" },
@@ -271,9 +272,6 @@ const Q = [
   { id: "K9", ch: "K", t: "num", q: "電圧 100 V、電荷 0.04 C のコンデンサにたくわえられる静電エネルギー W は何 J ですか。",
     a: 0.5 * 0.04 * 100, unit: "J",
     e: "Q と V がわかっているので W ＝ ½QV を使います。W ＝ ½ × 0.04 × 100 ＝ 2 J です。", term: "静電エネルギー" },
-  { id: "N1", ch: "N", t: "one", q: "同じコンデンサ2個を<b>並列</b>（横に並べて、上の板どうし・下の板どうしをつなぐ）にすると、合わせた C はどうなると思いますか。<b>予想</b>して選びましょう。",
-    o: ["2倍になる", "半分になる", "変わらない", "4倍になる"],
-    e: "上の板どうし・下の板どうしがつながり、<b>面積 A が2倍</b>と同じです。だから C も2倍です。", term: "並列" },
 ];
 const EXTRA = [];        // 語群に足す、まちがいの言葉（このスライドでは語群を使わない）
 
@@ -305,67 +303,148 @@ const toggleRow = (box_, items, get, set) => {   // いくつかのボタンか�
 
 // 線のシミュレーター：いまの組み合わせが12本なら記録する（ボタンを押したときと、毎きざみに見る）
 function linesCheck(S) { const k = S.S + "-" + S.d + "-" + S.V; if (MODEL.lines(S.S, S.V, S.d) === 12 && !S.found.includes(k)) S.found.push(k); }
+// タッチパネル：★の場所（左から・上から。0 から数える）
+const TSTARS = [[1, 1], [3, 3], [0, 5]];
+// いまの指の場所が★なら記録する。手ぶくろをして動かしたことも記録する
+function touchCheck(S) {
+  const k = S.fx + "-" + S.fy;
+  if (S.glove) { if (S.lastK && k !== S.lastK) S.gt = true; }
+  else if (TSTARS.some(([x, y]) => x === S.fx && y === S.fy) && !S.got.includes(k)) S.got.push(k);
+  S.lastK = k;
+}
 // シミュレーター。init：最初の状態、step：0.05秒ずつ進める、draw：描く（w×h の座標で描く）、ctrls：操作部品
 const SIMS = {
-  // ① 2枚の板に、電気をためる
+  // ⓪ タッチパネル：指が「もう1枚の板」になる
+  touch: {
+    w: 800, h: 450,
+    init: () => ({ fx: 2, fy: 2, glove: 0, got: [], gt: false, lastK: "" }),
+    step(S) { touchCheck(S); },
+    draw(g, S, w, h) {
+      const X0 = 76, Y0 = 46, CS = 52, ok = MODEL.sense(0, S.glove) >= MODEL.senseMin;
+      // 左：スマホを前から
+      g.fillStyle = INK; g.beginPath(); g.roundRect ? g.roundRect(60, 14, 240, 390, 22) : g.rect(60, 14, 240, 390); g.fill();
+      box(g, X0, Y0, CS * 4, CS * 6, "#fff");
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+        const v = MODEL.sense(Math.max(Math.abs(c - S.fx), Math.abs(r - S.fy)), S.glove), x = X0 + c * CS, y = Y0 + r * CS;
+        if (v > 0) box(g, x, y, CS, CS, `rgba(26,95,208,${0.85 * v})`);
+        box(g, x, y, CS, CS, null, LINE, 1);
+        if (TSTARS.some(([a, b]) => a === c && b === r)) {
+          const got = S.got.includes(c + "-" + r), here = c === S.fx && r === S.fy && !S.glove;
+          txt(g, got ? "✓" : "★", x + CS / 2, y + CS / 2 + 10, 28, got ? (here ? "#fff" : SUBC) : YEL, "center", true);
+        }
+      }
+      const fxc = X0 + S.fx * CS + CS / 2, fyc = Y0 + S.fy * CS + CS / 2;
+      if (S.glove) disc(g, fxc, fyc, 23, null, YEL, 6);
+      disc(g, fxc, fyc, 19, null, INK, 3);
+      txt(g, "スマホの画面（前から見た図）", 180, 432, 16, SUBC, "center");
+      // 右：横から
+      txt(g, "指のあたりを、横から見ると", 580, 40, 20, INK, "center", true);
+      const ex = c => 400 + c * 95, cxf = ex(S.fx) + 37, fb = S.glove ? 232 : 270;
+      if (S.glove) { box(g, cxf - 34, 232, 68, 38, YSOFT, YEL, 2); txt(g, "手ぶくろ", cxf, 257, 15, INK, "center"); }
+      g.fillStyle = "#fff"; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(cxf - 26, 90, 52, fb - 90, [8, 8, 24, 24]) : g.rect(cxf - 26, 90, 52, fb - 90); g.fill(); g.stroke();
+      txt(g, "指", cxf, 150, 20, INK, "center", true);
+      box(g, 390, 270, 385, 22, "#eef0f3", LINE, 1); txt(g, "ガラス", 386, 287, 16, SUBC, "right");
+      txt(g, "下の板", 386, 313, 16, SUBC, "right");
+      for (let c = 0; c < 4; c++) {
+        const v = MODEL.sense(Math.abs(c - S.fx), S.glove), n = Math.round(v * 5);
+        for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; line(g, [[cxf - 22 + 44 * f, fb + 1], [ex(c) + 6 + 63 * f, 299]], "rgba(26,95,208,.8)", 2); }
+        box(g, ex(c), 300, 75, 10, INK);
+        bar(g, ex(c), 326, 75, 12, v, BLUE);
+      }
+      txt(g, "それぞれの板の、電気の量の変化", 580, 364, 17, SUBC, "center");
+      txt(g, ok ? "読み取った場所：左から" + (S.fx + 1) + "番目・上から" + (S.fy + 1) + "番目" : "変化が小さくて、読み取れません", 580, 400, 21, ok ? BLUE : INK, "center", true);
+      txt(g, "指と下の板で、コンデンサになっています", 580, 432, 18, INK, "center");
+    },
+    ctrls(box_, S, sim) {
+      const sx = stepper("横", () => "左から" + (S.fx + 1), v => { S.fx = clamp(S.fx + v, 0, 3); touchCheck(S); }, 1);
+      const sy = stepper("たて", () => "上から" + (S.fy + 1), v => { S.fy = clamp(S.fy + v, 0, 5); touchCheck(S); }, 1);
+      const gl = button("", () => { S.glove = 1 - S.glove; }); gl.id = "glove";
+      box_.append(sx, sy, gl);
+      const out = el("div", "readout"); out.id = "out"; box_.append(out);
+      // 画面を直接タップしても、指が動く（ボタンでも同じことができる）
+      const cv = document.querySelector("#card canvas");
+      if (cv) cv.addEventListener("pointerdown", e => {
+        const r = cv.getBoundingClientRect(); if (!r.width) return;
+        const x = (e.clientX - r.left) / r.width * 800, y = (e.clientY - r.top) / r.height * 450;
+        const c = Math.floor((x - 76) / 52), rr = Math.floor((y - 46) / 52);
+        if (c < 0 || c > 3 || rr < 0 || rr > 5) return;
+        S.fx = c; S.fy = rr; touchCheck(S); sx.upd(); sy.upd();
+      });
+      let last = "";
+      sim.onDraw = () => {
+        const s = S.glove + "/" + S.got.length;
+        if (s === last) return; last = s;
+        gl.textContent = S.glove ? "手ぶくろをはずす" : "手ぶくろをする"; gl.classList.toggle("pri", !!S.glove);
+        out.textContent = "タッチできた ★ " + S.got.length + " / " + TSTARS.length;
+      };
+    },
+  },
+  // ① 2枚の板に、電気をためる（電子の動き・押す力と押し返す力）
   charge: {
     w: 800, h: 450,
-    init: () => ({ mode: "off", Q: 0, I: 0, t: 0, hold: 0, c1: false, c2: false, c3: false }),
+    init: () => ({ mode: "off", n: 1, Q: 0, I: 0, t: 0, hold: 0, c1: false, c2: false, c3: false, c4: false }),
     step(S, dt) {
       S.t += dt;
       const q0 = S.Q;
-      if (S.mode === "batt") S.Q += (1 - S.Q) * dt / MODEL.tauIn;
+      if (S.mode === "batt") S.Q += (S.n - S.Q) * dt / MODEL.tauIn;
       else if (S.mode === "lamp") S.Q += (0 - S.Q) * dt / MODEL.tauOut;
       S.I = (S.Q - q0) / dt;
-      if (S.mode === "batt" && S.Q >= 0.95) S.c1 = true;
+      if (S.mode === "batt" && S.Q >= 0.95 * S.n) S.c1 = true;
       if (S.c1 && S.mode === "off" && S.Q >= 0.9) { S.hold += dt; if (S.hold >= 1) S.c2 = true; }
       if (S.c2 && S.mode === "lamp" && S.Q < 0.2) S.c3 = true;
+      if (S.mode === "batt" && S.n >= 2 && S.Q >= 1.9) S.c4 = true;
     },
     draw(g, S, w, h) {
-      const L = 270, R = 530, cx = 400, yT = 170, yB = 280, top = 110, bot = 370;
-      const onB = S.mode === "batt", onL = S.mode === "lamp";
+      const L = 270, R = 530, cx = 400, yT = 150, yB = 260, top = 90, bot = 340;
+      const onB = S.mode === "batt", onL = S.mode === "lamp", b0 = 215 - S.n * 18, b1 = 215 + S.n * 18;
       // 導線
       line(g, [[cx, yT - 10], [cx, top], [260, top]], INK, 3);
-      line(g, [[200, top], [100, top], [100, 190]], INK, 3);
+      line(g, [[200, top], [100, top], [100, b0]], INK, 3);
       line(g, [[cx, top], [600, top]], INK, 3);
-      line(g, [[660, top], [700, top], [700, 201]], INK, 3);
-      line(g, [[cx, yB + 10], [cx, bot]], INK, 3); line(g, [[100, 300], [100, bot], [700, bot], [700, 269]], INK, 3);
+      line(g, [[660, top], [700, top], [700, 181]], INK, 3);
+      line(g, [[cx, yB + 10], [cx, bot]], INK, 3); line(g, [[100, b1], [100, bot], [700, bot], [700, 249]], INK, 3);
       // スイッチ（左：電池、右：ランプ）
-      [[200, 260, onB, "電池"], [600, 660, onL, "ランプ"]].forEach(([a, b, on]) => {
+      [[200, 260, onB], [600, 660, onL]].forEach(([a, b, on]) => {
         disc(g, a, top, 5, INK); disc(g, b, top, 5, INK);
         line(g, on ? [[a, top], [b, top]] : [[a, top], [b - 6, top - 30]], on ? BLUE : INK, 5);
       });
-      // 電池
-      box(g, 70, 190, 60, 110, "#fff", INK, 4); box(g, 88, 182, 24, 8, INK);
-      txt(g, "＋", 100, 222, 24, INK, "center", true); txt(g, "−", 100, 290, 24, INK, "center", true);
-      txt(g, "電池", 100, 330, 18, SUBC, "center");
+      // 電池（n個）
+      for (let k = 0; k < S.n; k++) { const y = b0 + k * 36; box(g, 72, y, 56, 36, "#fff", INK, 3); txt(g, "＋", 100, y + 16, 13, INK, "center", true); txt(g, "−", 100, y + 32, 13, INK, "center", true); }
+      txt(g, "電池" + S.n + "個", 140, 221, 16, SUBC);
       // ランプ
-      const b = onL ? clamp(-S.I * MODEL.tauOut, 0, 1) : 0;
-      if (b > 0.02) disc(g, 700, 235, 40 + 60 * b, `rgba(242,194,0,${0.45 * b})`);
-      disc(g, 700, 235, 34, b > 0.02 ? YSOFT : "#fff", INK, 4);
-      line(g, [[684, 245], [692, 222], [700, 245], [708, 222], [716, 245]], b > 0.02 ? YEL : INK, 3);
-      txt(g, "ランプ", 700, 300, 18, SUBC, "center");
-      // 電気の流れ（つぶ）
+      const b = onL ? clamp(-S.I * MODEL.tauOut / 2, 0, 1) : 0;
+      if (b > 0.02) disc(g, 700, 215, 40 + 60 * b, `rgba(242,194,0,${0.2 + 0.4 * b})`);
+      disc(g, 700, 215, 34, b > 0.02 ? YSOFT : "#fff", INK, 4);
+      line(g, [[684, 225], [692, 202], [700, 225], [708, 202], [716, 225]], b > 0.02 ? YEL : INK, 3);
+      txt(g, "ランプ", 700, 280, 16, SUBC, "center");
+      // 電子（−の電気）の動き：電池は、上の板から下の板へ電子を運ぶ。ランプにつなぐと、下の板から上の板へもどる
       if (Math.abs(S.I) > 0.05) {
-        const path = onB ? [[100, 190], [100, top], [cx, top], [cx, yT - 10]] : [[cx, yT - 10], [cx, top], [700, top], [700, 201]];
-        for (let k = 0; k < 6; k++) { const [x, y] = along(path, (S.t * 0.9 + k / 6) % 1); disc(g, x, y, 5, BLUE); }
+        const paths = onB ? [[[cx, yT - 10], [cx, top], [100, top], [100, b0]], [[100, b1], [100, bot], [cx, bot], [cx, yB + 10]]]
+          : [[[cx, yB + 10], [cx, bot], [700, bot], [700, 249]], [[700, 181], [700, top], [cx, top], [cx, yT - 10]]];
+        paths.forEach(path => { for (let k = 0; k < 4; k++) { const [x, y] = along(path, (S.t * 0.9 + k / 4) % 1); disc(g, x, y, 6, BLUE); txt(g, "−", x, y + 4, 11, "#fff", "center", true); } });
       }
       // 板（極板）と、たまった電気・電気力線
       box(g, L, yT - 10, R - L, 10, INK); box(g, L, yB, R - L, 10, INK);
-      const n = Math.round(S.Q * 12);
+      const n = Math.round(S.Q * 6), fs = n > 12 ? 14 : 18;
       for (let k = 0; k < n; k++) {
         const x = L + (R - L) * (k + 0.5) / n;
         fline(g, x, yT + 22, yB - 22, "rgba(26,95,208,.75)", 2);
-        txt(g, "+", x, yT + 18, 18, INK, "center", true); txt(g, "−", x, yB - 5, 18, INK, "center", true);
+        txt(g, "+", x, yT + 18, fs, INK, "center", true); txt(g, "−", x, yB - 5, fs, INK, "center", true);
       }
       txt(g, "上の板", R + 12, yT - 1, 16, SUBC); txt(g, "下の板", R + 12, yB + 10, 16, SUBC);
-      // 状態と、ためた量
-      const msg = onB ? "電池につないでいます" : onL ? "ランプにつないでいます" : "何もつないでいません";
-      txt(g, msg, 400, 44, 24, INK, "center", true);
-      txt(g, "ためた電気の量", 270, 418, 18, INK, "right"); bar(g, 280, 402, 260, 20, S.Q, BLUE); txt(g, Math.round(S.Q * 100) + "%", 550, 418, 18, INK);
+      disc(g, 568, 372, 6, BLUE); txt(g, "−", 568, 376, 11, "#fff", "center", true); txt(g, "電子（−の電気）", 580, 378, 15, SUBC);
+      // 状態
+      const full = onB && S.Q >= 0.98 * S.n;
+      const msg = onB ? (full ? "つり合って、流れが止まりました" : "電池が、電子を運んでいます") : onL ? (S.Q > 0.05 ? "たまった電気が、ランプを通ります" : "電気を出し切りました") : (S.Q > 0.05 ? "はずしても、電気は残っています" : "何もつないでいません");
+      txt(g, msg, 400, 40, 24, INK, "center", true);
+      // 押す力と押し返す力
+      txt(g, "電池が押す力（電圧）", 270, 404, 16, INK, "right"); bar(g, 280, 390, 240, 18, onB ? S.n / 3 : 0, "#9aa0a8");
+      txt(g, "たまった電気が押し返す力", 270, 434, 16, INK, "right"); bar(g, 280, 420, 240, 18, S.Q / 3, BLUE);
+      txt(g, "たまった量 " + S.Q.toFixed(1), 530, 434, 16, INK);
     },
     ctrls(box_, S, sim) {
       const upd = toggleRow(box_, [["batt", "電池につなぐ", "bBatt"], ["off", "はずす", "bOff"], ["lamp", "ランプにつなぐ", "bLamp"]], () => S.mode, v => { S.mode = v; S.hold = 0; });
+      box_.append(stepper("電池", () => S.n + "個", v => { S.n = clamp(S.n + v, 1, 3); }, 1));
       let last = "";
       sim.onDraw = () => { if (S.mode !== last) { last = S.mode; upd(); } };
     },
@@ -448,39 +527,6 @@ const SIMS = {
       sim.onDraw = () => { if (S.mat === last) return; last = S.mat; mat.textContent = S.mat ? "板の間を空気にもどす" : "板の間にフィルムをはさむ"; };
     },
   },
-  // ④ つなぎ方：並列は面積が、直列は間隔が、2倍になったのと同じ
-  pair: {
-    w: 800, h: 450,
-    init: () => ({ mode: 0, sP: false, sS: false }),
-    step(S) { if (S.mode === 1) S.sP = true; if (S.mode === 2) S.sS = true; },
-    draw(g, S, w, h) {
-      const c = MODEL.unitC, pl = 140;
-      const cap = (x, y, gp) => { box(g, x - pl / 2, y - gp / 2 - 8, pl, 8, INK); box(g, x - pl / 2, y + gp / 2, pl, 8, INK); };
-      let tot = c, say = "1個のとき", hint = "";
-      if (S.mode === 0) {
-        line(g, [[400, 60], [400, 162]], INK, 3); line(g, [[400, 238], [400, 330]], INK, 3); cap(400, 200, 60);
-      } else if (S.mode === 1) {
-        tot = MODEL.par(c, c); say = "並列（横に並べる）"; hint = "上の板どうし・下の板どうしがつながる → 面積が2倍と同じ";
-        line(g, [[400, 60], [400, 120], [290, 120], [290, 162]], INK, 3); line(g, [[400, 120], [510, 120], [510, 162]], INK, 3);
-        line(g, [[290, 238], [290, 280], [510, 280], [510, 238]], INK, 3); line(g, [[400, 280], [400, 330]], INK, 3);
-        cap(290, 200, 60); cap(510, 200, 60);
-        dash(g, 205, 146, 390, 24, YEL); dash(g, 205, 230, 390, 24, YEL);
-      } else {
-        tot = MODEL.ser(c, c); say = "直列（たてに重ねる）"; hint = "まん中の2枚はつながって1枚の金属と同じ → 間隔が2倍と同じ";
-        line(g, [[400, 50], [400, 82]], INK, 3); cap(400, 112, 44); line(g, [[400, 142], [400, 192]], INK, 3); cap(400, 222, 44); line(g, [[400, 252], [400, 330]], INK, 3);
-        dash(g, 315, 128, 170, 92, YEL);
-      }
-      txt(g, say, 400, 30, 22, INK, "center", true);
-      txt(g, "1個 ＝ " + (c * 1e6) + " µF", 120, 200, 18, SUBC, "center");
-      if (hint) txt(g, hint, 400, 368, 19, INK, "center");
-      txt(g, "合わせた C ＝ " + Math.round(tot * 1e7) / 10 + " µF", 400, 414, 28, BLUE, "center", true);
-    },
-    ctrls(box_, S, sim) {
-      const upd = toggleRow(box_, [[0, "1個", "pm0"], [1, "並列にする", "pm1"], [2, "直列にする", "pm2"]], () => S.mode, v => { S.mode = v; });
-      let last = -1;
-      sim.onDraw = () => { if (S.mode !== last) { last = S.mode; upd(); } };
-    },
-  },
 };
 
 // 図（SVG）
@@ -520,24 +566,30 @@ const FIG_ENERGY = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="
 <text x="44" y="76" font-size="18">Q</text><text x="320" y="276" font-size="18">V</text>
 <text x="90" y="30" font-size="15" fill="#6b7078">電荷 [C]</text><text x="390" y="276" font-size="15" fill="#6b7078" text-anchor="end">電圧 [V]</text>
 </g></svg>`;
-const FIG_PAIR = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="並列は2個を横に並べ、直列は2個をたてに重ねる">
-<g ${FAM} fill="#26292e" text-anchor="middle" stroke-linecap="round">
-<text x="100" y="30" font-size="20" font-weight="700">並列</text><text x="300" y="30" font-size="20" font-weight="700">直列</text>
-<path d="M100 46 V80 H60 V120 M100 80 H140 V120 M60 136 V176 H140 V136 M100 176 V230" fill="none" stroke="#26292e" stroke-width="3"/>
-<path d="M36 120 H84 M36 136 H84 M116 120 H164 M116 136 H164" stroke="#26292e" stroke-width="6"/>
-<path d="M300 46 V90 M300 106 V150 M300 166 V230" fill="none" stroke="#26292e" stroke-width="3"/>
-<path d="M276 90 H324 M276 106 H324 M276 150 H324 M276 166 H324" stroke="#26292e" stroke-width="6"/>
-<text x="100" y="262" font-size="16">横に並べる</text><text x="300" y="262" font-size="16">たてに重ねる</text>
-<text x="100" y="286" font-size="14" fill="#6b7078">C ＝ ε0εr A/l の A が…？</text><text x="300" y="286" font-size="14" fill="#6b7078">C ＝ ε0εr A/l の l が…？</text>
+const FIG_USES = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="コンデンサの使い道：タッチパネル、AED とフラッシュ、マイク、電源">
+<g ${FAM} fill="#26292e" text-anchor="middle">
+${[[6, 6, "タッチパネル", "指で、ためる量が変わる"], [204, 6, "AED・フラッシュ", "ためて、一気に出す"], [6, 154, "マイク", "音で、板の間隔が変わる"], [204, 154, "電源", "電圧のでこぼこをならす"]].map(([x, y, a, b]) => `<rect x="${x}" y="${y}" width="190" height="140" rx="12" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="${x + 95}" y="${y + 100}" font-size="18" font-weight="700">${a}</text><text x="${x + 95}" y="${y + 124}" font-size="14" fill="#6b7078">${b}</text>`).join("")}
+<rect x="82" y="18" width="38" height="58" rx="6" fill="#26292e"/><rect x="87" y="25" width="28" height="42" fill="#1a5fd0"/><circle cx="101" cy="46" r="7" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M306 16 L286 50 H300 L292 78 L318 40 H303 Z" fill="#f2c200" stroke="#26292e" stroke-width="2" stroke-linejoin="round"/>
+<rect x="88" y="166" width="26" height="44" rx="13" fill="#fff" stroke="#26292e" stroke-width="3"/><path d="M80 196 a21 21 0 0 0 42 0 M101 217 V230 M88 230 H114" fill="none" stroke="#26292e" stroke-width="3"/>
+<path d="M232 212 q12 -44 24 0 t24 0 t24 0" fill="none" stroke="#9aa0a8" stroke-width="3"/><path d="M318 190 H366" stroke="#1a5fd0" stroke-width="4"/><path d="M306 190 l8 0 m-4 -5 l6 5 l-6 5" fill="none" stroke="#26292e" stroke-width="2"/>
 </g></svg>`;
 
 // ページ（上から順に進む）
 const PAGES = [
-  { sec: "導入", kind: "sim", id: "m0", title: "2枚の板に、電気をためる", sim: "charge", terms: ["コンデンサ", "極板"],
-    html: `<p>コンデンサは、<b>2枚の金属の板</b>を、間隔をあけて向かい合わせた部品です。電池につないで、何が起きるか見てみましょう。</p>`,
-    goal: "電池につないでためる → はずす → ランプにつなぐ、の順にやってみる。",
-    ok: S => S.c3,
-    note: "（4分）説明せずに、まず触らせる。見るところ：電池をはずしても、板の＋と−は残る（ためた）。ランプにつなぐと一瞬光って、なくなる。問い「電池をはずしたのに、なぜランプが光った？」を2〜3人に聞く。板の間の青い線は次のページで。" },
+  { sec: "導入", kind: "sim", id: "mt", title: "スマホは、なぜ指の場所がわかる？", sim: "touch", terms: ["コンデンサ"],
+    html: `<p>スマホの画面の下には、小さな金属の板がならんでいます。指を動かして、何が起きるか見てみましょう。画面の図を直接タップしても動きます。</p>`,
+    goal: "★を3つタッチする。そのあと、手ぶくろをして指を動かしてみる。",
+    ok: S => S.got.length >= TSTARS.length && S.gt,
+    note: "（4分）説明せずに触らせる。問い「スマホは、どうやって指の場所を知っている？」。右の横から見た図で、指が「もう1枚の板」になっていること、指の真下の板だけ電気の量が大きく変わることに気づかせる。手ぶくろで反応しない理由は、次のページで予想させる。" },
+  { sec: "導入", kind: "slide", title: "コンデンサは、こんな所で働いています", terms: ["コンデンサ"], fig: FIG_USES, q: "Y0",
+    html: `<p>コンデンサは<b>2枚の板で電気をためる部品</b>です。スマホ1台に、数百〜1000個ほど入っています。</p>`,
+    note: "（2分）図の4つを1つずつ読む。AED とフラッシュは「ためて一気に出す」（導入の教材で体験済み）。マイクは、声で板がふるえて間隔が変わる。電源は、電圧のでこぼこをならす。今日のゴール：「ためられる量は何で決まるか」を、式で言えるようになること。" },
+  { sec: "しくみ", kind: "sim", id: "m0", title: "2枚の板に、電気をためる", sim: "charge", terms: ["コンデンサ", "極板", "電荷"],
+    html: `<p>コンデンサの中身は、<b>向かい合った2枚の金属の板</b>です。電池につないで、電子（−の電気）の動きを見ましょう。</p>`,
+    goal: "電池につないでためる → はずす → ランプにつなぐ。できたら、電池を2個にして、たまる量をくらべる。",
+    ok: S => S.c3 && S.c4,
+    note: "（5分）見るところ：①電池は、電子を上の板から下の板へ運ぶ（上は電子が足りなくなって＋、下は電子があまって−）。②たまるほど押し返す力が大きくなり、電池の押す力とつり合うと流れが止まる。③はずしても、＋と−が引き合って残る。④電池を2個にすると、たまる量も2倍（Q は V に比例 → あとで Q＝CV）。問い「なぜ途中で流れが止まる？」「電池を増やすと、たまる量は？」" },
   { sec: "しくみ", kind: "slide", title: "板の間の青い線：電気力線", terms: ["電気力線", "極板"], fig: FIG_LINES, q: "Y1",
     html: `<p>＋の板と−の板の間の青い線を<b>電気力線</b>といいます。電気の力の向きを表す線です。きまりは図の下の3つです。</p>`,
     note: "（3分）クーロンの法則の計算は扱わない。3つのきまりを読むだけ。予想の問題の解説で「電圧＝こみぐあい×間隔」を出す。これが次のページで本数が変わる理由になる。" },
@@ -583,22 +635,13 @@ const PAGES = [
     note: "（3分）教科書 p.73（式(3)、図5、例題3）。½ がつく理由は三角形の面積。V を2倍にすると W は4倍（V² だから）。このあと練習2問。" },
   { sec: "計算", kind: "drill", title: "練習③　静電エネルギー", pick: q => ["K7", "K9"].includes(q.id),
     note: "（2分）½CV² と ½QV の使い分け。" },
-  { sec: "つなぎ方", kind: "slide", title: "コンデンサを2個つなぐと？", terms: ["並列", "直列"], fig: FIG_PAIR, q: "N1",
-    html: `<p>同じコンデンサを2個使います。<b>並列</b>は、横に並べてつなぐつなぎ方です。<b>直列</b>は、たてに重ねて1列につなぐつなぎ方です。</p>`,
-    note: "（2分）予想させる。ヒントは「C ＝ ε0εr A/l のどれが変わったのと同じか」。" },
-  { sec: "つなぎ方", kind: "sim", id: "m3", title: "並列と直列を、板の形で見る", sim: "pair", terms: ["並列", "直列"],
-    html: `<p>つなぎ方を切りかえて、板がどんな形と同じになるかを見ましょう。1個は 10 µF です。</p>`,
-    goal: "並列と直列の両方を見る。",
-    ok: S => S.sP && S.sS,
-    note: "（3分）直列：まん中の2枚はつながって1枚の金属と同じ → 間隔が2倍と同じ → C は半分。ここでは結果だけ。3個以上のとき・C がちがうとき・直列で電圧がどう分かれるかは、次の授業で式にする。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
-    html: `<table class="rv"><tr><td><b>Q ＝ CV</b></td><td>ためた電気の量 ＝ ためやすさ × 電圧</td></tr>
+    html: `<table class="rv"><tr><td><b>Q ＝ CV</b></td><td>電荷 ＝ 静電容量（ためやすさ）× 電圧</td></tr>
 <tr><td><b>C ＝ ε0εr A/l</b></td><td>面積 A に比例、間隔 l に反比例、間の物（εr）で変わる。電圧では変わらない</td></tr>
 <tr><td><b>W ＝ ½QV ＝ ½CV²</b></td><td>たくわえた静電エネルギー</td></tr>
-<tr><td><b>並列</b></td><td>面積 A がふえたのと同じ → C は大きくなる</td></tr>
-<tr><td><b>直列</b></td><td>間隔 l が広がったのと同じ → C は小さくなる</td></tr></table>
-<p class="lead">次の授業は「コンデンサの接続」です。並列と直列で、合わせた C・それぞれの電圧・電気の量がどうなるかを、式で求めます。</p>`,
-    note: "（2分）「C は何で決まる？」を生徒に言わせる。次回の予告：直列では電気の量 Q がどれも同じ、並列では電圧がどれも同じ、という点を問いとして残してもよい。" },
+</table>
+<div class="goal"><b>次の授業までに考えておきましょう</b>　同じコンデンサを2個、横に並べてつなぐと、合わせた C は何倍になるでしょうか。ヒントは、面積 A です。</div>`,
+    note: "（2分）「C は何で決まる？」を生徒に言わせる。導入のタッチパネルにもどり、手ぶくろで反応しない理由を式（l が大きいと C が小さい）で言わせる。次の授業は「コンデンサの接続」（並列・直列。教科書 p.74〜）。黄色い枠の問いを宿題にする。" },
 ];
 
 // 小テスト（このスライドでは使わない。部品は残してある）
