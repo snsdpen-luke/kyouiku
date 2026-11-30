@@ -64,6 +64,18 @@ const CALC = [
   { name: 'mt：★3つ＋手ぶくろで動かす で合格', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}S.glove=1;touchCheck(S);S.fx=2;S.fy=2;touchCheck(S);return ${mis('mt')}(S)?1:0})()`), expect: 1, tol: 0 },
   { name: 'mt：手ぶくろをしたままでは★を取れない（不合格）', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();S.glove=1;touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}return ${mis('mt')}(S)?1:0})()`), expect: 0, tol: 0 },
   { name: 'mt：★を取っただけ（手ぶくろを試していない）では不合格', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}return ${mis('mt')}(S)?1:0})()`), expect: 0, tol: 0 },
+  // 図を指で直接さわる（ptr）。座標は図の中の位置（800×450）
+  { name: 'さわる：左のスイッチをタップで電池につながり、もう一度で外れる', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,230,90);const a=S.mode;P.down(S,230,90);return a==="batt"&&S.mode==="off"?1:0})()'), expect: 1, tol: 0 },
+  { name: 'さわる：右のスイッチをタップでランプにつながる（電池は外れる）', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,230,90);P.down(S,630,90);return S.mode==="lamp"?1:0})()'), expect: 1, tol: 0 },
+  { name: 'さわる：予備の電池をタップで 1→2→3個、3個より増えない', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,45,387);const a=S.n;P.down(S,45,387);P.down(S,45,387);return a*10+S.n})()'), expect: 23, tol: 0 },
+  { name: 'さわる：つないだ電池をタップで外れる（1個より減らない）', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;S.n=2;P.down(S,100,215);P.down(S,100,215);return S.n})()'), expect: 1, tol: 0 },
+  { name: 'さわる：何もない所をタップしても変わらない', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,400,300);return S.mode==="off"&&S.n===1?1:0})()'), expect: 1, tol: 0 },
+  { name: 'さわる（線）：↔ を右へ引くと面積3倍、↕ を上へ引くと間隔1mm', actual: w => w.eval('(()=>{const S=SIMS.lines.init(),L=SIMS.lines,P=L.ptr;let G=L.geo(S);const a=P.down(S,G.gx,G.yT-5);P.move(S,740,G.yT,a);G=L.geo(S);const b=P.down(S,G.gx,G.yB+5);P.move(S,G.gx,250,b);return a==="A"&&b==="l"?S.S*10+S.d:-1})()'), expect: 31, tol: 0 },
+  { name: 'さわる（線）：引っぱって12本にすると記録される', actual: w => w.eval('(()=>{const S=SIMS.lines.init(),L=SIMS.lines,P=L.ptr;const G=L.geo(S);const a=P.down(S,G.gx,G.yT-5);P.move(S,490+140+26,G.yT,a);return S.S===2&&S.found.length===1?1:0})()'), expect: 1, tol: 0 },
+  { name: 'さわる（線）：予備の電池をタップで電池2個', actual: w => w.eval('(()=>{const S=SIMS.lines.init();SIMS.lines.ptr.down(S,175,427);return S.V})()'), expect: 2, tol: 0 },
+  { name: 'さわる（数）：↔ で 100→400cm²、↕ で 1→0.5mm、板の間タップでフィルム', actual: w => w.eval('(()=>{const S=SIMS.lab.init(),L=SIMS.lab,P=L.ptr;let G=L.geo(S);const a=P.down(S,G.gx,210);P.move(S,200+170+22,210,a);G=L.geo(S);const b=P.down(S,G.cx,G.gy);P.move(S,G.cx,210+7.5+30,b);G=L.geo(S);P.down(S,G.cx,210);return S.S+MODEL.D[S.di]*10+S.mat*1000})()'), expect: 400 + 5 + 1000, tol: 1e-9 },
+  { name: 'さわる（数）：指で作った形でも m2 に合格できる（400cm²・1mm・空気）', actual: w => w.eval(`(()=>{const S=SIMS.lab.init(),L=SIMS.lab,P=L.ptr;const G=L.geo(S);const a=P.down(S,G.gx,210);P.move(S,392,210,a);return ${mis('m2')}(S)?1:0})()`), expect: 1, tol: 0 },
+  { name: 'さわる（タッチ）：画面をなぞると指が動き、画面の外は無視する', actual: w => w.eval('(()=>{const S=SIMS.touch.init(),P=SIMS.touch.ptr;const a=P.down(S,76+52*1+26,46+52*1+26);P.move(S,76+52*3+26,46+52*3+26);const b=P.down(S,600,200);return a==="finger"&&b===null&&S.fx===3&&S.fy===3&&S.got.length===2?1:0})()'), expect: 1, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 
