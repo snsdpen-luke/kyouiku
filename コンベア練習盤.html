@@ -432,6 +432,13 @@ body[data-mode="run"] .ladderwrap{background-color:#fff}
 .ylamp.on{background:var(--lamp-bg);border-color:#b98600;color:var(--txt)}
 .ylamp.on:before{background:var(--lamp);border-color:#8a6400;box-shadow:0 0 0 4px #fcd34d88}
 .ylamp .tag{margin-left:0;font-size:13px;letter-spacing:0;color:var(--dim2)}
+/* 到着ランプは緑、警告ランプは赤（剛さんの判断 2026-11-30。音は出せないのでブザーをやめた） */
+.ylamp.c-g:before{background:#d3ead9;border-color:#86b394}
+.ylamp.c-g.on{background:#e7f6ec;border-color:#15803d}
+.ylamp.c-g.on:before{background:#16a34a;border-color:#14532d;box-shadow:0 0 0 4px #16a34a55}
+.ylamp.c-r:before{background:#f1d5d5;border-color:#b98a8a}
+.ylamp.c-r.on{background:#fdeaea;border-color:#b91c1c}
+.ylamp.c-r.on:before{background:#dc2626;border-color:#7f1d1d;box-shadow:0 0 0 4px #dc262655}
 .tbox,#toolbox{box-shadow:none;font-size:13px}
 .mrow,.tmr,.toolrow{font-size:13px}
 .toolnote,.note,.linkbtn{font-size:13px}
@@ -589,6 +596,43 @@ body.picking #navrow{display:none}
   #progPanel{padding:8px 10px}
   .secthead{margin-bottom:5px}
 }
+/* ===== ゴール（こう動けばOK）：課題文より目立たせる ===== */
+#gGoal{border:2px solid var(--lamp);background:var(--lamp-bg);border-radius:10px;padding:8px 10px;margin:4px 0 6px}
+#gGoal .glab{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:4px}
+#gGoal .glab:before{content:"";flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 3px #f5b30055}
+#gGoal .glab span{font-size:13px;background:var(--blue);color:#fff;border-radius:6px;padding:2px 8px}
+#gGoal ol{list-style:none;margin:0;padding:0}
+#gGoal li{display:flex;align-items:flex-start;gap:7px;font-size:15.5px;font-weight:600;line-height:1.45;margin:3px 0}
+#gGoal li i{flex:0 0 auto;font-style:normal;width:21px;height:21px;border-radius:50%;background:var(--blue);color:#fff;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+#gGoal li b{background:linear-gradient(transparent 60%,var(--lamp-hi) 60%)}
+#gBody{font-size:13.5px !important;color:var(--dim)} #gBody b{color:var(--txt)}
+@media(min-width:821px){
+  body.tuton #gGoal{display:flex;align-items:center;gap:12px;padding:4px 10px;margin:0 0 6px}
+  body.tuton #gGoal .glab{margin:0;white-space:nowrap;font-size:14px}
+  body.tuton #gGoal ol{display:flex;flex-wrap:wrap;gap:2px 14px}
+  body.tuton #gGoal li{font-size:13.5px;margin:0}
+  body.tuton #gGoal li i{width:18px;height:18px;font-size:12px}
+}
+@media(max-width:820px){
+  body.tuton:not(.tutg) #gGoal{display:none !important}
+  body.tuton #gGoal{padding:5px 8px} body.tuton #gGoal li{font-size:14px}
+}
+/* 広い画面では、練習でも課題とゴールを上に横いっぱいに出す（左の列に入れると縦に長くなり、1画面に収まらない） */
+@media(min-width:821px){
+  body:not(.tuton) .colside{display:contents}
+  body:not(.tuton) .goal{grid-column:1/-1;grid-row:1;margin-bottom:0;padding:5px 12px}
+  body:not(.tuton) .goal h2{margin:0 0 2px;font-size:16px}
+  body:not(.tuton) #machbox{grid-column:1;grid-row:2;margin-bottom:0}
+  body:not(.tuton) #monPanel{grid-column:1;grid-row:3}
+  body:not(.tuton) main{grid-column:2;grid-row:2/span 2}
+  body:not(.tuton) .cols{row-gap:8px;grid-template-rows:auto auto 1fr}
+  body:not(.tuton) #gGoal{display:flex;align-items:flex-start;gap:14px;padding:3px 10px;margin:0 0 2px}
+  body:not(.tuton) #gGoal .glab{margin:2px 0 0;white-space:nowrap}
+  body:not(.tuton) #gGoal ol{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1px 18px}
+  body:not(.tuton) #gGoal li{margin:1px 0;font-size:15px}
+  body:not(.tuton) #gBody{margin:1px 0 0;line-height:1.5}
+}
 /* ===== はじめに（使い方の手引き） ===== */
 .tabs{flex-direction:row;flex-wrap:wrap}
 .tabrow{display:contents}
@@ -680,6 +724,7 @@ body.tuton .goal{position:relative;z-index:60}
   <aside class="colside">
     <div class="panel goal">
       <h2 id="gTitle"></h2>
+      <div id="gGoal"></div>
       <div id="gWrap">
         <p id="gBody"></p>
         <p class="hint" id="gHint"></p>
@@ -773,7 +818,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-29d";
+const VER="2026-11-30a";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -827,8 +872,8 @@ const MACHINES={
    {dev:"X1",role:"btn",  lab:"停止ボタン", short:"停止"},
    {dev:"X2",role:"sens", lab:"到着センサ", short:"センサ"},
    {dev:"Y0",role:"out",  lab:"ベルトのモータ", short:"モータ"},
-   {dev:"Y1",role:"out",  lab:"到着ランプ", short:"ランプ"},
-   {dev:"Y2",role:"out",  lab:"ブザー", short:"ブザー"}
+   {dev:"Y1",role:"out",  lab:"到着ランプ", short:"緑ランプ", col:"g"},
+   {dev:"Y2",role:"out",  lab:"警告ランプ", short:"赤ランプ", col:"r"}
   ],
   // pos：箱の位置（0＝左端に置いた所、1＝右端。1.12 をこえると落ちる。-1＝箱がない）
   init(){return {pos:0,belt:0,hold:0,empty:0,taken:0,fall:0};},
@@ -872,7 +917,10 @@ const MACHINES={
     <text x="20" y="28" fill="${run?"#2563eb":"#6b7280"}" font-size="22" font-weight="700">${run?"▶ ベルトのモータ ON":"■ ベルトのモータ OFF"}</text>
     <text x="20" y="58" fill="#4a5059" font-size="20">運んだ箱 ${st.taken} 個</text>
     ${st.pos<0&&st.fall===0?`<text x="${L}" y="104" fill="#6b7280" font-size="20">次の箱を置いています…</text>`:""}
-    ${p.Y["2"]?`<text x="${R-150}" y="182" fill="#1f2328" font-size="20" font-weight="700">♪ ブザーが鳴っています</text>`:""}
+    <rect x="533" y="52" width="6" height="122" fill="#6b7280"/>
+    <circle cx="536" cy="42" r="11" fill="${p.Y["2"]?"#dc2626":"#f1d5d5"}" stroke="${p.Y["2"]?"#7f1d1d":"#b98a8a"}" stroke-width="2"/>
+    <circle cx="536" cy="68" r="11" fill="${p.Y["1"]?"#16a34a":"#d3ead9"}" stroke="${p.Y["1"]?"#14532d":"#86b394"}" stroke-width="2"/>
+    ${p.Y["2"]?`<text x="${R-235}" y="182" fill="#b91c1c" font-size="20" font-weight="700">警告ランプ（赤）がつきました</text>`:""}
     ${st.fall?`<text x="280" y="28" fill="#1f2328" font-size="20" font-weight="700">⚠ 箱が端から落ちました（${st.fall} 個）</text>`:""}
     `;
   }
@@ -882,20 +930,22 @@ const MACHINES={
 const LESSONS=[
 {id:0,kind:"t",name:"はじめに",machine:"conv",closed:true,tut:true,
  title:"はじめに　使い方を覚える",
+ goal:["<b>運転ボタン</b>を押している間、ベルトが回る", "箱が右はしに着いたら、押していてもベルトが<b>止まる</b>", "着いている間、<b>緑の到着ランプがつく</b>"],
  body:"", hint:"",
  start:[R([C("X0")],{t:"OUT",dev:"Y0"})],
- ref:  [R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),
+ ref:  [R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),
         R([C("X2")],{t:"OUT",dev:"Y1"})],
- press:[{d:"X0",a:5,n:50},{d:"X1",a:60,n:60}], len:170,
+ press:[{d:"X0",a:5,n:30},{d:"X0",a:50,n:80},{d:"X1",a:170,n:10}], len:200,
  watch:["Y0","Y1"],
  okMsg:"例題のとおりに動きました。",
  posMsg:"箱の位置がずれています。手順の文の下にある「この手順の形に直す」を押すと、正しい形に戻せます。",
- after:"どちらのボタンでもベルトが回り、箱が着いたら止まってランプがつきます。"},
+ after:"運転ボタンでベルトが回り、箱が着いたら止まってランプがつきます。"},
 {id:1,kind:"q",name:"練習1 押している間",machine:"conv",closed:true,
  hints:["運転ボタンは X0 です。いまの回路は、ちがうボタンにつながっています。",
   "ラダー図の接点を押してえらび、部品箱の「運転ボタン（押すと通る）」を押すと、とりかえられます。"],
  title:"練習1　押している間だけベルトを回す",
- body:"上の絵が本物の機械、そのすぐ下が<b>操作盤</b>です。<br><b>運転ボタン X0 を押している間だけ</b>ベルトのモータ <b>Y0</b> が回るようにしてください。指をはなしたら止まります。",
+ goal:["<b>運転ボタン</b>を押している間だけ、ベルトが回る", "指をはなすと<b>止まる</b>", "停止ボタンを押しても<b>回らない</b>"],
+ body:"いまの回路は、<b>停止ボタン</b>でベルトが回る、まちがった形です。ゴールの動きになるように直してください。",
  hint:"いまの回路は、停止ボタン X1 で回るようになっています。接点を運転ボタン X0 にとりかえます。",
  start:[R([C("X1")],{t:"OUT",dev:"Y0"})],
  ref:  [R([C("X0")],{t:"OUT",dev:"Y0"})],
@@ -905,12 +955,13 @@ const LESSONS=[
  posMsg:"箱の位置がずれています。運転ボタン X0 を押している間だけ回っているか確かめてください。",
  after:"これを「寸動（すんどう）」と言います。少しだけ動かして位置を合わせるときに、実際の工場でも使います。"},
 {id:2,kind:"q",name:"練習2 自己保持",machine:"conv",closed:true,
- hints:["ボタンから指をはなしても回り続けるには、モータ Y0 自身の接点を、X0 と並列に入れます（自己保持）。",
+ hints:["ボタンから指をはなしても回り続けるには、モータ Y0 自身の接点を、X0 と並列に入れます（自己保持）。\nY0 の接点は、部品箱の「ほかの部品…」の中にあります。持ったら、運転ボタンの下の「＋下に並べる」を押します。",
   "Y0＝（X0 と Y0 の並列）＋ X1 の b接点。",
   "並列まではできています。停止ボタン X1 で止まるように、もう1つ足してください。"],
  halfway:[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})],
  title:"練習2　1回押したら回り続ける",
- body:"<b>運転ボタン X0 を1回押す</b>と、指をはなしてもベルトが回り続けるようにしてください。<br><b>停止ボタン X1</b> を押したら止まります。",
+ goal:["運転ボタンを<b>1回押す</b>と、指をはなしてもベルトが<b>回り続ける</b>", "<b>停止ボタン</b>を押すと止まる"],
+ body:"いまの回路は、押している間しか回りません。ゴールの動きになるように直してください。",
  hint:"自分の出力 Y0 の接点を X0 と並列に入れると、回路が自分を保ちます。止めるには X1 の b接点 を直列に入れます。",
  start:[R([C("X0")],{t:"OUT",dev:"Y0"})],
  ref:  [R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"})],
@@ -925,7 +976,8 @@ const LESSONS=[
   "1行目は停止ボタンまでできています。箱が右端に着いたら止まるように、もう1つ足してください。"],
  halfway:[R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"}), R([C("X2")],{t:"OUT",dev:"Y1"})],
  title:"練習3　箱が着いたら止める",
- body:"箱が右端に着くと<b>到着センサ X2</b> が勝手に入ります（押せません）。そこでベルトを止め、<b>到着ランプ Y1</b> をつけてください。止めないと箱が落ちます。<br>止まった箱は2秒で人が取っていき、次の箱が置かれます。",
+ goal:["運転ボタンを1回押すと、ベルトが回り続ける", "箱が右はしに着いたら、ベルトが<b>止まる</b>（箱を落とさない）", "着いている間、<b>緑の到着ランプがつく</b>", "停止ボタンでも止まる"],
+ body:"<b>到着センサ X2</b> は、箱が右はしに着くと機械が入れます（押せません）。止まった箱は2秒で人が取り、次の箱が置かれます。",
  hint:"止める条件は、停止ボタンの b接点 と 到着センサの b接点。ランプは到着センサの a接点 だけで点きます。",
  start:[R([PAR([C("X0")],[C("Y0")]),C("X1",true)],{t:"OUT",dev:"Y0"}), R([C("X0")],{t:"OUT",dev:"Y1"})],
  ref:  [R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),
@@ -935,22 +987,23 @@ const LESSONS=[
  okMsg:"箱が右端でぴたりと止まりました。",
  posMsg:"箱が止まるべき所で止まっていないようです。<br>到着センサ X2 の b接点 でベルトを止める条件になっているか確かめてください。",
  after:"人が押すボタンと、機械が入れるセンサ。この2つで止める条件を作るのが、搬送ラインの基本です。"},
-{id:4,kind:"q",name:"練習4 取り忘れブザー",machine:"conv",closed:true,
+{id:4,kind:"q",name:"練習4 取り忘れ警告",machine:"conv",closed:true,
  hints:["「着いてから1秒たったら」はタイマです。タイマ T0 のコイルを、到着センサ X2 で動かします。",
   "3行目：T0（K10）＝X2 の a接点。\n4行目：Y2＝T0 の a接点。",
-  "タイマの行まではできています。T0 が入ったらブザー Y2 が鳴る行を足してください。"],
+  "タイマの行まではできています。T0 が入ったら警告ランプ Y2 がつく行を足してください。"],
  halfway:[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),
           R([C("X2")],{t:"OUT",dev:"Y1"}), R([C("X2")],{t:"TON",dev:"T0",k:10})],
- title:"練習4　箱を取り忘れたらブザー",
- body:"練習3の回路はできています。箱が右端に着いてから<b>1秒たっても箱が残っていたら</b>、<b>ブザー Y2</b> を鳴らしてください。箱が取られたら止まります。",
- hint:"タイマ T0 を到着センサ X2 で動かし、K10（1.0秒）にします。T0 の a接点 で Y2 を鳴らします。",
+ title:"練習4　箱を取り忘れたら警告ランプ",
+ goal:["箱が右はしに着いて<b>1秒たったら</b>、<b>赤い警告ランプがつく</b>", "箱が取られたら、警告ランプが<b>消える</b>", "ベルトとランプの動きは練習3と同じ"],
+ body:"練習3の回路はできています。行を足して、ゴールの動きにしてください。",
+ hint:"タイマ T0 を到着センサ X2 で動かし、K10（1.0秒）にします。T0 の a接点 で Y2 をつけます。",
  start:[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),
         R([C("X2")],{t:"OUT",dev:"Y1"})],
  ref:  [R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}),
         R([C("X2")],{t:"OUT",dev:"Y1"}), R([C("X2")],{t:"TON",dev:"T0",k:10}), R([C("T0")],{t:"OUT",dev:"Y2"})],
  press:[{d:"X0",a:5},{d:"X0",a:150}], len:280,
  watch:["Y0","Y1","Y2"],
- okMsg:"着いてから1秒でブザーが鳴り、箱が取られると止まりました。",
+ okMsg:"着いてから1秒で警告ランプがつき、箱が取られると消えました。",
  posMsg:"箱の位置がずれています。1・2行目は練習3と同じ形のままか確かめてください。",
  after:"「〇秒たっても終わらなかったら知らせる」は、機械の見張りによく使う形です。"},
 {id:5,kind:"q",name:"練習5 連続運転",machine:"conv",closed:true,
@@ -959,7 +1012,8 @@ const LESSONS=[
   "1行目（運転中を覚える M0）はできています。2行目のベルトの条件を作ってください。"],
  halfway:[R([PAR([C("X0")],[C("M0")]),C("X1",true)],{t:"OUT",dev:"M0"}), R([C("M0")],{t:"OUT",dev:"Y0"}), R([C("X2")],{t:"OUT",dev:"Y1"})],
  title:"練習5　次の箱が来たら自動で運ぶ",
- body:"<b>運転ボタン X0 を1回押したら</b>、次の箱が置かれるたびに<b>自動でベルトが回る</b>ようにしてください。<b>停止ボタン X1</b> を押すまで続けます。<br>箱が着いたら止めて到着ランプ Y1 をつけるのは、練習3と同じです。",
+ goal:["運転ボタンを1回押すと、箱を右はしまで運んで止まる", "次の箱が置かれたら、<b>ボタンを押さなくても</b>ベルトが回る", "<b>停止ボタン</b>を押すと止まり、次の箱が来ても動かない"],
+ body:"箱が着いたら止めて到着ランプをつけるのは、練習3と同じです。",
  hint:"運転中であることを内部リレー M0 の自己保持で覚えます。ベルト Y0 は「M0 が入っていて、箱が右端にない」ときに回します。",
  start:[R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"}), R([C("X2")],{t:"OUT",dev:"Y1"})],
  ref:  [R([PAR([C("X0")],[C("M0")]),C("X1",true)],{t:"OUT",dev:"M0"}),
@@ -972,7 +1026,7 @@ const LESSONS=[
  after:"運転中を覚えるリレーと、実際に動かす出力を分ける。これで「止まっては動く」をくり返す機械が作れます。"},
 {id:6,kind:"free",name:"自由に組む",machine:"conv",closed:true,
  title:"自由制作　コンベアを好きに動かそう",
- body:"制限はありません。ボタン・センサ・ランプ・ブザー・タイマを使って、自分の考えた動きを作ってください。",
+ body:"制限はありません。ボタン・センサ・緑と赤のランプ・タイマを使って、自分の考えた動きを作ってください。",
  hint:"使えるデバイス：入力 X0〜X2／出力 Y0〜Y2／内部リレー M0・M1／タイマ T0・T1。",
  start:[R([C("X0")],{t:"OUT",dev:"Y0"})], free:true}
 ];
@@ -1013,6 +1067,9 @@ function load(){
   folded=false; $("gWrap").style.display=""; $("gFold").textContent="たたむ";
   closeRef();
   $("gTitle").textContent=l.title;
+  $("gGoal").style.display=l.goal?"":"none";
+  $("gGoal").innerHTML=l.goal?`<div class="glab">${l.tut?"例題のゴール":"ゴール"}<span>こう動けばOK</span></div>
+    <ol>${l.goal.map((g,i)=>`<li><i>${i+1}</i><span>${g}</span></li>`).join("")}</ol>`:"";
   $("gBody").innerHTML=l.body;
   $("gHint").innerHTML="ヒント："+l.hint;
   $("verdict").className="verdict";
@@ -1105,7 +1162,7 @@ function drawDevMachine(){
     };
   });
   $("yrow").innerHTML = out.map(x=>
-    `<div class="ylamp wide ${plc.Y[x.dev.slice(1)]?"on":""}">${x.lab}<div class="tag">${x.dev}</div></div>`).join("");
+    `<div class="ylamp wide ${x.col?"c-"+x.col:""} ${plc.Y[x.dev.slice(1)]?"on":""}">${x.lab}<div class="tag">${x.dev}</div></div>`).join("");
   drawExtra(collectDevs());
   if($("mach")) $("mach").innerHTML = mach.draw(mstate,plc);
 }
@@ -1839,9 +1896,8 @@ $("btnBack").onclick=()=>{$("submitPanel").style.display="none";
    pre  … その手順をはじめるときの回路。「この手順の形に直す」で入れる */
 const TP={
  a:()=>[R([C("X0")],{t:"OUT",dev:"Y0"})],
- c:()=>[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})],
- f:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})],
- i:()=>[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]
+ f:()=>[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"})],
+ i:()=>[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),R([C("X2")],{t:"OUT",dev:"Y1"})]
 };
 const popOpen=()=>$("pop").classList.contains("show");
 const q1=sel=>document.querySelector(sel);
@@ -1853,21 +1909,14 @@ const palB=(d,neg)=>q1(`#pal .pbtn[data-pd="${d}"][data-pn="${neg?1:0}"]`);
 const tCoilSel=()=>!!sel&&sel.path.startsWith("coil");
 /* pk … その手順をはじめるときに手に持っている部品。sl … えらんである部品 */
 const TUT=[
- {act:"説明を読んで、「わかりました。次へ」を押します", pre:"a", text:"この画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。<br>これから例題を1つ、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。"},
- {act:"ラダー図の読み方を見て、「わかりました。次へ」を押します", tip:"ここがラダー図の1行です", pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0 運転ボタンを押すと、Y0 ベルトのモータが回る」という意味です。",
+ {act:"説明を読んで、「わかりました。次へ」を押します", pre:"a", text:"ここは<b>使い方を覚える</b>ページです。上の<b>「例題のゴール」</b>の動きをするラダー図を、いっしょに組みます。<b>黄色いわく</b>の所を押していけば進みます。<br>画面には3つの場所があります。<b>機械</b>（コンベアの絵）、<b>操作盤</b>（ボタンとランプ）、<b>ラダー図</b>（機械を動かす命令）です。"},
+ {act:"ラダー図の読み方を見て、「わかりました。次へ」を押します", tip:"ここがラダー図の1行です", pre:"a", text:"ラダー図は、<b>左のたて線から右へ電気が流れる</b>と読みます。┤├ は<b>接点</b>（スイッチ）、右はしの ( ) は<b>コイル</b>（動かす物）です。<br>今の1行は「X0 運転ボタンを押すと、Y0 ベルトのモータが回る」という意味です。<b>停止ボタンは、この例題では使いません</b>（練習2から、ベルトを止める役で使います）。",
   hi:()=>q1("#ladder .rung")},
  {act:"操作盤の「運転ボタン」を押し続けます", tip:"ここを押し続けます", pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
   ok:()=>mstate&&mstate.pos>=0.12, hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {act:"部品箱の「停止ボタン　押すと通る」を押します", pre:"a", text:"次は部品を足します。ラダー図の下の<b>部品箱</b>から、<b>「停止ボタン（押すと通る）」</b>を押してください。<br>部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
-  ok:()=>tHas("X1",false)||tDevs().includes("X1"), hi:()=>palB("X1",false)},
- {act:"「＋下に並べる」を押します", pre:"a", pk:["X1",false], text:"運転ボタンの下の<b>「＋下に並べる」</b>を押してください。<br>上下に並べると「<b>どちらか</b>が入れば電気が通る」形になります。これを<b>並列</b>と言います。",
-  ok:()=>{const v=tDevs(); return v.includes("X0")&&v.includes("X1");},
-  hi:()=>pick?q1('#ladder .pslot[data-par="r0.0"]'):palB("X1",false)},
- {act:"操作盤の「停止ボタン」を押し続けます", tip:"ここを押し続けます", pre:"c", text:"確かめます。こんどは<b>停止ボタン</b>を押し続けてください。こちらでもベルトが回れば、並列ができています。",
-  ok:()=>running&&!!plc.X["1"]&&!!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="1"]')},
- {act:"部品箱の「到着センサ　入ると切れる」を押します", pre:"c", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>部品箱から<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。",
+ {act:"部品箱の「到着センサ　入ると切れる」を押します", pre:"a", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>ラダー図の下の<b>部品箱</b>から、<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
   ok:()=>tHas("X2",true)||(!!tX2()&&tX2().neg), hi:()=>palB("X2",true)},
- {act:"並列の右にある、青い点線の「＋」を押します", pre:"c", pk:["X2",true], text:"並列の右にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
+ {act:"運転ボタンの右にある、青い点線の「＋」を押します", pre:"a", pk:["X2",true], text:"運転ボタンの<b>右</b>にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
   ok:()=>{const e=tX2(); return !!e&&e.neg;},
   hi:()=>pick?q1('#ladder .ins[data-ins="r0.1"]'):palB("X2",true)},
  {act:"「運転ボタン」を押し続けて、箱を右はしまで運びます", tip:"ここを押し続けます", pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると電気が切れて、ボタンを押していてもベルトが止まります。",
@@ -1880,9 +1929,9 @@ const TUT=[
  {act:"「到着ランプ Y1」を押します", pre:"i", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
   ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!tCoilSel(),
   hi:()=>tCoilSel()?q1('#pal .pbtn[data-cd="Y1"]'):q1('#ladder .coil[data-coil="1"]')},
- {act:"「できたか確かめる」を押します", pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。正しく動くかを自動で調べます。<br>ちがうと出たら、右の「この手順の形に直す」を押してから、もう一度確かめてください。",
+ {act:"「できたか確かめる」を押します", pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。上の<b>ゴール</b>の動きになっているかを、自動で調べます。<br>ちがうと出たら、「この手順の形に直す」を押してから、もう一度確かめてください。",
   ok:()=>!!done[0], hi:()=>$("checkBtn")},
- {act:"「次へ →」を押して、練習1へ進みます", pre:"i", last:true, text:"これで使い方は終わりです。<br>置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。<br>下の<b>「次へ →」</b>で練習1へ進んでください。",
+ {act:"「次へ →」を押して、練習1へ進みます", pre:"i", last:true, text:"これで使い方は終わりです。置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。部品を持って<b>「＋下に並べる」</b>を押すと、上下に並べられます（練習2で使います）。<br>こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。",
   hi:()=>$("nx")}
 ];
 let tutStep=0, tutShown=-1;
@@ -1905,6 +1954,7 @@ function tutDraw(){
   if($("tutBack")) $("tutBack").onclick=()=>{ tutStep--; tutSet(); };
   if($("tutFix"))  $("tutFix").onclick=tutSet;
   tutShown=tutStep;
+  document.body.classList.toggle("tutg",tutStep===0);
   tutMark(true);
 }
 /* その手順をはじめる形に、回路と機械を戻す */

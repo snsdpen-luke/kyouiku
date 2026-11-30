@@ -40,11 +40,11 @@ console.log("【B】典型的な誤答が落ちる");
 const HOLD='R([PAR([C("X0")],[C("Y0")]),C("X1",true),C("X2",true)],{t:"OUT",dev:"Y0"})';
 const LAMP='R([C("X2")],{t:"OUT",dev:"Y1"})';
 const wrong=[
- [0,'[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 並列なし（停止ボタンで回らない）"],
- [0,'[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサの b接点 なし（箱が落ちる）"],
- [0,'[R([PAR([C("X0")],[C("X1")]),C("X2")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサが a接点 のまま"],
- [0,'[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})]',"はじめに: ランプの行なし"],
- [0,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 下の枝が Y0 のまま"],
+ [0,'[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 停止ボタンでも回る"],
+ [0,'[R([C("X0")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサの b接点 なし（箱が落ちる）"],
+ [0,'[R([C("X0"),C("X2")],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: センサが a接点 のまま"],
+ [0,'[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"})]',"はじめに: ランプの行なし"],
+ [0,'[R([PAR([C("X0")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),'+LAMP+']',"はじめに: 自己保持になっている"],
  [1,'[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})]',"練習1: 自己保持にした（はなしても止まらない）"],
  [1,'[R([PAR([C("X0")],[C("X1")])],{t:"OUT",dev:"Y0"})]',"練習1: 停止ボタンでも回る"],
  [1,'[R([C("X0",true)],{t:"OUT",dev:"Y0"})]',"練習1: b接点にした"],
@@ -168,6 +168,8 @@ ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf
   ok($("tut").textContent.includes("手順 1"),"手順1から始まる");
   ok(w.eval("TUT.every(t=>TP[t.pre])"),"どの手順にも「この手順の形」がある");
   ok(w.eval("TUT.every(t=>t.act&&t.act.length<=30)"),"どの手順にも、1行の「やること」がある");
+  ok(w.eval("LESSONS.every(l=>l.free||(l.goal&&l.goal.length>=2))"),"どの練習にも「ゴール（こう動けばOK）」がある");
+  ok(w.eval("!JSON.stringify(TUT).includes('X1')&&!JSON.stringify(clone(LESSONS[0].ref)).includes('X1')"),"はじめにの例題は停止ボタンを使わない");
   ok(!!$("tutTip")&&$("tut").querySelector(".tutdo"),"吹き出しと「やること」の行がある");
   ok(w.eval("JSON.stringify(TP.i())===JSON.stringify(clone(LESSONS[0].ref))"),"最後の形はお手本と同じ");
   ok(w.eval("JSON.stringify(TP.a())===JSON.stringify(clone(LESSONS[0].start))"),"最初の形は初期の回路と同じ");
@@ -192,11 +194,11 @@ ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf
   ok(w.eval("JSON.stringify(prog)===JSON.stringify(clone(LESSONS[0].ref))"),"組み上がった回路がお手本と同じ");
   ok(d.querySelector(".tut-hi")===$("nx"),"最後は「次へ」を囲む");
   // 途中でこわしても「この手順の形に直す」で戻れる
-  w.eval("tutStep=7;tutDraw();prog=[R([C('M1')],{t:'OUT',dev:'Y2'})];pick=null;drawLadder();");
+  w.eval("tutStep=4;tutDraw();prog=[R([C('M1')],{t:'OUT',dev:'Y2'})];pick=null;drawLadder();");
   $("tutFix").click();
-  ok(w.eval("JSON.stringify(prog)===JSON.stringify(TP.c())&&pick&&pick.dev==='X2'&&pick.neg"),"「この手順の形に直す」で、その手順の回路と、持っている部品に戻る");
+  ok(w.eval("JSON.stringify(prog)===JSON.stringify(TP.a())&&pick&&pick.dev==='X2'&&pick.neg"),"「この手順の形に直す」で、その手順の回路と、持っている部品に戻る");
   $("tutBack").click();
-  ok(w.eval("tutStep")===6 && w.eval("JSON.stringify(prog)===JSON.stringify(TP.c())&&pick===null"),"「1つ戻る」で前の手順と回路に戻る");
+  ok(w.eval("tutStep")===3 && w.eval("JSON.stringify(prog)===JSON.stringify(TP.a())&&pick===null"),"「1つ戻る」で前の手順と回路に戻る");
   w.eval("idx=1;load();");
   ok(!d.body.classList.contains("tuton") && !d.querySelector(".tut-hi"),"練習1に移ると手引きは消える");
   { const css=fs.readFileSync(TARGET,"utf8").split("</style>")[0];
