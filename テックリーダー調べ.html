@@ -111,6 +111,27 @@ p{margin:0}
 .speech .gap{color:var(--muted);border-bottom:2px dashed var(--yellow)}
 .copybox{width:100%;min-height:160px;font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:10px}
 
+.grid-sub{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-sub>*{min-width:0}
+@media (max-width:760px){.grid-sub{grid-template-columns:1fr}}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.check li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer}
+.check li button:hover{border-color:var(--accent)}
+.check .st{font-weight:700;font-size:13px;border-radius:4px;padding:0 8px;white-space:nowrap}
+.check .ok{background:var(--accent-soft);color:var(--accent)}
+.check .ng{background:var(--yellow-soft);color:var(--ink)}
+.whoin{width:100%;border:2px solid var(--accent);border-radius:8px;padding:8px 10px}
+label.ctl{font-weight:400}
+details.panel summary{cursor:pointer}
+details.panel .copybox{margin-top:10px}
+.menu{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:0 10px 0 0;
+  padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));z-index:7;box-shadow:8px -8px 24px rgba(0,0,0,.12);max-height:calc(100% - 64px);overflow-y:auto}
+.menu h3{font-size:14px;color:var(--accent);font-family:var(--f-mono);letter-spacing:.06em}
+.menu-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.menu-list button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.menu-list button.on{border-color:var(--accent);background:var(--accent-soft)}
+.menu-list button.sub{border-width:2px;border-color:var(--yellow)}
+.menu-list small{color:var(--muted);font-weight:400}
 /* control bar */
 .bar-ctl{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
   background:var(--bg);color:var(--ink);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;
@@ -119,6 +140,8 @@ p{margin:0}
 .bar-ctl button:hover{border-color:var(--accent)}
 .bar-ctl #next{background:var(--accent);color:#fff;border-color:var(--accent)}
 .bar-ctl button:disabled{opacity:.35}
+.bar-ctl button{white-space:nowrap}
+@media (max-width:560px){#ver{display:none}.bar-ctl{gap:6px}.bar-ctl button{padding:6px 9px}}
 .bar-ctl .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .secs{display:flex;gap:4px}
 .secs span{flex:1;height:6px;border-radius:3px;background:var(--line)}
@@ -155,7 +178,7 @@ p{margin:0}
     <li>わからない欄は「わからなかった」と書いてかまいません。作り話より、ずっと良いです。</li>
    </ul>
   </div>
-  <p class="look"><b>メモの保存</b>：書いた内容はこの端末のブラウザに自動で残ります。提出は最後のスライドの「コピー」を使って、先生の指示する場所に貼ってください。</p>
+  <p class="look"><b>メモの保存</b>：書いた内容はこの端末のブラウザに自動で残ります。提出は「④ 提出する」のページで行います。画面の下の「メニュー」から、どのページへもとべます。</p>
  </div>
  <aside class="note-src"><span class="time">0〜3分</span>
   <ul><li>来週から「人」が主役になることを予告する。</li>
@@ -217,20 +240,53 @@ p{margin:0}
   <div class="task">黄色の部分はメモから入りました。点線の部分はまだ空いている欄です。<b>読み上げて30秒</b>になるよう、②に戻って言葉を直しましょう。</div>
   <div class="speech" id="speech"></div>
   <div class="row"><span class="muted" style="font-size:14px">文字数：<span class="mono" id="chars">0</span>（30秒で読めるのは、だいたい150〜200文字）</span></div>
-  <div class="panel" style="display:flex;flex-direction:column;gap:10px">
-   <h3>提出用（3人分のメモ全部）</h3>
-   <textarea class="copybox" id="copybox" readonly aria-label="提出用のメモ"></textarea>
-   <div class="row"><button class="btn primary" id="copy" type="button">コピーする</button><button class="btn" id="clear" type="button">メモを全部消す</button><span id="clearAsk" hidden><b>本当に消す？</b> <button class="btn" id="clearYes" type="button">消す</button> <button class="btn" id="clearNo" type="button">やめる</button></span></div>
-  </div>
+  <div class="row"><button class="btn primary" type="button" data-go="4">書けたら ④ 提出へ →</button></div>
   <p class="look"><b>見るところ</b>：紹介文の中で、聞いた人が「へえ」と思うのはどの1文でしょうか。そこを一番はっきり言いましょう。</p>
  </div>
  <aside class="note-src"><span class="time">34〜50分</span>
   <ul><li>まずA（共通点）を書かせる。答えは言わない。「3人の⑤失敗の欄を並べて読んでみよう」など、見る欄を指す。</li><li>紹介文を整え、残りで2〜3人に読ませる。</li>
-  <li>提出：「コピーする」で全部のメモがコピーされる。Google フォームや Classroom などに貼らせる。</li>
-  <li>このページは自動では先生に送られない（各自のブラウザに保存）。</li></ul>
+  <li>提出は次の「④ 提出する」で行う。</li></ul>
   <p>来週へのつなぎ：<q>来週は、みんなが調べた人を年表に並べる。</q></p></aside>
 </section>
+
+<!-- 5 -->
+<section class="slide" data-title="④ 提出する">
+ <div class="wrap">
+  <div class="eyebrow">④ 提出する</div>
+  <h2>メモを提出しましょう</h2>
+  <div class="task"><b>このページは、先生に自動では届きません。</b>下の手順で、コピーして貼り付けて提出します。</div>
+  <div class="grid-sub">
+   <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <h3>書けているか確かめる</h3>
+    <ul class="check" id="check"></ul>
+    <p class="muted" style="font-size:14px">「まだ」の行を押すと、その欄へ移動します。空いたままでも提出はできます。</p>
+   </div>
+   <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+    <h3>提出の手順</h3>
+    <label class="ctl" for="who">1. 自分の名前を書きます（コピーした文の先頭に入ります）</label>
+    <input type="text" id="who" class="whoin" placeholder="例：2年1組 ○番 名前" autocomplete="off">
+    <div>2. 「コピーする」を押します</div>
+    <div class="row"><button class="btn primary" id="copy" type="button">コピーする</button></div>
+    <div>3. 先生の指示する場所（Classroom の課題など）を開き、貼り付けて（Ctrl+V）提出します</div>
+   </div>
+  </div>
+  <details class="panel"><summary><b>コピーされる文を見る</b></summary>
+   <textarea class="copybox" id="copybox" readonly aria-label="提出用のメモ"></textarea>
+  </details>
+  <div class="row"><button class="btn" id="clear" type="button">この端末のメモを全部消す</button><span id="clearAsk" hidden><b>本当に消しますか。元に戻せません。</b> <button class="btn" id="clearYes" type="button">消す</button> <button class="btn" id="clearNo" type="button">やめる</button></span></div>
+ </div>
+ <aside class="note-src"><span class="time">授業の最後</span>
+  <ul><li>このページは通信しない。メモは各生徒の端末のブラウザに保存されている。</li>
+  <li>提出は「コピーする」→ Classroom の課題などに貼り付け。名前の欄に書いた文字が先頭に入る。</li>
+  <li>別の端末で開くとメモは見えない（その端末に入っていないため）。</li>
+  <li>画面の下の「メニュー」から、どのページへもとべる。</li></ul></aside>
+</section>
 </div>
+
+<aside class="menu" id="menu" hidden>
+ <div class="row" style="justify-content:space-between"><h3>メニュー</h3><button class="btn" id="menuClose" type="button">閉じる</button></div>
+ <div id="menuList" class="menu-list"></div>
+</aside>
 
 <aside class="notes" id="notes" hidden>
  <div class="row" style="justify-content:space-between"><h3>教員メモ</h3><button class="btn" id="notesClose" type="button">閉じる</button></div>
@@ -240,6 +296,7 @@ p{margin:0}
  <span id="ver" class="mono" style="font-size:11px;color:var(--muted);white-space:nowrap"></span>
  <button id="prev" type="button" aria-label="前へ">←</button>
  <div class="grow"><div class="secs" id="secs"></div><div class="lbl" id="lbl"></div></div>
+ <button id="menuBtn" type="button">メニュー</button>
  <button id="notesBtn" type="button">教員メモ</button>
  <button id="next" type="button">次へ →</button>
 </nav>
@@ -250,7 +307,7 @@ p{margin:0}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-11-26a";
+const VER="2026-12-01a";
 const KEY='leader-memo-v2';
 try{document.getElementById('ver').textContent='版 '+VER}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
@@ -266,7 +323,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
  $('#lbl').textContent=`${cur+1}/${slides.length}　${slides[cur].dataset.title}`;
  $('#prev').disabled=cur===0;$('#next').disabled=cur===slides.length-1;
  const n=slides[cur].querySelector('.note-src');$('#notesBody').innerHTML=`<p><b>${slides[cur].dataset.title}</b></p>`+(n?n.innerHTML:'');
- slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}
+ slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}if(cur===4){renderSpeech();renderCheck()}$('#menu').hidden=true;
  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -328,13 +385,35 @@ function renderSpeech(){
  $('#speech').innerHTML=`わたしが紹介するのは、${m('name','名前')}です。\n${m('f2','いつ・どこの人')}。\nこの人がつくったのは、${m('f3','つくったもの')}です。\nもしこれがなかったら、${m('f4','ない世界')}。\nつくろうとしたきっかけは、${m('f5','なぜ')}。\nでも、${m('f6','うまくいかなかったこと')}。`;
  $('#chars').textContent=$('#speech').textContent.length;
  const all=[0,1,2].map(i=>`【${i+1}人目】${pname(i)||'（未記入）'}\n`+F.map(([id,lab],k)=>`${k+1}. ${lab}：${(S.p[i][id]||'').trim()||'（未記入）'}`).join('\n')+`\n確かめチェック：${S.p[i].chk?'した':'していない'}`).join('\n\n');
- $('#copybox').value=all+`\n\n【3人に共通していること】${(S.c1||'').trim()||'（未記入）'}\n【来週聞いてみたい質問】${(S.c2||'').trim()||'（未記入）'}`;
+ $('#copybox').value=`【名前】${(S.who||'').trim()||'（未記入）'}\n\n`+all+`\n\n【3人に共通していること】${(S.c1||'').trim()||'（未記入）'}\n【来週聞いてみたい質問】${(S.c2||'').trim()||'（未記入）'}`;
 }
 $('#copy').onclick=()=>{const t=$('#copybox').value;
  const fb=()=>{$('#copybox').focus();$('#copybox').select();toast('選択しました。Ctrl+C（⌘+C）でコピーしてください')};
  try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),fb)}catch(e){fb()}};
 $('#clear').onclick=()=>$('#clearAsk').hidden=false;$('#clearNo').onclick=()=>$('#clearAsk').hidden=true;
-$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};save();document.querySelectorAll('#picks input,#three input,#c1,#c2').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();toast('メモを消しました')};
+$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};save();document.querySelectorAll('#picks input,#three input,#c1,#c2,#who').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();renderCheck();toast('メモを消しました')};
+
+/* ④ submit + menu */
+const who=$('#who');who.value=S.who||'';who.oninput=()=>{S.who=who.value;save();renderSpeech()};
+function missing(){
+ const out=[];
+ for(let i=0;i<3;i++){const n=F.filter(([id])=>(S.p[i][id]||'').trim()).length;
+  out.push({lab:`${i+1}人目 ${pname(i)||'（名前がまだ）'}`,ok:!!pname(i)&&n===6,st:pname(i)?`${n}/6`:'まだ',go:()=>{if(!pname(i)){go(1)}else{S.cur=i;save();go(2)}}})}
+ out.push({lab:'A 3人に共通していること',ok:!!(S.c1||'').trim(),go:()=>go(3)});
+ out.push({lab:'B 来週聞いてみたい質問',ok:!!(S.c2||'').trim(),go:()=>go(3)});
+ return out;
+}
+function renderCheck(){
+ const box=$('#check');box.innerHTML='';
+ missing().forEach(m=>{const li=el('li');const b=el('button','',`<span>${esc(m.lab)}</span><span class="st ${m.ok?'ok':'ng'}">${m.ok?'書けた':(m.st&&m.st!=='まだ'?m.st:'まだ')}</span>`);b.type='button';b.onclick=m.go;li.appendChild(b);box.appendChild(li)});
+}
+function renderMenu(){
+ const box=$('#menuList');box.innerHTML='';
+ const done=missing().filter(m=>m.ok).length;
+ slides.forEach((sl,k)=>{const b=el('button',(k===cur?'on':'')+(k===4?' sub':''),`<span>${esc(sl.dataset.title)}</span>${k===4?`<small>${done}/5 書けた</small>`:''}`);b.type='button';b.onclick=()=>go(k);box.appendChild(b)});
+}
+$('#menuBtn').onclick=()=>{renderMenu();$('#menu').hidden=!$('#menu').hidden};$('#menuClose').onclick=()=>$('#menu').hidden=true;
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 
 renderTabs();renderMemo();
 const mm=/^#s(\d+)$/.exec(location.hash);go(mm?+mm[1]-1:0);
