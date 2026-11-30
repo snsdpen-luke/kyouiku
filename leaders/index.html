@@ -127,6 +127,32 @@ details.panel .copybox{margin-top:10px}
 .menu{position:fixed;left:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:0 10px 0 0;
   padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));z-index:7;box-shadow:8px -8px 24px rgba(0,0,0,.12);max-height:calc(100% - 64px);overflow-y:auto}
 .menu h3{font-size:14px;color:var(--accent);font-family:var(--f-mono);letter-spacing:.06em}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats div{background:var(--soft);border-radius:8px;padding:8px 14px;font-size:14px;color:var(--muted)}
+.stats b{display:block;font-family:var(--f-mono);font-size:28px;color:var(--ink)}
+.stats .samp{background:var(--yellow-soft);color:var(--ink)}
+.stats .samp b{font-size:16px;font-family:var(--f-body)}
+.cl-main{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:start}
+.cl-main>*{min-width:0}
+@media (max-width:860px){.cl-main{grid-template-columns:1fr}}
+.rank{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.rk{display:grid;grid-template-columns:2em minmax(7em,12em) 1fr;gap:8px;align-items:center;border:1px solid transparent;border-radius:8px;padding:4px 6px;cursor:pointer;background:none;text-align:left;width:100%;transition:opacity .4s,transform .4s}
+.rk:hover{border-color:var(--line)}
+.rk.sel{border-color:var(--accent);background:var(--accent-soft)}
+.rk.wait{opacity:0;transform:translateX(-12px)}
+.rk .no{font-family:var(--f-mono);color:var(--muted);font-size:13px;text-align:right}
+.rk .nm{font-weight:700;overflow-wrap:anywhere}
+.rk.top .nm{background:linear-gradient(transparent 60%,var(--yellow) 60%);justify-self:start}
+.rk .dots{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.rk .dots i{width:14px;height:14px;border-radius:50%;background:var(--accent);display:inline-block}
+.rk .dots span{font-family:var(--f-mono);font-size:13px;margin-left:6px;color:var(--muted)}
+.detail{position:sticky;top:0}
+@media (max-width:860px){.detail{position:static}}
+@media (max-width:560px){.rk{grid-template-columns:1.6em 1fr}.rk .dots{grid-column:2}}
+.detail h3{font-size:20px}
+.detail ul{margin:6px 0 0;padding-left:1.2em}
+.detail li{margin:4px 0}
+.detail .lbl2{font-size:13px;font-weight:700;color:var(--accent);margin-top:10px}
 .menu-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .menu-list button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .menu-list button.on{border-color:var(--accent);background:var(--accent-soft)}
@@ -281,6 +307,40 @@ details.panel .copybox{margin-top:10px}
   <li>別の端末で開くとメモは見えない（その端末に入っていないため）。</li>
   <li>画面の下の「メニュー」から、どのページへもとべる。</li></ul></aside>
 </section>
+
+<!-- 6 -->
+<section class="slide" data-title="⑤ クラスで見る">
+ <div class="wrap">
+  <div class="eyebrow">⑤ クラスで見る</div>
+  <h2>クラスのみんなが選んだテックリーダー</h2>
+  <div class="stats" id="clStats"></div>
+  <div class="cl-empty panel" id="clEmpty">まだデータが入っていません。先生が下の「データを入れる」に、みんなの提出文を貼り付けます。</div>
+  <div class="cl-main" id="clMain" hidden>
+   <div class="panel">
+    <div class="row" style="justify-content:space-between"><h3>何人が選んだか</h3><div class="row"><button class="btn primary" id="clShow" type="button">少ない順から発表する</button><button class="btn" id="clAll" type="button">全部出す</button></div></div>
+    <p class="muted" style="font-size:14px">● 1つが、その人を選んだ生徒1人です。名前を押すと、みんなが調べた「何をつくった？」が出ます。</p>
+    <div class="rank" id="clRank"></div>
+   </div>
+   <div class="panel detail" id="clDetail">
+    <p class="muted">左の名前を押すと、ここに出ます。</p>
+   </div>
+  </div>
+  <p class="look"><b>見るところ</b>：上のほうの人たちが「つくったもの」を読みくらべましょう。どんな種類のものが多いでしょうか。</p>
+  <details class="panel" id="clInput"><summary><b>データを入れる（先生）</b></summary>
+   <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+    <p class="muted" style="font-size:14px">生徒が「④ 提出する」でコピーした文を、何人分でも続けて貼り付けて「集計する」を押します。【名前】の行は読み込みません（生徒の名前は画面にも、この端末にも残りません）。</p>
+    <textarea class="copybox" id="clText" aria-label="提出文の貼り付け"></textarea>
+    <div class="row"><button class="btn primary" id="clRun" type="button">集計する</button><button class="btn" id="clSample" type="button">例のデータで見る</button><button class="btn" id="clClear" type="button">集計を消す</button><span id="clMsg" class="muted" style="font-size:14px"></span></div>
+   </div>
+  </details>
+ </div>
+ <aside class="note-src"><span class="time">次の授業の導入（5〜10分）</span>
+  <ul><li>授業の前に：Classroom に集まった提出文を全部コピーし、「データを入れる」に貼って「集計する」。先生の端末にだけ残る（生徒の名前の行は捨てる）。</li>
+  <li>大画面に映して「少ない順から発表する」。1位は最後に出る。</li>
+  <li>名前を押すと、その人について生徒が書いた「何をつくった？」が並ぶ。同じ人でも書き方がちがうことに気づかせる。</li>
+  <li>「例のデータで見る」は、動きを確かめるための架空のクラス（16人）。授業では使わない。</li></ul>
+  <p>問いかけ：<q>上位の人たちがつくったものは、コンピュータのどこに関係している？</q>（次の「地図に置く」へつなぐ）</p></aside>
+</section>
 </div>
 
 <aside class="menu" id="menu" hidden>
@@ -307,7 +367,7 @@ details.panel .copybox{margin-top:10px}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-12-01a";
+const VER="2026-12-01b";
 const KEY='leader-memo-v2';
 try{document.getElementById('ver').textContent='版 '+VER}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
@@ -323,7 +383,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
  $('#lbl').textContent=`${cur+1}/${slides.length}　${slides[cur].dataset.title}`;
  $('#prev').disabled=cur===0;$('#next').disabled=cur===slides.length-1;
  const n=slides[cur].querySelector('.note-src');$('#notesBody').innerHTML=`<p><b>${slides[cur].dataset.title}</b></p>`+(n?n.innerHTML:'');
- slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}if(cur===4){renderSpeech();renderCheck()}$('#menu').hidden=true;
+ slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}if(cur===4){renderSpeech();renderCheck()}if(cur===5){clRender(false)}$('#menu').hidden=true;
  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -414,6 +474,74 @@ function renderMenu(){
 }
 $('#menuBtn').onclick=()=>{renderMenu();$('#menu').hidden=!$('#menu').hidden};$('#menuClose').onclick=()=>$('#menu').hidden=true;
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+
+/* ⑤ class aggregate (teacher device only; student names are dropped) */
+const CKEY='leader-class-v1';
+const norm=n=>n.normalize('NFKC').replace(/[（(][^）)]*[）)]/g,'').replace(/[\s・･·=＝＿_\-ー]/g,'').toLowerCase();
+function parse(txt){
+ const lines=txt.replace(/\r/g,'').split('\n');const people=[];let cur=null,field=null,students=0;
+ const hasNameLine=/【名前】/.test(txt);
+ const start=name=>{name=name.trim();cur=(name&&!/^（?未記入）?$/.test(name))?{name,f:{}}:null;if(cur)people.push(cur);field=null};
+ for(const raw of lines){const L=raw.trim();
+  if(/^【名前】/.test(L)){students++;cur=null;field=null;continue}
+  let m=L.match(/^【\d人目】(.*)$/);if(m){if(!hasNameLine&&L.startsWith('【1人目】'))students++;start(m[1]);continue}
+  m=L.match(/^\d\.\s*調べる人の名前：(.*)$/);if(m){students++;start(m[1]);continue}
+  if(/^【(3人に共通|来週聞いて)/.test(L)){cur=null;field=null;continue}
+  m=L.match(/^\d\.\s*(.+?)：(.*)$/);if(m&&cur){field=m[1];cur.f[field]=m[2].trim();continue}
+  if(/^確かめチェック/.test(L)){field=null;continue}
+  if(cur&&field&&L)cur.f[field]+=' '+L;
+ }
+ return {students,people};
+}
+function aggregate(txt){
+ const {students,people}=parse(txt);const G=new Map();
+ people.forEach(p=>{const k=norm(p.name);if(!k)return;if(!G.has(k))G.set(k,{names:{},n:0,made:[],nw:[]});const g=G.get(k);g.n++;g.names[p.name]=(g.names[p.name]||0)+1;
+  const mk=(p.f['何をつくった？']||'').trim(),nw=(p.f['それがない世界だったら？']||'').trim();
+  if(mk&&mk!=='（未記入）'&&!g.made.includes(mk))g.made.push(mk);if(nw&&nw!=='（未記入）'&&!g.nw.includes(nw))g.nw.push(nw)});
+ const list=[...G.values()].map(g=>({name:Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0],n:g.n,made:g.made,nw:g.nw})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'ja'));
+ return {students,total:people.length,list};
+}
+let CL=null,clSel=-1;
+try{const t=localStorage.getItem(CKEY);if(t)CL=JSON.parse(t)}catch(e){}
+function clSave(){try{CL?localStorage.setItem(CKEY,JSON.stringify(CL)):localStorage.removeItem(CKEY)}catch(e){}}
+function clRender(animate){
+ const has=CL&&CL.list&&CL.list.length;
+ $('#clEmpty').hidden=!!has;$('#clMain').hidden=!has;
+ $('#clStats').innerHTML=has?`<div><b>${CL.students}</b>人分の提出</div><div><b>${CL.total}</b>回 名前が出た</div><div><b>${CL.list.length}</b>人のテックリーダー</div>`+(CL.sample?'<div class="samp"><b>例のデータ</b>架空のクラスです</div>':''):'';
+ if(!has)return;
+ const box=$('#clRank');box.innerHTML='';let rank=0,prev=-1;
+ CL.list.forEach((x,i)=>{if(x.n!==prev){rank=i+1;prev=x.n}
+  const b=el('button','rk'+(rank<=3?' top':'')+(i===clSel?' sel':'')+(animate?' wait':''),`<span class="no">${rank}</span><span class="nm">${esc(x.name)}</span><span class="dots">${'<i></i>'.repeat(x.n)}<span>${x.n}人</span></span>`);
+  b.type='button';b.onclick=()=>{clSel=i;clDetail();[...box.children].forEach((c,k)=>c.classList.toggle('sel',k===i))};box.appendChild(b)});
+ clDetail();
+}
+function clDetail(){
+ const d=$('#clDetail');const x=CL&&CL.list[clSel];
+ if(!x){d.innerHTML='<p class="muted">左の名前を押すと、ここに出ます。</p>';return}
+ d.innerHTML=`<h3>${esc(x.name)}</h3><div class="muted" style="font-size:14px">${x.n}人が選びました</div>`+
+  `<div class="lbl2">何をつくった？（みんなのメモ）</div>`+(x.made.length?`<ul>${x.made.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="muted">まだ書かれていません</p>')+
+  (x.nw.length?`<div class="lbl2">それがない世界だったら？</div><ul>${x.nw.slice(0,5).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'');
+}
+let clTimer=null;
+$('#clShow').onclick=()=>{clearInterval(clTimer);clSel=-1;clRender(true);const rows=[...$('#clRank').children];let k=rows.length-1;
+ clTimer=setInterval(()=>{if(k<0){clearInterval(clTimer);return}rows[k].classList.remove('wait');k--},rows.length>12?350:600)};
+$('#clAll').onclick=()=>{clearInterval(clTimer);document.querySelectorAll('#clRank .wait').forEach(r=>r.classList.remove('wait'))};
+$('#clRun').onclick=()=>{const t=$('#clText').value;const a=aggregate(t);
+ if(!a.list.length){$('#clMsg').textContent='テックリーダーの名前が見つかりませんでした。「④ 提出する」でコピーした文を貼ってください。';return}
+ CL=a;clSel=-1;clSave();$('#clText').value='';$('#clMsg').textContent=`${a.students}人分を集計しました。`;clRender(false)};
+$('#clClear').onclick=()=>{clearInterval(clTimer);CL=null;clSel=-1;clSave();$('#clMsg').textContent='集計を消しました。';clRender(false)};
+$('#clSample').onclick=()=>{
+ // 架空のクラス16人分。提出文と同じ形で作り、同じ読み込みを通す
+ const L={'イーロン・マスク':['テスラの電気自動車','スペースXのロケット'],'ビル・ゲイツ':['マイクロソフトのWindows','パソコンのOS'],'スティーブ・ジョブズ':['iPhone','Mac'],
+  'ジェフ・ベゾス':['Amazonのネット通販','AWS（クラウド）'],'マーク・ザッカーバーグ':['Facebook','Instagramを買って広げた'],'ジェンスン・フアン':['NVIDIAのGPU','AIの計算に使う半導体'],
+  'ラリー・ペイジ':['Google検索'],'孫正義':['ソフトバンク'],'サム・アルトマン':['ChatGPT（OpenAI）'],'ラリー・エリソン':['オラクルのデータベース'],
+  'ティム・バーナーズ＝リー':['World Wide Web'],'岩田聡':['ニンテンドーDS','Wii'],'嶋正利':['マイクロプロセッサ「4004」']};
+ const pick=[['イーロン・マスク',7],['ビル・ゲイツ',6],['スティーブ・ジョブズ',6],['ジェフ・ベゾス',5],['マーク・ザッカーバーグ',5],['ジェンスン・フアン',4],['ラリー・ペイジ',3],['孫正義',3],['サム・アルトマン',2],['ラリー・エリソン',2],['ティム・バーナーズ＝リー',2],['岩田聡',2],['嶋正利',1]];
+ const NW=['スマホで地図も動画も見られない','買い物は全部お店に行くことになる','調べものは図書館で本をさがす','友だちと写真を送り合えない'];
+ const st=Array.from({length:16},()=>[]);let s=0;
+ pick.forEach(([n,c])=>{for(let k=0;k<c;k++){let t=0;while((st[s].includes(n)||st[s].length>=3)&&t<16){s=(s+1)%16;t++}st[s].push(n);s=(s+1)%16}});
+ const txt=st.map((ns,si)=>`【名前】例の生徒${si+1}\n\n`+ns.map((n,k)=>`【${k+1}人目】${n}\n1. いつ・どこの人？：（未記入）\n2. 何をつくった？：${L[n][(si+k)%L[n].length]}\n3. それがない世界だったら？：${NW[(si+k)%NW.length]}\n4. なぜつくろうとした？：（未記入）\n5. うまくいかなかったこと：（未記入）\n6. 出典（2つ以上）：（未記入）\n確かめチェック：した`).join('\n\n')).join('\n\n');
+ CL=aggregate(txt);CL.sample=true;clSel=-1;clSave();$('#clMsg').textContent='例のデータ（架空の16人）を入れました。';clRender(false)};
 
 renderTabs();renderMemo();
 const mm=/^#s(\d+)$/.exec(location.hash);go(mm?+mm[1]-1:0);
