@@ -15,6 +15,10 @@
  * - 読み出し（先生が教材の画面で集計するとき）は合言葉（KEY）が要る。KEY は setup のログにだけ出る。repo に書かない
  * - = + - @ で始まる文字は、式として動かないように先頭に ' を付けて入れる
  */
+// スプレッドシートの ID（URL の /d/ と /edit のあいだ）。
+// シートの「拡張機能 → Apps Script」から作ったなら空でよい。script.google.com で単独に作ったプロジェクトなら必ず入れる。
+// ID は鍵ではないが、この repo には書かない（Apps Script の画面の中だけで入れる）
+const SHEET_ID = '';
 const LIST = '一覧';
 const BASE = ['受付日時', '提出ID', '名前', '版', '提出回数'];
 const MAX_KEYS = 100;      // data の見出しの数の上限
@@ -27,7 +31,7 @@ function setup() {
   const pr = PropertiesService.getScriptProperties();
   let key = pr.getProperty('KEY');
   if (!key) { key = Utilities.getUuid().replace(/-/g, '').slice(0, 16); pr.setProperty('KEY', key); }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book();
   const li = ss.getSheetByName(LIST) || ss.insertSheet(LIST, 0);
   if (li.getLastRow() < 1) {
     li.getRange(1, 1, 1, 4).setValues([['シート', '教材', '最後の受付', '提出の数']]).setFontWeight('bold');
@@ -57,7 +61,7 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const ss = book();
       const sh = ss.getSheetByName(k) || makeSheet(ss, k);
       // 見出しをそろえる（初めての見出しは右に足す）
       let head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), BASE.length)).getValues()[0].map(String);
@@ -106,7 +110,7 @@ function doGet(e) {
   if (!k) o = { ok: true, msg: 'kyouiku 提出の受け口です' };
   else if (!K_OK.test(k)) o = { ok: false, error: '教材の呼び名がおかしい' };
   else {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(k);
+    const sh = book().getSheetByName(k);
     if (p.check) {
       let found = false;
       if (sh && sh.getLastRow() > 1) found = sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().some(r => String(r[0]) === String(p.check));
@@ -148,6 +152,8 @@ function list(ss, k, t, n) {
   li.getRange(row, 1, 1, 4).setValues([[k, t || li.getRange(row, 2).getValue() || '', new Date(), n]]);
 }
 
+// book() は下に置く（Apps Script の「実行する関数」の先頭が setup になるように）
+function book() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
 function clip(s, n) { return String(s == null ? '' : s).slice(0, n); }
 function safe(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
