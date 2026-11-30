@@ -9,9 +9,9 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // コンデンサのしくみと公式（コンデンサのしくみ.html）。電気回路α
-const EXPECT = { questions: 10, missions: 4 };
+const EXPECT = { questions: 12, missions: 4 };
 // 独立の計算（教科書の式から書く。教材の MODEL は使わない）
-//   C = ε0 εr S / d（ε0 = 8.85×10^-12 F/m）、Q = CV、W = CV²/2、並列 C1+C2、直列 C1C2/(C1+C2)
+//   C = ε0 εr A / l（教科書 p.71 式(2)）（ε0 = 8.85×10^-12 F/m）、Q = CV、W = CV²/2、並列 C1+C2、直列 C1C2/(C1+C2)
 const E0 = 8.85e-12;
 const cap = (er, S, d) => er * E0 * S / d;
 const mis = id => `FLOW.find(P=>P.id==="${id}").ok`;
@@ -52,6 +52,13 @@ const CALC = [
   { name: 'K6：8.85e-12 × 0.02 ÷ 0.001 ＝ 177pF', actual: qa('K6'), expect: 177, tol: 1e-6 },
   { name: 'K7：½ × 100µF × 10² ＝ 5mJ', actual: qa('K7'), expect: 0.5 * 100e-6 * 100 * 1000, tol: 1e-9 },
   { name: 'K6 と数のシミュレーター（200cm²・1mm）が同じ 177.0pF', actual: w => w.eval('MODEL.C(1,200/1e4,MODEL.D[1]/1000)*1e12'), expect: 177, tol: 1e-6 },
+  { name: 'K8：8.85e-12 × 2.2 × 0.01 ÷ 0.001 ＝ 194.7pF', actual: qa('K8'), expect: 8.85e-12 * 2.2 * 0.01 / 0.001 * 1e12, tol: 1e-6 },
+  { name: 'K8：解説の「195 pF」でも正解の範囲', actual: w => Math.abs(195 - w.eval('QI.K8.a')) <= w.eval('QI.K8.tol') ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'K9：½ × 0.04C × 100V ＝ 2J', actual: qa('K9'), expect: 2, tol: 1e-9 },
+  { name: '計算①の例：22µF × 5V ＝ 110µC（解き方ページ）', actual: w => /110 µC/.test(w.eval('PAGES.find(P=>/計算①/.test(P.title)).html')) ? w.eval('MODEL.Q(22e-6,5)*1e6') : -1, expect: 22 * 5, tol: 1e-9 },
+  { name: '計算②の例：空気・20cm²・1mm ＝ 17.7pF（解き方ページ）', actual: w => /17\.7 pF/.test(w.eval('PAGES.find(P=>/計算②/.test(P.title)).html')) ? w.eval('MODEL.C(1,20e-4,1e-3)*1e12') : -1, expect: 8.85 * 2, tol: 1e-9 },
+  { name: '計算③の例：½ × 10µF × 20² ＝ 2mJ（解き方ページ）', actual: w => /2 mJ/.test(w.eval('PAGES.find(P=>/計算③/.test(P.title)).html')) ? w.eval('MODEL.W(10e-6,20)*1e3') : -1, expect: 0.5 * 10e-6 * 400 * 1000, tol: 1e-9 },
+  { name: '練習の問題は 12問すべて、どこかのページで出る', actual: w => w.eval('Q.filter(q=>FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 12, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 
