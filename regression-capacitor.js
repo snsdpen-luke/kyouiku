@@ -58,12 +58,6 @@ const CALC = [
   { name: 'm0：はずさずにランプへ切りかえると不合格', actual: w => w.eval(mis('m0'))(runSim(w, 'charge', { n: 2 }, 8, 'S=>{S.mode=S.t<3?"batt":"lamp"}')) ? 1 : 0, expect: 0, tol: 0 },
   { name: '充電：電池2個で、たまる量は2倍（Q は V に比例）', actual: w => runSim(w, 'charge', { n: 2, mode: 'batt' }, 5).Q / runSim(w, 'charge', { n: 1, mode: 'batt' }, 5).Q, expect: 2, tol: 1e-6 },
   { name: '充電：つり合うと流れが止まる（5秒後の流れ ≒ 0）', actual: w => Math.abs(runSim(w, 'charge', { n: 3, mode: 'batt' }, 5).I), expect: 0, tol: 0.01 },
-  { name: 'タッチ：素手は読み取れる・手ぶくろは読み取れない', actual: w => w.eval('(MODEL.sense(0,0)>=MODEL.senseMin && MODEL.sense(0,1)<MODEL.senseMin)?1:0'), expect: 1, tol: 0 },
-  { name: 'タッチ：指の真下の板がいちばん大きく変わる', actual: w => w.eval('(MODEL.sense(0,0)>MODEL.sense(1,0) && MODEL.sense(1,0)>MODEL.sense(2,0))?1:0'), expect: 1, tol: 0 },
-  { name: 'タッチ：★は3つで、最初の指の場所とは別・画面の中', actual: w => w.eval('(()=>{const S=SIMS.touch.init();return TSTARS.length===3&&TSTARS.every(([x,y])=>x>=0&&x<4&&y>=0&&y<6&&!(x===S.fx&&y===S.fy))?1:0})()'), expect: 1, tol: 0 },
-  { name: 'mt：★3つ＋手ぶくろで動かす で合格', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}S.glove=1;touchCheck(S);S.fx=2;S.fy=2;touchCheck(S);return ${mis('mt')}(S)?1:0})()`), expect: 1, tol: 0 },
-  { name: 'mt：手ぶくろをしたままでは★を取れない（不合格）', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();S.glove=1;touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}return ${mis('mt')}(S)?1:0})()`), expect: 0, tol: 0 },
-  { name: 'mt：★を取っただけ（手ぶくろを試していない）では不合格', actual: w => w.eval(`(()=>{const S=SIMS.touch.init();touchCheck(S);for(const [x,y] of TSTARS){S.fx=x;S.fy=y;touchCheck(S)}return ${mis('mt')}(S)?1:0})()`), expect: 0, tol: 0 },
   // 図を指で直接さわる（ptr）。座標は図の中の位置（800×450）
   { name: 'さわる：左のスイッチをタップで電池につながり、もう一度で外れる', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,230,90);const a=S.mode;P.down(S,230,90);return a==="batt"&&S.mode==="off"?1:0})()'), expect: 1, tol: 0 },
   { name: 'さわる：右のスイッチをタップでランプにつながる（電池は外れる）', actual: w => w.eval('(()=>{const S=SIMS.charge.init(),P=SIMS.charge.ptr;P.down(S,230,90);P.down(S,630,90);return S.mode==="lamp"?1:0})()'), expect: 1, tol: 0 },
@@ -75,7 +69,12 @@ const CALC = [
   { name: 'さわる（線）：予備の電池をタップで電池2個', actual: w => w.eval('(()=>{const S=SIMS.lines.init();SIMS.lines.ptr.down(S,175,427);return S.V})()'), expect: 2, tol: 0 },
   { name: 'さわる（数）：↔ で 100→400cm²、↕ で 1→0.5mm、板の間タップでフィルム', actual: w => w.eval('(()=>{const S=SIMS.lab.init(),L=SIMS.lab,P=L.ptr;let G=L.geo(S);const a=P.down(S,G.gx,210);P.move(S,200+170+22,210,a);G=L.geo(S);const b=P.down(S,G.cx,G.gy);P.move(S,G.cx,210+7.5+30,b);G=L.geo(S);P.down(S,G.cx,210);return S.S+MODEL.D[S.di]*10+S.mat*1000})()'), expect: 400 + 5 + 1000, tol: 1e-9 },
   { name: 'さわる（数）：指で作った形でも m2 に合格できる（400cm²・1mm・空気）', actual: w => w.eval(`(()=>{const S=SIMS.lab.init(),L=SIMS.lab,P=L.ptr;const G=L.geo(S);const a=P.down(S,G.gx,210);P.move(S,392,210,a);return ${mis('m2')}(S)?1:0})()`), expect: 1, tol: 0 },
-  { name: 'さわる（タッチ）：画面をなぞると指が動き、画面の外は無視する', actual: w => w.eval('(()=>{const S=SIMS.touch.init(),P=SIMS.touch.ptr;const a=P.down(S,76+52*1+26,46+52*1+26);P.move(S,76+52*3+26,46+52*3+26);const b=P.down(S,600,200);return a==="finger"&&b===null&&S.fx===3&&S.fy===3&&S.got.length===2?1:0})()'), expect: 1, tol: 0 },
+  // 雷（導入）
+  { name: '雷：ボタン8回では落ちない、9回目で落ちる（0.12×9 ＝ 1.08 ≧ 限界 1）', actual: w => w.eval('(()=>{const S=SIMS.kaminari.init();let a=0;for(let k=1;k<=9;k++){S.Q+=MODEL.kBtn;SIMS.kaminari.step(S,0.05);if(k===8)a=S.n}return a*10+S.n})()'), expect: 1, tol: 0 },
+  { name: '雷：落ちると、たまった電気は 0 にもどる', actual: w => w.eval('(()=>{const S=SIMS.kaminari.init();S.Q=1.05;SIMS.kaminari.step(S,0.05);return S.Q})()'), expect: 0, tol: 0 },
+  { name: '雷：雲をタップするとたまる（20回で1回落ちる）、雲の外をタップしてもたまらない', actual: w => w.eval('(()=>{const S=SIMS.kaminari.init(),K=SIMS.kaminari;K.ptr.down(S,400,300);const a=S.Q;for(let k=0;k<20;k++){K.ptr.down(S,400,90);K.step(S,0.05)}return a===0?S.n:-1})()'), expect: Math.floor(20 * 0.05 / 1 + 1e-9), tol: 0 },
+  { name: '雷：雲をなぞるとたまる（図の中で 300 なぞると 0.05＋0.36）', actual: w => w.eval('(()=>{const S=SIMS.kaminari.init(),P=SIMS.kaminari.ptr;const gr=P.down(S,250,90);for(let x=280;x<=550;x+=30)P.move(S,x,90,gr);return S.Q})()'), expect: 0.05 + 300 * 0.0012, tol: 1e-9 },
+  { name: 'mk：雷2回で合格、1回では不合格', actual: w => (w.eval(mis('mk'))({ n: 2 }) && !w.eval(mis('mk'))({ n: 1 })) ? 1 : 0, expect: 1, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 

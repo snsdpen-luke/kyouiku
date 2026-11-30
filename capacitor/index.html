@@ -191,7 +191,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-11-30d";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-11-30e";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor";              // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサのしくみと公式";   // 画面の題
 
@@ -223,9 +223,8 @@ const MODEL = {
   lines: (S, V, d) => 12 * S * V / d,               // 線のシミュレーター：電気力線の本数（面積の倍数・電池の数・間隔 mm）
   tauIn: 0.5, tauOut: 0.4,                          // 充電・放電の速さ（見せるための時定数）[秒]
   D: [0.5, 1, 2, 4],                                // 数のシミュレーターの間隔 [mm]
-  // タッチパネル：指からの板の遠さ（0＝真下、1＝となり）と手ぶくろで、電気の量の変化（真下・素手を 1 とする）
-  sense: (dist, glove) => (glove ? 0.15 : 1) * (dist === 0 ? 1 : dist === 1 ? 0.3 : 0),
-  senseMin: 0.5,                                    // これより小さい変化は、読み取れない
+  // 雷：線のこみぐあいが 1（空気の限界）をこえると落ちる。1回のタップ・ボタン・なぞった長さ（図の中の1あたり）でたまる量
+  kLimit: 1, kTap: 0.05, kBtn: 0.12, kRub: 0.0012,
 };
 
 // 分野（採点の内訳）。問題の ch に書く
@@ -233,9 +232,9 @@ const CH = { G: "しくみ", F: "公式", K: "計算" };
 
 // 問題。id は保存に使うので、一度配ったら変えない。
 const Q = [
-  { id: "Y0", ch: "G", t: "one", q: "手ぶくろをすると、タッチパネルが反応しにくくなりました。なぜだと思いますか。<b>予想</b>して選びましょう。",
-    o: ["指と下の板の間隔が、広がるから", "画面を押す力が、弱くなるから", "手ぶくろが電気をすい取るから", "指の温度が伝わらなくなるから"],
-    e: "タッチパネルは、指を「もう1枚の板」として使うコンデンサです。板の間隔が広がると、ためられる電気がへります。このあと、間隔と電気の量の関係を調べます。", term: "コンデンサ" },
+  { id: "Y0", ch: "G", t: "one", q: "カメラのフラッシュの中には、雷と同じしくみの部品が入っています。「雲と地面」の役目をしている物は、何だと思いますか。<b>予想</b>して選びましょう。",
+    o: ["向かい合った2枚の金属の板", "電池の＋極と−極の金具", "ぐるぐる巻いた長い導線", "光を出す小さなランプ"],
+    e: "雲と地面のように、<b>2枚の板を向かい合わせて</b>電気をためる部品が、コンデンサです。雷は空気がこわれるまで止められませんが、コンデンサは、ためる量も出す時も人が決められます。", term: "コンデンサ" },
   { id: "Y1", ch: "G", t: "one", q: "電池（電圧）はそのままで、板の<b>間隔をせまく</b>すると、電気力線はどうなると思いますか。<b>予想</b>して選びましょう。",
     o: ["こみあう（本数がふえる）", "まばらになる（本数がへる）", "本数も間かくも変わらない", "線の向きが逆になる"],
     e: "「<b>電圧＝線のこみぐあい×間隔</b>」の関係があります（教科書の平等電界 E ＝ V/l）。電圧が同じで、間隔が半分なら、こみぐあいは2倍です。次のページで確かめましょう。", term: "電気力線" },
@@ -326,76 +325,61 @@ function tray(g, x, y, n) {
 }
 const trayHit = (x, y, tx, ty, n) => n > 0 && inBox(x, y, tx - 10, ty - 12, n * (TRAY_W + TRAY_GAP) + 12, TRAY_H + 24);
 
-// タッチパネル：★の場所（左から・上から。0 から数える）
-const TSTARS = [[1, 1], [3, 3], [0, 5]];
-// いまの指の場所が★なら記録する。手ぶくろをして動かしたことも記録する
-function touchCheck(S) {
-  const k = S.fx + "-" + S.fy;
-  if (S.glove) { if (S.lastK && k !== S.lastK) S.gt = true; }
-  else if (TSTARS.some(([x, y]) => x === S.fx && y === S.fy) && !S.got.includes(k)) S.got.push(k);
-  S.lastK = k;
-}
 // シミュレーター。init：最初の状態、step：0.05秒ずつ進める、draw：描く（w×h の座標で描く）、ctrls：操作部品
 const SIMS = {
-  // ⓪ タッチパネル：指が「もう1枚の板」になる
-  touch: {
+  // ⓪ 雷：雲と地面が、向かい合った2枚の板になる
+  kaminari: {
     w: 800, h: 450,
-    init: () => ({ fx: 2, fy: 2, glove: 0, got: [], gt: false, lastK: "" }),
-    step(S) { touchCheck(S); },
+    init: () => ({ Q: 0, n: 0, fl: 0, lx: 0, ly: 0 }),
+    step(S, dt) {
+      if (S.fl > 0) S.fl = Math.max(0, S.fl - dt * 1.2);
+      if (S.Q >= MODEL.kLimit) { S.Q = 0; S.n++; S.fl = 1; }       // 限界をこえると、空気を通って一気に流れる
+    },
     ptr: {
-      down(S, x, y) { return this.move(S, x, y) ? "finger" : null; },
-      move(S, x, y) { const c = Math.floor((x - 76) / 52), r = Math.floor((y - 46) / 52); if (c < 0 || c > 3 || r < 0 || r > 5) return false; S.fx = c; S.fy = r; touchCheck(S); return true; },
+      down(S, x, y) { if (!inBox(x, y, 190, 20, 420, 150)) return null; S.Q += MODEL.kTap; S.lx = x; S.ly = y; return "rub"; },
+      move(S, x, y) { S.Q += Math.min(60, Math.hypot(x - S.lx, y - S.ly)) * MODEL.kRub; S.lx = x; S.ly = y; },
     },
     draw(g, S, w, h) {
-      const X0 = 76, Y0 = 46, CS = 52, ok = MODEL.sense(0, S.glove) >= MODEL.senseMin;
-      // 左：スマホを前から
-      g.fillStyle = INK; g.beginPath(); g.roundRect ? g.roundRect(60, 14, 240, 390, 22) : g.rect(60, 14, 240, 390); g.fill();
-      box(g, X0, Y0, CS * 4, CS * 6, "#fff");
-      for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
-        const v = MODEL.sense(Math.max(Math.abs(c - S.fx), Math.abs(r - S.fy)), S.glove), x = X0 + c * CS, y = Y0 + r * CS;
-        if (v > 0) box(g, x, y, CS, CS, `rgba(26,95,208,${0.85 * v})`);
-        box(g, x, y, CS, CS, null, LINE, 1);
-        if (TSTARS.some(([a, b]) => a === c && b === r)) {
-          const got = S.got.includes(c + "-" + r), here = c === S.fx && r === S.fy && !S.glove;
-          txt(g, got ? "✓" : "★", x + CS / 2, y + CS / 2 + 10, 28, got ? (here ? "#fff" : SUBC) : YEL, "center", true);
-        }
+      const q = clamp(S.Q / MODEL.kLimit, 0, 1), GY = 372;
+      // 地面と家
+      box(g, 0, GY, w, h - GY, "#eef0f3"); line(g, [[0, GY], [w, GY]], INK, 3);
+      box(g, 70, GY - 60, 70, 60, "#fff", INK, 3); line(g, [[58, GY - 58], [105, GY - 96], [152, GY - 58]], INK, 3); box(g, 96, GY - 34, 18, 34, "#fff", INK, 2);
+      // 雲（ためるほど暗くなる）
+      const sh = Math.round(214 - 80 * q); g.fillStyle = `rgb(${sh},${sh + 3},${sh + 8})`;
+      [[270, 110, 46], [330, 84, 54], [400, 72, 60], [470, 86, 54], [530, 112, 44], [400, 112, 50]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+      g.fillRect(250, 110, 300, 44);
+      tapBox(g, 200, 8, 400, 156);
+      // たまった電気と、雲と地面の間の線
+      const n = Math.round(q * 10);
+      for (let k = 0; k < n; k++) {
+        const x = 265 + 270 * (k + 0.5) / n;
+        line(g, [[x, GY - 26], [x, 190]], "rgba(26,95,208,.75)", 2); line(g, [[x - 6, 262], [x, 254], [x + 6, 262]], "rgba(26,95,208,.75)", 2);
+        txt(g, "−", x, 181, 20, INK, "center", true); txt(g, "+", x, GY - 6, 20, INK, "center", true);
       }
-      const fxc = X0 + S.fx * CS + CS / 2, fyc = Y0 + S.fy * CS + CS / 2;
-      if (S.glove) disc(g, fxc, fyc, 23, null, YEL, 6);
-      disc(g, fxc, fyc, 19, null, INK, 3);
-      txt(g, "スマホの画面（前から見た図）", 180, 432, 16, SUBC, "center");
-      // 右：横から
-      txt(g, "指のあたりを、横から見ると", 580, 40, 20, INK, "center", true);
-      const ex = c => 400 + c * 95, cxf = ex(S.fx) + 37, fb = S.glove ? 232 : 270;
-      if (S.glove) { box(g, cxf - 34, 232, 68, 38, YSOFT, YEL, 2); txt(g, "手ぶくろ", cxf, 257, 15, INK, "center"); }
-      g.fillStyle = "#fff"; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(cxf - 26, 90, 52, fb - 90, [8, 8, 24, 24]) : g.rect(cxf - 26, 90, 52, fb - 90); g.fill(); g.stroke();
-      txt(g, "指", cxf, 150, 20, INK, "center", true);
-      box(g, 390, 270, 385, 22, "#eef0f3", LINE, 1); txt(g, "ガラス", 386, 287, 16, SUBC, "right");
-      txt(g, "下の板", 386, 313, 16, SUBC, "right");
-      for (let c = 0; c < 4; c++) {
-        const v = MODEL.sense(Math.abs(c - S.fx), S.glove), n = Math.round(v * 5);
-        for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; line(g, [[cxf - 22 + 44 * f, fb + 1], [ex(c) + 6 + 63 * f, 299]], "rgba(26,95,208,.8)", 2); }
-        box(g, ex(c), 300, 75, 10, INK);
-        bar(g, ex(c), 326, 75, 12, v, BLUE);
+      // 雷
+      if (S.fl > 0) {
+        const z = [[400, 156], [376, 214], [418, 250], [384, 312], [408, GY]];
+        line(g, z, YEL, 12); line(g, z, "#fff", 4);
+        g.fillStyle = `rgba(255,247,209,${0.75 * S.fl})`; g.fillRect(0, 0, w, h);
       }
-      txt(g, "それぞれの板の、電気の量の変化", 580, 364, 17, SUBC, "center");
-      txt(g, ok ? "読み取った場所：左から" + (S.fx + 1) + "番目・上から" + (S.fy + 1) + "番目" : "変化が小さくて、読み取れません", 580, 400, 21, ok ? BLUE : INK, "center", true);
-      txt(g, "指と下の板で、コンデンサになっています", 580, 432, 18, INK, "center");
+      // 右：線のこみぐあい（限界つき）
+      const mx = 690, my = 120, mh = 220;
+      box(g, mx, my, 34, mh, "#eef0f3"); box(g, mx, my + mh * (1 - q), 34, mh * q, BLUE); box(g, mx, my, 34, mh, null, INK, 2);
+      line(g, [[mx - 10, my], [mx + 44, my]], YEL, 5);
+      txt(g, "空気の限界", mx + 17, my - 12, 16, INK, "center", true);
+      txt(g, "線のこみぐあい", mx + 17, my + mh + 24, 16, SUBC, "center");
+      txt(g, "落ちた雷 " + S.n + " 回", 20, 34, 20, INK, "left", true);
+      const msg = S.fl > 0 ? "たまった電気が、一気に流れました" : n > 0 ? "雲の下に −、地面に ＋ が、向かい合ってたまっています" : "雲を指でこすって、電気をためましょう";
+      txt(g, msg, 400, 412, 20, INK, "center", true);
+      if (n >= 3 && S.fl <= 0) txt(g, "雲と地面が、向かい合った2枚の板になっています", 400, 438, 16, SUBC, "center");
     },
     ctrls(box_, S, sim) {
-      const sx = stepper("横", () => "左から" + (S.fx + 1), v => { S.fx = clamp(S.fx + v, 0, 3); touchCheck(S); }, 1);
-      const sy = stepper("たて", () => "上から" + (S.fy + 1), v => { S.fy = clamp(S.fy + v, 0, 5); touchCheck(S); }, 1);
-      const gl = button("", () => { S.glove = 1 - S.glove; }); gl.id = "glove";
-      box_.append(sx, sy, gl);
+      const rub = button("雲をこする", () => { S.Q += MODEL.kBtn; }, "pri"); rub.id = "rub";
+      box_.append(rub);
       const out = el("div", "readout"); out.id = "out"; box_.append(out);
-      attachPtr(sim, S, () => { sx.upd(); sy.upd(); });   // 画面を直接タップしたり、なぞったりしても、指が動く
-      let last = "";
-      sim.onDraw = () => {
-        const s = S.glove + "/" + S.got.length;
-        if (s === last) return; last = s;
-        gl.textContent = S.glove ? "手ぶくろをはずす" : "手ぶくろをする"; gl.classList.toggle("pri", !!S.glove);
-        out.textContent = "タッチできた ★ " + S.got.length + " / " + TSTARS.length;
-      };
+      attachPtr(sim, S);
+      let last = -1;
+      sim.onDraw = () => { if (S.n === last) return; last = S.n; out.textContent = "落ちた雷 " + S.n + " 回"; };
     },
   },
   // ① 2枚の板に、電気をためる（電子の動き・押す力と押し返す力）
@@ -636,7 +620,7 @@ const FIG_ENERGY = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="
 </g></svg>`;
 const FIG_USES = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="コンデンサの使い道：タッチパネル、AED とフラッシュ、マイク、電源">
 <g ${FAM} fill="#26292e" text-anchor="middle">
-${[[6, 6, "タッチパネル", "指で、ためる量が変わる"], [204, 6, "AED・フラッシュ", "ためて、一気に出す"], [6, 154, "マイク", "音で、板の間隔が変わる"], [204, 154, "電源", "電圧のでこぼこをならす"]].map(([x, y, a, b]) => `<rect x="${x}" y="${y}" width="190" height="140" rx="12" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="${x + 95}" y="${y + 100}" font-size="18" font-weight="700">${a}</text><text x="${x + 95}" y="${y + 124}" font-size="14" fill="#6b7078">${b}</text>`).join("")}
+${[[6, 6, "タッチパネル", "指が、板の役目をする"], [204, 6, "AED・フラッシュ", "ためて、一気に出す"], [6, 154, "マイク", "音で、板の間隔が変わる"], [204, 154, "電源", "電圧のでこぼこをならす"]].map(([x, y, a, b]) => `<rect x="${x}" y="${y}" width="190" height="140" rx="12" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="${x + 95}" y="${y + 100}" font-size="18" font-weight="700">${a}</text><text x="${x + 95}" y="${y + 124}" font-size="14" fill="#6b7078">${b}</text>`).join("")}
 <rect x="82" y="18" width="38" height="58" rx="6" fill="#26292e"/><rect x="87" y="25" width="28" height="42" fill="#1a5fd0"/><circle cx="101" cy="46" r="7" fill="none" stroke="#fff" stroke-width="2"/>
 <path d="M306 16 L286 50 H300 L292 78 L318 40 H303 Z" fill="#f2c200" stroke="#26292e" stroke-width="2" stroke-linejoin="round"/>
 <rect x="88" y="166" width="26" height="44" rx="13" fill="#fff" stroke="#26292e" stroke-width="3"/><path d="M80 196 a21 21 0 0 0 42 0 M101 217 V230 M88 230 H114" fill="none" stroke="#26292e" stroke-width="3"/>
@@ -645,16 +629,16 @@ ${[[6, 6, "タッチパネル", "指で、ためる量が変わる"], [204, 6, "
 
 // ページ（上から順に進む）
 const PAGES = [
-  { sec: "導入", kind: "sim", id: "mt", title: "スマホは、なぜ指の場所がわかる？", sim: "touch", terms: ["コンデンサ"],
-    html: `<p>スマホの画面の下には、小さな金属の板がならんでいます。図のスマホの画面を、指で<b>タップしたり、なぞったり</b>してみましょう。</p>`,
-    goal: "★を3つタッチする。そのあと、手ぶくろをして指を動かしてみる。",
-    ok: S => S.got.length >= TSTARS.length && S.gt,
-    note: "（4分）説明せずに触らせる。問い「スマホは、どうやって指の場所を知っている？」。右の横から見た図で、指が「もう1枚の板」になっていること、指の真下の板だけ電気の量が大きく変わることに気づかせる。手ぶくろで反応しない理由は、次のページで予想させる。" },
-  { sec: "導入", kind: "slide", title: "コンデンサは、こんな所で働いています", terms: ["コンデンサ"], fig: FIG_USES, q: "Y0",
-    html: `<p>コンデンサは<b>2枚の板で電気をためる部品</b>です。スマホ1台に、数百〜1000個ほど入っています。</p>`,
-    note: "（2分）図の4つを1つずつ読む。AED とフラッシュは「ためて一気に出す」（導入の教材で体験済み）。マイクは、声で板がふるえて間隔が変わる。電源は、電圧のでこぼこをならす。今日のゴール：「ためられる量は何で決まるか」を、式で言えるようになること。" },
+  { sec: "導入", kind: "sim", id: "mk", title: "雷は、どうやって落ちる？", sim: "kaminari", terms: [],
+    html: `<p>雷雲の中では、氷のつぶがこすれ合って、電気がたまっていきます。図の<b>雲を指でこすって</b>みましょう。</p>`,
+    goal: "雷を2回落とす。落ちる直前の、雲と地面の間をよく見る。",
+    ok: S => S.n >= 2,
+    note: "（4分）説明せずに、まずこすらせる。見るところ：雲の下に−、地面に＋が向かい合ってたまる。その間に青い線がふえていく。線がこみ合って空気の限界をこえると、一気に流れる（雷）。問い「落ちる直前、雲と地面の間はどうなっていた？」「落ちたあと、たまった電気はどうなった？」。ここで「ためる → 一気に出す」と「向かい合った2枚（雲と地面）」の2つを言葉にさせる。青い線の名前（電気力線）は、あとのページで。" },
+  { sec: "導入", kind: "slide", title: "雷を、小さな部品にすると", terms: [], fig: FIG_USES, q: "Y0",
+    html: `<p>雷は、自然がつくる大きな「電気をためるしくみ」です。同じしくみを小さな部品にした物が、身の回りで働いています。スマホ1台に、数百〜1000個ほど入っています。</p>`,
+    note: "（2分）図の4つを1つずつ読む。AED とフラッシュは「ためて一気に出す」＝雷と同じ（導入の教材で体験済み）。タッチパネルは指が板の役目、マイクは声で板がふるえて間隔が変わる、電源は電圧のでこぼこをならす。今日のゴール：「ためられる量は何で決まるか」を、式で言えるようになること。" },
   { sec: "しくみ", kind: "sim", id: "m0", title: "2枚の板に、電気をためる", sim: "charge", terms: ["コンデンサ", "極板", "電荷"],
-    html: `<p>コンデンサの中身は、<b>向かい合った2枚の金属の板</b>です。図の<b>スイッチをタップ</b>して電池につなぎ、電子（−の電気）の動きを見ましょう。黄色い点線の中は、タップできます。</p>`,
+    html: `<p>コンデンサの中身は、<b>向かい合った2枚の金属の板</b>です。雲と地面のかわりです。図の<b>スイッチをタップ</b>して電池につなぎ、電子（−の電気）の動きを見ましょう。黄色い点線の中は、タップできます。</p>`,
     goal: "電池につないでためる → はずす → ランプにつなぐ。できたら、予備の電池をタップして2個にし、たまる量をくらべる。",
     ok: S => S.c3 && S.c4,
     note: "（5分）見るところ：①電池は、電子を上の板から下の板へ運ぶ（上は電子が足りなくなって＋、下は電子があまって−）。②たまるほど押し返す力が大きくなり、電池の押す力とつり合うと流れが止まる。③はずしても、＋と−が引き合って残る。④電池を2個にすると、たまる量も2倍（Q は V に比例 → あとで Q＝CV）。問い「なぜ途中で流れが止まる？」「電池を増やすと、たまる量は？」" },
@@ -709,7 +693,7 @@ const PAGES = [
 <tr><td><b>W ＝ ½QV ＝ ½CV²</b></td><td>たくわえた静電エネルギー</td></tr>
 </table>
 <div class="goal"><b>次の授業までに考えておきましょう</b>　同じコンデンサを2個、横に並べてつなぐと、合わせた C は何倍になるでしょうか。ヒントは、面積 A です。</div>`,
-    note: "（2分）「C は何で決まる？」を生徒に言わせる。導入のタッチパネルにもどり、手ぶくろで反応しない理由を式（l が大きいと C が小さい）で言わせる。次の授業は「コンデンサの接続」（並列・直列。教科書 p.74〜）。黄色い枠の問いを宿題にする。" },
+    note: "（2分）「C は何で決まる？」を生徒に言わせる。導入の雷にもどり、「雲と地面＝2枚の板、空気＝間の物」と言わせる。次の授業は「コンデンサの接続」（並列・直列。教科書 p.74〜）。黄色い枠の問いを宿題にする。" },
 ];
 
 // 小テスト（このスライドでは使わない。部品は残してある）
