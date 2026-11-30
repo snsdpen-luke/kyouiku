@@ -328,7 +328,7 @@ details.panel .copybox{margin-top:10px}
   <p class="look"><b>見るところ</b>：上のほうの人たちが「つくったもの」を読みくらべましょう。どんな種類のものが多いでしょうか。</p>
   <details class="panel" id="clInput"><summary><b>データを入れる（先生）</b></summary>
    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-    <p class="muted" style="font-size:14px">生徒が「④ 提出する」でコピーした文を、何人分でも続けて貼り付けて「集計する」を押します。【名前】の行は読み込みません（生徒の名前は画面にも、この端末にも残りません）。</p>
+    <p class="muted" style="font-size:14px">生徒が「④ 提出する」でコピーした文を、何人分でも続けて貼り付けて「集計する」を押します。Google フォームで集めたときは、スプレッドシートの回答の列をまとめてコピーして貼れます。【名前】の行は読み込みません（生徒の名前は画面にも、この端末にも残りません）。</p>
     <textarea class="copybox" id="clText" aria-label="提出文の貼り付け"></textarea>
     <div class="row"><button class="btn primary" id="clRun" type="button">集計する</button><button class="btn" id="clSample" type="button">例のデータで見る</button><button class="btn" id="clClear" type="button">集計を消す</button><span id="clMsg" class="muted" style="font-size:14px"></span></div>
    </div>
@@ -367,7 +367,7 @@ details.panel .copybox{margin-top:10px}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-12-01b";
+const VER="2026-12-01c";
 const KEY='leader-memo-v2';
 try{document.getElementById('ver').textContent='版 '+VER}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
@@ -482,7 +482,7 @@ function parse(txt){
  const lines=txt.replace(/\r/g,'').split('\n');const people=[];let cur=null,field=null,students=0;
  const hasNameLine=/【名前】/.test(txt);
  const start=name=>{name=name.trim();cur=(name&&!/^（?未記入）?$/.test(name))?{name,f:{}}:null;if(cur)people.push(cur);field=null};
- for(const raw of lines){const L=raw.trim();
+ for(const raw of lines){const L=raw.trim().replace(/^"+|"+$/g,'').trim();
   if(/^【名前】/.test(L)){students++;cur=null;field=null;continue}
   let m=L.match(/^【\d人目】(.*)$/);if(m){if(!hasNameLine&&L.startsWith('【1人目】'))students++;start(m[1]);continue}
   m=L.match(/^\d\.\s*調べる人の名前：(.*)$/);if(m){students++;start(m[1]);continue}
