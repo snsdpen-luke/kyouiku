@@ -120,6 +120,9 @@ p{margin:0}
 .check .st{font-weight:700;font-size:13px;border-radius:4px;padding:0 8px;white-space:nowrap}
 .check .ok{background:var(--accent-soft);color:var(--accent)}
 .check .ng{background:var(--yellow-soft);color:var(--ink)}
+.sendmsg{border-radius:8px;padding:8px 12px;font-size:15px;background:var(--soft)}
+.sendmsg.ok{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.sendmsg.ng{background:var(--yellow-soft)}
 .whoin{width:100%;border:2px solid var(--accent);border-radius:8px;padding:8px 10px}
 label.ctl{font-weight:400}
 details.panel summary{cursor:pointer}
@@ -280,7 +283,7 @@ details.panel .copybox{margin-top:10px}
  <div class="wrap">
   <div class="eyebrow">④ 提出する</div>
   <h2>メモを提出しましょう</h2>
-  <div class="task"><b>このページは、先生に自動では届きません。</b>下の手順で、コピーして貼り付けて提出します。</div>
+  <div class="task" id="subLead"><b>このページは、先生に自動では届きません。</b>下の手順で、コピーして貼り付けて提出します。</div>
   <div class="grid-sub">
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h3>書けているか確かめる</h3>
@@ -289,11 +292,18 @@ details.panel .copybox{margin-top:10px}
    </div>
    <div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h3>提出の手順</h3>
-    <label class="ctl" for="who">1. 自分の名前を書きます（コピーした文の先頭に入ります）</label>
+    <label class="ctl" for="who">1. 自分の名前を書きます</label>
     <input type="text" id="who" class="whoin" placeholder="例：2年1組 ○番 名前" autocomplete="off">
-    <div>2. 「コピーする」を押します</div>
-    <div class="row"><button class="btn primary" id="copy" type="button">コピーする</button></div>
-    <div>3. 先生の指示する場所（Classroom の課題など）を開き、貼り付けて（Ctrl+V）提出します</div>
+    <div id="sendBox" hidden style="display:flex;flex-direction:column;gap:10px">
+     <div>2. 「先生に送信する」を押します。書き直したら、もう一度押せば上書きされます</div>
+     <div class="row"><button class="btn primary" id="send" type="button">先生に送信する</button></div>
+     <div id="sendMsg" class="sendmsg" hidden></div>
+    </div>
+    <div id="copyBox" style="display:flex;flex-direction:column;gap:10px">
+     <div id="copyLead">2. 「コピーする」を押します</div>
+     <div class="row"><button class="btn" id="copy" type="button">コピーする</button></div>
+     <div id="copyTail">3. 先生の指示する場所（Classroom の課題など）を開き、貼り付けて（Ctrl+V）提出します</div>
+    </div>
    </div>
   </div>
   <details class="panel"><summary><b>コピーされる文を見る</b></summary>
@@ -330,6 +340,12 @@ details.panel .copybox{margin-top:10px}
    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
     <p class="muted" style="font-size:14px">生徒が「④ 提出する」でコピーした文を、何人分でも続けて貼り付けて「集計する」を押します。Google フォームで集めたときは、スプレッドシートの回答の列をまとめてコピーして貼れます。【名前】の行は読み込みません（生徒の名前は画面にも、この端末にも残りません）。</p>
     <textarea class="copybox" id="clText" aria-label="提出文の貼り付け"></textarea>
+    <div id="clNet" hidden class="panel" style="display:flex;flex-direction:column;gap:8px;background:var(--soft)">
+     <b>スプレッドシートから読み込む</b>
+     <div class="row"><input type="password" id="clKey" class="whoin" style="flex:1;min-width:10em" placeholder="合言葉（先生だけが知っているもの）" autocomplete="off" aria-label="合言葉"><button class="btn primary" id="clFetch" type="button">読み込んで集計する</button></div>
+     <p class="muted" style="font-size:13px">合言葉はこの端末にだけ残ります。生徒が「先生に送信する」で送った分が、まとめて集計されます。</p>
+    </div>
+    <p class="muted" style="font-size:14px">または、コピーされた提出文を下に貼ります。</p>
     <div class="row"><button class="btn primary" id="clRun" type="button">集計する</button><button class="btn" id="clSample" type="button">例のデータで見る</button><button class="btn" id="clClear" type="button">集計を消す</button><span id="clMsg" class="muted" style="font-size:14px"></span></div>
    </div>
   </details>
@@ -367,7 +383,10 @@ details.panel .copybox{margin-top:10px}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-12-01c";
+const VER="2026-12-01d";
+// 提出の受け口（apps-script/提出の受け口.gs をウェブアプリにした URL）。空のあいだは「コピーして貼る」で提出する
+const SUBMIT_URL='';
+const SUBMIT_K='leaders';
 const KEY='leader-memo-v2';
 try{document.getElementById('ver').textContent='版 '+VER}catch(e){}
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
@@ -451,7 +470,7 @@ $('#copy').onclick=()=>{const t=$('#copybox').value;
  const fb=()=>{$('#copybox').focus();$('#copybox').select();toast('選択しました。Ctrl+C（⌘+C）でコピーしてください')};
  try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),fb)}catch(e){fb()}};
 $('#clear').onclick=()=>$('#clearAsk').hidden=false;$('#clearNo').onclick=()=>$('#clearAsk').hidden=true;
-$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};save();document.querySelectorAll('#picks input,#three input,#c1,#c2,#who').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();renderCheck();toast('メモを消しました')};
+$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};subMsg('');save();document.querySelectorAll('#picks input,#three input,#c1,#c2,#who').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();renderCheck();toast('メモを消しました')};
 
 /* ④ submit + menu */
 const who=$('#who');who.value=S.who||'';who.oninput=()=>{S.who=who.value;save();renderSpeech()};
@@ -542,6 +561,52 @@ $('#clSample').onclick=()=>{
  pick.forEach(([n,c])=>{for(let k=0;k<c;k++){let t=0;while((st[s].includes(n)||st[s].length>=3)&&t<16){s=(s+1)%16;t++}st[s].push(n);s=(s+1)%16}});
  const txt=st.map((ns,si)=>`【名前】例の生徒${si+1}\n\n`+ns.map((n,k)=>`【${k+1}人目】${n}\n1. いつ・どこの人？：（未記入）\n2. 何をつくった？：${L[n][(si+k)%L[n].length]}\n3. それがない世界だったら？：${NW[(si+k)%NW.length]}\n4. なぜつくろうとした？：（未記入）\n5. うまくいかなかったこと：（未記入）\n6. 出典（2つ以上）：（未記入）\n確かめチェック：した`).join('\n\n')).join('\n\n');
  CL=aggregate(txt);CL.sample=true;clSel=-1;clSave();$('#clMsg').textContent='例のデータ（架空の16人）を入れました。';clRender(false)};
+
+/* 送信（SUBMIT_URL があるとき） */
+function subData(){
+ const d={};
+ for(let i=0;i<3;i++){d[`${i+1}人目 名前`]=pname(i);F.forEach(([id,lab])=>{d[`${i+1}人目 ${lab}`]=(S.p[i][id]||'').trim()});d[`${i+1}人目 確かめた`]=S.p[i].chk?'した':'していない'}
+ d['3人に共通していること']=(S.c1||'').trim();d['来週聞いてみたい質問']=(S.c2||'').trim();
+ return d;
+}
+function subMsg(t,c){const m=$('#sendMsg');m.hidden=!t;m.textContent=t||'';m.className='sendmsg'+(c?' '+c:'')}
+function subInit(){
+ const on=!!SUBMIT_URL;$('#sendBox').hidden=!on;
+ if(on){$('#subLead').innerHTML='名前を書いて「先生に送信する」を押すと、先生のスプレッドシートに届きます。';$('#copyLead').textContent='送信できないときは、「コピーする」を押して';$('#copyTail').textContent='先生の指示する場所に貼り付けて提出します';
+  if(S.sentAt)subMsg(`送信しました（${S.sentAt}）。書き直したら、もう一度送信してください。`,'ok')}
+}
+let subBusy=false;
+$('#send').onclick=async()=>{
+ if(subBusy||!SUBMIT_URL)return;
+ if(!(S.who||'').trim()){subMsg('先に「1. 自分の名前」を書いてください。','ng');$('#who').focus();return}
+ if(!S.sid){S.sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);save()}
+ subBusy=true;$('#send').disabled=true;subMsg('送信しています…');
+ const body=JSON.stringify({k:SUBMIT_K,t:'テックリーダー調べノート',v:VER,id:S.sid,who:(S.who||'').trim(),data:subData()});
+ let ok=false,why='';
+ try{const ctl=typeof AbortController==='function'?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),20000);
+  const r=await fetch(SUBMIT_URL,{method:'POST',body,redirect:'follow',signal:ctl?ctl.signal:undefined});clearTimeout(tm);
+  const j=await r.json();ok=!!(j&&j.ok);if(!ok)why=String(j&&j.error||'')}catch(e){why=''}
+ subBusy=false;$('#send').disabled=false;
+ if(ok){S.sentAt=new Date().toLocaleString('ja-JP');save();subMsg(`送信しました（${S.sentAt}）。書き直したら、もう一度送信してください。`,'ok')}
+ else subMsg('送れませんでした。ネットにつながっているか確かめて、もう一度押してください。だめなときは下の「コピーする」で提出してください。'+(why?`（${why}）`:''),'ng');
+};
+subInit();
+/* ⑤ スプレッドシートから読み込む */
+if(SUBMIT_URL){$('#clNet').hidden=false;try{$('#clKey').value=localStorage.getItem('leader-class-key')||''}catch(e){}}
+function rowsToText(rows){
+ return rows.map(r=>[0,1,2].map(i=>{const n=String(r[`${i+1}人目 名前`]||'').trim();if(!n)return '';
+  return `【${i+1}人目】${n}\n`+F.map(([id,lab],k)=>`${k+1}. ${lab}：${String(r[`${i+1}人目 ${lab}`]||'').replace(/\n/g,' ').trim()||'（未記入）'}`).join('\n')}).filter(Boolean).join('\n\n')).filter(Boolean).map(t=>'【名前】\n\n'+t).join('\n\n');
+}
+$('#clFetch').onclick=async()=>{
+ const key=$('#clKey').value.trim();if(!key){$('#clMsg').textContent='合言葉を入れてください。';return}
+ try{localStorage.setItem('leader-class-key',key)}catch(e){}
+ $('#clMsg').textContent='読み込んでいます…';
+ try{const r=await fetch(SUBMIT_URL+'?k='+encodeURIComponent(SUBMIT_K)+'&key='+encodeURIComponent(key),{redirect:'follow'});const j=await r.json();
+  if(!j.ok){$('#clMsg').textContent='読み込めませんでした：'+(j.error||'');return}
+  if(!j.rows.length){$('#clMsg').textContent='まだ1人も送信していません。';return}
+  const a=aggregate(rowsToText(j.rows));CL=a;clSel=-1;clSave();$('#clMsg').textContent=`${a.students}人分を読み込んで集計しました。`;clRender(false);
+ }catch(e){$('#clMsg').textContent='読み込めませんでした。ネットにつながっているか確かめてください。'}
+};
 
 renderTabs();renderMemo();
 const mm=/^#s(\d+)$/.exec(location.hash);go(mm?+mm[1]-1:0);

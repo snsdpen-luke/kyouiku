@@ -27,6 +27,7 @@
 ## どの教材でも破らない約束
 - 単一HTML・外から何も読まない（Web フォント・CDN も使わない）・通信なし。
   例外は剛さんが決めたものだけ：ふりかえり演習の「わからないところアンケート」は、答えを Apps Script（`apps-script/`）経由でスプレッドシートに送る（剛さんの判断 2026-11-12）。小テストの提出はダミーのまま
+  **生徒の提出物は、共通の受け口 `apps-script/提出の受け口.gs` でスプレッドシートに直接入れる**（剛さんの判断 2026-12-01「フォームではなく、スクリプトでスプレッドシートに直で」）。教材ごとに .gs を作らない。組み込み方は `apps-script/README-提出の受け口.md`
 - ブラウザの `confirm` / `alert` / `prompt` は使わない。Classroom などのサンドボックスでは `confirm` が常に false を返す。自前の `ask()` / `tell()` を使う
 - ライトモード固定（`<meta name="color-scheme" content="light">` と `:root{color-scheme:light}`）。白基調
 - `localStorage` は失敗する前提で書く（try/catch）。新しいブラウザAPIは、サンドボックスで動くか先に確かめる
