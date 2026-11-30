@@ -42,6 +42,7 @@ PAGES = [
     ("テックリーダー調べ.html",    "leaders/index.html",  "時代をつくったテックリーダーの調べ学習ノート"),
     ("3つの部品RLC.html",          "rlcintro/index.html", "電気回路α：導入。世界を変えた3つの部品 R・L・C（30分）"),
     ("コイルとコンデンサ.html",    "rlc/index.html",      "電気回路α：RLC回路から学ぶコイルとコンデンサ（30分の序論）"),
+    ("コンデンサのしくみ.html",    "capacitor/index.html", "電気回路α：コンデンサのしくみと公式（電気力線・Q=CV・C=εS/d、接続への導入）"),
     ("生まれ変わりのサイコロ.html", "umare/index.html",   "総合的な探究 Lesson01「壁」の冒頭。生まれと進路と壁の人生ゲーム"),
     ("制御ボード.html",            "seigyoban/index.html", "電子計測制御：温室制御ボード（6時間で組み上げ、学年末の評価にも使う）"),
     ("コンベア練習盤.html",        "conveyor/index.html", "電子計測制御：ラダーでコンベアを動かす練習（5問＋自由。スマホでも使える）"),
