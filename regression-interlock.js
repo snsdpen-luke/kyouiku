@@ -73,6 +73,13 @@ const wrong=[
 wrong.forEach(([i,p,nm])=>ok(!check(i,p), nm+" が落ちる"));
 check(3,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`);
 ok(/ショート/.test($("verdict").textContent),"練習1: インターロックなしは「ショートしました」と出る");
+check(3,"clone(L().halfway)"); ok(/止めずに反対へ切りかわりました/.test($("verdict").textContent),"練習1: 片方の行だけのインターロックは「止めずに反対へ切りかわりました」と出る");
+{ const r=JSON.parse(w.eval(`(()=>{idx=3;const M=MACHINES.motor,st=M.init(),p=newPLC();p.Y["1"]=true;M.act(st,p);p.Y["0"]=true;p.Y["1"]=false;M.act(st,p);
+    return JSON.stringify({nd:st.noDirect,trip:st.trip,dir:st.direct});})()`));
+  ok(r.nd&&r.trip&&r.dir,"練習1: 逆転中に正転へ直接切りかわると、ブレーカーが切れる"); }
+{ const r=JSON.parse(w.eval(`(()=>{idx=4;const M=MACHINES.motor,st=M.init(),p=newPLC();p.Y["1"]=true;M.act(st,p);p.Y["0"]=true;p.Y["1"]=false;M.act(st,p);
+    return JSON.stringify({nd:st.noDirect,trip:st.trip});})()`));
+  ok(!r.nd&&!r.trip,"練習2: 直接切りかえは正しい動き（ボタンの二重インターロック）なので、ショートにしない"); }
 check(7); ok(/マイクロ波/.test($("verdict").textContent),"応用1: 初期の回路は「マイクロ波がもれました」と出る");
 check(8); ok(/片手/.test($("verdict").textContent),"応用2: 初期の回路は「片手」と出る");
 check(8,"clone(L().halfway)"); ok(/手がはさまれる/.test($("verdict").textContent),"応用2: 光線センサなしは「手がはさまれる」と出る");
@@ -88,7 +95,7 @@ ok(check(8,`[R([C("X2",true),C("X1"),C("X0")],{t:"OUT",dev:"Y0"})]`),"応用2: �
 
 console.log("【D】機械の動き（教材のコードとは別に数えた値と突き合わせる）");
 { // モーター：正転 15度/スキャン、逆転 −15度。2つ同時に入るとブレーカーが切れ、戻すまで回らない
-  const r=JSON.parse(w.eval(`(()=>{const M=MACHINES.motor,st=M.init(),p=newPLC();
+  const r=JSON.parse(w.eval(`(()=>{const M=MACHINES.motor,st=M.init(),p=newPLC();st.noDirect=false;
     p.Y["0"]=true;for(let i=0;i<4;i++)M.act(st,p);const a1=st.ang;
     p.Y["0"]=false;p.Y["1"]=true;for(let i=0;i<6;i++)M.act(st,p);const a2=st.ang;
     p.Y["0"]=true;M.act(st,p);const sh=st.short,tr=st.trip;
