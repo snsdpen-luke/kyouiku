@@ -6,7 +6,9 @@
  * - 載せられるのは kyouiku の教材の URL（https://snsdpen-luke.github.io/kyouiku/…）だけ。合言葉が漏れても、ほかの物は載らない
  * - 既定は「下書き」。生徒に出すのは、剛さんが Classroom で「投稿」を押したとき（publish:true のときだけ、すぐ出す）
  * - 同じ URL の資料がもうそのクラスにあれば、二重に載せない
- * - 生徒の名前・成績には触れない（クラスの一覧と、資料を作る権限だけ使う）
+ * - 提出物のリンク集め（action: works / collect）：課題に出されたファイルのリンクを、剛さんの Drive の
+ *   スプレッドシート「Classroom 提出リンク集」に書く。生徒の氏名はそのシートにだけ書き、返事（AI に届く物）には
+ *   数とシートの URL しか入れない
  */
 const ALLOWED = 'https://snsdpen-luke.github.io/kyouiku/';
 
@@ -20,6 +22,8 @@ function setup() {
   }
   // Classroom を1回呼んで、権限の確認を出させる
   const n = (Classroom.Courses.list({ teacherId: 'me', courseStates: ['ACTIVE'] }).courses || []).length;
+  // 提出物のリンク集めに使う権限も、ここでまとめて確認を出させる（中身は読まない）
+  if (false) { Classroom.Courses.CourseWork.StudentSubmissions.list('0', '0'); Classroom.Courses.Students.list('0'); SpreadsheetApp.create('x'); }
   Logger.log('合言葉（KEY）: ' + key);
   Logger.log('受け持っているクラス: ' + n);
 }
@@ -42,6 +46,8 @@ function doPost(e) {
   try {
     if (req.action === 'courses') return out({ ok: true, courses: courses() });
     if (req.action === 'post') return out(post(req));
+    if (req.action === 'works') return out({ ok: true, works: works(String(req.courseId || '')) });
+    if (req.action === 'collect') return out(collect(req));
     return out({ ok: false, err: '知らない action: ' + req.action });
   } catch (err) {
     return out({ ok: false, err: String(err && err.message || err) });
@@ -82,6 +88,67 @@ function post(req) {
     state: req.publish === true ? 'PUBLISHED' : 'DRAFT',
   }, courseId);
   return { ok: true, dup: false, state: m.state, link: m.alternateLink, title: m.title };
+}
+
+/** 全ページを取る */
+function all(call, key) {
+  let list = [], token;
+  do { const r = call(token); list = list.concat(r[key] || []); token = r.nextPageToken; } while (token);
+  return list;
+}
+
+/** クラスの課題の一覧（題・状態・期限だけ。生徒の物は入らない） */
+function works(courseId) {
+  if (!courseId) throw new Error('courseId が要る');
+  return all(t => Classroom.Courses.CourseWork.list(courseId, { courseWorkStates: ['PUBLISHED', 'DRAFT'], pageToken: t }), 'courseWork')
+    .map(w => ({ id: w.id, title: w.title, state: w.state, created: w.creationTime,
+      due: w.dueDate ? [w.dueDate.year, w.dueDate.month, w.dueDate.day].join('-') : '' }));
+}
+
+/** 課題に出されたファイルのリンクを、Drive のスプレッドシートに書く。返すのは数と URL だけ */
+function collect(req) {
+  const courseId = String(req.courseId || ''), workId = String(req.courseWorkId || '');
+  if (!courseId || !workId) return { ok: false, err: 'courseId と courseWorkId が要る' };
+  const course = Classroom.Courses.get(courseId);
+  const work = Classroom.Courses.CourseWork.get(courseId, workId);
+
+  const name = {};
+  all(t => Classroom.Courses.Students.list(courseId, { pageToken: t }), 'students')
+    .forEach(s => { name[s.userId] = s.profile && s.profile.name ? s.profile.name.fullName : s.userId; });
+
+  const label = { NEW: '未着手', CREATED: '未提出', TURNED_IN: '提出済み', RETURNED: '返却済み', RECLAIMED_BY_STUDENT: '提出取り消し' };
+  const rows = [];
+  let turnedIn = 0, withFile = 0;
+  const subs = all(t => Classroom.Courses.CourseWork.StudentSubmissions.list(courseId, workId, { pageToken: t }), 'studentSubmissions');
+  subs.forEach(s => {
+    if (s.state === 'TURNED_IN' || s.state === 'RETURNED') turnedIn++;
+    const files = ((s.assignmentSubmission || {}).attachments || []).filter(a => a.driveFile).map(a => a.driveFile);
+    if (files.length) withFile++;
+    const base = [name[s.userId] || s.userId, label[s.state] || s.state, s.late ? '遅れ' : '',
+      s.updateTime ? Utilities.formatDate(new Date(s.updateTime), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm') : ''];
+    if (!files.length) rows.push(base.concat(['', '']));
+    files.forEach(f => rows.push(base.concat([f.title || '', f.alternateLink || ''])));
+  });
+  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'ja'));
+
+  const p = PropertiesService.getScriptProperties();
+  let ss = null;
+  const sid = p.getProperty('SHEET_ID');
+  if (sid) { try { ss = SpreadsheetApp.openById(sid); } catch (e) { ss = null; } }
+  if (!ss) { ss = SpreadsheetApp.create('Classroom 提出リンク集'); p.setProperty('SHEET_ID', ss.getId()); }
+
+  const tab = (course.name + '｜' + work.title).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 90);
+  const sh = ss.getSheetByName(tab) || ss.insertSheet(tab);
+  sh.clear();
+  sh.getRange(1, 1, 1, 6).setValues([['氏名', '状態', '遅れ', '更新日時', 'ファイル名', 'リンク']]).setFontWeight('bold');
+  if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
+  sh.setFrozenRows(1);
+  sh.autoResizeColumns(1, 5);
+  const first = ss.getSheetByName('シート1') || ss.getSheetByName('Sheet1');
+  if (first && ss.getSheets().length > 1 && first.getLastRow() === 0) ss.deleteSheet(first);
+
+  return { ok: true, course: course.name, work: work.title, students: subs.length, turnedIn: turnedIn,
+    withFile: withFile, rows: rows.length, sheet: tab, url: ss.getUrl() + '#gid=' + sh.getSheetId() };
 }
 
 function out(o) {

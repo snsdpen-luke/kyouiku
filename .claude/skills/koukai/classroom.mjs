@@ -9,6 +9,10 @@
 //   node classroom.mjs post <呼び名> <フォルダ|URL> [--title 題] [--desc 説明] [--publish]
 //        例: node classroom.mjs post 電子計測制御3年 seigyo100
 //        題を省くと README の「生徒に配るURL」の表の名前を使う。--publish がなければ下書き
+//   node classroom.mjs works <呼び名|クラスのid>            課題の一覧（id・題・期限）
+//   node classroom.mjs collect <呼び名|クラスのid> <課題のid|題>
+//        提出されたファイルのリンクを、剛さんの Drive のスプレッドシート「Classroom 提出リンク集」に書く。
+//        氏名はそのシートにだけ書かれ、ここには数とシートの URL しか返らない
 //   node classroom.mjs status                           設定があるか（受け口と呼び名の数。合言葉は出さない）
 import fs from 'fs';
 import os from 'os';
@@ -129,7 +133,29 @@ if (cmd === 'setup') {
       else console.log(`ok   ${name}（${id}）に「${r.title}」を${r.state === 'DRAFT' ? '下書きで' : '生徒に公開して'}載せた ${r.link}`);
     }
     if (bad) process.exit(1);
+  } else if (cmd === 'works' || cmd === 'collect') {
+    const [who, w] = a;
+    const list = who && /^\d+$/.test(who) ? [who] : ids(who);
+    if (!list.length) die(`クラスの id か呼び名を書く（呼び名: ${Object.keys(c.courses).join('・') || 'なし'}）`, 2);
+    let bad = 0;
+    for (const id of list) {
+      const r = await call(c, { action: 'works', courseId: id });
+      if (!r.ok) { bad++; console.log(`NG   ${id}: ${r.err}`); continue; }
+      if (cmd === 'works') {
+        console.log(`# ${id}`);
+        for (const x of r.works) console.log(`${x.id}\t${x.title}${x.due ? '\t期限 ' + x.due : ''}${x.state === 'DRAFT' ? '\t（下書き）' : ''}`);
+        continue;
+      }
+      if (!w) die('使い方: node classroom.mjs collect <呼び名|クラスのid> <課題のid|題>', 2);
+      const hit = r.works.filter(x => x.id === w || x.title === w);
+      const hit2 = hit.length ? hit : r.works.filter(x => x.title.includes(w));
+      if (hit2.length !== 1) { bad++; console.log(`NG   ${id}: 課題「${w}」が ${hit2.length} 件（works で id を見て指定する）${hit2.map(x => '\n     ' + x.id + '\t' + x.title).join('')}`); continue; }
+      const q = await call(c, { action: 'collect', courseId: id, courseWorkId: hit2[0].id });
+      if (!q.ok) { bad++; console.log(`NG   ${id}: ${q.err}`); continue; }
+      console.log(`ok   ${q.course}「${q.work}」 生徒 ${q.students}人・提出済み ${q.turnedIn}人・ファイルあり ${q.withFile}人 → シート「${q.sheet}」\n     ${q.url}`);
+    }
+    if (bad) process.exit(1);
   } else {
-    die('使い方: node classroom.mjs setup|status|courses|map|unmap|post（ファイルの先頭を見る）', 2);
+    die('使い方: node classroom.mjs setup|status|courses|map|unmap|post|works|collect（ファイルの先頭を見る）', 2);
   }
 }
