@@ -772,7 +772,7 @@ body.tuton .goal{position:relative;z-index:60}
       <div class="ladderwrap"><div id="ladder"></div></div>
       <div id="pal"></div>
       <div class="btnrow" id="edrow">
-        <button id="checkBtn">できたか確かめる</button>
+        <button id="checkBtn">答え合わせをする</button>
         <button id="hintBtn" class="ghost">ヒントを見る</button>
         <button id="addRung" class="ghost">＋ 行を足す</button>
         <span class="grow"></span>
@@ -823,7 +823,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-12-02a";
+const VER="2026-12-02b";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -1944,7 +1944,7 @@ const TUT=[
  {act:"「到着ランプ Y1」を押します", pre:"h", sl:"coil1", text:"新しい行ができました。右はしの部品（コイル）は、その行で<b>動かす物</b>です。まだ決まっていないので<b>「？」</b>になっています。<br>下に出た中から<b>「到着ランプ Y1」</b>を押してください。",
   ok:()=>prog[1]&&prog[1].coil.dev==="Y1"&&!tCoilSel(),
   hi:()=>tCoilSel()?q1('#pal .pbtn[data-cd="Y1"]'):q1('#ladder .coil[data-coil="1"]')},
- {act:"「できたか確かめる」を押します", pre:"i", text:"完成です。<b>「できたか確かめる」</b>を押してください。上の<b>ゴール</b>の動きになっているかを、自動で調べます。<br>ちがうと出たら、「この手順の形に直す」を押してから、もう一度確かめてください。",
+ {act:"「答え合わせをする」を押します", pre:"i", text:"完成です。<b>「答え合わせをする」</b>を押してください。上の<b>ゴール</b>の動きになっているかを、自動で調べます。<br>ちがうと出たら、「この手順の形に直す」を押してから、もう一度確かめてください。",
   ok:()=>!!done[0], hi:()=>$("checkBtn")},
  {act:"「次へ →」を押して、練習1へ進みます", pre:"i", last:true, text:"これで使い方は終わりです。置いてある部品を押すと、<b>とりかえる・「通る／切れる」を変える・消す</b>ができます。部品を持って<b>「＋下に並べる」</b>を押すと、上下に並べられます（練習2で使います）。<br>こまったときは<b>「ヒントを見る」</b>、元に戻すときは<b>「最初からやり直す」</b>です。",
   hi:()=>$("nx")}

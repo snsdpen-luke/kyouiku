@@ -191,7 +191,7 @@ ok(/<meta name="color-scheme" content="light">/.test(fs.readFileSync(TARGET,"utf
   up();
   ok(w.eval("tutStep")===N-1,"黄色いわくだけを押して最後の手順まで進める（止まった手順: "+(w.eval("tutStep")+1)+"）");
   ok(w.eval("__seen.join(',')")===[...Array(N).keys()].join(","),"手順を1つも飛ばさず、順番どおりに出る（"+w.eval("__seen.join(',')")+"）");
-  ok(w.eval("!!done[0]"),"途中の「できたか確かめる」で正解になる");
+  ok(w.eval("!!done[0]"),"途中の「答え合わせをする」で正解になる");
   ok(w.eval("JSON.stringify(prog)===JSON.stringify(clone(LESSONS[0].ref))"),"組み上がった回路がお手本と同じ");
   ok(d.querySelector(".tut-hi")===$("nx"),"最後は「次へ」を囲む");
   // 途中でこわしても「この手順の形に直す」で戻れる

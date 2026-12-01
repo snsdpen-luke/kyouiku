@@ -80,10 +80,10 @@ check(3,"clone(L().halfway)"); ok(/止めずに反対へ切りかわりました
 { const r=JSON.parse(w.eval(`(()=>{idx=4;const M=MACHINES.motor,st=M.init(),p=newPLC();p.Y["1"]=true;M.act(st,p);p.Y["0"]=true;p.Y["1"]=false;M.act(st,p);
     return JSON.stringify({nd:st.noDirect,trip:st.trip});})()`));
   ok(!r.nd&&!r.trip,"練習2: 直接切りかえは正しい動き（ボタンの二重インターロック）なので、ショートにしない"); }
-check(7); ok(/マイクロ波/.test($("verdict").textContent),"応用1: 初期の回路は「マイクロ波がもれました」と出る");
-check(8); ok(/片手/.test($("verdict").textContent),"応用2: 初期の回路は「片手」と出る");
+check(7,"clone(L().demo)"); ok(/マイクロ波/.test($("verdict").textContent),"応用1: 初期の回路は「マイクロ波がもれました」と出る");
+check(8,"clone(L().demo)"); ok(/片手/.test($("verdict").textContent),"応用2: 初期の回路は「片手」と出る");
 check(8,"clone(L().halfway)"); ok(/手がはさまれる/.test($("verdict").textContent),"応用2: 光線センサなしは「手がはさまれる」と出る");
-check(9); ok(/遮断機が下りる前/.test($("verdict").textContent),"応用3: 初期の回路は「遮断機が下りる前に」と出る");
+check(9,"clone(L().demo)"); ok(/遮断機が下りる前/.test($("verdict").textContent),"応用3: 初期の回路は「遮断機が下りる前に」と出る");
 
 console.log("【C】別の組み方でも、動きが同じなら正解");
 ok(check(3,`[R([PAR([C("X0"),C("Y1",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("Y0",true)],[C("Y1")]),C("X2",true)],{t:"OUT",dev:"Y1"})]`),
@@ -126,7 +126,7 @@ console.log("【D】機械の動き（教材のコードとは別に数えた値
   }
   const j0=w.eval(`(()=>{const l=LESSONS[5],M=MACHINES.line,st=M.init(),p=newPLC();let jam=false;
       for(let k=0;k<l.len;k++){M.io.filter(x=>x.role==="btn").forEach(x=>{p.X[x.dev.slice(1)]=l.press.some(e=>e.d===x.dev&&k>=e.a&&k<e.a+(e.n||4));});
-        scanOnce(p,clone(l.start),null);M.act(st,p,M.spd);if(st.jam)jam=true;}return jam;})()`);
+        scanOnce(p,clone(l.demo),null);M.act(st,p,M.spd);if(st.jam)jam=true;}return jam;})()`);
   ok(j0,"練習3: 初期の回路では箱がつまる（確かめの押し方で）");
 }
 
@@ -146,6 +146,35 @@ console.log("【D】機械の動き（教材のコードとは別に数えた値
   ok(o===40,"電子レンジ: 加熱 40 スキャンで 20℃ → 40℃（"+o+"）");
 }
 
+console.log("【H】ヒントとお手本");
+w.eval("idx=3;load();");
+ok($("ansBtn").style.display==="none","お手本のボタンは出ない");
+ok($("checkBtn").textContent==="答え合わせをする","ボタンの名前は「答え合わせをする」");
+{ const tot=w.eval("hintTotal(L())");
+  ok(tot===5,"練習1のヒントは5段（行の形 → 接点を左から1つずつ → 答え）（"+tot+"）");
+  $("hintBtn").click();
+  ok($("hintbox").querySelectorAll(".el.hid").length===8 && $("hintbox").querySelectorAll(".coil").length===2,"ヒント1は、右はしだけ見えて接点は全部「？」");
+  ok(w.eval("prog.length===0"),"ヒントを見ても、自分のラダー図は変わらない");
+  $("hintBtn").click();
+  ok($("hintbox").querySelectorAll(".el.hid").length===6,"ヒント2で各行の接点が1つずつ見える");
+  $("hintBtn").click(); $("hintBtn").click(); $("hintBtn").click();
+  ok($("hintbox").querySelectorAll(".el.hid").length===0 && /答え/.test($("hintbox").textContent),"最後のヒントで答えの全部が見える");
+  ok(d.querySelectorAll("#ladder .el").length===0,"ヒントの図は自分のラダー図に入らない（押しても組めない）");
+}
+console.log("【W】起きたら危ない動きは警告が出る");
+const warnOf=(i,p,script)=>w.eval(`(()=>{idx=${i};load();prog=${p};const l=L(),M=MACHINES[l.machine],st=M.init(),pp=newPLC();const S=${script};
+  for(let k=0;k<S.len;k++){M.io.filter(x=>x.role!=="out"&&x.role!=="sens").forEach(x=>{pp.X[x.dev.slice(1)]=S.press.some(e=>e.d===x.dev&&k>=e.a&&k<e.a+(e.n||4));});
+    M.sense(st,pp);scanOnce(pp,prog,null);M.act(st,pp,M.spd);const d=M.danger&&M.danger(st,pp);if(d)return d.t;}return "";})()`);
+ok(/勝手|押していないのに動き出し/.test(warnOf(6,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`,'{len:200,press:[{d:"X0",a:5},{d:"X1",a:20},{d:"X3",a:40,n:30},{d:"X0",a:50},{d:"X1",a:55}]}'))
+   ||/非常停止中/.test(warnOf(6,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`,'{len:200,press:[{d:"X0",a:5},{d:"X1",a:20},{d:"X3",a:40,n:30}]}')),"練習4: 非常停止を入れていないと「非常停止中なのに動いています」");
+ok(/押していないのに動き出し/.test(warnOf(6,`[R([C("X3",true)],{t:"OUT",dev:"Y0"})]`,'{len:80,press:[{d:"X3",a:5,n:20}]}')),"練習4: 非常停止を戻したら勝手に動く回路は「押していないのに動き出しました」");
+ok(/つまりました/.test(warnOf(5,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`,'{len:80,press:[{d:"X1",a:5}]}')),"練習3: コンベア2だけ回すと「箱がつまりました」");
+ok(/スタートを押していないのに加熱/.test(warnOf(7,`[R([C("X1",true)],{t:"OUT",dev:"Y0"})]`,'{len:80,press:[{d:"X1",a:5,n:20}]}')),"応用1: ドアを閉めたら勝手に加熱する回路は警告");
+ok(/押していないのに回り出し/.test(warnOf(0,`[R([C("X0",true)],{t:"OUT",dev:"Y0"})]`,'{len:20,press:[]}')),"復習1: ボタンを押していないのに回る回路は警告");
+for(let i=0;i<10;i++){ const r=w.eval(`(()=>{idx=${i};load();const l=L(),M=MACHINES[l.machine],st=M.init(),p=newPLC();
+    for(let k=0;k<l.len;k++){M.io.filter(x=>x.role!=="out"&&x.role!=="sens").forEach(x=>{p.X[x.dev.slice(1)]=l.press.some(e=>e.d===x.dev&&k>=e.a&&k<e.a+(e.n||4));});
+      M.sense(st,p);scanOnce(p,clone(l.ref),null);M.act(st,p,M.spd);const d=M.danger&&M.danger(st,p);if(d)return d.t;}return "";})()`);
+  ok(r==="",`${w.eval("LESSONS["+i+"].name")}: 正しい回路では警告が一度も出ない${r?"　→ "+r:""}`); }
 console.log("【E0】一から組む");
 w.eval("idx=0;load();");
 ok(w.eval("prog.length===0") && /まだ何もありません/.test($("ladder").textContent),"復習1はラダー図が空っぽで、何をすればよいか出る");
@@ -167,7 +196,7 @@ ok(!!$("comboBtn"),"「正転と逆転を同時に押す」ボタンがある");
 ok(d.querySelectorAll("#yrow .ylamp").length===2,"出力が2つ出る");
 $("comboBtn").click();
 ok(w.eval("running&&plc.X['0']&&plc.X['1']"),"同時押しで2つとも押され、動き出す");
-w.eval("stop();resetBtn.click();idx=3;load();");   // 初期（インターロックなし）で同時押し → ショート
+w.eval("stop();resetBtn.click();idx=3;load();prog=clone(L().demo);");   // 初期（インターロックなし）で同時押し → ショート
 w.eval(`(()=>{plc.X["0"]=true;plc.X["1"]=true;mach.sense(mstate,plc);scanOnce(plc,prog,null);mach.act(mstate,plc,mach.spd);drawDev();})()`);
 ok(w.eval("mstate.trip") && /ショート/.test($("mach").textContent),"インターロックなしで同時押しすると、機械の絵に「ショート」が出る");
 $("resetBtn").click();
