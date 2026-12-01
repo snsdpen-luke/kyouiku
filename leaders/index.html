@@ -156,6 +156,28 @@ details.panel .copybox{margin-top:10px}
 .detail ul{margin:6px 0 0;padding-left:1.2em}
 .detail li{margin:4px 0}
 .detail .lbl2{font-size:13px;font-weight:700;color:var(--accent);margin-top:10px}
+/* ⑥ map */
+.mp-side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.mp-side .panel{width:100%}
+.mp-main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.mp-main>*{min-width:0}
+@media (max-width:860px){.mp-main{grid-template-columns:1fr}}
+.mp-map{display:flex;flex-direction:column;gap:6px}
+.ly{display:grid;grid-template-columns:9.5em 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:48px;background:var(--panel)}
+.ly.l5{border-left:6px solid var(--accent)}.ly.l4{border-left:6px solid #4a82dc}.ly.l3{border-left:6px solid #7ba3e6}.ly.l2{border-left:6px solid #a9c4f0}.ly.l1{border-left:6px solid #d3e1f8}
+.ly.out{background:var(--soft);border-style:dashed}
+.ly.tray{background:var(--yellow-soft);border-color:var(--yellow)}
+.ly .lh b{display:block;font-size:15px;line-height:1.3}
+.ly .lh small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.ly .ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ly .none{font-size:14px;color:var(--muted)}
+.ly.empty{border-style:dashed}
+.pc{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;min-height:40px;cursor:pointer;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.pc i{font-style:normal;font-family:var(--f-mono);font-size:12px;color:#fff;background:var(--accent);border-radius:999px;padding:0 7px;line-height:20px}
+.pc.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mp-it{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.mp-it small{color:var(--muted);font-family:var(--f-mono)}
+.mp-it select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;background:var(--panel)}
+@media (max-width:560px){.ly{grid-template-columns:1fr}}
 .menu-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .menu-list button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between;gap:8px}
 .menu-list button.on{border-color:var(--accent);background:var(--accent-soft)}
@@ -356,6 +378,26 @@ details.panel .copybox{margin-top:10px}
   <li>「例のデータで見る」は、動きを確かめるための架空のクラス（16人）。授業では使わない。</li></ul>
   <p>問いかけ：<q>上位の人たちがつくったものは、コンピュータのどこに関係している？</q>（次の「地図に置く」へつなぐ）</p></aside>
 </section>
+
+
+<section class="slide" data-title="⑥ コンピュータの地図">
+ <div class="wrap">
+  <div class="eyebrow">⑥ コンピュータの地図</div>
+  <h2>みんなが書いた「つくったもの」は、地図のどこ？</h2>
+  <div class="cl-empty panel" id="mpEmpty">まだデータが入っていません。先に「⑤ クラスで見る」で集計します。</div>
+  <div class="mp-main" id="mpMain" hidden>
+   <div class="mp-map" id="mpMap"></div>
+   <div class="mp-side"><div class="panel detail" id="mpDetail"></div><button class="btn" id="mpReset" type="button">置き場所を最初に戻す</button></div>
+  </div>
+  <p class="look"><b>見るところ</b>：人が多い段と、少ない段・だれもいない段。少ない段のものは、身のまわりのどこに入っているでしょうか。</p>
+ </div>
+ <aside class="note-src"><span class="time">⑤のあと（10分）</span>
+  <ul><li>生徒が「何をつくった？」に書いた言葉で、自動で段に置いている（例：GPU・半導体→部品、iPhone→機械、ChatGPT→AI）。人の名前では決めていない。</li>
+  <li>同じ人でも、生徒の書き方によって何段かにまたがって出る。「ジョブズは機械の人？ソフトの人？」と聞く。</li>
+  <li>言葉で決まらなかったものは「まだ置いていない」に入る。名前を押し、右で段を選んで動かす。生徒に「どこに置く？」と聞きながら動かしてよい。</li>
+  <li>動かした結果はこの端末にだけ残る。「置き場所を最初に戻す」で自動の置き方に戻る。</li></ul>
+  <p>問いかけ：<q>人が少ない段は、だれもつくっていない段なのか？</q>（スマホの中の部品にも、つくった人がいることに気づかせる。答えは言わない）</p></aside>
+</section>
 </div>
 
 <aside class="menu" id="menu" hidden>
@@ -382,7 +424,7 @@ details.panel .copybox{margin-top:10px}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-12-01g";
+const VER="2026-12-01h";
 // 提出の受け口（apps-script/提出の受け口.gs をウェブアプリにした URL）。空のあいだは「コピーして貼る」で提出する
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec';
 const SUBMIT_K='leaders';
@@ -401,7 +443,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
  $('#lbl').textContent=`${cur+1}/${slides.length}　${slides[cur].dataset.title}`;
  $('#prev').disabled=cur===0;$('#next').disabled=cur===slides.length-1;
  const n=slides[cur].querySelector('.note-src');$('#notesBody').innerHTML=`<p><b>${slides[cur].dataset.title}</b></p>`+(n?n.innerHTML:'');
- slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}if(cur===4){renderSpeech();renderCheck()}if(cur===5){clRender(false)}$('#menu').hidden=true;
+ slides[cur].scrollTop=0;if(cur===2){renderTabs();renderMemo()}if(cur===3){renderTabs();renderSpeech()}if(cur===4){renderSpeech();renderCheck()}if(cur===5){clRender(false)}if(cur===6){mapRender()}$('#menu').hidden=true;
  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
 $('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -512,10 +554,10 @@ function parse(txt){
 }
 function aggregate(txt){
  const {students,people}=parse(txt);const G=new Map();
- people.forEach(p=>{const k=norm(p.name);if(!k)return;if(!G.has(k))G.set(k,{names:{},n:0,made:[],nw:[]});const g=G.get(k);g.n++;g.names[p.name]=(g.names[p.name]||0)+1;
+ people.forEach(p=>{const k=norm(p.name);if(!k)return;if(!G.has(k))G.set(k,{names:{},n:0,made:[],nw:[],mc:{}});const g=G.get(k);g.n++;g.names[p.name]=(g.names[p.name]||0)+1;
   const mk=(p.f['何をつくった？']||'').trim(),nw=(p.f['それがない世界だったら？']||'').trim();
-  if(mk&&mk!=='（未記入）'&&!g.made.includes(mk))g.made.push(mk);if(nw&&nw!=='（未記入）'&&!g.nw.includes(nw))g.nw.push(nw)});
- const list=[...G.values()].map(g=>({name:Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0],n:g.n,made:g.made,nw:g.nw})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'ja'));
+  if(mk&&mk!=='（未記入）'){g.mc[mk]=(g.mc[mk]||0)+1;if(!g.made.includes(mk))g.made.push(mk)}if(nw&&nw!=='（未記入）'&&!g.nw.includes(nw))g.nw.push(nw)});
+ const list=[...G.values()].map(g=>({name:Object.entries(g.names).sort((a,b)=>b[1]-a[1])[0][0],n:g.n,made:g.made,mc:g.mc,nw:g.nw})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'ja'));
  return {students,total:people.length,list};
 }
 let CL=null,clSel=-1;
@@ -605,6 +647,70 @@ $('#clFetch').onclick=async()=>{
   const a=aggregate(rowsToText(j.rows));CL=a;clSel=-1;clSave();$('#clMsg').textContent=`${a.students}人分を読み込んで集計しました。`;clRender(false);
  }catch(e){$('#clMsg').textContent='読み込めませんでした。ネットにつながっているか確かめてください。'}
 };
+
+/* ⑥ map: place what students wrote in 「何をつくった？」 on 5 layers (by the words, not by the person) */
+const LY=[
+ {id:5,nm:'AI',sub:'考えるしくみ（人工知能）'},
+ {id:4,nm:'ネットのサービス',sub:'検索・買い物・SNS・動画'},
+ {id:3,nm:'ソフト・OS',sub:'機械を動かすプログラム'},
+ {id:2,nm:'機械',sub:'パソコン・スマホ・ゲーム機'},
+ {id:1,nm:'部品',sub:'半導体・CPU・GPU'},
+ {id:0,nm:'地図の外',sub:'車・ロケット・お金 など',cls:'out'},
+ {id:-1,nm:'まだ置いていない',sub:'言葉で決まらなかったもの',cls:'tray'}];
+const KW=[
+ [5,/(?<![a-z])ai(?![a-z])|人工知能|chatgpt|gpt|openai|生成|ディープラーニング|深層学習|機械学習|ニューラル|gemini|claude|alphago|アルファ碁|チャット/],
+ [4,/検索|google|グーグル|amazon|アマゾン|通販|ネット|web|ウェブ|www|sns|facebook|フェイスブック|instagram|インスタ|twitter|ツイッター|youtube|ユーチューブ|tiktok|ティックトック|line|クラウド|aws|楽天|アリババ|paypal|ペイパル|配信|netflix|メール|gmail|app ?store|アプリストア|地図|マップ|買い物|ショッピング|uber|airbnb|スターリンク|starlink|サイト|ブログ|ゲーム実況/],
+ [3,/(?<![a-z])os(?![a-z])|macos|ios|windows|ウィンドウズ|linux|リナックス|ソフト|プログラミング|プログラム|言語|ruby|java|python|unix|データベース|office|excel|エクセル|ワード|ブラウザ|アプリ|android|アンドロイド|オラクル|oracle/],
+ [2,/iphone|ipad|ipod|mac(?!os)|マック|パソコン|(?<![a-z])pc(?![a-z])|スマホ|スマートフォン|携帯電話|ケータイ|ゲーム機|(?<![a-z])ds(?![a-z])|wii|switch|スイッチ|ファミコン|プレイステーション|プレステ|playstation|ウォークマン|walkman|コンピュータ|ロボット|ドローン|ヘッドセット|vr|watch|ウォッチ|kindle|キンドル|テレビ/],
+ [1,/半導体|チップ|cpu|gpu|プロセッサ|4004|トランジスタ|集積回路|(?<![a-z])ic(?![a-z])|lsi|メモリ|センサ|電子部品|液晶|nvidia|エヌビディア/],
+ [0,/電気自動車|(?<![a-z])ev(?![a-z])|テスラ|tesla|ロケット|宇宙|スペースx|spacex|自動車|(?<![a-z])車|銀行|投資|ファンド|服|ユニクロ|softbank|携帯会社|通信会社/]];
+function autoLayers(t){
+ const s=t.normalize('NFKC').toLowerCase().replace(/ソフトバンク/g,'softbank');
+ const hit=KW.map(([id,re])=>{const m=re.exec(s);return m?{id,a:m.index,b:m.index+m[0].length}:null}).filter(Boolean).sort((x,y)=>x.a-y.a);
+ if(!hit.length)return [-1];
+ // 「AのB」は B が本体（例：パソコンのOS → OS）。「AとB」「A、B」は両方
+ if(hit.length>=2&&/の/.test(s.slice(hit[0].b,hit[1].a))&&!/[と、,・]/.test(s.slice(hit[0].b,hit[1].a)))hit.shift();
+ return [...new Set(hit.map(h=>h.id))].slice(0,2)}
+const MKEY='leader-map-v1';let MV={};try{MV=JSON.parse(localStorage.getItem(MKEY)||'{}')||{}}catch(e){MV={}}
+function mvSave(){try{localStorage.setItem(MKEY,JSON.stringify(MV))}catch(e){}}
+let mpSel=null;
+function mapItems(){
+ const out=[];if(!(CL&&CL.list))return out;
+ CL.list.forEach(x=>(x.made||[]).forEach(t=>{const k=x.name+'|'+t;const c=(x.mc&&x.mc[t])||1;
+  const ls=Object.prototype.hasOwnProperty.call(MV,k)?[MV[k]]:autoLayers(t);
+  ls.forEach(l=>out.push({p:x.name,t,c,k,l}))}));
+ return out;
+}
+function mapRender(){
+ const its=mapItems();const has=its.length>0;
+ $('#mpEmpty').hidden=has;$('#mpMain').hidden=!has;if(!has)return;
+ const box=$('#mpMap');box.innerHTML='';
+ LY.forEach(L=>{
+  const mine=its.filter(i=>i.l===L.id);if(L.id===-1&&!mine.length)return;
+  const P=new Map();mine.forEach(i=>P.set(i.p,(P.get(i.p)||0)+i.c));
+  const row=el('div','ly '+(L.cls||'l'+L.id)+(mine.length?'':' empty'),`<div class="lh"><b>${esc(L.nm)}</b><small>${esc(L.sub)}</small></div>`);
+  const ch=el('div','ch');
+  if(!mine.length)ch.appendChild(el('span','none','（まだだれもいない）'));
+  [...P.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).forEach(([p,c])=>{
+   const b=el('button','pc'+(mpSel&&mpSel.p===p&&mpSel.l===L.id?' sel':''),`${esc(p)}<i>${c}</i>`);b.type='button';
+   b.onclick=()=>{mpSel={p,l:L.id};mapRender()};ch.appendChild(b)});
+  row.appendChild(ch);box.appendChild(row)});
+ mapDetail(its);
+}
+function mapDetail(its){
+ const d=$('#mpDetail');
+ if(!mpSel){d.innerHTML='<p class="muted">名前を押すと、その人について生徒が書いた「何をつくった？」が出ます。ここで置く段を変えられます。</p><p class="muted" style="font-size:14px;margin-top:8px">名前の横の数字は、その段に入るメモを書いた生徒の数です。</p>';return}
+ const L=LY.find(x=>x.id===mpSel.l);const mine=its.filter(i=>i.p===mpSel.p&&i.l===mpSel.l);
+ if(!mine.length){mpSel=null;mapDetail(its);return}
+ const others=[...new Set(its.filter(i=>i.p===mpSel.p&&i.l!==mpSel.l).map(i=>LY.find(x=>x.id===i.l).nm))];
+ d.innerHTML=`<h3>${esc(mpSel.p)}</h3><div class="muted" style="font-size:14px">「${esc(L.nm)}」に置いたメモ</div>`+(others.length?`<div class="muted" style="font-size:14px">ほかの段にも出ています：${others.map(esc).join('・')}</div>`:'');
+ mine.forEach(i=>{const r=el('div','mp-it',`<div>${esc(i.t)} <small>${i.c}人</small></div>`);
+  const sel=el('select');sel.setAttribute('aria-label','置く段');
+  LY.forEach(x=>{const o=el('option','',esc(x.nm));o.value=x.id;if(x.id===i.l)o.selected=true;sel.appendChild(o)});
+  sel.onchange=()=>{MV[i.k]=+sel.value;mvSave();toast(`「${L.nm}」→「${LY.find(x=>x.id===+sel.value).nm}」に動かしました`);mapRender()};
+  r.appendChild(sel);d.appendChild(r)});
+}
+$('#mpReset').onclick=()=>{MV={};mvSave();mpSel=null;mapRender();toast('置き場所を最初に戻しました')};
 
 renderTabs();renderMemo();
 const mm=/^#s(\d+)$/.exec(location.hash);go(mm?+mm[1]-1:0);
