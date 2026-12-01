@@ -263,7 +263,6 @@ details.panel .copybox{margin-top:10px}
   <h2>3人をくらべる。1人を紹介する。</h2>
   <div class="memo">
    <div class="fld"><label for="c1"><span class="n">A</span>3人に共通していること</label><small>きっかけ・失敗・つくったもの。3人の欄を見くらべましょう</small><textarea id="c1"></textarea></div>
-   <div class="fld"><label for="c2"><span class="n">B</span>来週、聞いてみたい質問</label><small>3人のうち1人に、1つだけ質問できるとしたら何を聞きますか</small><textarea id="c2"></textarea></div>
   </div>
   <div class="row"><b>30秒で紹介する人：</b><div class="tabs" id="tabs2"></div></div>
   <div class="task">黄色の部分はメモから入りました。点線の部分はまだ空いている欄です。<b>読み上げて30秒</b>になるよう、②に戻って言葉を直しましょう。</div>
@@ -383,7 +382,7 @@ details.panel .copybox{margin-top:10px}
 const $=s=>document.querySelector(s);
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VER="2026-12-01f";
+const VER="2026-12-01g";
 // 提出の受け口（apps-script/提出の受け口.gs をウェブアプリにした URL）。空のあいだは「コピーして貼る」で提出する
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec';
 const SUBMIT_K='leaders';
@@ -453,24 +452,24 @@ function status(){
  $('#meter').innerHTML=Array.from({length:18},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');$('#cnt').textContent=n+'/18';
  document.querySelectorAll('#tabs .tab .c').forEach((c,i)=>c.textContent=F.filter(([id])=>(S.p[i][id]||'').trim()).length+'/6');
 }
-['c1','c2'].forEach(id=>{const t=$('#'+id);t.value=S[id]||'';t.oninput=()=>{S[id]=t.value;save();renderSpeech()}});
+['c1'].forEach(id=>{const t=$('#'+id);t.value=S[id]||'';t.oninput=()=>{S[id]=t.value;save();renderSpeech()}});
 
 /* ③ speech */
 function renderSpeech(){
  const P=S.p[S.sp];
- const v=k=>(k==='name'?pname(S.sp):k==='c2'?(S.c2||''):(P[k]||'')).trim();
+ const v=k=>(k==='name'?pname(S.sp):(P[k]||'')).trim();
  const w=k=>v(k).replace(/[。．.、]+$/,'');
  const m=(k,ph)=>v(k)?`<mark>${esc(w(k))}</mark>`:`<span class="gap">（${ph}）</span>`;
  $('#speech').innerHTML=`わたしが紹介するのは、${m('name','名前')}です。\n${m('f2','いつ・どこの人')}。\nこの人がつくったのは、${m('f3','つくったもの')}です。\nもしこれがなかったら、${m('f4','ない世界')}。\nつくろうとしたきっかけは、${m('f5','なぜ')}。\nでも、${m('f6','うまくいかなかったこと')}。`;
  $('#chars').textContent=$('#speech').textContent.length;
  const all=[0,1,2].map(i=>`【${i+1}人目】${pname(i)||'（未記入）'}\n`+F.map(([id,lab],k)=>`${k+1}. ${lab}：${(S.p[i][id]||'').trim()||'（未記入）'}`).join('\n')+`\n確かめチェック：${S.p[i].chk?'した':'していない'}`).join('\n\n');
- $('#copybox').value=`【名前】${(S.who||'').trim()||'（未記入）'}\n\n`+all+`\n\n【3人に共通していること】${(S.c1||'').trim()||'（未記入）'}\n【来週聞いてみたい質問】${(S.c2||'').trim()||'（未記入）'}`;
+ $('#copybox').value=`【名前】${(S.who||'').trim()||'（未記入）'}\n\n`+all+`\n\n【3人に共通していること】${(S.c1||'').trim()||'（未記入）'}`;
 }
 $('#copy').onclick=()=>{const t=$('#copybox').value;
  const fb=()=>{$('#copybox').focus();$('#copybox').select();toast('選択しました。Ctrl+C（⌘+C）でコピーしてください')};
  try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),fb)}catch(e){fb()}};
 $('#clear').onclick=()=>$('#clearAsk').hidden=false;$('#clearNo').onclick=()=>$('#clearAsk').hidden=true;
-$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};subMsg('');save();document.querySelectorAll('#picks input,#three input,#c1,#c2,#who').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();renderCheck();toast('メモを消しました')};
+$('#clearYes').onclick=()=>{S={p:[{},{},{}],cur:0,sp:0};subMsg('');save();document.querySelectorAll('#picks input,#three input,#c1,#who').forEach(t=>t.value='');$('#clearAsk').hidden=true;renderTabs();renderMemo();renderSpeech();renderCheck();toast('メモを消しました')};
 
 /* ④ submit + menu */
 const who=$('#who');who.value=S.who||'';who.oninput=()=>{S.who=who.value;save();renderSpeech()};
@@ -479,7 +478,6 @@ function missing(){
  for(let i=0;i<3;i++){const n=F.filter(([id])=>(S.p[i][id]||'').trim()).length;
   out.push({lab:`${i+1}人目 ${pname(i)||'（名前がまだ）'}`,ok:!!pname(i)&&n===6,st:pname(i)?`${n}/6`:'まだ',go:()=>{if(!pname(i)){go(1)}else{S.cur=i;save();go(2)}}})}
  out.push({lab:'A 3人に共通していること',ok:!!(S.c1||'').trim(),go:()=>go(3)});
- out.push({lab:'B 来週聞いてみたい質問',ok:!!(S.c2||'').trim(),go:()=>go(3)});
  return out;
 }
 function renderCheck(){
@@ -566,7 +564,7 @@ $('#clSample').onclick=()=>{
 function subData(){
  const d={};
  for(let i=0;i<3;i++){d[`${i+1}人目 名前`]=pname(i);F.forEach(([id,lab])=>{d[`${i+1}人目 ${lab}`]=(S.p[i][id]||'').trim()});d[`${i+1}人目 確かめた`]=S.p[i].chk?'した':'していない'}
- d['3人に共通していること']=(S.c1||'').trim();d['来週聞いてみたい質問']=(S.c2||'').trim();
+ d['3人に共通していること']=(S.c1||'').trim();
  return d;
 }
 function subMsg(t,c){const m=$('#sendMsg');m.hidden=!t;m.textContent=t||'';m.className='sendmsg'+(c?' '+c:'')}
