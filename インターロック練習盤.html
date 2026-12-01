@@ -441,6 +441,11 @@ body[data-mode="run"] .ladderwrap{background-color:#fff}
 .estop .mush{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#dc2626;border:3px solid #7f1d1d;box-shadow:0 4px 0 #7f1d1d}
 .estop.on .mush{transform:translateY(4px);box-shadow:none}
 .estop.on{background:#fcd34d}
+.estop.tog{background:#fff;border-color:var(--blue)}
+.estop.tog.on{background:var(--lamp-bg);border-color:#b98600}
+.estop .tg{width:44px;height:44px;flex:0 0 44px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:var(--panel2);border:2px solid var(--dim2);font-size:18px}
+.estop.tog.on .tg{background:var(--lamp);border-color:#8a6400}
 .estop .et small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
 /* 到着ランプは緑、警告ランプは赤（剛さんの判断 2026-11-30。音は出せないのでブザーをやめた） */
 .ylamp.c-g:before{background:#d3ead9;border-color:#86b394}
@@ -830,7 +835,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-12-01a";
+const VER="2026-12-01b";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -900,6 +905,7 @@ const MACHINES={
     if(r) st.ang=(st.ang+345)%360;
   },
   key(st){ return st.trip?"trip":String(Math.round(st.ang)); },
+  danger(st){ return st.short?{t:"ショート（短絡）しました",d:"正転 Y0 と逆転 Y1 が同時に入りました。それぞれの行に<b>相手の出力の b接点</b>を入れると、同時に入らなくなります。"}:null; },
   draw(st,p){
     const f=!!p.Y["0"]&&!st.trip, r=!!p.Y["1"]&&!st.trip;
     const cx=468, cy=112, rad=62;
@@ -1021,6 +1027,178 @@ MACHINES.lineE=Object.assign({},MACHINES.line,{
   io:MACHINES.line.io.slice(0,3).concat([{dev:"X3",role:"estop",lab:"非常停止",short:"非常停止"}],MACHINES.line.io.slice(3))
 });
 
+/* ===== 応用編の機械 ===== */
+/* 電子レンジ：ドアが開いている間は加熱しない */
+MACHINES.oven={
+  name:"電子レンジ", thing:"電子レンジ", spd:0,
+  io:[
+   {dev:"X0",role:"btn", lab:"スタート", short:"スタート"},
+   {dev:"X1",role:"tog", lab:"ドア", short:"ドア", word:"開くと", on:"開いています（押すと閉める）", off:"閉まっています（押すと開ける）"},
+   {dev:"X2",role:"btn", lab:"とりけし", short:"とりけし"},
+   {dev:"Y0",role:"out", lab:"加熱（マイクロ波）", short:"加熱", col:"y"},
+   {dev:"Y1",role:"out", lab:"庫内ランプ", short:"ランプ"}
+  ],
+  init(){return {temp:20,ang:0,leak:false,wave:0};},
+  sense(st,p){},
+  act(st,p){
+    const heat=!!p.Y["0"], open=!!p.X["1"];
+    st.leak = heat&&open;
+    if(heat){ st.temp=Math.min(98,st.temp+0.5); st.ang=(st.ang+8)%360; st.wave=(st.wave+1)%6; }
+    else st.temp=Math.max(20,Math.round((st.temp-0.1)*10)/10);
+  },
+  key(st){ return String(Math.round(st.temp*2)); },
+  danger(st){ return st.leak?{t:"マイクロ波がもれました",d:"ドアが開いているのに、加熱 Y0 が入りました。ドアを開けたら、加熱が止まるようにしてください。"}:null; },
+  draw(st,p){
+    const heat=!!p.Y["0"], lamp=!!p.Y["1"], open=!!p.X["1"];
+    const a=st.ang*Math.PI/180, bx=150+Math.cos(a)*36, by=128+Math.sin(a)*8;
+    let waves="";
+    if(heat) for(let k=0;k<3;k++){ const y=50+k*18+st.wave*2;
+      waves+=`<path d="M70 ${y} q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#f5b301" stroke-width="3"/>`; }
+    const steam=st.temp>=60?[0,1,2].map(k=>`<path d="M${bx-14+k*14} ${by-34} q-6 -10 0 -18 t0 -16" fill="none" stroke="#9aa1ac" stroke-width="3"/>`).join(""):"";
+    const door = open
+      ? `<polygon points="54,26 54,170 4,186 4,10" fill="#e8ebf0" stroke="#6b7280" stroke-width="2"/>
+         <text x="10" y="104" fill="#4a5059" font-size="16">ドア</text>`
+      : `<rect x="54" y="26" width="244" height="144" rx="8" fill="#4a505933" stroke="#4a5059" stroke-width="3"/>
+         <rect x="282" y="70" width="8" height="56" rx="3" fill="#6b7280"/>`;
+    return `
+    <rect x="0" y="0" width="560" height="190" fill="#ffffff"/>
+    <rect x="50" y="22" width="380" height="152" rx="12" fill="#f4f5f7" stroke="#4a5059" stroke-width="3"/>
+    <rect x="62" y="34" width="228" height="128" rx="6" fill="${lamp?"#fff8db":"#d5d9e0"}"/>
+    ${waves}
+    <ellipse cx="176" cy="140" rx="90" ry="14" fill="#ffffff" stroke="#9aa1ac" stroke-width="2"/>
+    <path d="M${bx-28} ${by-8} h56 l-8 22 h-40 z" fill="#ffffff" stroke="#4a5059" stroke-width="2"/>
+    <ellipse cx="${bx}" cy="${by-8}" rx="28" ry="6" fill="${st.temp>=60?"#fcd34d":"#f4f5f7"}" stroke="#4a5059" stroke-width="2"/>
+    ${steam}
+    ${door}
+    <rect x="310" y="40" width="108" height="44" rx="6" fill="#1f2328"/>
+    <text x="322" y="70" fill="#fcd34d" font-size="22" font-weight="700">${Math.round(st.temp)}℃</text>
+    <text x="312" y="112" fill="${heat?"#8a6400":"#6b7280"}" font-size="19" font-weight="700">${heat?"加熱中":"止まっている"}</text>
+    <text x="312" y="140" fill="#4a5059" font-size="17">ドア ${open?"開":"閉"}</text>
+    <text x="312" y="164" fill="#4a5059" font-size="17">ランプ ${lamp?"ON":"OFF"}</text>
+    ${st.leak?`<rect x="6" y="8" width="548" height="64" rx="10" fill="#fff8db" stroke="#b98600" stroke-width="3"/>
+      <text x="20" y="38" fill="#1f2328" font-size="24" font-weight="700">⚠ ドアが開いたまま加熱しています</text>
+      <text x="20" y="62" fill="#1f2328" font-size="17">マイクロ波が外にもれています（危険）</text>`:""}
+    `;
+  }
+};
+/* プレス機：両手で押している間だけ下りる。光線センサに手が入ったら止める */
+MACHINES.press={
+  name:"プレス機", thing:"プレス", spd:0.06,
+  io:[
+   {dev:"X0",role:"btn", lab:"左手ボタン", short:"左手"},
+   {dev:"X1",role:"btn", lab:"右手ボタン", short:"右手"},
+   {dev:"X2",role:"tog", lab:"光線センサ", short:"光線", word:"手が入ると", on:"手が入っています（押すと手を出す）", off:"だれも手を入れていない（押すと手を入れる）"},
+   {dev:"Y0",role:"out", lab:"プレスを下ろす", short:"下ろす", col:"b"}
+  ],
+  combo:{devs:["X0","X1"], lab:"両手で押す（左と右を同時に）"},
+  // ram：0＝上、1＝いちばん下。下まで行くと板が型にぬかれて部品が1個できる
+  init(){return {ram:0,parts:0,cut:false,bad:null};},
+  sense(st,p){},
+  act(st,p,spd){
+    const down=!!p.Y["0"];
+    st.bad = !down?null : p.X["2"]?"hand" : (!p.X["0"]||!p.X["1"])?"one":null;
+    st.ram = Math.round((down?Math.min(1,st.ram+spd):Math.max(0,st.ram-spd))*100)/100;
+    if(st.ram>=1 && !st.cut){ st.cut=true; st.parts++; }
+    if(st.ram<=0 && st.cut) st.cut=false;
+  },
+  key(st){ return Math.round(st.ram*100)+"|"+st.parts; },
+  danger(st){
+    if(st.bad==="hand") return {t:"手がはさまれるところでした",d:"光線センサに手が入っているのに、プレスが下りました。手が入ったら止まるようにしてください。"};
+    if(st.bad==="one")  return {t:"片手がはなれたまま下りました",d:"片手しか押していないのに、プレスが下りました。空いた手を型に入れられてしまいます。"};
+    return null;
+  },
+  draw(st,p){
+    const down=!!p.Y["0"], L=!!p.X["0"], Rr=!!p.X["1"], hand=!!p.X["2"];
+    const ry=34+st.ram*58;
+    const handShape=(x,y,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-1:1} 1)">
+      <rect x="-14" y="-10" width="30" height="24" rx="10" fill="#fcd34d" stroke="#8a6400" stroke-width="2"/>
+      <rect x="-30" y="-4" width="20" height="12" rx="5" fill="#fcd34d" stroke="#8a6400" stroke-width="2"/></g>`;
+    return `
+    <rect x="0" y="0" width="560" height="190" fill="#ffffff"/>
+    <rect x="186" y="8" width="188" height="22" rx="4" fill="#9aa1ac"/>
+    <rect x="190" y="30" width="16" height="140" fill="#9aa1ac"/><rect x="354" y="30" width="16" height="140" fill="#9aa1ac"/>
+    <rect x="236" y="30" width="88" height="${ry-30}" fill="#d5d9e0"/>
+    <rect x="220" y="${ry}" width="120" height="26" rx="3" fill="${down?"#2563eb":"#4a5059"}"/>
+    <rect x="258" y="${ry+26}" width="44" height="10" fill="${down?"#1d4fc4":"#4a5059"}"/>
+    <rect x="206" y="150" width="148" height="20" fill="#6b7280"/>
+    ${st.cut||st.ram>=1?`<path d="M232 150 h30 v-14 h36 v14 h30" fill="none" stroke="#1f2328" stroke-width="4"/>`:`<rect x="230" y="144" width="100" height="6" fill="#aab1bd" stroke="#1f2328" stroke-width="1"/>`}
+    <line x1="214" y1="40" x2="214" y2="146" stroke="${hand?"#f5b301":"#2563eb"}" stroke-width="3" stroke-dasharray="6 6"/>
+    <line x1="346" y1="40" x2="346" y2="146" stroke="${hand?"#f5b301":"#2563eb"}" stroke-width="3" stroke-dasharray="6 6"/>
+    ${hand?handShape(300,128,true):""}
+    <circle cx="80" cy="140" r="26" fill="${L?"#fcd34d":"#e3edff"}" stroke="#2563eb" stroke-width="3"/>
+    <circle cx="480" cy="140" r="26" fill="${Rr?"#fcd34d":"#e3edff"}" stroke="#2563eb" stroke-width="3"/>
+    <text x="52" y="184" fill="#4a5059" font-size="17">左手</text><text x="452" y="184" fill="#4a5059" font-size="17">右手</text>
+    ${L?handShape(80,112,false):""}${Rr?handShape(480,112,true):""}
+    <text x="14" y="30" fill="${down?"#2563eb":"#6b7280"}" font-size="22" font-weight="700">${down?"▼ 下りる":"▲ 上がる／止まる"}</text>
+    <text x="392" y="30" fill="#4a5059" font-size="19">部品 ${st.parts} 個</text>
+    <text x="14" y="62" fill="#4a5059" font-size="16">点線＝光線センサ</text>
+    ${st.bad?`<rect x="6" y="40" width="548" height="56" rx="10" fill="#fff8db" stroke="#b98600" stroke-width="3"/>
+      <text x="20" y="76" fill="#1f2328" font-size="24" font-weight="700">⚠ ${st.bad==="hand"?"手が入っているのに下りています":"片手だけで下りています"}</text>`:""}
+    `;
+  }
+};
+/* 踏切：遮断機が下りきるまで、電車に「進め」を出さない */
+MACHINES.fumikiri={
+  name:"踏切", thing:"電車", spd:0,
+  io:[
+   {dev:"X0",role:"sens",lab:"電車が近い（接近センサ）", short:"接近"},
+   {dev:"X1",role:"sens",lab:"遮断機が下りきった", short:"下りた"},
+   {dev:"Y0",role:"out", lab:"遮断機を下ろす・警報", short:"遮断機", col:"y"},
+   {dev:"Y1",role:"out", lab:"電車の信号「進め」", short:"進め", col:"b"}
+  ],
+  // f：電車の先頭（0.01 きざみの整数）。長さ 35。踏切は 45〜60。信号は 40 の手前で止める
+  init(){return {f:-10,gap:0,bar:0,car:0,cwait:0,trains:0,bad:false,blink:0};},
+  sense(st,p){ p.X["0"]= st.f!==null && st.f>=2 && st.f-35<=62; p.X["1"]= st.bar>=60; },
+  act(st,p){
+    const down=!!p.Y["0"], go=!!p.Y["1"];
+    st.bar = down?Math.min(60,st.bar+1):Math.max(0,st.bar-1);
+    st.blink=(st.blink+1)%12;
+    if(st.f===null){ if(++st.gap>=40){ st.f=-10; st.gap=0; } }
+    else{
+      if(!(st.f===40 && !go)) st.f++;
+      if(st.f>150){ st.f=null; st.trains++; }
+    }
+    st.bad = st.f!==null && st.f>=45 && st.f-35<=60 && st.bar<60;
+    // 車：遮断機が上がりきっているときだけ踏切に入る
+    if(st.car===20 && st.bar>0) {}
+    else if(st.car>=100){ if(++st.cwait>=10){ st.car=0; st.cwait=0; } }
+    else st.car+=2;
+  },
+  key(st){ return (st.f===null?"n"+st.gap:st.f)+"|"+st.bar; },
+  danger(st){ return st.bad?{t:"遮断機が下りる前に、電車が踏切に入りました",d:"電車の信号「進め」Y1 が、遮断機が下りきる前に出ています。"}:null; },
+  draw(st,p){
+    const down=!!p.Y["0"], go=!!p.Y["1"];
+    const X=f=>Math.round(20+f*4.4);
+    const ang=-90+st.bar*90/60;
+    const arm=(cx,cy,dir)=>{const r=ang*Math.PI/180, x2=cx+Math.cos(r)*82*dir, y2=cy+Math.sin(r)*82*(dir<0?-1:1);
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#1f2328" stroke-width="7" stroke-linecap="round"/>
+              <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fcd34d" stroke-width="5" stroke-dasharray="10 10"/>
+              <circle cx="${cx}" cy="${cy}" r="6" fill="#4a5059"/>`;};
+    const cy=-40+st.car*2.3;
+    const train=st.f===null?"":`<g><rect x="${X(st.f-35)}" y="86" width="${X(st.f)-X(st.f-35)}" height="34" rx="8" fill="#e3edff" stroke="#1d4fc4" stroke-width="3"/>
+      ${[0,1,2,3].map(k=>`<rect x="${X(st.f-35)+12+k*36}" y="93" width="22" height="12" rx="2" fill="#2563eb"/>`).join("")}</g>`;
+    const lit=down&&st.blink<6;
+    return `
+    <rect x="0" y="0" width="560" height="190" fill="#ffffff"/>
+    <rect x="${X(45)}" y="0" width="${X(60)-X(45)}" height="190" fill="#eef0f3"/>
+    <line x1="0" y1="102" x2="560" y2="102" stroke="#9aa1ac" stroke-width="2"/>
+    <line x1="0" y1="124" x2="560" y2="124" stroke="#6b7280" stroke-width="4"/>
+    <rect x="${X(45)+12}" y="${cy.toFixed(1)}" width="40" height="34" rx="6" fill="#fcd34d" stroke="#1f2328" stroke-width="2"/>
+    ${train}
+    ${arm(X(45)-8,62,1)}${arm(X(60)+8,164,-1)}
+    <circle cx="${X(45)-30}" cy="40" r="10" fill="${lit?"#f5b301":"#d5d9e0"}" stroke="#8a6400" stroke-width="2"/>
+    <circle cx="${X(45)-30}" cy="62" r="10" fill="${down&&!lit?"#f5b301":"#d5d9e0"}" stroke="#8a6400" stroke-width="2"/>
+    <rect x="${X(40)-36}" y="132" width="6" height="40" fill="#6b7280"/>
+    <circle cx="${X(40)-33}" cy="142" r="11" fill="${go?"#2563eb":"#d5d9e0"}" stroke="#1f2328" stroke-width="2"/>
+    <text x="${X(40)-110}" y="186" fill="#1f2328" font-size="16" font-weight="700">信号 ${go?"進め":"止まれ"}</text>
+    <text x="14" y="26" fill="#4a5059" font-size="18">通った電車 ${st.trains} 本</text>
+    <text x="350" y="26" fill="${down?"#8a6400":"#6b7280"}" font-size="18" font-weight="700">${down?"カンカン 警報中":"遮断機 上"}</text>
+    ${st.bad?`<rect x="6" y="36" width="548" height="44" rx="10" fill="#fff8db" stroke="#b98600" stroke-width="3"/>
+      <text x="20" y="66" fill="#1f2328" font-size="22" font-weight="700">⚠ 遮断機が上がったまま電車が入りました</text>`:""}
+    `;
+  }
+};
+
 /* 練習でよく使う行 */
 const SELF=(on,me,extra)=>R([PAR([C(on)],[C(me)]),...extra],{t:"OUT",dev:me});
 
@@ -1090,6 +1268,53 @@ const LESSONS=[
  okMsg:"非常停止で全部止まり、戻しても勝手に動き出しませんでした。",
  posMsg:"箱の流れがちがいます。非常停止を押したとき、両方のコンベアが止まるか確かめてください。",
  after:"非常停止は、ほかのどの条件よりも先に、全部を止めます。戻しても勝手に動き出さないのは、自己保持が切れているからです。"},
+{id:11,kind:"q",name:"応用1 電子レンジ",machine:"oven",closed:true,
+ hints:["ドアが開いている（X1 が入っている）間は、加熱してはいけません。加熱の行に、<b>ドア X1 の入ると切れる</b>（b接点）を入れます。並列の枝の中ではなく、右側に入れます。",
+  "1行目：Y0＝（X0 と Y0 の並列）＋ X2 の b接点 ＋ <b>X1 の b接点</b>。\n2行目：Y1＝<b>X1 と Y0 の並列</b>（ドアが開いているか、加熱しているとき）。",
+  "加熱の行はできています。庫内ランプが、加熱している間もつくように、2行目に Y0 を並列で足してください。"],
+ halfway:[SELF("X0","Y0",[C("X2",true),C("X1",true)]), R([C("X1")],{t:"OUT",dev:"Y1"})],
+ title:"応用1　電子レンジ：ドアを開けたら加熱しない",
+ goal:["スタートで加熱が始まり、とりけしで止まる", "<b>ドアを開けると</b>加熱が止まる。開けたままスタートを押しても加熱しない", "ドアを閉めても<b>勝手に再開しない</b>", "庫内ランプは、<b>ドアが開いている間</b>と<b>加熱している間</b>につく"],
+ body:"電子レンジは、ドアを開けると必ず止まります。中のマイクロ波が外にもれると、人の体があたたまってしまうからです。まず、いまの回路のまま<b>スタート → ドアを開ける</b>をやってみてください。",
+ hint:"加熱の行にドア X1 の b接点。ランプは X1 と Y0 の並列。",
+ start:[SELF("X0","Y0",[C("X2",true)]), R([C("X1")],{t:"OUT",dev:"Y1"})],
+ ref:  [SELF("X0","Y0",[C("X2",true),C("X1",true)]), R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})],
+ press:[{d:"X0",a:5},{d:"X1",a:40,n:30},{d:"X0",a:50},{d:"X0",a:90},{d:"X2",a:130},{d:"X0",a:150},{d:"X1",a:180,n:20}], len:220,
+ watch:["Y0","Y1"],
+ okMsg:"ドアを開けると加熱が止まり、閉めても勝手に動きませんでした。",
+ posMsg:"加熱のしかたがちがいます。",
+ after:"本物の電子レンジには、ドアのスイッチが2つも3つも入っています。1つがこわれても、加熱が止まるようにするためです。"},
+{id:12,kind:"q",name:"応用2 プレス機",machine:"press",closed:true,
+ hints:["プレスを下ろしてよいのは、<b>左手と右手の両方</b>がボタンを押しているときだけです。両方そろったとき＝<b>直列</b>につなぎます。",
+  "Y0＝X0 の a接点 ＋ X1 の a接点 ＋ <b>X2 の b接点</b>（手が入ったら切れる）。自己保持はしません。",
+  "両手の直列はできています。光線センサ X2 に手が入ったら止まるように、もう1つ足してください。"],
+ halfway:[R([C("X0"),C("X1")],{t:"OUT",dev:"Y0"})],
+ title:"応用2　プレス機：両手で押さないと動かない",
+ goal:["<b>左と右のボタンを両方</b>押している間だけ、プレスが下りる", "片手だけでは<b>動かない</b>。手をはなすと上に戻る", "<b>光線センサに手が入ったら</b>、両手で押していても<b>止まって上に戻る</b>"],
+ body:"プレス機は、金属の板を型でぬく、とても強い機械です。両手でボタンを押させるのは、<b>手を型の中に入れられないようにするため</b>です。いまの回路は左手だけで下ります。操作盤の<b>「両手で押す」</b>は、押している間だけ両方を押します。",
+ hint:"X0 と X1 を直列、そこに X2 の b接点。自己保持はしない。",
+ start:[R([C("X0")],{t:"OUT",dev:"Y0"})],
+ ref:  [R([C("X0"),C("X1"),C("X2",true)],{t:"OUT",dev:"Y0"})],
+ press:[{d:"X0",a:5,n:20},{d:"X1",a:35,n:20},{d:"X0",a:65,n:40},{d:"X1",a:65,n:40},
+        {d:"X0",a:120,n:50},{d:"X1",a:120,n:50},{d:"X2",a:135,n:25}], len:200,
+ watch:["Y0"],
+ okMsg:"両手でだけ下り、手が入ると止まりました。",
+ posMsg:"プレスの動きがちがいます。",
+ after:"両手で押すボタンと光線センサ。人がまちがえても、けがをしないようにする工夫を「フールプルーフ」と言います。"},
+{id:13,kind:"q",name:"応用3 踏切",machine:"fumikiri",closed:true,
+ hints:["電車に「進め」を出してよいのは、<b>遮断機が下りきったとき</b>です。遮断機が下りきったことは、センサ X1 でわかります。",
+  "1行目：Y0＝X0（電車が近いと遮断機を下ろす）。\n2行目：Y1＝<b>X1 の a接点</b>（下りきったら進め）。"],
+ title:"応用3　踏切：遮断機が下りるまで電車を通さない",
+ goal:["電車が近づくと、遮断機が下りて警報が鳴る", "遮断機が<b>下りきってから</b>、電車の信号が「進め」になる", "電車が通りすぎると遮断機が上がり、車が通れる"],
+ body:"この練習はボタンがありません。「▶ 動かす」を押すと電車が自動で来ます。いまの回路は、電車が近づいたとたんに「進め」を出してしまいます。動かして見てください。",
+ hint:"電車の信号 Y1 の条件を、遮断機センサ X1 にします。",
+ start:[R([C("X0")],{t:"OUT",dev:"Y0"}), R([C("X0")],{t:"OUT",dev:"Y1"})],
+ ref:  [R([C("X0")],{t:"OUT",dev:"Y0"}), R([C("X1")],{t:"OUT",dev:"Y1"})],
+ press:[], len:360,
+ watch:["Y0"],   // 信号 Y1 が消える時刻は、電車が通りすぎたあとなら問わない（電車の位置で見る）
+ okMsg:"遮断機が下りきってから電車が通りました。",
+ posMsg:"電車の動きがちがいます。",
+ after:"「下りきった」ことをセンサで確かめてから次へ進む。命令を出しただけで安心しないのが、安全な制御のコツです。"},
 {id:5,kind:"free",name:"自由に組む",machine:"lineE",closed:true,
  title:"自由制作　安全な動かし方を考えよう",
  body:"制限はありません。2台のコンベア・非常停止・タイマを使って、自分の考えた安全な動きを作ってください。例：止めるときは入口側のコンベア2から止め、2秒後にコンベア1を止める。",
@@ -1206,7 +1431,7 @@ function drawDev(){
 function drawDevMachine(){
   const io=mach.io;
   const btn=io.filter(x=>x.role==="btn"), sen=io.filter(x=>x.role==="sens"), out=io.filter(x=>x.role==="out");
-  const es=io.filter(x=>x.role==="estop");
+  const es=io.filter(x=>x.role==="estop"||x.role==="tog");
   $("xlab").innerHTML = "押すボタンとセンサ（入力）";
   $("xrow").innerHTML =
     btn.map(x=>`<div class="xbtn wide ${plc.X[x.dev.slice(1)]?"on":""}" data-x="${x.dev.slice(1)}">
@@ -1215,17 +1440,21 @@ function drawDevMachine(){
         ${x.lab}<div class="tag">${x.dev}（機械が入れる）</div></div>`).join("")
    +(mach.combo?`<div class="xbtn wide combo" id="comboBtn">${mach.combo.lab}<div class="tag">${mach.combo.devs.join(" と ")}</div></div>`:"")
    +es.map(x=>{const on=!!plc.X[x.dev.slice(1)];
+      if(x.role==="tog") return `<div class="estop tog ${on?"on":""}" data-e="${x.dev.slice(1)}"><span class="tg">${on?"入":"切"}</span><span class="et">${x.lab}
+        <small>${x.dev}　${on?x.on:x.off}</small></span></div>`;
       return `<div class="estop ${on?"on":""}" data-e="${x.dev.slice(1)}"><span class="mush"></span><span class="et">${x.lab}
         <small>${x.dev}　${on?"押されています（もう一度押すと戻る）":"押すと押されたままになる"}</small></span></div>`;}).join("");
   document.querySelectorAll("#xrow .estop").forEach(el=>{
     el.onclick=()=>{ const n=el.dataset.e; plc.X[n]=!plc.X[n]; if(!running&&!stepping) start(); drawDev(); };
   });
-  if($("comboBtn")) $("comboBtn").onclick=()=>{
-    const ns=mach.combo.devs.map(d=>d.slice(1));
-    ns.forEach(n=>{clearTimeout(btnTimers[n]); plc.X[n]=true;});
-    if(!running&&!stepping) start(); drawDev();
-    ns.forEach(n=>{btnTimers[n]=setTimeout(()=>{plc.X[n]=false;drawDev();},400);});
-  };
+  if($("comboBtn")){ const cb=$("comboBtn"), ns=mach.combo.devs.map(d=>d.slice(1));
+    const down=e=>{ if(e&&e.preventDefault) e.preventDefault();
+      ns.forEach(n=>{clearTimeout(btnTimers[n]); plc.X[n]=true;}); if(!running&&!stepping) start(); drawDev(); };
+    const up=(e,ms)=>{ if(e&&e.preventDefault) e.preventDefault(); if(!ns.some(n=>plc.X[n])) return;
+      ns.forEach(n=>{clearTimeout(btnTimers[n]); btnTimers[n]=setTimeout(()=>{plc.X[n]=false;drawDev();},ms||150);}); };
+    cb.onmousedown=down; cb.onmouseup=up; cb.onmouseleave=up; cb.ontouchstart=down; cb.ontouchend=up;
+    cb.onclick=()=>{ down(); up(null,400); };   // タップでも一瞬押される
+  }
   document.querySelectorAll("#xrow .xbtn[data-x]").forEach(el=>{
     const n=el.dataset.x;
     const press=e=>{e.preventDefault();clearTimeout(btnTimers[n]);plc.X[n]=true;
@@ -1349,7 +1578,7 @@ let pick=null, palMore=false;
 const ioOf=d=>mach&&mach.io.find(x=>x.dev===d);
 const devName=d=>{const io=ioOf(d); return io?io.lab:(d[0]==="M"?"内部リレー":d[0]==="T"?"タイマ":d);};
 const devShort=d=>{const io=ioOf(d); return io?(io.short||io.lab):(d[0]==="M"?"リレー":d[0]==="T"?"タイマ":"");};
-const formWord=(d,neg)=>{const io=ioOf(d); return (io&&(io.role==="btn"||io.role==="estop")?"押すと":"入ると")+(neg?"切れる":"通る");};
+const formWord=(d,neg)=>{const io=ioOf(d); return (io&&(io.role==="btn"||io.role==="estop")?"押すと":io&&io.word?io.word:"入ると")+(neg?"切れる":"通る");};
 function contHTML(el,path){
   const m=marks.get(el)||{};
   const hot=m.out?"hot":"";
@@ -1784,7 +2013,7 @@ function runMachine(program,l){
   const M=MACHINES[l.machine], st=M.init(), p=newPLC(); const out=[];
   for(let i=0;i<l.len;i++){
     // 押しボタン（押している間だけON）
-    M.io.filter(x=>x.role==="btn"||x.role==="estop").forEach(x=>{
+    M.io.filter(x=>x.role==="btn"||x.role==="estop"||x.role==="tog").forEach(x=>{
       p.X[x.dev.slice(1)] = l.press.some(e=>e.d===x.dev && i>=e.a && i<e.a+(e.n||4));
     });
     M.sense(st,p);
@@ -1792,7 +2021,7 @@ function runMachine(program,l){
     M.act(st,p,M.spd);
     const row={pos:M.key(st)};
     l.watch.forEach(wv=>row[wv]=!!p.Y[wv.slice(1)]);
-    row.__short=st.short;
+    row.__danger=M.danger?M.danger(st,p):null;
     out.push(row);
   }
   return out;
@@ -1816,10 +2045,11 @@ $("checkBtn").onclick=()=>{
   const mine=useM?runMachine(prog,l):runProgram(prog,l);
   const ref =useM?runMachine(clone(l.ref),l):runProgram(clone(l.ref),l);
   if(useM){
-    const sh=mine.findIndex(r=>r.__short);
+    const sh=mine.findIndex(r=>r.__danger);
     if(sh>=0){
-      flash("bad",`<b>ショート（短絡）しました</b>${(sh*SCAN).toFixed(1)}秒の時点で、正転 Y0 と逆転 Y1 が同時に入りました。<br>
-        「動かす」を押して、同じ順にボタンを押してみてください。それぞれの行に<b>相手の出力の b接点</b>を入れると、同時に入らなくなります。`);
+      const dg=mine[sh].__danger;
+      flash("bad",`<b>危険：${dg.t}</b>${(sh*SCAN).toFixed(1)}秒の時点で、${dg.d}<br>
+        「動かす」を押して、同じように動かしてみてください。`);
       return;
     }
     let bd=null;
