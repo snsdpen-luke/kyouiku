@@ -174,12 +174,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-01a";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-01b";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "巨大なAmazon";             // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["予想", "はじまり", "体験", "見えない本業", "地図", "まとめ"];
+const SECS = ["予想", "はじまり", "ポチッ", "なぜ早い", "止まった日", "借りる", "地図", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -190,6 +190,7 @@ const TERMS = {
   "クラウド": "自分の手元ではなく、ネットの向こうのデータセンターにあるコンピュータを借りて使うこと。",
   "AWS": "Amazon Web Services。Amazon がデータセンターのコンピュータを、ほかの会社に貸す仕事（2006年から）。",
   "半導体チップ": "コンピュータの頭脳になる小さな部品。計算や記憶をする。",
+  "物流": "商品を、つくった所から使う人の所まで運ぶ仕事。倉庫にしまう・箱につめる・配達する、の全部。",
 };
 
 // 数（出典：Amazon 2025年 第4四半期決算の発表 2026-02-05、10-K の従業員数、Amazon の発表 2025-07）
@@ -205,9 +206,21 @@ const MODEL = {
   budget: 115.5,       // 日本の国の1年の予算 [兆円]
   cho: b => b * 1e9 * 150 / 1e12,          // 十億ドル → 兆円
   share: (part, all) => part / all,        // 割合
+  // 倉庫の置き場所：8つの地方を代表する都市（緯度・経度）と、その地方のおよその人口［百万人］。合計は約1億2500万人
+  REG: [["札幌", 43.06, 141.35, 5], ["仙台", 38.27, 140.87, 8], ["東京", 35.68, 139.77, 44], ["名古屋", 35.18, 136.91, 21], ["大阪", 34.69, 135.50, 22], ["広島", 34.39, 132.46, 7], ["高松", 34.34, 134.05, 4], ["福岡", 33.59, 130.40, 14]],
+  km(a, b) { const r = x => x * Math.PI / 180, p = Math.sin(r(b[1] - a[1]) / 2) ** 2 + Math.cos(r(a[1])) * Math.cos(r(b[1])) * Math.sin(r(b[2] - a[2]) / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(p)); },   // 直線の距離 [km]
+  nearest(c, on) { let m = Infinity; this.REG.forEach((w, i) => { if (on[i]) m = Math.min(m, this.km(c, w)); }); return m; },
+  avgKm(on) { const all = this.REG.reduce((t, c) => t + c[3], 0); return this.REG.reduce((t, c) => t + c[3] * this.nearest(c, on), 0) / all; },   // 人口で重みをつけた平均
+  nearShare(on, lim) { const all = this.REG.reduce((t, c) => t + c[3], 0); return this.REG.reduce((t, c) => t + (this.nearest(c, on) <= lim ? c[3] : 0), 0) / all; },
+  // 借りる・買う（説明用につくった数。本物の値段ではない）：1週間に必要なコンピュータの台数。6日目に新作が出る
+  DEM: [20, 20, 20, 20, 20, 100, 30],
+  rentRate: 1.5,                                             // 借りると、1台1日あたり 1.5（買うと 1）
+  ownCost(n) { return n * this.DEM.length; },               // 買う：使わない日も、持っている台数ぶんかかる
+  rentCost() { return this.DEM.reduce((a, b) => a + b, 0) * this.rentRate; },   // 借りる：使ったぶんだけ
+  downDays(n) { return this.DEM.filter(d => d > n).length; },                    // 台数が足りなくて止まる日
 };
 
-const CH = { A: "大きさ", B: "見えない本業", C: "地図" };
+const CH = { A: "大きさ", D: "なぜ早い", B: "見えない本業", C: "地図" };
 
 const Q = [
   { id: "A1", ch: "A", t: "one", q: "Amazon の1年の売上（2025年）は、日本の国の1年の予算（約115兆円）とくらべて、どれくらいでしょうか。",
@@ -216,6 +229,18 @@ const Q = [
   { id: "A2", ch: "A", t: "one", q: "Amazon で働く人は約158万人（2025年末）。では、倉庫で働くロボットは何台でしょうか。",
     o: ["100万台をこえた", "約1万台", "約10万台", "1000万台をこえた"],
     e: "2025年7月に100万台をこえました。働く人の数に近づいています。棚ごと商品を運ぶロボットや、荷物を仕分けるロボットなどです。" },
+  { id: "L1", ch: "D", t: "one", q: "注文した次の日に届く。いちばん効いている工夫は、どれでしょうか。",
+    o: ["注文の前から、近くの倉庫に置いておく", "トラックが、高速道路をふつうより速く走る", "すべての商品を、飛行機にのせて運ぶ", "注文が入ってから、工場で急いでつくる"],
+    e: "速く運ぶのではなく、運ぶ距離を短くしています。そのために、どの地域で何が売れそうかをコンピュータが予測して、先に近くの倉庫へ運んでおきます。" },
+  { id: "L2", ch: "D", t: "one", q: "いちばん速い倉庫では、注文が入ってから、箱につめてトラックに積める状態になるまで、何分でしょうか。",
+    o: ["約11分", "約1時間", "約3時間", "約半日"],
+    e: "アメリカの当日配送用の倉庫で、最短およそ11分です（Amazon の2023年の発表）。どの棚に何があるかをコンピュータが全部覚えていて、ロボットが棚ごと運んでくるからです。" },
+  { id: "W1", ch: "B", t: "one", q: "なぜ、同じ日に止まったのでしょうか。",
+    o: ["同じ会社のコンピュータを借りていたから", "世界のあちこちで同時に停電が起きたから", "海の底の通信ケーブルが切れたから", "どれも同じウイルスに感染したから"],
+    e: "どれも AWS（Amazon が貸すコンピュータ）で動いていました。アメリカのデータセンターの不具合が、半日以上つづきました。", term: "AWS" },
+  { id: "W2", ch: "B", t: "one", q: "Netflix で、作品の一覧やおすすめが出て、再生ボタンを押すまで。これはどこのコンピュータで動いているでしょうか。",
+    o: ["Amazon が貸すコンピュータ（AWS）", "Netflix が自分で建てたデータセンター", "あなたのスマホやテレビの中だけ", "映画をつくった会社のコンピュータ"],
+    e: "Netflix 自身が「再生を押す前のことは、ほぼすべて AWS で動いている」と説明しています。Amazon には Prime Video があります。Netflix は、ライバルの会社からコンピュータを借りているのです。", term: "AWS" },
   { id: "B1", ch: "B", t: "one", q: "Amazon のもうけ（営業利益）のうち、AWS（コンピュータを貸す仕事）が出しているのは何割でしょうか。",
     o: ["約6割", "約1割", "約3割", "約9割"],
     e: `2025年の営業利益は約${Math.round(MODEL.op * 10)}億ドル。そのうち AWS は約${Math.round(MODEL.awsOp * 10)}億ドルで、約${Math.round(MODEL.share(MODEL.awsOp, MODEL.op) * 10)}割です。売上では AWS は約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割しかありません。`, term: "営業利益" },
@@ -236,6 +261,70 @@ const STEPS = [
   { nm: "配達ルート", ly: 3, x: 730, y: 150, t: "どの順番で家を回ればいちばん早いか、コンピュータが計算して、配達する人の端末に知らせます。" },
 ];
 const SIMS = {
+  souko: {
+    w: 800, h: 460,
+    init: () => ({ on: [false, false, true, false, false, false, false, false] }),
+    step() { },
+    draw(g, S, w, h) {
+      g.fillStyle = "#f6f7f9"; g.fillRect(0, 0, w, h);
+      const R = MODEL.REG, POS = { 札幌: [560, 60], 仙台: [640, 200], 東京: [590, 330], 名古屋: [460, 300], 大阪: [340, 330], 広島: [200, 300], 高松: [265, 352], 福岡: [80, 350] }, X = c => POS[c[0]][0], Y = c => POS[c[0]][1];   // 見やすいように位置はずらしてある（距離の数は本物の直線距離）
+      const any = S.on.some(Boolean);
+      // いちばん近い倉庫への線
+      if (any) R.forEach((c, i) => { if (S.on[i]) return; let b = -1, m = Infinity; R.forEach((v, k) => { if (S.on[k]) { const d = MODEL.km(c, v); if (d < m) { m = d; b = k; } } });
+        g.strokeStyle = m > 200 ? "#c0392b" : "#1a5fd0"; g.lineWidth = 4; g.beginPath(); g.moveTo(X(c), Y(c)); g.lineTo(X(R[b]), Y(R[b])); g.stroke();
+         });
+      R.forEach((c, i) => {
+        const r = 12 + Math.sqrt(c[3]) * 3.5;
+        g.beginPath(); g.arc(X(c), Y(c), r, 0, Math.PI * 2); g.fillStyle = S.on[i] ? "#f2c200" : "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = S.on[i] ? "#26292e" : "#9aa3ad"; g.stroke();
+        if (S.on[i]) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("倉", X(c), Y(c)); }
+        const side = c[0] === "札幌" || c[0] === "仙台", up = c[0] === "広島" || c[0] === "名古屋" || c[0] === "大阪";   // 名前の置き場所：右・上・下（重ならないように）
+        const lx = side ? X(c) + r + 10 : X(c), ny = side ? Y(c) - 12 : up ? Y(c) - r - 40 : Y(c) + r + 18;
+        g.textAlign = side ? "left" : "center"; g.textBaseline = "middle";
+        g.fillStyle = "#26292e"; g.font = "bold 24px sans-serif"; g.fillText(c[0], lx, ny);
+        g.fillStyle = "#6b7078"; g.font = "20px sans-serif"; g.fillText(c[3] * 100 + "万人", lx, ny + 24);
+        if (any && !S.on[i]) { const m = MODEL.nearest(c, S.on); g.fillStyle = m > 200 ? "#c0392b" : "#1a5fd0"; g.font = "bold 22px sans-serif"; g.fillText("→ " + Math.round(m) + "km", lx, up ? ny - 26 : ny + 50); }
+      });
+      g.fillStyle = "#6b7078"; g.font = "20px sans-serif"; g.textAlign = "left"; g.fillText("丸の大きさ＝その地方に住む人の数", 20, 28);
+      g.fillText("→ ○km＝いちばん近い倉庫まで（赤は200kmより遠い）", 20, 58);
+    },
+    ctrls(box, S, sim) {
+      const out = el("div", "readout");
+      const upd = () => { const n = S.on.filter(Boolean).length; out.textContent = n ? `倉庫 ${n} / 3　客までの平均 ${Math.round(MODEL.avgKm(S.on))} km　200km以内に倉庫がある人 ${Math.round(MODEL.nearShare(S.on, 200) * 100)}%` : "倉庫がありません。都市の名前を押して置きます。"; btns.forEach((b, i) => b.classList.toggle("pri", S.on[i])); };
+      const btns = MODEL.REG.map((c, i) => button(c[0], () => { if (S.on[i]) S.on[i] = false; else if (S.on.filter(Boolean).length < 3) S.on[i] = true; else tell("倉庫は3つまでです。どれかを外してから置きます。"); upd(); }));
+      box.append(...btns, out); upd();
+    },
+  },
+  kariru: {
+    w: 800, h: 460,
+    init: () => ({ n: 20, rent: false }),
+    step() { },
+    draw(g, S, w, h) {
+      g.fillStyle = "#f6f7f9"; g.fillRect(0, 0, w, h);
+      const D = MODEL.DEM, x0 = 90, bw = 70, gap = 26, y0 = 385, k = 3;   // 1台 = 3px
+      g.strokeStyle = "#9aa3ad"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - 20, y0); g.lineTo(w - 30, y0); g.stroke();
+      g.font = "18px sans-serif"; g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#6b7078";
+      [0, 50, 100].forEach(v => { g.fillText(v + "台", x0 - 26, y0 - v * k); });
+      D.forEach((d, i) => {
+        const x = x0 + i * (bw + gap), have = S.rent ? d : S.n;
+        if (!S.rent && have > d) { g.fillStyle = "#dfe3e8"; g.fillRect(x, y0 - have * k, bw, (have - d) * k); }           // 使わずに余っている台
+        g.fillStyle = "#1a5fd0"; g.fillRect(x, y0 - Math.min(d, have) * k, bw, Math.min(d, have) * k);                       // 動いている台
+        if (d > have) { g.fillStyle = "#c0392b"; g.fillRect(x, y0 - d * k, bw, (d - have) * k); g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.fillText("止まる", x + bw / 2, y0 - d * k - 16); }
+        g.fillStyle = "#26292e"; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText((i + 1) + "日目", x + bw / 2, y0 + 24);
+        if (i === 5) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.fillText("新作の公開", x + bw / 2, y0 + 54); }
+      });
+      if (!S.rent) { g.strokeStyle = "#26292e"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x0 - 10, y0 - S.n * k); g.lineTo(w - 30, y0 - S.n * k); g.stroke(); g.setLineDash([]); }
+      g.font = "20px sans-serif"; g.textAlign = "left"; g.fillStyle = "#6b7078"; g.fillText("青＝動いている　灰色＝余り　赤＝足りない　点線＝買った台数", 20, 28);
+    },
+    ctrls(box, S, sim) {
+      const out = el("div", "readout");
+      const bOwn = button("買う", () => { S.rent = false; upd(); }), bRent = button("借りる", () => { S.rent = true; upd(); });
+      const stp = stepper("買う台数", () => S.n + " 台", v => { S.n = clamp(S.n + v, 10, 100); S.rent = false; upd(); }, 10);
+      function upd() { bOwn.classList.toggle("pri", !S.rent); bRent.classList.toggle("pri", S.rent); stp.upd();
+        const cost = S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n), down = S.rent ? 0 : MODEL.downDays(S.n);
+        out.textContent = (S.rent ? "借りる（使ったぶんだけ払う）" : "買う（" + S.n + "台）") + "　1週間の費用 " + cost + "　止まる日 " + down + "日"; }
+      box.append(bOwn, bRent, stp, out); upd();
+    },
+  },
   order: {
     w: 800, h: 460,
     init: () => ({ k: -1, t: 0, run: false, done: false }),
@@ -299,6 +388,25 @@ ${[[1994, "ガレージで、ネットの本屋を始める", 1], [2006, "AWS（
   const yy = 34 + i * 52; return `<circle cx="60" cy="${yy}" r="${hi ? 11 : 8}" fill="${hi ? "#f2c200" : "#1a5fd0"}"/><text x="14" y="${yy + 5}" font-size="13" font-weight="700" fill="#26292e" text-anchor="start">${y}</text><text x="82" y="${yy + 6}" font-size="16" fill="#26292e"${hi ? ' font-weight="700"' : ""}>${t}</text>`; }).join("")}
 </svg>`;
 
+const OUTFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="同じ日に止まったアプリの名前">
+<text x="210" y="34" font-size="20" font-weight="700" fill="#26292e" text-anchor="middle">2025年10月20日</text>
+${["Snapchat", "Fortnite", "Roblox", "Disney+", "Zoom", "PlayStation", "Apple Music", "Reddit", "Canva"].map((n, i) => { const x = 12 + (i % 3) * 136, y = 60 + Math.floor(i / 3) * 72; return `<rect x="${x}" y="${y}" width="124" height="56" rx="10" fill="#fff" stroke="#c0392b" stroke-width="2"/><text x="${x + 62}" y="${y + 26}" font-size="15" font-weight="700" fill="#26292e" text-anchor="middle">${n}</text><text x="${x + 62}" y="${y + 46}" font-size="12" fill="#c0392b" text-anchor="middle">つながらない</text>`; }).join("")}
+<text x="210" y="290" font-size="13" fill="#6b7078" text-anchor="middle">当日の報道で名前が挙がったものの一部</text></svg>`;
+const NEARFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="荷物も動画も、近くに置いてあるから早く届く図">
+<text x="10" y="30" font-size="16" font-weight="700" fill="#26292e">荷物（Amazon）</text>
+<rect x="10" y="44" width="110" height="56" rx="8" fill="#e2e4e8"/><text x="65" y="78" font-size="14" text-anchor="middle" fill="#26292e">遠くの大倉庫</text>
+<rect x="170" y="44" width="110" height="56" rx="8" fill="#f2c200"/><text x="225" y="78" font-size="14" text-anchor="middle" fill="#26292e">近くの倉庫</text>
+<rect x="330" y="44" width="80" height="56" rx="8" fill="#eaf1fc" stroke="#1a5fd0"/><text x="370" y="78" font-size="14" text-anchor="middle" fill="#26292e">あなた</text>
+<path d="M120 72 H166" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><path d="M280 72 H326" stroke="#1a5fd0" stroke-width="5"/>
+<text x="143" y="62" font-size="11" text-anchor="middle" fill="#6b7078">先に</text><text x="303" y="62" font-size="11" text-anchor="middle" fill="#1a5fd0">すぐ</text>
+<text x="10" y="170" font-size="16" font-weight="700" fill="#26292e">動画（Netflix）</text>
+<rect x="10" y="184" width="110" height="56" rx="8" fill="#e2e4e8"/><text x="65" y="218" font-size="14" text-anchor="middle" fill="#26292e">遠くの本部</text>
+<rect x="170" y="184" width="110" height="56" rx="8" fill="#f2c200"/><text x="225" y="210" font-size="13" text-anchor="middle" fill="#26292e">通信会社の中の</text><text x="225" y="228" font-size="13" text-anchor="middle" fill="#26292e">動画の箱</text>
+<rect x="330" y="184" width="80" height="56" rx="8" fill="#eaf1fc" stroke="#1a5fd0"/><text x="370" y="218" font-size="14" text-anchor="middle" fill="#26292e">あなた</text>
+<path d="M120 212 H166" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><path d="M280 212 H326" stroke="#1a5fd0" stroke-width="5"/>
+<text x="143" y="202" font-size="11" text-anchor="middle" fill="#6b7078">先に</text><text x="303" y="202" font-size="11" text-anchor="middle" fill="#1a5fd0">すぐ</text>
+<text x="210" y="284" font-size="14" text-anchor="middle" fill="#26292e">黄色＝先に近くへ置いておく場所</text></svg>`;
+
 const PAGES = [
   { sec: "予想", kind: "slide", title: "どれくらい巨大？", terms: ["売上"], q: "A1",
     html: `<p>Amazon で買い物をしたことはありますか。まずは、その大きさを予想します。</p>`,
@@ -309,14 +417,45 @@ const PAGES = [
   { sec: "はじまり", kind: "slide", title: "始まりは、ガレージの本屋", terms: ["クラウド", "AWS"], fig: TIMELINE,
     html: `<p>1994年、ジェフ・ベゾスは自宅のガレージで、ネットで本を売る店を始めました（開店は1995年）。</p><p class="lead">本屋が、どうやって今の大きさになったのでしょうか。年表の2006年から下を見てください。本以外のものが並んでいます。</p>`,
     note: "3分。生徒のノート（ベゾスを調べた生徒）の「いつ・どこの人？」を読んでもらってもよい。2006年の AWS は、あとで出てくることだけ予告する。" },
-  { sec: "体験", kind: "sim", id: "m1", title: "「ポチッ」の裏側", sim: "order", terms: ["データセンター", "データベース"],
+  { sec: "ポチッ", kind: "sim", id: "m1", title: "「ポチッ」の裏側", sim: "order", terms: ["データセンター", "データベース"],
     goal: "「注文する」を押して、6番の「配達ルート」まで見届ける",
     ok: S => S.done === true,
     note: "6分。全員が最後まで見たら、「6か所のうち、あなたの目に見えたのはどれ？」と聞く（見えるのはスマホだけ）。（ ）の中は、⑥の地図の段。" },
-  { sec: "見えない本業", kind: "slide", title: "いちばんもうけているのは？", terms: ["営業利益", "AWS"], q: "B1",
-    html: `<p>Netflix などのサービスも、裏では Amazon のデータセンターのコンピュータを借りて動いていることがあります。これが AWS（コンピュータを貸す仕事）です。</p>`,
+  { sec: "なぜ早い", kind: "slide", title: "なぜ、あんなに早く届く？", terms: [], q: "L1",
+    html: `<p>夜に注文したものが、次の日に届くことがあります。日本は北から南まで約2000kmあります。</p>`,
+    note: "2分。「トラックが速い」「飛行機」に手が挙がりやすい。答えは次のミッションで自分で確かめさせる。" },
+  { sec: "なぜ早い", kind: "sim", id: "m2", title: "倉庫を3つ、どこに置く？", sim: "souko", terms: ["物流"],
+    goal: "倉庫を3つ置いて、客までの平均の距離を 100km 以下にする",
+    ok: S => S.on.filter(Boolean).length === 3 && MODEL.avgKm(S.on) <= 100,
+    note: "6分。最初は東京に1つだけ（平均 約320km）。合格する置き方は「東京・大阪・福岡」「東京・名古屋・福岡」の2通りだけ。できた生徒に「なぜ札幌や仙台ではないのか」を聞く（人が多い所の近くに置くと、平均が下がる）。距離は都市の間の直線、人口は地方ごとのおよその数。" },
+  { sec: "なぜ早い", kind: "slide", title: "倉庫の中は、何分？", terms: ["データベース"], q: "L2",
+    html: `<p>近くに倉庫があっても、中で商品をさがすのに時間がかかったら意味がありません。</p>`,
+    note: "2分。倉庫には何百万種類もの商品がある。人が歩いてさがすのではなく、棚のほうがロボットに運ばれて来る。" },
+  { sec: "なぜ早い", kind: "slide", title: "早さの正体は、予測", terms: ["物流", "データセンター"],
+    fig: `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="予測して先に近くの倉庫へ運び、注文が来たらすぐ出す流れ">
+<rect x="10" y="20" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="44" font-size="15" font-weight="700" fill="#26292e">1. 予測する（コンピュータ）</text><text x="24" y="64" font-size="13" fill="#26292e">どの地域で、何が、いくつ売れそうか</text>
+<rect x="10" y="92" width="400" height="56" rx="10" fill="#fff7d1" stroke="#f2c200"/><text x="24" y="116" font-size="15" font-weight="700" fill="#26292e">2. 先に運ぶ（トラック）</text><text x="24" y="136" font-size="13" fill="#26292e">注文が来る前に、近くの倉庫へ</text>
+<rect x="10" y="164" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="188" font-size="15" font-weight="700" fill="#26292e">3. 注文 → すぐ出す（ロボットと人）</text><text x="24" y="208" font-size="13" fill="#26292e">棚が来る・箱につめる・トラックへ</text>
+<rect x="10" y="236" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="260" font-size="15" font-weight="700" fill="#26292e">4. 回る順番を計算（コンピュータ）</text><text x="24" y="280" font-size="13" fill="#26292e">配達する人の端末に知らせる</text></svg>`,
+    html: `<p>Amazon は2023年、世界で70億個より多い商品を、注文の当日か次の日に届けました。</p><p class="lead">黄色の「運ぶ」は1か所だけ。ほかは全部、コンピュータの仕事です。速く走っているのではなく、先に計算しています。</p>`,
+    note: "3分。ここまでが1回目（約25分）。物を運ぶ仕事（物流）とコンピュータは別々ではなく、コンピュータが「どこに・何を・いつ」を決めている。問い：「予測が外れたら、どうなる？」（売れ残る・足りない）。" },
+  { sec: "止まった日", kind: "slide", title: "世界中のアプリが止まった日", terms: ["AWS"], fig: OUTFIG, q: "W1",
+    html: `<p>つくっている会社は、全部ちがいます。</p>`,
+    note: "4分（2回目の始まり）。答えを言う前に、たっぷり間を取る。「この中で使ったことがあるものは？」と聞いてから予想させる。止まったアプリの名前は、当日の報道（Engadget など）から。" },
+  { sec: "止まった日", kind: "slide", title: "Netflix の中身は？", terms: ["クラウド", "AWS"], q: "W2",
+    html: `<p>Amazon は Prime Video で動画を配信しています。Netflix は、そのライバルです。</p>`,
+    note: "3分。ここがいちばんの見せ場。先に「Netflix と Amazon は仲間？ライバル？」と聞いて、ライバルだと確認してから問題に答えさせる。出典は Netflix の公式の説明（2016年）。" },
+  { sec: "止まった日", kind: "slide", title: "再生を押したあとは？", terms: ["物流"], fig: NEARFIG,
+    html: `<p>再生を押したあとの動画そのものは、AWS からは来ません。Netflix は、動画を入れた箱（コンピュータ）を世界中の通信会社の建物の中に置いていて、あなたにいちばん近い箱から届けます。</p><p class="lead">上と下の図をくらべましょう。同じ形をしています。</p>`,
+    note: "3分。荷物も動画も「先に近くへ置いておくから早い」。倉庫のミッションとここでつながる。生徒に言わせたい。" },
+  { sec: "借りる", kind: "sim", id: "m3", title: "買う？ 借りる？", sim: "kariru", terms: ["クラウド"],
+    goal: "あなたは動画の会社の社長です。1日も止めずに、1週間の費用を 400 以下にする（数は説明用につくったもの）",
+    ok: S => (S.rent ? 0 : MODEL.downDays(S.n)) === 0 && (S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n)) <= 400,
+    note: "6分。まず「買う」で台数を変えさせる。少ないと新作の日に止まる。100台買えば止まらないが、ほかの日は80台が余る（費用700）。「借りる」は1台あたりは高い（1.5倍）のに、合計は安い（345）。数は説明用につくったもの。" },
+  { sec: "借りる", kind: "slide", title: "いちばんもうけているのは？", terms: ["営業利益", "AWS"], q: "B1",
+    html: `<p>世界中の会社が、Amazon からコンピュータを借りています。では、Amazon にとって、この仕事はどれくらい大事なのでしょうか。</p>`,
     note: "2分。通販の会社だと思っている生徒が多いので、予想は「約1割」に集まりやすい。" },
-  { sec: "見えない本業", kind: "slide", title: "売上は2割、もうけは6割", terms: ["売上", "営業利益"],
+  { sec: "借りる", kind: "slide", title: "売上は2割、もうけは6割", terms: ["売上", "営業利益"],
     fig: `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="売上ともうけのうち AWS が占める割合の棒グラフ">
 <text x="10" y="40" font-size="16" font-weight="700" fill="#26292e">売上</text>
 <rect x="90" y="18" width="310" height="34" fill="#e2e4e8"/><rect x="90" y="18" width="${Math.round(310 * MODEL.share(MODEL.awsSales, MODEL.sales))}" height="34" fill="#1a5fd0"/>
@@ -334,7 +473,7 @@ const PAGES = [
     html: `<p>前の時間の「コンピュータの地図」に、Amazon がつくったものを置きました。</p><p class="lead">黄色が、始まりの本屋のある段です。今は5段すべてに入っています。</p>`,
     note: "3分。「本屋から始まった会社が、5段すべてに入っている」が巨大の正体。最後に「なぜ自分でチップまでつくるのか」を問い、来週の話題（AI と計算の量）につなげてもよい。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
-    html: `<p>ネットの本屋から始まった Amazon は、データセンター（AWS）・機械・AI・部品まで広がりました。「ポチッ」の裏では、目に見えないコンピュータが何か所も動いています。</p>` },
+    html: `<p>早く届くのは、先に近くへ置いておくから。それを決めているのはコンピュータです。そして Amazon は、そのコンピュータを世界中の会社に貸して、いちばんもうけています。</p>` },
 ];
 
 const END_SHOW = false;
