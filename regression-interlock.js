@@ -24,7 +24,7 @@ const check=(i,p)=>{ w.eval(`idx=${i};load();`+(p?`prog=${p};`:"")); $("checkBtn
 
 console.log("【A】全練習 お手本=正解 / 初期=未完成 / 半分回路=未完成");
 const n=w.eval("LESSONS.length");
-ok(n===8,"練習4問＋応用3問＋自由制作の8件");
+ok(n===11,"復習3問＋練習4問＋応用3問＋自由制作の11件");
 for(let i=0;i<n;i++){
   if(w.eval(`!!LESSONS[${i}].free`))continue;
   const nm=w.eval(`LESSONS[${i}].name`);
@@ -39,44 +39,52 @@ console.log("【B】典型的な誤答が落ちる");
 const S=(on,me,ex)=>`R([PAR([C("${on}")],[C("${me}")]),${ex}],{t:"OUT",dev:"${me}"})`;
 const nb=x=>`C("${x}",true)`, na=x=>`C("${x}")`;
 const wrong=[
- [0,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`,"練習1: インターロックなし（ショートする）"],
- [0,`[${S("X0","Y0",[nb("X2"),na("Y1")].join())},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`,"練習1: 相手の接点を a接点 にした（回らない）"],
- [0,`[${S("X0","Y0",nb("Y1"))},${S("X1","Y1",nb("Y0"))}]`,"練習1: 停止ボタンを消した"],
- [0,`[${S("X0","Y0",[nb("X2"),nb("Y0")].join())},${S("X1","Y1",[nb("X2"),nb("Y1")].join())}]`,"練習1: 自分の b接点 を入れた"],
- [1,`[R([PAR([C("X0"),C("X1",true)],[C("Y0")]),C("X2",true),C("Y1",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("X0",true)],[C("Y1")]),C("X2",true),C("Y0",true)],{t:"OUT",dev:"Y1"})]`,"練習2: ボタンの b接点 を枝の中に入れた（切りかわらない）"],
- [1,`[${S("X0","Y0",[nb("X2"),nb("Y1"),nb("X0")].join())},${S("X1","Y1",[nb("X2"),nb("Y0"),nb("X1")].join())}]`,"練習2: 自分のボタンの b接点 を入れた"],
- [2,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",[nb("X2"),nb("Y0")].join())}]`,"練習3: コンベア1 を b接点 にした"],
- [2,`[${S("X0","Y0",[nb("X2"),na("Y1")].join())},${S("X1","Y1",nb("X2"))}]`,"練習3: 条件を逆の行に入れた"],
- [2,`[${S("X0","Y0",nb("X2"))},R([C("X1"),C("Y0"),C("X2",true)],{t:"OUT",dev:"Y1"})]`,"練習3: コンベア2 の自己保持を消した"],
- [3,`[${S("X0","Y0",[nb("X2"),na("X3")].join())},${S("X1","Y1",[nb("X2"),na("Y0"),na("X3")].join())}]`,"練習4: 非常停止を a接点 にした"],
- [3,`[R([PAR([C("X0"),C("X3",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("X3",true)],[C("Y1")]),C("X2",true),C("Y0")],{t:"OUT",dev:"Y1"})]`,"練習4: 非常停止を枝の中に入れた（回っていると止まらない）"],
- [3,`[R([C("X0"),C("X2",true),C("X3",true)],{t:"OUT",dev:"Y0"}),R([C("X1"),C("X2",true),C("Y0"),C("X3",true)],{t:"OUT",dev:"Y1"})]`,"練習4: 自己保持を消した"],
- [4,`[R([PAR([C("X0"),C("X1",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: ドアを枝の中に入れた（加熱中に開けると止まらない）"],
- [4,`[${S("X0","Y0",[nb("X2"),na("X1")].join())},R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: ドアを a接点 にした"],
- [4,`[R([C("X0"),C("X2",true),C("X1",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: 自己保持なし"],
- [4,`[${S("X0","Y0",[nb("X2"),nb("X1")].join())},R([C("Y0")],{t:"OUT",dev:"Y1"})]`,"応用1: ランプが加熱中だけ"],
- [5,`[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})]`,"応用2: 左右を並列にした（片手で動く）"],
- [5,`[R([PAR([C("X0"),C("X1")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"})]`,"応用2: 自己保持にした（はなしても下りる）"],
- [5,`[R([C("X0"),C("X1"),C("X2")],{t:"OUT",dev:"Y0"})]`,"応用2: 光線センサを a接点 にした"],
- [6,`[R([C("X0")],{t:"OUT",dev:"Y0"}),R([C("X1",true)],{t:"OUT",dev:"Y1"})]`,"応用3: 遮断機センサを b接点 にした"],
- [6,`[R([C("X1")],{t:"OUT",dev:"Y0"}),R([C("X1")],{t:"OUT",dev:"Y1"})]`,"応用3: 遮断機を下ろす条件をまちがえた（下りない）"],
- [6,`[R([C("X0")],{t:"OUT",dev:"Y0"})]`,"応用3: 信号の行がない（電車が来ない）"],
+ [0,`[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})]`,"復習1: 自己保持にした（はなしても止まらない）"],
+ [0,`[R([C("X1")],{t:"OUT",dev:"Y0"})]`,"復習1: 逆転ボタンで正転する"],
+ [0,`[R([C("X0")],{t:"OUT",dev:"Y1"})]`,"復習1: 逆転の接触器をえらんだ"],
+ [1,`[R([C("X0"),C("X2",true)],{t:"OUT",dev:"Y0"})]`,"復習2: 自己保持なし"],
+ [1,`[R([PAR([C("X0"),C("X2",true)],[C("Y0")])],{t:"OUT",dev:"Y0"})]`,"復習2: 停止を枝の中に入れた（止まらない）"],
+ [1,`[${S("X0","Y0",na("X2"))}]`,"復習2: 停止を a接点 にした"],
+ [2,`[${S("X0","Y0",nb("X2"))},${S("X1","Y0",nb("X2"))}]`,"復習3: 2行目のコイルを Y0 のままにした"],
+ [2,`[${S("X0","Y0",nb("X2"))},R([PAR([C("X1")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y1"})]`,"復習3: 並列を Y0 の接点にした"],
+ [3,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`,"練習1: インターロックなし（ショートする）"],
+ [3,`[${S("X0","Y0",[nb("X2"),na("Y1")].join())},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`,"練習1: 相手の接点を a接点 にした（回らない）"],
+ [3,`[${S("X0","Y0",nb("Y1"))},${S("X1","Y1",nb("Y0"))}]`,"練習1: 停止ボタンを消した"],
+ [3,`[${S("X0","Y0",[nb("X2"),nb("Y0")].join())},${S("X1","Y1",[nb("X2"),nb("Y1")].join())}]`,"練習1: 自分の b接点 を入れた"],
+ [4,`[R([PAR([C("X0"),C("X1",true)],[C("Y0")]),C("X2",true),C("Y1",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("X0",true)],[C("Y1")]),C("X2",true),C("Y0",true)],{t:"OUT",dev:"Y1"})]`,"練習2: ボタンの b接点 を枝の中に入れた（切りかわらない）"],
+ [4,`[${S("X0","Y0",[nb("X2"),nb("Y1"),nb("X0")].join())},${S("X1","Y1",[nb("X2"),nb("Y0"),nb("X1")].join())}]`,"練習2: 自分のボタンの b接点 を入れた"],
+ [5,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",[nb("X2"),nb("Y0")].join())}]`,"練習3: コンベア1 を b接点 にした"],
+ [5,`[${S("X0","Y0",[nb("X2"),na("Y1")].join())},${S("X1","Y1",nb("X2"))}]`,"練習3: 条件を逆の行に入れた"],
+ [5,`[${S("X0","Y0",nb("X2"))},R([C("X1"),C("Y0"),C("X2",true)],{t:"OUT",dev:"Y1"})]`,"練習3: コンベア2 の自己保持を消した"],
+ [6,`[${S("X0","Y0",[nb("X2"),na("X3")].join())},${S("X1","Y1",[nb("X2"),na("Y0"),na("X3")].join())}]`,"練習4: 非常停止を a接点 にした"],
+ [6,`[R([PAR([C("X0"),C("X3",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("X3",true)],[C("Y1")]),C("X2",true),C("Y0")],{t:"OUT",dev:"Y1"})]`,"練習4: 非常停止を枝の中に入れた（回っていると止まらない）"],
+ [6,`[R([C("X0"),C("X2",true),C("X3",true)],{t:"OUT",dev:"Y0"}),R([C("X1"),C("X2",true),C("Y0"),C("X3",true)],{t:"OUT",dev:"Y1"})]`,"練習4: 自己保持を消した"],
+ [7,`[R([PAR([C("X0"),C("X1",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: ドアを枝の中に入れた（加熱中に開けると止まらない）"],
+ [7,`[${S("X0","Y0",[nb("X2"),na("X1")].join())},R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: ドアを a接点 にした"],
+ [7,`[R([C("X0"),C("X2",true),C("X1",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1")],[C("Y0")])],{t:"OUT",dev:"Y1"})]`,"応用1: 自己保持なし"],
+ [7,`[${S("X0","Y0",[nb("X2"),nb("X1")].join())},R([C("Y0")],{t:"OUT",dev:"Y1"})]`,"応用1: ランプが加熱中だけ"],
+ [8,`[R([PAR([C("X0")],[C("X1")]),C("X2",true)],{t:"OUT",dev:"Y0"})]`,"応用2: 左右を並列にした（片手で動く）"],
+ [8,`[R([PAR([C("X0"),C("X1")],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"})]`,"応用2: 自己保持にした（はなしても下りる）"],
+ [8,`[R([C("X0"),C("X1"),C("X2")],{t:"OUT",dev:"Y0"})]`,"応用2: 光線センサを a接点 にした"],
+ [9,`[R([C("X0")],{t:"OUT",dev:"Y0"}),R([C("X1",true)],{t:"OUT",dev:"Y1"})]`,"応用3: 遮断機センサを b接点 にした"],
+ [9,`[R([C("X1")],{t:"OUT",dev:"Y0"}),R([C("X1")],{t:"OUT",dev:"Y1"})]`,"応用3: 遮断機を下ろす条件をまちがえた（下りない）"],
+ [9,`[R([C("X0")],{t:"OUT",dev:"Y0"})]`,"応用3: 信号の行がない（電車が来ない）"],
 ];
 wrong.forEach(([i,p,nm])=>ok(!check(i,p), nm+" が落ちる"));
-check(0,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`);
+check(3,`[${S("X0","Y0",nb("X2"))},${S("X1","Y1",nb("X2"))}]`);
 ok(/ショート/.test($("verdict").textContent),"練習1: インターロックなしは「ショートしました」と出る");
-check(4); ok(/マイクロ波/.test($("verdict").textContent),"応用1: 初期の回路は「マイクロ波がもれました」と出る");
-check(5); ok(/片手/.test($("verdict").textContent),"応用2: 初期の回路は「片手」と出る");
-check(5,"clone(L().halfway)"); ok(/手がはさまれる/.test($("verdict").textContent),"応用2: 光線センサなしは「手がはさまれる」と出る");
-check(6); ok(/遮断機が下りる前/.test($("verdict").textContent),"応用3: 初期の回路は「遮断機が下りる前に」と出る");
+check(7); ok(/マイクロ波/.test($("verdict").textContent),"応用1: 初期の回路は「マイクロ波がもれました」と出る");
+check(8); ok(/片手/.test($("verdict").textContent),"応用2: 初期の回路は「片手」と出る");
+check(8,"clone(L().halfway)"); ok(/手がはさまれる/.test($("verdict").textContent),"応用2: 光線センサなしは「手がはさまれる」と出る");
+check(9); ok(/遮断機が下りる前/.test($("verdict").textContent),"応用3: 初期の回路は「遮断機が下りる前に」と出る");
 
 console.log("【C】別の組み方でも、動きが同じなら正解");
-ok(check(0,`[R([PAR([C("X0"),C("Y1",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("Y0",true)],[C("Y1")]),C("X2",true)],{t:"OUT",dev:"Y1"})]`),
+ok(check(3,`[R([PAR([C("X0"),C("Y1",true)],[C("Y0")]),C("X2",true)],{t:"OUT",dev:"Y0"}),R([PAR([C("X1"),C("Y0",true)],[C("Y1")]),C("X2",true)],{t:"OUT",dev:"Y1"})]`),
    "練習1: 相手の b接点 をボタンの枝に入れても正解（入口でふさいでいる）");
-ok(check(0,`[${S("X0","Y0",[nb("Y1"),nb("X2")].join())},${S("X1","Y1",[nb("Y0"),nb("X2")].join())}]`),"練習1: 直列の順番を入れかえても正解");
-ok(check(3,`[${S("X0","Y0",[nb("X2"),nb("X3")].join())},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`),"練習4: 非常停止を1行目だけに入れても正解（コンベア2 はコンベア1 の接点で止まる）");
-ok(check(6,`[R([C("X0")],{t:"OUT",dev:"Y0"}),R([C("X0"),C("X1")],{t:"OUT",dev:"Y1"})]`),"応用3: 信号を X0 と X1 の直列にしても正解");
-ok(check(5,`[R([C("X2",true),C("X1"),C("X0")],{t:"OUT",dev:"Y0"})]`),"応用2: 直列の順番を入れかえても正解");
+ok(check(3,`[${S("X0","Y0",[nb("Y1"),nb("X2")].join())},${S("X1","Y1",[nb("Y0"),nb("X2")].join())}]`),"練習1: 直列の順番を入れかえても正解");
+ok(check(6,`[${S("X0","Y0",[nb("X2"),nb("X3")].join())},${S("X1","Y1",[nb("X2"),na("Y0")].join())}]`),"練習4: 非常停止を1行目だけに入れても正解（コンベア2 はコンベア1 の接点で止まる）");
+ok(check(9,`[R([C("X0")],{t:"OUT",dev:"Y0"}),R([C("X0"),C("X1")],{t:"OUT",dev:"Y1"})]`),"応用3: 信号を X0 と X1 の直列にしても正解");
+ok(check(8,`[R([C("X2",true),C("X1"),C("X0")],{t:"OUT",dev:"Y0"})]`),"応用2: 直列の順番を入れかえても正解");
 
 console.log("【D】機械の動き（教材のコードとは別に数えた値と突き合わせる）");
 { // モーター：正転 15度/スキャン、逆転 −15度。2つ同時に入るとブレーカーが切れ、戻すまで回らない
@@ -103,20 +111,20 @@ console.log("【D】機械の動き（教材のコードとは別に数えた値
   const dd=JSON.parse(done);
   // 0.5→1.84 は 67 スキャン、0→1.84 は 92 スキャン。入口があいて 30 スキャンで次の箱（0.3 をこえるのは 15 スキャン目）
   ok(dd.done>=3&&!dd.j,"両方回せば、つまらずに箱が流れる（200スキャンで "+dd.done+" 個）");
-  for(const i of [2,3]){
+  for(const i of [5,6]){
     const j=w.eval(`(()=>{const l=LESSONS[${i}],M=MACHINES[l.machine],st=M.init(),p=newPLC();let jam=false;
       for(let k=0;k<l.len;k++){M.io.filter(x=>x.role==="btn"||x.role==="estop").forEach(x=>{p.X[x.dev.slice(1)]=l.press.some(e=>e.d===x.dev&&k>=e.a&&k<e.a+(e.n||4));});
         scanOnce(p,clone(l.ref),null);M.act(st,p,M.spd);if(st.jam)jam=true;}return jam;})()`);
-    ok(!j,`練習${i+1}: お手本では一度もつまらない`);
+    ok(!j,`練習${i-2}: お手本では一度もつまらない`);
   }
-  const j0=w.eval(`(()=>{const l=LESSONS[2],M=MACHINES.line,st=M.init(),p=newPLC();let jam=false;
+  const j0=w.eval(`(()=>{const l=LESSONS[5],M=MACHINES.line,st=M.init(),p=newPLC();let jam=false;
       for(let k=0;k<l.len;k++){M.io.filter(x=>x.role==="btn").forEach(x=>{p.X[x.dev.slice(1)]=l.press.some(e=>e.d===x.dev&&k>=e.a&&k<e.a+(e.n||4));});
         scanOnce(p,clone(l.start),null);M.act(st,p,M.spd);if(st.jam)jam=true;}return jam;})()`);
   ok(j0,"練習3: 初期の回路では箱がつまる（確かめの押し方で）");
 }
 
 { // 踏切：遮断機は 1スキャンに 1/60。電車は 0.01 ずつ。お手本では信号の手前（40）で待ち、遮断機が下りきってから進む
-  const r=JSON.parse(w.eval(`(()=>{const l=LESSONS[6],M=MACHINES.fumikiri,st=M.init(),p=newPLC();let wait=0,bad=false,maxf=0,minBarIn=99;
+  const r=JSON.parse(w.eval(`(()=>{const l=LESSONS[9],M=MACHINES.fumikiri,st=M.init(),p=newPLC();let wait=0,bad=false,maxf=0,minBarIn=99;
     for(let k=0;k<l.len;k++){M.sense(st,p);scanOnce(p,clone(l.ref),null);const f0=st.f;M.act(st,p);if(f0===40&&st.f===40)wait++;if(st.bad)bad=true;
       if(st.f!==null&&st.f>=45&&st.f-35<=60)minBarIn=Math.min(minBarIn,st.bar);}
     return JSON.stringify({wait,bad,trains:st.trains,minBarIn});})()`));
@@ -131,42 +139,55 @@ console.log("【D】機械の動き（教材のコードとは別に数えた値
   ok(o===40,"電子レンジ: 加熱 40 スキャンで 20℃ → 40℃（"+o+"）");
 }
 
+console.log("【E0】一から組む");
+w.eval("idx=0;load();");
+ok(w.eval("prog.length===0") && /まだ何もありません/.test($("ladder").textContent),"復習1はラダー図が空っぽで、何をすればよいか出る");
+ok($("steps").querySelector(".st.now").textContent.includes("部品箱"),"組み方の段は①から");
+d.querySelector('#pal .pbtn[data-pd="X0"][data-pn="0"]').click();
+ok($("steps").querySelector(".st.now").textContent.includes("点線"),"部品を持つと②になる");
+$("rowSlot").click();
+ok($("steps").querySelector(".st.now").textContent.includes("？"),"行ができると③（右はしをえらぶ）になる");
+$("pal").querySelector('[data-cd="Y0"]').click();
+ok($("steps").querySelector(".st.now").textContent.includes("動かして"),"右はしを決めると④になる");
+$("checkBtn").click(); ok(judge(),"空っぽから組んだ回路が正解になる");
+ok(d.querySelectorAll("#tabs .tabrow").length===3 && /復習/.test($("tabs").textContent),"課題のタブが「復習・インターロック・応用」の3段");
+
 console.log("【E】操作盤");
-w.eval("idx=0;load();prog=clone(L().ref);drawLadder();");
+w.eval("idx=3;load();prog=clone(L().ref);drawLadder();");
 ok($("mach").innerHTML.length>200,"機械の絵が描画される");
 ok(d.querySelectorAll("#xrow .xbtn[data-x]").length===3,"押すボタンが3つ出る");
 ok(!!$("comboBtn"),"「正転と逆転を同時に押す」ボタンがある");
 ok(d.querySelectorAll("#yrow .ylamp").length===2,"出力が2つ出る");
 $("comboBtn").click();
 ok(w.eval("running&&plc.X['0']&&plc.X['1']"),"同時押しで2つとも押され、動き出す");
-w.eval("stop();resetBtn.click();idx=0;load();");   // 初期（インターロックなし）で同時押し → ショート
+w.eval("stop();resetBtn.click();idx=3;load();");   // 初期（インターロックなし）で同時押し → ショート
 w.eval(`(()=>{plc.X["0"]=true;plc.X["1"]=true;mach.sense(mstate,plc);scanOnce(plc,prog,null);mach.act(mstate,plc,mach.spd);drawDev();})()`);
 ok(w.eval("mstate.trip") && /ショート/.test($("mach").textContent),"インターロックなしで同時押しすると、機械の絵に「ショート」が出る");
 $("resetBtn").click();
 ok(!w.eval("mstate.trip"),"「機械を戻す」でブレーカーが戻る");
-w.eval("idx=3;load();");
+w.eval("idx=6;load();");
 ok(d.querySelectorAll("#xrow .estop").length===1 && !$("comboBtn"),"練習4は非常停止が出て、同時押しは出ない");
 d.querySelector("#xrow .estop").click();
 ok(w.eval("plc.X['3']===true&&running"),"非常停止を押すと押されたままになる");
 w.eval("stop()"); d.querySelector("#xrow .estop").click();
 ok(w.eval("plc.X['3']===false"),"もう一度押すと戻る");
 w.eval("stop()");
-w.eval("idx=4;load();");
+w.eval("idx=7;load();");
 ok(d.querySelectorAll("#xrow .estop.tog").length===1,"応用1: ドアは入れたままになるスイッチで出る");
 d.querySelector("#xrow .estop.tog").click();
 ok(w.eval("plc.X['1']===true") && /開いています/.test($("xrow").textContent),"ドアを押すと開いたままになる");
 ok(/ドア/.test($("pal").textContent)&&/開くと通る/.test($("pal").textContent),"部品箱にドアが「開くと通る」で出る");
-w.eval("stop();idx=5;load();");
+w.eval("stop();idx=8;load();");
 const cb=$("comboBtn"); cb.onmousedown({preventDefault(){}});
 ok(w.eval("plc.X['0']&&plc.X['1']&&running"),"応用2: 「両手で押す」を押している間は両方入る");
 cb.onmouseup({preventDefault(){}});
 w.eval("stop()");
-w.eval("idx=6;load();");
+w.eval("idx=9;load();");
 ok(d.querySelectorAll("#xrow .xbtn").length===0&&d.querySelectorAll("#xrow .sens").length===2,"応用3: ボタンはなく、センサが2つ出る");
-w.eval("idx=2;load();");
+w.eval("idx=5;load();");
 ok(d.querySelectorAll("#xrow .estop").length===0,"練習3には非常停止は出ない");
 ok(d.querySelectorAll("#pal .pbtn").length===6,"部品箱に入力3つの「通る・切れる」が出る");
-w.eval("idx=1;load();"); $("hintBtn").click();
+w.eval("idx=4;load();"); $("hintBtn").click();
 ok($("hintbox").innerHTML.includes("ヒント1"),"ヒントが段階表示される");
 ok($("scanbar").textContent.includes(w.eval("VER")),"版が画面に出る");
 { const c=d.body.cloneNode(true); c.querySelectorAll("script").forEach(x=>x.remove());
