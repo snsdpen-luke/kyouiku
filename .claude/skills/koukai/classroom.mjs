@@ -10,7 +10,9 @@
 //        例: node classroom.mjs post 電子計測制御3年 seigyo100
 //        題を省くと README の「生徒に配るURL」の表の名前を使う。--publish がなければ下書き
 //   node classroom.mjs works <呼び名|クラスのid>            課題の一覧（id・題・期限）
-//   node classroom.mjs collect <呼び名|クラスのid> <課題のid|題>
+//   node classroom.mjs collect <呼び名|クラスのid> <課題のid|題> [--roster 名簿.tsv]
+//        名簿（1行に「番号<TAB>氏名」）を渡すと番号の列を足して番号順に並べる。名簿は受け口がクラスごとに覚えるので、2回目からは要らない。
+//        名簿のファイルは repo に置かない（生徒の氏名）
 //        提出されたファイルのリンクを、剛さんの Drive のスプレッドシート「Classroom 提出リンク集」に書く。
 //        氏名はそのシートにだけ書かれ、ここには数とシートの URL しか返らない
 //   node classroom.mjs status                           設定があるか（受け口と呼び名の数。合言葉は出さない）
@@ -150,9 +152,13 @@ if (cmd === 'setup') {
       const hit = r.works.filter(x => x.id === w || x.title === w);
       const hit2 = hit.length ? hit : r.works.filter(x => x.title.includes(w));
       if (hit2.length !== 1) { bad++; console.log(`NG   ${id}: 課題「${w}」が ${hit2.length} 件（works で id を見て指定する）${hit2.map(x => '\n     ' + x.id + '\t' + x.title).join('')}`); continue; }
-      const q = await call(c, { action: 'collect', courseId: id, courseWorkId: hit2[0].id });
+      const rf = flag('--roster');
+      const roster = rf ? fs.readFileSync(rf, 'utf8').split(/\r?\n/).map(l => l.trim().split(/\t|\s{2,}|,/)).filter(x => x.length >= 2 && /^\d+$/.test(x[0])).map(x => [x[0], x.slice(1).join(' ').trim()]) : undefined;
+      if (rf && !roster.length) die('名簿が読めない（1行に「番号<TAB>氏名」）: ' + rf, 2);
+      const q = await call(c, { action: 'collect', courseId: id, courseWorkId: hit2[0].id, roster });
       if (!q.ok) { bad++; console.log(`NG   ${id}: ${q.err}`); continue; }
       console.log(`ok   ${q.course}「${q.work}」 生徒 ${q.students}人・提出済み ${q.turnedIn}人・ファイルあり ${q.withFile}人 → シート「${q.sheet}」\n     ${q.url}`);
+      if (q.roster) console.log(`     名簿 ${q.roster}人で番号順に並べた。名簿にいない（名前が合わない）生徒 ${q.unmatched}人は下にまとめた`);
     }
     if (bad) process.exit(1);
   } else {

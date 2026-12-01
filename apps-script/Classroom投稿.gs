@@ -129,9 +129,19 @@ function collect(req) {
     if (!files.length) rows.push(base.concat(['', '']));
     files.forEach(f => rows.push(base.concat([f.title || '', f.alternateLink || ''])));
   });
-  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'ja'));
-
+  // 名簿（番号と氏名）があれば、番号の列を足して番号順に並べる。名簿はクラスごとにこの Apps Script の中にだけ覚える
   const p = PropertiesService.getScriptProperties();
+  const rkey = 'ROSTER_' + courseId;
+  if (Array.isArray(req.roster) && req.roster.length) p.setProperty(rkey, JSON.stringify(req.roster.map(r => [String(r[0]), String(r[1])])));
+  const roster = JSON.parse(p.getProperty(rkey) || '[]');
+  const norm = x => String(x).replace(/[\s\u3000]/g, '');
+  const num = {};
+  roster.forEach(r => { num[norm(r[1])] = r[0]; });
+  let unmatched = 0;
+  rows.forEach(r => { const n = num[norm(r[0])]; if (roster.length && !n) unmatched++; r.unshift(n || ''); });
+  rows.sort((a, b) => (a[0] && b[0]) ? String(a[0]).localeCompare(String(b[0]), 'ja', { numeric: true })
+    : a[0] ? -1 : b[0] ? 1 : String(a[1]).localeCompare(String(b[1]), 'ja'));
+
   let ss = null;
   const sid = p.getProperty('SHEET_ID');
   if (sid) { try { ss = SpreadsheetApp.openById(sid); } catch (e) { ss = null; } }
@@ -140,15 +150,15 @@ function collect(req) {
   const tab = (course.name + '｜' + work.title).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 90);
   const sh = ss.getSheetByName(tab) || ss.insertSheet(tab);
   sh.clear();
-  sh.getRange(1, 1, 1, 6).setValues([['氏名', '状態', '遅れ', '更新日時', 'ファイル名', 'リンク']]).setFontWeight('bold');
-  if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
+  sh.getRange(1, 1, 1, 7).setValues([['番号', '氏名', '状態', '遅れ', '更新日時', 'ファイル名', 'リンク']]).setFontWeight('bold');
+  if (rows.length) sh.getRange(2, 1, rows.length, 7).setValues(rows);
   sh.setFrozenRows(1);
-  sh.autoResizeColumns(1, 5);
+  sh.autoResizeColumns(1, 6);
   const first = ss.getSheetByName('シート1') || ss.getSheetByName('Sheet1');
   if (first && ss.getSheets().length > 1 && first.getLastRow() === 0) ss.deleteSheet(first);
 
   return { ok: true, course: course.name, work: work.title, students: subs.length, turnedIn: turnedIn,
-    withFile: withFile, rows: rows.length, sheet: tab, url: ss.getUrl() + '#gid=' + sh.getSheetId() };
+    withFile: withFile, rows: rows.length, roster: roster.length, unmatched: unmatched, sheet: tab, url: ss.getUrl() + '#gid=' + sh.getSheetId() };
 }
 
 function out(o) {
