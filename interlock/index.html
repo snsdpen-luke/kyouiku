@@ -774,6 +774,9 @@ body.tuton .goal{position:relative;z-index:60}
 .ylamp.on:before{background:radial-gradient(circle at 38% 32%,#fffbe6 0,#fcd34d 40%,#d99a00 100%) !important}
 .ylamp.c-b.on:before{background:radial-gradient(circle at 38% 32%,#eef4ff 0,#6b9bf5 40%,#1d4fc4 100%) !important}
 .estop .mush{background:radial-gradient(circle at 35% 30%,#ffb4ad 0,#dc2626 45%,#7f1d1d 100%)}
+#pal .palrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.palgl{font-size:13px;font-weight:700;color:var(--dim);margin:6px 0 3px}
+.pbtn .pt small{font-size:13px}
 </style>
 </head>
 <body>
@@ -891,7 +894,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-12-02a";
+const VER="2026-12-02b";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -1179,7 +1182,7 @@ MACHINES.press={
   io:[
    {dev:"X0",role:"btn", lab:"左手ボタン", short:"左手"},
    {dev:"X1",role:"btn", lab:"右手ボタン", short:"右手"},
-   {dev:"X2",role:"tog", lab:"光線センサ", short:"光線", word:"手が入ると", on:"手が入っています（押すと手を出す）", off:"だれも手を入れていない（押すと手を入れる）"},
+   {dev:"X2",role:"tog", lab:"光線センサ", short:"光線", word:"さえぎられると", on:"手が入っています（押すと手を出す）", off:"だれも手を入れていない（押すと手を入れる）"},
    {dev:"Y0",role:"out", lab:"プレスを下ろす", short:"下ろす", col:"b"}
   ],
   combo:{devs:["X0","X1"], lab:"両手で押す（左と右を同時に）"},
@@ -1296,7 +1299,7 @@ const SELF=(on,me,extra)=>R([PAR([C(on)],[C(me)]),...extra],{t:"OUT",dev:me});
 
 const LESSONS=[
 {id:21,kind:"t",name:"復習1 押している間",machine:"motor",closed:true,
- hints:["部品箱の「正転ボタン　押すと通る」を押して持ちます。次に、ラダー図の「＋ 新しい行をここに作る」を押します。",
+ hints:["部品箱の「正転ボタン（X0を押すと電気が流れる）」を押して持ちます。次に、ラダー図の「＋ 新しい行をここに作る」を押します。",
   "1行目：Y0＝X0 の a接点。右はしの「？」を押して「正転の接触器 Y0」をえらびます。"],
  title:"復習1　押している間だけ正転する（一から組む）",
  goal:["<b>正転ボタン</b>を押している間だけ、モーターが正転する", "指をはなすと止まる", "ほかのボタンでは回らない"],
@@ -1311,7 +1314,7 @@ const LESSONS=[
  posMsg:"モーターの回り方がちがいます。",
  after:"押している間だけ動く形を「寸動（すんどう）」と言います。"},
 {id:22,kind:"t",name:"復習2 自己保持",machine:"motor",closed:true,
- hints:["まず復習1と同じ行を作ります。次に「ほかの部品…」から「正転の接触器　入ると通る」を持ち、正転ボタンの下の「＋下に並べる」を押します。",
+ hints:["まず復習1と同じ行を作ります。次に部品箱の2段目から「正転の接触器（Y0が入ると電気が流れる）」を持ち、正転ボタンの下の「＋下に並べる」を押します。",
   "Y0＝（X0 と Y0 の並列）＋ X2 の b接点。",
   "並列まではできています。停止ボタン X2 の「押すと切れる」を、並列の右に入れてください。"],
  halfway:[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})],
@@ -1328,7 +1331,7 @@ const LESSONS=[
  posMsg:"モーターの回り方がちがいます。",
  after:"自己保持は、ほとんどの機械の「運転・停止」に使われている形です。"},
 {id:23,kind:"t",name:"復習3 逆転の行",machine:"motor",closed:true,
- hints:["「逆転ボタン　押すと通る」を持って「＋ 新しい行をここに作る」。右はしは「逆転の接触器 Y1」。そのあと、Y1 の接点を並列に、停止ボタンの b接点を直列に入れます。",
+ hints:["「逆転ボタン（X1を押すと電気が流れる）」を持って「＋ 新しい行をここに作る」。右はしは「逆転の接触器 Y1」。そのあと、Y1 の接点を並列に、停止ボタンの b接点を直列に入れます。",
   "2行目：Y1＝（X1 と Y1 の並列）＋ X2 の b接点。",
   "並列まではできています。停止ボタン X2 の「押すと切れる」を、2行目にも入れてください。"],
  halfway:[SELF("X0","Y0",[C("X2",true)]), R([PAR([C("X1")],[C("Y1")])],{t:"OUT",dev:"Y1"})],
@@ -1345,14 +1348,14 @@ const LESSONS=[
  posMsg:"モーターの回り方がちがいます。",
  after:"では、<b>正転している間に逆転ボタンを押す</b>と、どうなるでしょう。操作盤で試してから、練習1へ進んでください。"},
 {id:1,kind:"q",name:"練習1 インターロック",machine:"motor",closed:true,
- hints:["正転 Y0 が入っている間は、逆転 Y1 が入ってはいけません。逆転の行に「正転の接触器 Y0 の<b>入ると切れる</b>（b接点）」を入れます。\nY0 の接点は、部品箱の「ほかの部品…」の中にあります。",
+ hints:["正転 Y0 が入っている間は、逆転 Y1 が入ってはいけません。逆転の行に「正転の接触器 Y0 の<b>入ると切れる</b>（b接点）」を入れます。\nY0 の接点は、部品箱の2段目（出力の接点）にあります。",
   "1行目：Y0＝（X0 と Y0 の並列）＋ X2 の b接点 ＋ <b>Y1 の b接点</b>。\n2行目：Y1＝（X1 と Y1 の並列）＋ X2 の b接点 ＋ <b>Y0 の b接点</b>。",
   "逆転の行はできています。正転の行にも、逆転 Y1 の b接点を入れてください。"],
  halfway:[SELF("X0","Y0",[C("X2",true)]), SELF("X1","Y1",[C("X2",true),C("Y0",true)])],
  title:"練習1　正転と逆転が同時に入らないようにする",
  goal:["正転ボタンで<b>正転</b>、逆転ボタンで<b>逆転</b>し、停止ボタンで止まる", "回っている間に反対のボタンを押しても、<b>受けつけない</b>", "<b>2つ同時に押しても</b>、両方は入らない（ショートしない）"],
  body:"復習3の回路です。まず、このまま <b>正転ボタン → 逆転ボタン</b> の順に押してみてください。正転と逆転が同時に入ると、電源の線どうしがつながって<b>ショート（短絡）</b>します。そうならないように直してください。",
- know:"<b>インターロック</b>：おたがいに「相手が入っていたら、自分は入らない」とする回路です。正転が入ると、2行目の「正転の接触器　入ると切れる」が切れるので、逆転ボタンを押しても逆転は入りません。逆も同じです。",
+ know:"<b>インターロック</b>：おたがいに「相手が入っていたら、自分は入らない」とする回路です。正転が入ると、2行目の「正転の接触器（Y0が入ると電気が切れる）」が切れるので、逆転ボタンを押しても逆転は入りません。逆も同じです。",
  hint:"相手の出力の b接点 を、自分の行に直列に入れます。",
  start:[SELF("X0","Y0",[C("X2",true)]), SELF("X1","Y1",[C("X2",true)])],
  ref:  [SELF("X0","Y0",[C("X2",true),C("Y1",true)]), SELF("X1","Y1",[C("X2",true),C("Y0",true)])],
@@ -1380,7 +1383,7 @@ const LESSONS=[
  posMsg:"モーターの回り方がちがいます。",
  after:"ボタンの b接点 と、接触器の b接点。2つを組み合わせた<b>二重のインターロック</b>が、正転・逆転の回路の基本です。"},
 {id:3,kind:"q",name:"練習3 順番に動かす",machine:"line",closed:true,
- hints:["コンベア2を回してよいのは、コンベア1が回っているときだけです。コンベア2の行（Y1）に、「コンベア1のモータ Y0 の<b>入ると通る</b>（a接点）」を入れます。\nY0 の接点は、部品箱の「ほかの部品…」の中にあります。",
+ hints:["コンベア2を回してよいのは、コンベア1が回っているときだけです。コンベア2の行（Y1）に、「コンベア1のモータ Y0 の<b>入ると通る</b>（a接点）」を入れます。\nY0 の接点は、部品箱の2段目（出力の接点）にあります。",
   "1行目：Y0＝（X0 と Y0 の並列）＋ X2 の b接点。\n2行目：Y1＝（X1 と Y1 の並列）＋ X2 の b接点 ＋ <b>Y0 の a接点</b>。"],
  title:"練習3　コンベアを順番に動かす",
  goal:["コンベア1が止まっているときは、コンベア2の運転ボタンを押しても<b>回らない</b>", "<b>コンベア1 → コンベア2</b> の順に押すと、両方回って箱が流れる", "停止ボタンで<b>両方</b>止まる"],
@@ -1716,6 +1719,12 @@ const ioOf=d=>mach&&mach.io.find(x=>x.dev===d);
 const devName=d=>{const io=ioOf(d); return io?io.lab:(d[0]==="M"?"内部リレー":d[0]==="T"?"タイマ":d);};
 const devShort=d=>{const io=ioOf(d); return io?(io.short||io.lab):(d[0]==="M"?"リレー":d[0]==="T"?"タイマ":"");};
 const formWord=(d,neg)=>{const io=ioOf(d); return (io&&(io.role==="btn"||io.role==="estop")?"押すと":io&&io.word?io.word:"入ると")+(neg?"切れる":"通る");};
+/* 部品箱に出す説明。「X0を押すと電気が流れる」のように、何をすると電気がどうなるかを書く */
+const descWord=(d,neg)=>{const io=ioOf(d);
+  const when = io&&(io.role==="btn"||io.role==="estop") ? `${d}を押すと`
+             : io&&io.word ? `${io.short}が${io.word}`
+             : d[0]==="T" ? `${d}の時間がたつと` : `${d}が入ると`;
+  return when+(neg?"電気が切れる":"電気が流れる");};
 function contHTML(el,path){
   const m=marks.get(el)||{};
   const hot=m.out?"hot":"";
@@ -1824,7 +1833,7 @@ function palBtn(d,neg){
   const on=pick&&pick.dev===d&&pick.neg===neg;
   return `<button class="pbtn ${on?"on":""}" data-pd="${d}" data-pn="${neg?1:0}">
     <span class="cont mini"><span class="bar"></span><span class="gap"></span><span class="bar"></span>${neg?`<span class="slash"></span>`:""}</span>
-    <span class="pt"><b>${devName(d)}</b><small>${d}　${formWord(d,neg)}</small></span></button>`;
+    <span class="pt"><b>${devName(d)}</b><small>${descWord(d,neg)}</small></span></button>`;
 }
 function drawPal(){
   const box=$("pal"); if(!box) return;
@@ -1859,8 +1868,11 @@ function drawPal(){
   }
   const main=mach?mach.io.filter(x=>x.role!=="out").map(x=>x.dev):DEVS.X;
   const grp=ds=>ds.map(d=>palBtn(d,false)+palBtn(d,true)).join("");
-  box.innerHTML=head+`<div class="palrow">${grp(main)}${palMore?grp([...outs,...DEVS.M,...DEVS.T]):""}
-    <button class="ghost pmore" data-act="more">${palMore?"しまう":"ほかの部品…"}</button></div>`;
+  // 部品は全部、はじめから出しておく（2026-12-02 剛さんの判断）。種類ごとに段を分ける
+  box.innerHTML=head
+    +`<div class="palgl">ボタン・センサ</div><div class="palrow">${grp(main)}</div>`
+    +`<div class="palgl">出力（${mach?mach.io.filter(x=>x.role==="out").map(x=>x.short||x.lab).join("・"):"Y"}）の接点</div><div class="palrow">${grp(outs)}</div>`
+    +`<div class="palgl">内部リレー・タイマの接点</div><div class="palrow">${grp([...DEVS.M,...DEVS.T])}</div>`;
 }
 /* 部品を1つ取りのぞく。枝が空になったら枝ごと消し、枝が1本になったら並列をやめる */
 function rmEl(arr,t){

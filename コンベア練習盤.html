@@ -705,6 +705,9 @@ body.tuton .goal{position:relative;z-index:60}
   body.tuton .popbox{max-height:calc(100vh - 230px)}
   .tuttext{line-height:1.6}
 }
+#pal .palrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.palgl{font-size:13px;font-weight:700;color:var(--dim);margin:6px 0 3px}
+.pbtn .pt small{font-size:13px}
 </style>
 </head>
 <body>
@@ -820,7 +823,7 @@ body.tuton .goal{position:relative;z-index:60}
 
 <script>
 const $=id=>document.getElementById(id);
-const VER="2026-11-30b";
+const VER="2026-12-02a";
 const SCAN=0.05;
 
 /* ================= PLC 心臓部 ================= */
@@ -944,7 +947,7 @@ const LESSONS=[
  after:"運転ボタンでベルトが回り、箱が着いたら止まってランプがつきます。"},
 {id:1,kind:"q",name:"練習1 押している間",machine:"conv",closed:true,
  hints:["運転ボタンは X0 です。いまの回路は、ちがうボタンにつながっています。",
-  "ラダー図の接点を押してえらび、部品箱の「運転ボタン（押すと通る）」を押すと、とりかえられます。"],
+  "ラダー図の接点を押してえらび、部品箱の「運転ボタン（X0を押すと電気が流れる）」を押すと、とりかえられます。"],
  title:"練習1　押している間だけベルトを回す",
  goal:["<b>運転ボタン</b>を押している間だけ、ベルトが回る", "指をはなすと<b>止まる</b>", "停止ボタンを押しても<b>回らない</b>"],
  body:"いまの回路は、<b>停止ボタン</b>でベルトが回る、まちがった形です。ゴールの動きになるように直してください。",
@@ -957,7 +960,7 @@ const LESSONS=[
  posMsg:"箱の位置がずれています。運転ボタン X0 を押している間だけ回っているか確かめてください。",
  after:"これを「寸動（すんどう）」と言います。少しだけ動かして位置を合わせるときに、実際の工場でも使います。"},
 {id:2,kind:"q",name:"練習2 自己保持",machine:"conv",closed:true,
- hints:["ボタンから指をはなしても回り続けるには、モータ Y0 自身の接点を、X0 と並列に入れます（自己保持）。\nY0 の接点は、部品箱の「ほかの部品…」の中にあります。持ったら、運転ボタンの下の「＋下に並べる」を押します。",
+ hints:["ボタンから指をはなしても回り続けるには、モータ Y0 自身の接点を、X0 と並列に入れます（自己保持）。\nY0 の接点は、部品箱の2段目（出力の接点）にあります。持ったら、運転ボタンの下の「＋下に並べる」を押します。",
   "Y0＝（X0 と Y0 の並列）＋ X1 の b接点。",
   "並列まではできています。停止ボタン X1 で止まるように、もう1つ足してください。"],
  halfway:[R([PAR([C("X0")],[C("Y0")])],{t:"OUT",dev:"Y0"})],
@@ -1272,6 +1275,12 @@ const ioOf=d=>mach&&mach.io.find(x=>x.dev===d);
 const devName=d=>{const io=ioOf(d); return io?io.lab:(d[0]==="M"?"内部リレー":d[0]==="T"?"タイマ":d);};
 const devShort=d=>{const io=ioOf(d); return io?(io.short||io.lab):(d[0]==="M"?"リレー":d[0]==="T"?"タイマ":"");};
 const formWord=(d,neg)=>{const io=ioOf(d); return (io&&io.role==="btn"?"押すと":"入ると")+(neg?"切れる":"通る");};
+/* 部品箱に出す説明。「X0を押すと電気が流れる」のように、何をすると電気がどうなるかを書く */
+const descWord=(d,neg)=>{const io=ioOf(d);
+  const when = io&&(io.role==="btn"||io.role==="estop") ? `${d}を押すと`
+             : io&&io.word ? `${io.short}が${io.word}`
+             : d[0]==="T" ? `${d}の時間がたつと` : `${d}が入ると`;
+  return when+(neg?"電気が切れる":"電気が流れる");};
 function contHTML(el,path){
   const m=marks.get(el)||{};
   const hot=m.out?"hot":"";
@@ -1370,7 +1379,7 @@ function palBtn(d,neg){
   const on=pick&&pick.dev===d&&pick.neg===neg;
   return `<button class="pbtn ${on?"on":""}" data-pd="${d}" data-pn="${neg?1:0}">
     <span class="cont mini"><span class="bar"></span><span class="gap"></span><span class="bar"></span>${neg?`<span class="slash"></span>`:""}</span>
-    <span class="pt"><b>${devName(d)}</b><small>${d}　${formWord(d,neg)}</small></span></button>`;
+    <span class="pt"><b>${devName(d)}</b><small>${descWord(d,neg)}</small></span></button>`;
 }
 function drawPal(){
   const box=$("pal"); if(!box) return;
@@ -1405,8 +1414,11 @@ function drawPal(){
   }
   const main=mach?mach.io.filter(x=>x.role!=="out").map(x=>x.dev):DEVS.X;
   const grp=ds=>ds.map(d=>palBtn(d,false)+palBtn(d,true)).join("");
-  box.innerHTML=head+`<div class="palrow">${grp(main)}${palMore?grp([...outs,...DEVS.M,...DEVS.T]):""}
-    <button class="ghost pmore" data-act="more">${palMore?"しまう":"ほかの部品…"}</button></div>`;
+  // 部品は全部、はじめから出しておく（2026-12-02 剛さんの判断）。種類ごとに段を分ける
+  box.innerHTML=head
+    +`<div class="palgl">ボタン・センサ</div><div class="palrow">${grp(main)}</div>`
+    +`<div class="palgl">出力（${mach?mach.io.filter(x=>x.role==="out").map(x=>x.short||x.lab).join("・"):"Y"}）の接点</div><div class="palrow">${grp(outs)}</div>`
+    +`<div class="palgl">内部リレー・タイマの接点</div><div class="palrow">${grp([...DEVS.M,...DEVS.T])}</div>`;
 }
 /* 部品を1つ取りのぞく。枝が空になったら枝ごと消し、枝が1本になったら並列をやめる */
 function rmEl(arr,t){
@@ -1917,14 +1929,14 @@ const TUT=[
   hi:()=>q1("#ladder .rung")},
  {act:"操作盤の「運転ボタン」を押し続けます", tip:"ここを押し続けます", pre:"a", text:"動かしてみます。操作盤の<b>運転ボタン</b>を<b>押し続けて</b>ください。箱が少し進んだら、次の手順に変わります。<br>電気が流れている線は<b>青</b>になります。",
   ok:()=>mstate&&mstate.pos>=0.12, hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {act:"部品箱の「到着センサ　入ると切れる」を押します", pre:"a", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>ラダー図の下の<b>部品箱</b>から、<b>「到着センサ（入ると切れる）」</b>を押してください。ななめの線がある方です。部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
+ {act:"部品箱の「到着センサ　X2が入ると電気が切れる」を押します", pre:"a", text:"今のままでは、押し続けると箱が右はしから落ちます。止める条件を足します。<br>ラダー図の下の<b>部品箱</b>から、<b>「到着センサ（X2が入ると電気が切れる）」</b>を押してください。ななめの線がある方です。部品を持つと、置ける場所が<b>青い点線</b>で出ます。",
   ok:()=>tHas("X2",true)||(!!tX2()&&tX2().neg), hi:()=>palB("X2",true)},
  {act:"運転ボタンの右にある、青い点線の「＋」を押します", pre:"a", pk:["X2",true], text:"運転ボタンの<b>右</b>にある<b>青い点線の「＋」</b>を押してください。<br>横に並べると「<b>両方</b>そろったときだけ電気が通る」形になります。これを<b>直列</b>と言います。「入ると切れる」接点は <b>b接点</b> と言います。",
   ok:()=>{const e=tX2(); return !!e&&e.neg;},
   hi:()=>pick?q1('#ladder .ins[data-ins="r0.1"]'):palB("X2",true)},
  {act:"「運転ボタン」を押し続けて、箱を右はしまで運びます", tip:"ここを押し続けます", pre:"f", text:"<b>運転ボタン</b>を押し続けて、箱を右はしまで運んでください。到着センサが入ると電気が切れて、ボタンを押していてもベルトが止まります。",
   ok:()=>mstate&&mstate.pos>=0.98&&!plc.Y["0"], hi:()=>q1('#xrow .xbtn[data-x="0"]')},
- {act:"部品箱の「到着センサ　入ると通る」を押します", pre:"f", text:"箱が着いたらランプをつける行を作ります。部品箱から<b>「到着センサ（入ると通る）」</b>を押してください。ななめの線がない方です。",
+ {act:"部品箱の「到着センサ　X2が入ると電気が流れる」を押します", pre:"f", text:"箱が着いたらランプをつける行を作ります。部品箱から<b>「到着センサ（X2が入ると電気が流れる）」</b>を押してください。ななめの線がない方です。",
   ok:()=>tHas("X2",false)||prog.length>=2, hi:()=>palB("X2",false)},
  {act:"「＋ 新しい行をここに作る」を押します", pre:"f", pk:["X2",false], text:"いちばん下の<b>「＋ 新しい行をここに作る」</b>を押してください。",
   ok:()=>prog.length>=2&&prog[1].elems.some(e=>e.t==="c"&&e.dev==="X2"),
