@@ -185,7 +185,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03g";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03h";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -276,9 +276,6 @@ const Q = [
   { id: "WB", ch: "W", t: "w", q: "AWS は、1つの地域の中でもデータセンターを何十kmもはなした数か所に分けて置いている。その理由を「停電」「止まらない」の2つの言葉を必ず使って説明しなさい。",
     m: "1か所のデータセンターが停電や災害で止まっても、はなれた別の場所のデータセンターが同じ仕事を続けるので、サービス全体が止まらないようにするため。",
     k: ["1か所が停電や災害で止まることを書いている", "別の場所が代わりに動き、全体が止まらないことを書いている"], term: "アベイラビリティゾーン" },
-  { id: "C0", ch: "B", t: "one", q: "この6つの会社やサービスに共通することは、どれでしょうか。",
-    o: ["AWS のコンピュータを借りて動いている", "どれも Amazon の会社がつくった", "どれも日本の会社がつくった", "どれもスマホだけで動いている"],
-    e: "どれも Amazon とは別の会社です。AWS のコンピュータを借りて、サービスの一部や全部を動かしています。", term: "AWS" },
   // ── 記述（授業内）の3問目
   { id: "W3", ch: "W", t: "w", q: "データセンターの会社が、PUE を1に近づけようと工夫する理由を「PUE」「電気代」の2つの言葉を必ず使って説明しなさい。",
     m: "PUE が1に近いほど、冷やすことなどサーバー以外に使う電気が少ないので、同じ仕事をしても電気代を安くできるから。",
@@ -537,9 +534,9 @@ const PAGES = [
     note: "4分（始まり）。前回の「利益の約6割は AWS」の復習。グラフで、売上の黄色は細いのに、利益の黄色は太いことを見せる。そのあとのテストは「なぜ売上2割で利益6割なのか」。数字は Amazon の2025年の決算（十億ドル）を1ドル＝150円で円にした目安。" },
   { sec: "利益", kind: "slide", title: "テスト", terms: [], q: "HK",
     note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "お客さん", kind: "slide", title: "このアプリ、どこで動いている？", terms: ["AWS"], fig: CUSTFIG, q: "C0",
-    html: `<p>AWS の大口のお客さんの例（公式の発表・事例より）。</p>`,
-    note: "3分。「そんな AWS を、どんな会社が使っている？」とつなぐ。「この中で使ったことがあるものは？」と手を挙げさせてから問題。会社名は、AWS の公開事例（Epic Games・任天堂・ソニー・インタラクティブエンタテインメント）、Netflix の公式発表（2016年に引っこし完了）、Amazon の発表（Zoom、2020年）、F1 と AWS の発表（2018年〜）で確かめたもの。サービスの全部が AWS とは限らない（「一部や全部」と言う）。" },
+  { sec: "お客さん", kind: "slide", title: "そんな AWS を使っている会社", terms: ["AWS"],
+    html: `<p>どれも Amazon とは別の会社です。サービスの一部や全部を、AWS のコンピュータを借りて動かしています。</p><table style="border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">ゲーム</th><td style="padding:5px 4px;font-weight:700">Fortnite（Epic Games）・任天堂・PlayStation（ソニー・インタラクティブエンタテインメント）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">動画・SNS</th><td style="padding:5px 4px;font-weight:700">Netflix・Pinterest</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">会議・旅行</th><td style="padding:5px 4px;font-weight:700">Zoom・Airbnb</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">通信</th><td style="padding:5px 4px;font-weight:700">NTTドコモ</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">銀行</th><td style="padding:5px 4px;font-weight:700">三菱UFJ銀行</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">自動車</th><td style="padding:5px 4px;font-weight:700">トヨタ（Toyota Connected）・フォルクスワーゲン</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">飛行機</th><td style="padding:5px 4px;font-weight:700">ANA（全日本空輸）・JAL（日本航空）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">スポーツ</th><td style="padding:5px 4px;font-weight:700">F1・NFL（アメリカンフットボール）</td></tr></table><p style="font-size:.85em;color:#5d636b;margin-top:8px">出典：AWS の公開事例（各社）、Netflix の発表（2016年に AWS へ引っこし完了）、Amazon の発表（Zoom 2020年、フォルクスワーゲン 2019年）、F1 の発表（2018年〜）。</p>`,
+    note: "3分。「この中で使ったことがあるもの・知っている会社は？」と手を挙げさせる。分野がばらばら（ゲーム・銀行・車・飛行機まで）なのがポイント。会社名は AWS の公開事例と各社・Amazon の公式発表で確かめたものだけ。サービスの全部が AWS とは限らないので「一部や全部」と言う。" },
   { sec: "なぜ貸す", kind: "slide", title: "通販の会社が、なぜ貸す？", terms: ["AWS", "クラウド"], fig: KASUFIG, q: "K1",
     html: `<p>2006年、AWS 開始。</p>`,
     note: "3分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },

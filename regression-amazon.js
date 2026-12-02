@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // 期待する数（問題を足したら直す）
-const EXPECT = { questions: 24, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
+const EXPECT = { questions: 23, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
 // 計算の検証：決算の発表の数から、ここで別に計算し直す（教材の MODEL を使わない）
 //   出典：Amazon.com Announces Fourth Quarter Results（2026-02-05）Full Year 2025：
 //   net sales $716.9B、operating income $80.0B、AWS net sales $128.7B、AWS operating income $45.6B
