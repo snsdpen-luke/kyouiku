@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>巨大なAmazon 導入</title>
+<style>
+/* 大画面に映す導入スライド（巨大なAmazon 1回目の前）。1024x768 の舞台を拡大縮小。
+   デザインの決まり：白背景・ほぼ黒のダークグレー文字・差し色は青と黄だけ。外のフォントは読まない。ライトモード固定 */
+:root{
+  --paper:#ffffff; --ink:#26292e; --sub:#5d636b; --line:#dfe2e6; --panel:#f5f6f8;
+  --blue:#1a5fd0; --blue-soft:#eaf1fc; --yel:#f2c200; --yel-soft:#fff7d1;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#ffffff;color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden;background:#f1f2f4}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+#ver{position:absolute;right:14px;top:8px;font-size:14px;color:#5d636b}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:44px 64px 18px}
+.slide.on{display:flex}
+.tag{color:var(--blue);font-weight:700;font-size:20px;letter-spacing:.06em}
+h1{font-weight:700;font-size:66px;line-height:1.25;margin:14px 0 0}
+h2{font-weight:700;font-size:44px;line-height:1.3;margin:10px 0 0}
+p.lead{font-size:30px;line-height:1.55;margin:18px 0 0}
+.mk{background:linear-gradient(transparent 58%,var(--yel) 58%)}
+.blue{color:var(--blue)}
+.fill{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+
+/* 1枚目：夜にポチッ → 次の日に届く */
+.tl{display:flex;align-items:center;gap:26px;width:100%}
+.card{flex:1;border:3px solid var(--line);border-radius:18px;padding:22px 20px;text-align:center;background:#fff}
+.card .t{font-size:26px;font-weight:700;color:var(--sub)}
+.card .w{font-size:40px;font-weight:700;margin-top:6px}
+.card svg{height:120px;margin-top:10px}
+.arrow{font-size:30px;font-weight:700;color:var(--blue);text-align:center;line-height:1.3}
+.arrow b{display:block;font-size:56px}
+
+/* 2枚目：調べノートに出てきた人 */
+.person{display:flex;gap:40px;align-items:center;width:100%}
+.face{width:220px;height:220px;border-radius:50%;background:var(--panel);border:3px solid var(--line);display:grid;place-items:center;flex:none}
+.face svg{width:140px}
+.person .nm{font-size:54px;font-weight:700}
+.person .q{margin-top:18px;font-size:32px;line-height:1.5;background:var(--yel-soft);border-left:10px solid var(--yel);padding:14px 22px;border-radius:6px}
+
+/* 3枚目：予想 */
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%}
+.ch{border:3px solid var(--line);border-radius:18px;padding:26px 10px;text-align:center}
+.ch .k{display:inline-block;width:54px;height:54px;line-height:54px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:700}
+.ch .v{font-size:48px;font-weight:700;margin-top:14px}
+.ch .s{font-size:24px;color:var(--sub);margin-top:6px}
+
+/* 4枚目：今日やること */
+.steps{display:flex;flex-direction:column;gap:18px;width:100%}
+.st{display:flex;align-items:center;gap:22px;border:3px solid var(--line);border-radius:16px;padding:18px 24px}
+.st .n{width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;font-weight:700;display:grid;place-items:center;flex:none}
+.st .x{font-size:34px;font-weight:700}
+.st .m{margin-left:auto;font-size:26px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 5枚目：終わりの形 */
+.goal{width:100%;border:4px solid var(--yel);background:var(--yel-soft);border-radius:20px;padding:34px 40px;text-align:center}
+.goal .t{font-size:26px;font-weight:700;color:var(--sub)}
+.goal .q{font-size:56px;font-weight:700;margin-top:12px}
+.goal .s{font-size:28px;margin-top:18px}
+.open{margin-top:26px;font-size:28px;text-align:center}
+.open b{border:3px solid var(--blue);color:var(--blue);border-radius:10px;padding:4px 16px;margin:0 6px}
+
+@media (prefers-reduced-motion:no-preference){
+  .slide.on .card.b{animation:pop 4s infinite}
+  @keyframes pop{0%,45%{border-color:var(--line)}55%,90%{border-color:var(--blue);box-shadow:0 0 0 6px var(--blue-soft)}100%{border-color:var(--line)}}
+}
+
+#note{position:absolute;left:0;right:0;bottom:62px;margin:0 20px;background:#26292e;color:#fff;font-size:17px;line-height:1.6;padding:12px 16px;border-radius:8px;white-space:pre-wrap}
+nav{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--line);font-size:16px}
+nav button{font:inherit;font-weight:700;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:8px;padding:6px 16px;min-height:46px;cursor:pointer}
+nav button:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<span id="ver"></span>
+
+<section class="slide on" data-note="1分。だれかに「Amazon で買ったことがある人？」と手を挙げさせ、「夜に頼んで次の日に届いたことがある人？」と聞く。答え（なぜ早いか）はここでは言わない。授業の最後に自分の言葉で答える問いとして置いておく。">
+  <div class="tag">コンピュータシステム技術 ／ テックリーダー</div>
+  <h1>夜に「ポチッ」。<br><span class="mk">次の日</span>に届く。</h1>
+  <div class="fill">
+    <div class="tl">
+      <div class="card"><div class="t">きのうの夜 22:00</div><div class="w">注文する</div>
+        <svg viewBox="0 0 80 120" aria-hidden="true"><rect x="14" y="4" width="52" height="112" rx="10" fill="#26292e"/><rect x="19" y="16" width="42" height="80" rx="3" fill="#eaf1fc"/><rect x="25" y="70" width="30" height="14" rx="7" fill="#f2c200"/></svg></div>
+      <div class="arrow">なぜ？<b>→</b></div>
+      <div class="card b"><div class="t">きょうの昼 12:00</div><div class="w">もう届く</div>
+        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M20 44l40-20 40 20v52l-40 20-40-20z" fill="#e9d3a8" stroke="#26292e" stroke-width="3"/><path d="M20 44l40 20 40-20M60 64v52" stroke="#26292e" stroke-width="3" fill="none"/><path d="M40 34l40 20" stroke="#1a5fd0" stroke-width="8"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="2分。前回の調べノートで、ジェフ・ベゾスを選んだ生徒に「何をつくった人？」をノートから読んでもらう。いなければクラスに聞く。今日はこの1人の会社を、コンピュータの目で深く見る、とだけ言う。年表やAWSの話は教材の中で出てくるので、ここでは言わない。">
+  <div class="tag">前回の調べノートから</div>
+  <h2>今日の1人</h2>
+  <div class="fill">
+    <div class="person">
+      <div class="face"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="36" r="22" fill="#c9ced6"/><path d="M12 96c4-24 20-34 38-34s34 10 38 34z" fill="#c9ced6"/></svg></div>
+      <div>
+        <div class="nm">ジェフ・ベゾス</div>
+        <div class="q">この人は、何をつくった人？<br>ノートに書いた言葉で言ってみよう。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="2分。手を挙げさせるだけで、答えは言わない（教材の「ポチッの裏側」で自分で確かめる）。「目に見えるコンピュータはどれ？」と聞いておくと、教材の体験のあとにつながる。">
+  <div class="tag">予想しよう</div>
+  <h2>「ポチッ」から届くまで、<br>裏で動くコンピュータの仕事はいくつ？</h2>
+  <div class="fill">
+    <div class="choices">
+      <div class="ch"><span class="k">A</span><div class="v">1つ</div><div class="s">スマホだけ</div></div>
+      <div class="ch"><span class="k">B</span><div class="v">3つくらい</div><div class="s">スマホ・ネット・店</div></div>
+      <div class="ch"><span class="k">C</span><div class="v">6つ以上</div><div class="s">見えない所でたくさん</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="1分。ここから生徒の Chromebook で「巨大なAmazon」を開かせる（Classroom のリンク）。1回目は約25分。時間が余ったら、2回目の始まり（アプリが一斉に止まった日）の予想まで進めてよい。">
+  <div class="tag">今日やること（約25分）</div>
+  <h2>教材「巨大なAmazon」で確かめる</h2>
+  <div class="fill">
+    <div class="steps">
+      <div class="st"><span class="n">1</span><span class="x">Amazon はどれくらい大きい？ 予想する</span><span class="m">5分</span></div>
+      <div class="st"><span class="n">2</span><span class="x">「ポチッ」の裏側を、順に追いかける</span><span class="m">9分</span></div>
+      <div class="st"><span class="n">3</span><span class="x">倉庫を3つ置いて、<span class="blue">早さ</span>を確かめる</span><span class="m">11分</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="30秒。終わりの形だけ見せて、すぐ教材に入る。最後に2〜3人に答えを言ってもらう。「予測」という言葉が生徒から出れば成功。出なければ、教材の最後のページの問い「予測が外れたら、どうなる？」で話す。">
+  <div class="tag">今日の終わりに</div>
+  <h2>この問いに、自分の言葉で答える</h2>
+  <div class="fill" style="flex-direction:column">
+    <div class="goal">
+      <div class="t">今日の問い</div>
+      <div class="q">なぜ、あんなに早く届く？</div>
+      <div class="s">「コンピュータが〜するから」の形で、1行で。</div>
+    </div>
+    <div class="open">Classroom のリンクから <b>巨大なAmazon</b> を開きます。</div>
+  </div>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+const VER="2026-12-02a";
+(()=>{
+const $=id=>document.getElementById(id);
+$('ver').textContent='版 '+VER;
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>

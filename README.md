@@ -61,7 +61,7 @@
 | ふりかえり演習 | <https://snsdpen-luke.github.io/kyouiku/review1/> （コンピュータシステム技術 6回分の復習。メニューから、試験範囲（確定版）（全50問＝選択45問＋記述5問。2026-11-17 に絞った。選択はすべてア〜オの5択・章ごと8問／電波3問／電子マネー10問、記述は「2つの言葉を必ず使って」書き、もう1つの中身も求める形（模範解答40〜90字・観点3つ）。どの問題からも解説へ飛べて「問題にもどる」で続きから。正解の位置はア〜オに9ずつで固定）・ふりかえり演習100問・小テスト第1回30問・小テスト第2回20問（ユウの1日・電卓とヒントつき）・わからないところアンケート（無記名・31項目。答えは剛さんのスプレッドシートに直接送る。送り先 `ASK_URL` を入れるまではメニューに出ない。画面の確認は `/review1/#ask`。準備は `apps-script/README.md`）・要点まとめ（考査前の要点。計算の6つの型と、31項目を1行ずつ。アンケートでわからない人が多かった項目に●。`/review1/#yoten`）を選ぶ。どちらの小テストも出席番号4けた・ダミーの提出。第2回の先生用デモは `/review1/#demo`。導入スライドは `review1/intro.html`。メニューの「解説」で、アンケートの31項目ごとに4枚（「しくみ」の先頭に「ここだけは押さえる」1行）（問い・しくみ・例題・記述で確かめる）を見られる（`/review1/#kai` で一覧、`#kai7` で7番から。→ キーで1段ずつ。アンケートを送った画面からも各項目の解説へ飛べる）。`review1/kaisetsu.html` は道標。N キーで先生用メモ） |
 | サトシ・ナカモト事件ファイル | <https://snsdpen-luke.github.io/kyouiku/bitcoin/> （ブロックチェーン・マイニング） |
 | テックリーダー調べノート | <https://snsdpen-luke.github.io/kyouiku/leaders/> |
-| 巨大なAmazon | <https://snsdpen-luke.github.io/kyouiku/amazon/> |
+| 巨大なAmazon | <https://snsdpen-luke.github.io/kyouiku/amazon/> （1回目の前に大画面に映す導入スライドは <https://snsdpen-luke.github.io/kyouiku/amazon/intro.html>） |
 | 世界を変えた3つの部品 R・L・C | <https://snsdpen-luke.github.io/kyouiku/rlcintro/> （電気回路α の導入。このあとに下の「コイルとコンデンサ」を使う） |
 | 温室制御ボード | <https://snsdpen-luke.github.io/kyouiku/seigyoban/> （電子計測制御。6時間かけて同じページで組み上げる） |
 | コンベア練習盤 | <https://snsdpen-luke.github.io/kyouiku/conveyor/> （電子計測制御。ラダー工房より先に、または毎日の練習に） |
