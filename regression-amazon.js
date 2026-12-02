@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // 期待する数（問題を足したら直す）
-const EXPECT = { questions: 32, missions: 3 };   // 2回目を作り直し（2026-12-03）。使わなくなった地図の問題も数に入る
+const EXPECT = { questions: 23, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
 // 計算の検証：決算の発表の数から、ここで別に計算し直す（教材の MODEL を使わない）
 //   出典：Amazon.com Announces Fourth Quarter Results（2026-02-05）Full Year 2025：
 //   net sales $716.9B、operating income $80.0B、AWS net sales $128.7B、AWS operating income $45.6B
@@ -38,20 +38,12 @@ const CALC = [
   { name: 'B1 解説：売上での AWS は約2割', actual: w => +/売上では AWS は約(\d)割/.exec(w.eval('QI.B1.e'))[1], expect: Math.round(128.7 / 716.9 * 10), tol: 0 },
   { name: 'B1 解説：営業利益 800億ドル・AWS 456億ドル', actual: w => /約800億ドル/.test(w.eval('QI.B1.e')) && /約456億ドル/.test(w.eval('QI.B1.e')) ? 1 : 0, expect: 1, tol: 0 },
   // ミッション：最後まで見届けたら合格、途中では不合格
-  { name: 'ミッション1：done で合格', actual: w => w.eval('FLOW.find(P=>P.id==="m1").ok({k:5,done:true})') ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'ミッション1：途中では不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m1").ok({k:3,done:false,run:true})') ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'ミッション1：「注文する」→ 時間を進めると最後まで行く', actual: w => { const d = w.eval('SIMS.order'); const S = d.init(); S.k = 0; S.run = true; for (let i = 0; i < 2000 && !S.done; i++) d.step(S, 0.05); return S.done && S.k === 5 ? 1 : 0; }, expect: 1, tol: 0 },
   // 倉庫：都市の間の直線距離を、球面三角法（余弦定理）で別に計算する（教材は haversine）。緯度・経度は教材と別に書く
   { name: '東京―大阪の直線距離 ≒ 403km（地理院の測地線 約400km と 2% 以内）', actual: w => w.eval('MODEL.km(MODEL.REG[2],MODEL.REG[4])'), expect: gc(C.東京, C.大阪), tol: 0.5 },
   { name: '東京―札幌の直線距離', actual: w => w.eval('MODEL.km(MODEL.REG[2],MODEL.REG[0])'), expect: gc(C.東京, C.札幌), tol: 0.5 },
   { name: '人口の合計が約1億2500万人', actual: w => w.eval('MODEL.REG.reduce((t,c)=>t+c[3],0)'), expect: 125, tol: 0 },
   { name: '東京だけの平均距離（最初の画面）', actual: w => w.eval('MODEL.avgKm([0,0,1,0,0,0,0,0])'), expect: avgOf(['東京']), tol: 0.5 },
   { name: '東京・大阪・福岡の平均距離', actual: w => w.eval('MODEL.avgKm([0,0,1,0,1,0,0,1])'), expect: avgOf(['東京', '大阪', '福岡']), tol: 0.5 },
-  { name: 'ミッション2：東京・大阪・福岡で合格', actual: w => w.eval('FLOW.find(P=>P.id==="m2").ok({on:[0,0,1,0,1,0,0,1].map(Boolean)})') ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'ミッション2：東京・名古屋・大阪（大都市を3つ）は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m2").ok({on:[0,0,1,1,1,0,0,0].map(Boolean)})') ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'ミッション2：最初の状態（東京だけ）は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m2").ok(SIMS.souko.init())') ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'ミッション2：合格する置き方の数が、独立計算と同じ（先生用メモの「2通り」）', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m2").ok'); let n = 0; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) { const on = Array(8).fill(false); on[a] = on[b] = on[c] = true; if (ok({ on })) n++; } return n; }, expect: passCount, tol: 0 },
-  { name: '独立計算でも合格は2通り', actual: w => passCount, expect: 2, tol: 0 },
   // 買う・借りる：手で数える。必要な台数 20,20,20,20,20,100,30 → 合計230
   { name: '借りる費用 = 230×1.5 = 345', actual: w => w.eval('MODEL.rentCost()'), expect: 345, tol: 1e-9 },
   { name: '100台買う費用 = 700', actual: w => w.eval('MODEL.ownCost(100)'), expect: 700, tol: 0 },

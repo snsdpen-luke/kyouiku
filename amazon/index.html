@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>巨大なAmazon</title>
+<title>アマゾンの本当の儲け方～AWS～</title>
 <!--
   kyouzai ひな形（.claude/skills/kyouzai/template.html）。写して、日本語名の本体（例：音で距離を測る.html）にして使う。
   直すのは「★授業ごと」の所だけ。「■共通」の所は、直さない（直すならスキルのひな形のほうを直す）。
@@ -184,22 +184,21 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03a";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03b";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
-const TITLE = "巨大なAmazon";             // 画面の題
+const TITLE = "アマゾンの本当の儲け方～AWS～";             // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["予想", "はじまり", "ポチッ", "なぜ早い", "なぜ貸す", "使う会社", "Netflix", "データセンター", "電気", "記述", "小テスト", "まとめ"];
+const SECS = ["なぜ貸す", "使う会社", "Netflix", "データセンター", "電気", "記述", "小テスト", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
   "売上": "商品やサービスを売って入ってきたお金の合計。ここから材料代や給料などを払う。",
-  "営業利益": "売上から、仕事にかかったお金（給料・倉庫・電気代など）を引いて残ったお金。会社の「もうけ」。",
+  "営業利益": "売上から、仕事にかかったお金（給料・電気代など）を引いて残ったお金。会社の「もうけ」。",
   "データセンター": "何万台ものコンピュータを並べて、一日中動かしている建物。ネットのサービスはここで動いている。",
   "データベース": "大量の記録（商品・在庫・注文など）をしまっておき、必要なものを一瞬でさがし出すソフト。",
   "クラウド": "自分の手元ではなく、ネットの向こうのデータセンターにあるコンピュータを借りて使うこと。",
   "AWS": "Amazon Web Services。Amazon がデータセンターのコンピュータを、ほかの会社に貸す仕事（2006年から）。",
-  "半導体チップ": "コンピュータの頭脳になる小さな部品。計算や記憶をする。",
   "サーバー": "データセンターに並んでいる、サービスを動かすためのコンピュータ。画面やキーボードはなく、棚（ラック）に何十台も積む。",
   "UPS": "停電したとき、発電機が動き出すまでの間、電池から電気を送り続ける装置。無停電電源装置ともいう。",
   "アベイラビリティゾーン": "1つの地域（リージョン）の中に、数km〜数十km（100km以内）はなして置いたデータセンターの集まり。電源・冷やす装置・通信がそれぞれ別。AZ とも書く。",
@@ -240,21 +239,12 @@ const MODEL = {
   homeKwh: 4000,                                             // 家1軒が1年に使う電気 [kWh]（目安）
 };
 
-const CH = { A: "大きさ", D: "なぜ早い", B: "AWS と Netflix", C: "地図", E: "データセンターと電気", W: "記述", TD: "小テスト：なぜ早い", TB: "小テスト：AWS と Netflix", TC: "小テスト：地図", TE: "小テスト：データセンターと電気" };
+const CH = { A: "大きさ", B: "AWS と Netflix", E: "データセンターと電気", W: "記述", TB: "小テスト：AWS と Netflix", TE: "小テスト：データセンターと電気" };
 
 const Q = [
   { id: "A1", ch: "A", t: "one", q: "Amazon の1年の売上（2025年）は、日本の国の1年の予算（約115兆円）とくらべて、どれくらいでしょうか。",
     o: ["ほぼ同じくらい", "10分の1くらい", "100分の1くらい", "10倍くらい"],
     e: `売上は約${Math.round(MODEL.sales * 10)}億ドル。1ドル＝150円なら約${Math.round(MODEL.cho(MODEL.sales))}兆円で、国の予算（約${MODEL.budget}兆円）とほぼ同じです。1つの会社が、1つの国の予算と同じくらいのお金を動かしています。`, term: "売上" },
-  { id: "A2", ch: "A", t: "one", q: "Amazon で働く人は約158万人（2025年末）。では、倉庫で働くロボットは何台でしょうか。",
-    o: ["100万台をこえた", "約1万台", "約10万台", "1000万台をこえた"],
-    e: "2025年7月に100万台をこえました。働く人の数に近づいています。棚ごと商品を運ぶロボットや、荷物を仕分けるロボットなどです。" },
-  { id: "L1", ch: "D", t: "one", q: "注文した次の日に届く。いちばん効いている工夫は、どれでしょうか。",
-    o: ["注文の前から、近くの倉庫に置いておく", "トラックが、高速道路をふつうより速く走る", "すべての商品を、飛行機にのせて運ぶ", "注文が入ってから、工場で急いでつくる"],
-    e: "速く運ぶのではなく、運ぶ距離を短くしています。そのために、どの地域で何が売れそうかをコンピュータが予測して、先に近くの倉庫へ運んでおきます。" },
-  { id: "L2", ch: "D", t: "one", q: "いちばん速い倉庫では、注文が入ってから、箱につめてトラックに積める状態になるまで、何分でしょうか。",
-    o: ["約11分", "約1時間", "約3時間", "約半日"],
-    e: "アメリカの当日配送用の倉庫で、最短およそ11分です（Amazon の2023年の発表）。どの棚に何があるかをコンピュータが全部覚えていて、ロボットが棚ごと運んでくるからです。" },
   { id: "W1", ch: "B", t: "one", q: "なぜ、同じ日に止まったのでしょうか。",
     o: ["同じ会社のコンピュータを借りていたから", "世界のあちこちで同時に停電が起きたから", "海の底の通信ケーブルが切れたから", "どれも同じウイルスに感染したから"],
     e: "どれも AWS（Amazon が貸すコンピュータ）で動いていました。アメリカのデータセンターの不具合が、半日以上つづきました。", term: "AWS" },
@@ -264,26 +254,11 @@ const Q = [
   { id: "B1", ch: "B", t: "one", q: "Amazon のもうけ（営業利益）のうち、AWS（コンピュータを貸す仕事）が出しているのは何割でしょうか。",
     o: ["約6割", "約1割", "約3割", "約9割"],
     e: `2025年の営業利益は約${Math.round(MODEL.op * 10)}億ドル。そのうち AWS は約${Math.round(MODEL.awsOp * 10)}億ドルで、約${Math.round(MODEL.share(MODEL.awsOp, MODEL.op) * 10)}割です。売上では AWS は約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割しかありません。`, term: "営業利益" },
-  { id: "C1", ch: "C", t: "multi", q: "Amazon が自分でつくっているものを、すべて選びなさい。",
-    o: ["データセンターで使う半導体チップ", "スピーカー型の機械（Echo）", "スマホの OS（Android）", "パソコンの OS（Windows）"], a: [0, 1],
-    e: "チップ（Graviton・Trainium）と Echo は Amazon がつくっています。Android は Google、Windows は Microsoft です。", term: "半導体チップ" },
   // ── 記述の練習（学年末考査の記述と同じ形：指定の2語を必ず使う。模範解答を見て自分で評価する）
-  { id: "W1x", ch: "W", t: "w", q: "Amazon が、注文した次の日に商品を届けられるのはなぜか。「予測」「倉庫」の2つの言葉を必ず使って説明しなさい。",
-    m: "どの地域で何が売れそうかをコンピュータが予測し、注文の前に近くの倉庫へ運んでおくので、届けるまでの距離が短くなるから。",
-    k: ["コンピュータが売れそうな商品を予測し、注文の前に近くの倉庫へ運んでおくことを書いている", "運ぶ距離が短くなることを書いている（速く走るのではない）"], term: "物流" },
   { id: "W2x", ch: "W", t: "w", q: "2025年10月20日、ゲームや動画など多くのアプリが同じ日に止まった。その理由を「AWS」「借りる」の2つの言葉を必ず使って説明しなさい。",
     m: "多くのアプリが、Amazon の AWS からデータセンターのコンピュータを借りて動いていたので、AWS の不具合で一斉に止まったから。",
     k: ["多くのアプリが同じ AWS のコンピュータを借りていることを書いている", "AWS の不具合が、借りているアプリ全部に広がったことを書いている"], term: "AWS" },
   // ── 小テスト用（5択。正解を先頭に書く。画面で位置を配り直す）
-  { id: "T1", ch: "TD", t: "one", q: "Amazon が、注文した次の日に商品を届けられる、いちばんの理由はどれでしょうか。",
-    o: ["売れそうな商品を、注文の前に近くの倉庫へ運んでおくから", "トラックを、ほかの会社より多く速く走らせているから", "注文が入ってから、いちばん近い工場でつくるから", "全国の商品を、1つの大きな倉庫にまとめているから", "配達する人が、毎日同じ順番で家を回っているから"],
-    e: "速く走るのではなく、運ぶ距離を短くしています。何が売れそうかはコンピュータが予測します。", term: "物流" },
-  { id: "T2", ch: "TD", t: "one", q: "倉庫を3つ置いて、客までの平均の距離をいちばん短くしたい。どの考え方がよいでしょうか。",
-    o: ["人が多く住む地域の近くに、離して置く", "日本の北・まん中・南のはしに1つずつ置く", "土地の安い地方に、3つまとめて置く", "人の少ない地域から順に、近くに置く", "いちばん人が多い東京のそばに3つ並べる"],
-    e: "平均の距離は、人の多い地域の近くに置くほど短くなります。ただし近くに固めると、遠くの地域が遠いままです。ミッションでは東京・大阪・福岡などが合格でした。" },
-  { id: "T3", ch: "TD", t: "one", q: "いちばん速い倉庫では、注文から約11分で出荷の用意ができます。倉庫の中で、商品をどうやってさがしているでしょうか。",
-    o: ["どの棚に何があるかをコンピュータが覚え、ロボットが棚ごと運ぶ", "働く人が倉庫を歩き回って、目で見てさがす", "商品を名前の順に並べ、働く人が端から取る", "注文した人が、ほしい商品の棚の番号を伝える", "よく売れる商品だけを、入口の近くに積んでおく"],
-    e: "棚の場所と在庫はデータベースに全部入っています。人が歩くのではなく、棚のほうがロボットで運ばれてきます。", term: "データベース" },
   { id: "T4", ch: "TB", t: "one", q: "2025年10月20日、多くのアプリが同じ日に止まりました。その理由はどれでしょうか。",
     o: ["多くのアプリが、同じ AWS のコンピュータを借りていたから", "世界のあちこちで、同じ日に大きな停電が起きたから", "海の底の通信ケーブルが、同じ日に切れたから", "どのアプリも、同じウイルスに感染していたから", "スマホの OS の更新に、不具合があったから"],
     e: "原因は AWS のアメリカのデータセンターの不具合でした。借りている会社のアプリが、まとめて止まりました。", term: "AWS" },
@@ -298,17 +273,14 @@ const Q = [
     e: `営業利益（もうけ）は約${Math.round(MODEL.op * 10)}億ドルで、そのうち AWS が約${Math.round(MODEL.awsOp * 10)}億ドル。売上では AWS は約${Math.round(MODEL.awsSales * 10)}億ドルで、全体の約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割です。`, term: "営業利益" },
   { id: "T8", ch: "TB", t: "one", q: "Netflix で再生ボタンを押したあと、動画そのものは主にどこから届くでしょうか。",
     o: ["通信会社の中などに置いた、Netflix の動画の箱から", "押すたびに、アメリカの Netflix の本部から直接", "その映画をつくった会社の、自前のコンピュータから", "同じ作品を見ている、ほかの人のスマホから少しずつ", "毎晩テレビにしまっておいた、全部の作品の中から"],
-    e: "再生の前（一覧・おすすめ）は AWS、再生のあとの動画は近くに置いた Netflix の箱から届きます。荷物と同じで「先に近くへ置いておく」から早いのです。" },
-  { id: "T9", ch: "TC", t: "one", q: "Amazon が自分でつくっているものは、どれでしょうか。",
-    o: ["データセンターで使う半導体チップ", "スマホの OS（Android）", "パソコンの OS（Windows）", "スマホの機械（iPhone）", "動画サイト（YouTube）"],
-    e: "チップ（Graviton・Trainium）は Amazon がつくっています。Android は Google、Windows は Microsoft、iPhone は Apple、YouTube は Google です。", term: "半導体チップ" },
+    e: "再生の前（一覧・おすすめ）は AWS、再生のあとの動画は近くに置いた Netflix の箱から届きます。よく見られる作品を「先に近くへ置いておく」から早いのです。" },
   // ── 2回目（2026-12-03 作り直し）：なぜ貸す・Netflix・データセンター・電気
   { id: "K1", ch: "B", t: "one", q: "AWS を始めた理由として、Amazon 自身が説明しているのはどれでしょうか。",
     o: ["社内のしくみを外にも売るため", "余ったコンピュータを貸すため", "国から頼まれたため", "本が売れず通販をやめたため"],
     e: "「余ったから貸した」は誤解だと、Amazon の技術の責任者が言っています。社内の共通のしくみが便利だったので、外にも売りました。", term: "AWS" },
   { id: "N1", ch: "B", t: "one", q: "箱を通信会社の建物に置くのはなぜでしょうか。",
-    o: ["近いと早く、ネットも混まない", "AWS に動画を置けない", "通信会社が動画をつくる", "通信会社からお金がもらえる"],
-    e: "遠くから毎回送ると遅く、ネットも混みます。荷物の倉庫と同じ考え方です。" },
+    o: ["近いと早く、ネットも混まない", "AWS に動画を置けない", "通信会社が動画をつくる", "箱を置くと通信会社からお金が入る"],
+    e: "遠くから毎回送ると遅く、ネットも混みます。よく見られる作品を、先に近くへ置いておきます。" },
   { id: "D1", ch: "E", t: "one", q: "停電しました。発電機が動き出すまでの間、電気を送るのは何でしょうか。",
     o: ["電池の装置（UPS）", "冷やす装置", "太い通信の線", "サーバーの棚（ラック）"],
     e: "UPS（無停電電源装置）です。停電した瞬間に電池から電気を送り、その間に発電機が動き出します。", term: "UPS" },
@@ -487,25 +459,23 @@ const OUTFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img"
 <text x="210" y="34" font-size="20" font-weight="700" fill="#26292e" text-anchor="middle">2025年10月20日</text>
 ${["Snapchat", "Fortnite", "Roblox", "Disney+", "Zoom", "PlayStation", "Apple Music", "Reddit", "Canva"].map((n, i) => { const x = 12 + (i % 3) * 136, y = 60 + Math.floor(i / 3) * 72; return `<rect x="${x}" y="${y}" width="124" height="56" rx="10" fill="#fff" stroke="#c0392b" stroke-width="2"/><text x="${x + 62}" y="${y + 26}" font-size="15" font-weight="700" fill="#26292e" text-anchor="middle">${n}</text><text x="${x + 62}" y="${y + 46}" font-size="12" fill="#c0392b" text-anchor="middle">つながらない</text>`; }).join("")}
 <text x="210" y="290" font-size="13" fill="#6b7078" text-anchor="middle">当日の報道で名前が挙がったものの一部</text></svg>`;
-const NEARFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="荷物も動画も、近くに置いてあるから早く届く図">
-<text x="10" y="30" font-size="16" font-weight="700" fill="#26292e">荷物（Amazon）</text>
-<rect x="10" y="44" width="110" height="56" rx="8" fill="#e2e4e8"/><text x="65" y="78" font-size="14" text-anchor="middle" fill="#26292e">遠くの大倉庫</text>
-<rect x="170" y="44" width="110" height="56" rx="8" fill="#f2c200"/><text x="225" y="78" font-size="14" text-anchor="middle" fill="#26292e">近くの倉庫</text>
-<rect x="330" y="44" width="80" height="56" rx="8" fill="#eaf1fc" stroke="#1a5fd0"/><text x="370" y="78" font-size="14" text-anchor="middle" fill="#26292e">あなた</text>
-<path d="M120 72 H166" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><path d="M280 72 H326" stroke="#1a5fd0" stroke-width="5"/>
-<text x="143" y="62" font-size="11" text-anchor="middle" fill="#6b7078">先に</text><text x="303" y="62" font-size="11" text-anchor="middle" fill="#1a5fd0">すぐ</text>
-<text x="10" y="170" font-size="16" font-weight="700" fill="#26292e">動画（Netflix）</text>
-<rect x="10" y="184" width="110" height="56" rx="8" fill="#e2e4e8"/><text x="65" y="218" font-size="14" text-anchor="middle" fill="#26292e">遠くの本部</text>
-<rect x="170" y="184" width="110" height="56" rx="8" fill="#f2c200"/><text x="225" y="210" font-size="13" text-anchor="middle" fill="#26292e">通信会社の中の</text><text x="225" y="228" font-size="13" text-anchor="middle" fill="#26292e">動画の箱</text>
-<rect x="330" y="184" width="80" height="56" rx="8" fill="#eaf1fc" stroke="#1a5fd0"/><text x="370" y="218" font-size="14" text-anchor="middle" fill="#26292e">あなた</text>
-<path d="M120 212 H166" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><path d="M280 212 H326" stroke="#1a5fd0" stroke-width="5"/>
-<text x="143" y="202" font-size="11" text-anchor="middle" fill="#6b7078">先に</text><text x="303" y="202" font-size="11" text-anchor="middle" fill="#1a5fd0">すぐ</text>
-<text x="210" y="284" font-size="14" text-anchor="middle" fill="#26292e">黄色＝先に近くへ置いておく場所</text></svg>`;
+const NEARFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="Netflix の画面は AWS で動き、動画は近くの箱から届く図">
+<rect x="10" y="20" width="170" height="90" rx="10" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/>
+<text x="95" y="48" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">AWS のデータセンター</text>
+<text x="95" y="72" font-size="13" text-anchor="middle" fill="#26292e">一覧・おすすめ・会員</text><text x="95" y="94" font-size="13" text-anchor="middle" fill="#26292e">（遠い）</text>
+<rect x="10" y="170" width="170" height="90" rx="10" fill="#f2c200"/>
+<text x="95" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">動画の箱</text>
+<text x="95" y="224" font-size="13" text-anchor="middle" fill="#26292e">通信会社の建物の中</text><text x="95" y="246" font-size="13" text-anchor="middle" fill="#26292e">（近い）</text>
+<rect x="300" y="110" width="110" height="80" rx="10" fill="#fff" stroke="#26292e" stroke-width="2"/>
+<text x="355" y="146" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">あなたの</text><text x="355" y="168" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">スマホ</text>
+<path d="M180 65 L296 130" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><text x="248" y="84" font-size="12" text-anchor="middle" fill="#5d636b">選ぶまで</text>
+<path d="M180 215 L296 170" stroke="#1a5fd0" stroke-width="6"/><text x="248" y="222" font-size="12" text-anchor="middle" fill="#1a5fd0">再生した動画</text>
+<text x="210" y="290" font-size="13" text-anchor="middle" fill="#5d636b">よく見られる作品は、先に近くの箱へ入れておく</text></svg>`;
 
 const KASUFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="社内の共通のしくみを、外の会社にも貸すようになった図">
 <rect x="10" y="14" width="400" height="120" rx="12" fill="#f5f6f8" stroke="#c3c9d2" stroke-width="2"/>
 <text x="24" y="38" font-size="15" font-weight="700" fill="#26292e">Amazon の中のチーム</text>
-${[["本", 30], ["家電", 120], ["配送", 210], ["おすすめ", 300]].map(([n, x]) => `<rect x="${x}" y="50" width="80" height="30" rx="6" fill="#fff" stroke="#9aa3ad"/><text x="${x + 40}" y="70" font-size="13" text-anchor="middle" fill="#26292e">${n}</text>`).join("")}
+${[["本", 30], ["家電", 120], ["支払い", 210], ["おすすめ", 300]].map(([n, x]) => `<rect x="${x}" y="50" width="80" height="30" rx="6" fill="#fff" stroke="#9aa3ad"/><text x="${x + 40}" y="70" font-size="13" text-anchor="middle" fill="#26292e">${n}</text>`).join("")}
 <rect x="30" y="94" width="350" height="30" rx="6" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/><text x="205" y="114" font-size="13" text-anchor="middle" fill="#26292e">共通のしくみ（計算・保存・データベース）</text>
 <path d="M205 134 V170" stroke="#1a5fd0" stroke-width="4"/><path d="M196 162 L205 176 L214 162" fill="#1a5fd0"/>
 <rect x="130" y="180" width="150" height="34" rx="8" fill="#f2c200"/><text x="205" y="202" font-size="14" font-weight="700" text-anchor="middle" fill="#26292e">AWS（2006年）</text>
@@ -535,41 +505,10 @@ ${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物�
 <text x="10" y="292" font-size="14" fill="#5d636b">PUE ＝ 全体 ÷ サーバー</text></svg>`;
 
 const PAGES = [
-  { sec: "予想", kind: "slide", title: "どれくらい巨大？", terms: ["売上"], q: "A1",
-    html: `<p>Amazon で買い物をしたことはありますか。まずは、その大きさを予想します。</p>`,
-    note: "3分。買ったことがある人に手を挙げさせてから。予想を隣と言い合ってから答えさせる。円は1ドル＝150円で計算している。" },
-  { sec: "予想", kind: "slide", title: "倉庫で働くのは？", terms: [], q: "A2",
-    html: `<p>注文した商品は、倉庫から届きます。その倉庫で働いているのは、人だけではありません。</p>`,
-    note: "2分。答えのあと「人とロボットの数が近い」ことだけ確認する。" },
-  { sec: "はじまり", kind: "slide", title: "始まりは、ガレージの本屋", terms: ["クラウド", "AWS"], fig: TIMELINE,
-    html: `<p>1994年、ジェフ・ベゾスは自宅のガレージで、ネットで本を売る店を始めました（開店は1995年）。</p><p class="lead">本屋が、どうやって今の大きさになったのでしょうか。年表の2006年から下を見てください。本以外のものが並んでいます。</p>`,
-    note: "3分。生徒のノート（ベゾスを調べた生徒）の「いつ・どこの人？」を読んでもらってもよい。2006年の AWS は、あとで出てくることだけ予告する。" },
-  { sec: "ポチッ", kind: "sim", id: "m1", title: "「ポチッ」の裏側", sim: "order", terms: ["データセンター", "データベース"],
-    goal: "「注文する」を押して、6番の「配達ルート」まで見届ける",
-    ok: S => S.done === true,
-    note: "6分。全員が最後まで見たら、「6か所のうち、あなたの目に見えたのはどれ？」と聞く（見えるのはスマホだけ）。（ ）の中は、⑥の地図の段。" },
-  { sec: "なぜ早い", kind: "slide", title: "なぜ、あんなに早く届く？", terms: [], q: "L1",
-    html: `<p>夜に注文したものが、次の日に届くことがあります。日本は北から南まで約2000kmあります。</p>`,
-    note: "2分。「トラックが速い」「飛行機」に手が挙がりやすい。答えは次のミッションで自分で確かめさせる。" },
-  { sec: "なぜ早い", kind: "sim", id: "m2", title: "倉庫を3つ、どこに置く？", sim: "souko", terms: ["物流"],
-    goal: "倉庫を3つ置いて、客までの平均の距離を 100km 以下にする",
-    ok: S => S.on.filter(Boolean).length === 3 && MODEL.avgKm(S.on) <= 100,
-    note: "6分。最初は東京に1つだけ（平均 約320km）。合格する置き方は「東京・大阪・福岡」「東京・名古屋・福岡」の2通りだけ。できた生徒に「なぜ札幌や仙台ではないのか」を聞く（人が多い所の近くに置くと、平均が下がる）。距離は都市の間の直線、人口は地方ごとのおよその数。" },
-  { sec: "なぜ早い", kind: "slide", title: "倉庫の中は、何分？", terms: ["データベース"], q: "L2",
-    html: `<p>近くに倉庫があっても、中で商品をさがすのに時間がかかったら意味がありません。</p>`,
-    note: "2分。倉庫には何百万種類もの商品がある。人が歩いてさがすのではなく、棚のほうがロボットに運ばれて来る。" },
-  { sec: "なぜ早い", kind: "slide", title: "早さの正体は、予測", terms: ["物流", "データセンター"],
-    fig: `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="予測して先に近くの倉庫へ運び、注文が来たらすぐ出す流れ">
-<rect x="10" y="20" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="44" font-size="15" font-weight="700" fill="#26292e">1. 予測する（コンピュータ）</text><text x="24" y="64" font-size="13" fill="#26292e">どの地域で、何が、いくつ売れそうか</text>
-<rect x="10" y="92" width="400" height="56" rx="10" fill="#fff7d1" stroke="#f2c200"/><text x="24" y="116" font-size="15" font-weight="700" fill="#26292e">2. 先に運ぶ（トラック）</text><text x="24" y="136" font-size="13" fill="#26292e">注文が来る前に、近くの倉庫へ</text>
-<rect x="10" y="164" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="188" font-size="15" font-weight="700" fill="#26292e">3. 注文 → すぐ出す（ロボットと人）</text><text x="24" y="208" font-size="13" fill="#26292e">棚が来る・箱につめる・トラックへ</text>
-<rect x="10" y="236" width="400" height="56" rx="10" fill="#eaf1fc" stroke="#1a5fd0"/><text x="24" y="260" font-size="15" font-weight="700" fill="#26292e">4. 回る順番を計算（コンピュータ）</text><text x="24" y="280" font-size="13" fill="#26292e">配達する人の端末に知らせる</text></svg>`,
-    html: `<p>Amazon は2023年、世界で70億個より多い商品を、注文の当日か次の日に届けました。</p><p class="lead">黄色の「運ぶ」は1か所だけ。ほかは全部、コンピュータの仕事です。速く走っているのではなく、先に計算しています。</p>`,
-    note: "3分。ここまでが1回目（約25分）。物を運ぶ仕事（物流）とコンピュータは別々ではなく、コンピュータが「どこに・何を・いつ」を決めている。問い：「予測が外れたら、どうなる？」（売れ残る・足りない）。" },
-  // ── ここから2回目（2026-12-03 作り直し）
+  // ── アマゾンの本当の儲け方（2026-12-03b：物流の話を外し、AWS とデータセンターだけにした）
   { sec: "なぜ貸す", kind: "slide", title: "いちばんもうけているのは？", terms: ["営業利益", "AWS"], q: "B1",
-    html: `<p>前回はベゾスが始めた通販の話でした。でも Amazon には、もう1つの大きな仕事があります。</p>`,
-    note: "3分（2回目の始まり）。通販の会社だと思っている生徒が多いので、予想は「約1割」に集まりやすい。答えのあと、売上では約2割しかないことも言う。" },
+    html: `<p>Amazon といえば通販。でも、もうけの中心は別の仕事です。</p>`,
+    note: "2分（始まり）。通販の会社だと思っている生徒が多いので、予想は「約1割」に集まりやすい。答えのあと、売上では約2割しかないことも言う。" },
   { sec: "なぜ貸す", kind: "slide", title: "通販の会社が、なぜ貸す？", terms: ["AWS", "クラウド"], fig: KASUFIG, q: "K1",
     html: `<p>2006年、AWS 開始。</p>`,
     note: "4分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },
@@ -584,9 +523,9 @@ const PAGES = [
   { sec: "Netflix", kind: "slide", title: "Netflix の中身は？", terms: ["クラウド", "AWS"], q: "W2",
     html: `<p>Amazon は Prime Video で動画を配信しています。Netflix は、そのライバルです。</p>`,
     note: "3分。いちばんの見せ場。先に「Netflix と Amazon は仲間？ライバル？」と聞いてから。Netflix は2016年に AWS への引っこしを終えた（Netflix の公式の説明）。" },
-  { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", terms: ["物流"], fig: NEARFIG, q: "N1",
+  { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", terms: ["クラウド"], fig: NEARFIG, q: "N1",
     html: `<p>動画は、通信会社の建物に置いた Netflix の箱から届きます。</p>`,
-    note: "3分。荷物も動画も「先に近くへ置いておくから早い」。前回の倉庫のミッションとつながることを生徒に言わせたい。" },
+    note: "2分。画面とおすすめは遠くの AWS、動画は近くの箱。「なぜ全部 AWS から送らないの？」と聞いてから答えさせる。" },
   { sec: "データセンター", kind: "slide", title: "データセンターの中", terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG, q: "D1",
     html: `<p>サーバーを積んだ棚がずらりと並びます。電源も通信も2つ以上です。</p>`,
     note: "3分。1つの大きなデータセンターに、サーバーは何万台。AWS・Microsoft・Google の3社が世界の大きなクラウドの会社。日本では東京と大阪に AWS の地域（リージョン）がある。" },
