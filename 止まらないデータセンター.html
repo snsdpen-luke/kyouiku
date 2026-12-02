@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>止まらないデータセンター</title>
+<!--
+  kyouzai ひな形（.claude/skills/kyouzai/template.html）。写して、日本語名の本体（例：音で距離を測る.html）にして使う。
+  直すのは「★授業ごと」の所だけ。「■共通」の所は、直さない（直すならスキルのひな形のほうを直す）。
+  使わない部品は、/*== 部品名 ==*/ から /*== 部品名 おわり ==*/ までを消してよい。
+  外から何も読まない（フォント・ライブラリ・画像も中に入れる）。confirm / alert は使わない（ask / tell を使う）。
+-->
+<style>
+/* ■共通：色と文字。ライトモード固定・端末内のフォントだけ */
+:root{
+  color-scheme:light;
+  --bg:#eef2f6; --card:#fff; --ink:#1c2836; --sub:#5b6876; --line:#d5dde6; --panel:#f3f6f9;
+  --accent:#1a5fd0; --accent-soft:#eaf1fc;          /* ★授業ごと：アクセント色はこの2つだけ変える */
+  --ok:#1d7f55; --ok-soft:#e1f3ea; --ng:#b8402b; --ng-soft:#fbe7e2; --warn:#8a5a00; --warn-soft:#fff3d6;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-num:ui-monospace,"Cascadia Mono","Menlo","Noto Sans Mono",monospace;
+  --fs:clamp(15px,0.55vw + 11px,19px);              /* 本文の大きさ：画面の幅に合わせて 15〜19px */
+  --tap:44px;                                       /* 押せる物の最小の大きさ */
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs);line-height:1.6;
+  -webkit-text-size-adjust:100%;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+b{font-weight:700}
+
+/* ■共通：画面の枠。上（題・章）→ 進み具合 → 本文（左：カード／右：用語欄）→ 下（前へ・次へ） */
+.app{height:100%;height:100dvh;display:flex;flex-direction:column;gap:6px;
+  padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0}
+.top h1{font-size:1.15em;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chips{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.chip{font-size:max(14px,.85em);padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);background:var(--card);white-space:nowrap}
+.chip.now{border-color:var(--accent);color:var(--accent);font-weight:700}
+.chip.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ver{font-size:max(14px,.75em);color:var(--sub);white-space:nowrap}
+.hbtn{min-height:var(--tap);padding:2px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:max(14px,.85em)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.body{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,22vw,280px);gap:10px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,1.6vw,22px);
+  overflow:auto;min-height:0;container-type:inline-size;overscroll-behavior:contain}
+.gloss{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto;min-height:0;font-size:max(14px,.9em)}
+.gloss h2{font-size:.95em;margin:0 0 6px;color:var(--sub)}
+.gloss dt{font-weight:700;margin-top:10px;color:var(--accent)}
+.gloss dd{margin:2px 0 0}
+.gloss .none{color:var(--sub)}
+.foot{display:flex;align-items:center;gap:10px}
+.foot .pno{flex:1;text-align:center;color:var(--sub);font-size:max(14px,.85em)}
+.btn{min-height:var(--tap);min-width:var(--tap);padding:6px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+#glossBtn{display:none}
+
+/* 狭い画面（縦長タブレット・スマートフォン）：用語欄は「用語」ボタンで開く引き出しにする */
+@media (max-width:820px), (max-aspect-ratio:1/1){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .gloss{position:fixed;inset:auto 8px 8px 8px;max-height:55dvh;z-index:20;box-shadow:0 8px 30px #0003;display:none}
+  .gloss.open{display:block}
+  #glossBtn{display:inline-block}
+  .top h1{flex:1}
+  .chips{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}
+
+/* ■共通：カードの中身 */
+.card h2{font-size:1.25em;margin:0 0 .3em;line-height:1.3}
+.card p{margin:.4em 0}
+.lead{color:var(--sub)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.5vw,20px);height:100%;min-height:0}
+.split>.fig{min-height:0;position:relative}
+.split>.txt{min-height:0;overflow:auto}
+@container (max-width:640px){
+  .split{grid-template-columns:minmax(0,1fr);height:auto}
+  .split>.fig{aspect-ratio:var(--fig-ar,4/3);max-height:60dvh}
+}
+.goal{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:.5em 0}
+.clear{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:8px 12px;font-weight:700;margin:.5em 0}
+
+/*== 問題 ==*/
+.qno{color:var(--sub);font-size:max(14px,.85em)}
+.qt{font-size:1.05em;margin:.2em 0 .5em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:var(--tap);padding:8px 12px;border-radius:10px;
+  border:2px solid var(--line);background:var(--card);line-height:1.45}
+.opt .k{flex:none;font-weight:700;color:var(--sub);min-width:1.4em}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--ng);background:var(--ng-soft)}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{cursor:default;color:var(--ink)}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.bank .opt{display:inline-flex;padding:6px 12px}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numrow input,.wbox textarea{min-height:var(--tap);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:1em}
+.numrow input{width:9em;font-family:var(--f-num)}
+.wbox textarea{width:100%;min-height:6em}
+.fb{margin-top:8px;padding:8px 12px;border-radius:10px;line-height:1.5}
+.fb.ok{background:var(--ok-soft)} .fb.ng{background:var(--ng-soft)} .fb.mid{background:var(--warn-soft)}
+.fb b.h{display:block;margin-bottom:2px}
+.sensei-ans{font-size:max(14px,.75em);color:#fff;background:var(--warn);border-radius:6px;padding:0 6px;margin-left:6px}
+/*== 問題 おわり ==*/
+
+/*== シミュレーター ==*/
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.stage canvas{display:block;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;touch-action:none}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.stepper .lab{padding:0 6px;font-size:max(14px,.85em);color:var(--sub)}
+.stepper .val{min-width:5.5em;text-align:center;font-family:var(--f-num);font-weight:700}
+.stepper button{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:1.1em}
+.readout{font-family:var(--f-num);background:var(--panel);border-radius:10px;padding:4px 10px;margin:.3em 0}
+/*== シミュレーター おわり ==*/
+
+/*== 小テスト ==*/
+.nobox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.6em 0}
+.nobox input{width:6em;min-height:var(--tap);font-size:1.3em;text-align:center;font-family:var(--f-num);border:2px solid var(--line);border-radius:10px}
+.timer{font-family:var(--f-num);font-weight:700;padding:2px 10px;border-radius:8px;background:var(--panel)}
+.timer.hot{background:var(--ng-soft);color:var(--ng)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
+.jump .btn{min-width:var(--tap);padding:4px 10px}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;margin:.5em 0}
+.rv{width:100%;border-collapse:collapse;font-size:max(14px,.9em)}
+.rv td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.mark{font-weight:700} .mark.o{color:var(--ok)} .mark.x{color:var(--ng)}
+/*== 小テスト おわり ==*/
+
+/* ■共通：まとめ（修了画面） */
+.cert{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cert .box{background:var(--panel);border-radius:12px;padding:10px 14px}
+.cert h3{margin:0;font-size:max(14px,.85em);color:var(--sub)}
+.cert .big{font-size:1.6em;font-weight:700}
+.bars{display:grid;gap:4px;margin-top:4px}
+.bars .row{display:grid;grid-template-columns:7em 1fr 3.5em;gap:6px;align-items:center;font-size:max(14px,.85em)}
+.bars .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bars .fill{height:100%;background:var(--accent)}
+
+/* ■共通：ダイアログ・先生用 */
+.veil{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.veil.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:18px;max-width:440px;width:100%}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.note{position:fixed;left:12px;right:12px;bottom:70px;z-index:40;background:#fffbe8;border:2px solid #e2c56b;border-radius:12px;padding:10px 14px;max-height:40dvh;overflow:auto;font-size:.9em}
+.sbar{background:var(--warn);color:#fff;border-radius:10px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:max(14px,.8em)}
+.sbar select{min-height:var(--tap);max-width:100%;flex:1 1 12em;border-radius:8px;border:0;padding:0 6px;background:#fff;color:var(--ink)}
+.sbar .btn{min-height:var(--tap);border:0;padding:0 12px;color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{overflow:visible}.foot,.top .hbtn,.sbar{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sbar" id="sbar" hidden></div>
+  <header class="top">
+    <h1 id="ttl"></h1>
+    <nav class="chips" id="chips"></nav>
+    <button class="hbtn" id="glossBtn">用語</button>
+    <span class="ver" id="ver"></span>
+  </header>
+  <div class="prog"><i id="bar"></i></div>
+  <main class="body">
+    <section class="card" id="card" aria-live="polite"></section>
+    <aside class="gloss" id="gloss"></aside>
+  </main>
+  <footer class="foot" id="foot">
+    <button class="btn" id="prev">← 前へ</button>
+    <span class="pno" id="pno"></span>
+    <button class="btn pri" id="next">次へ →</button>
+  </footer>
+</div>
+<div class="veil" id="veil"><div class="modal" role="dialog"><div id="mMsg"></div>
+  <div class="row"><button class="btn" id="mNo">やめる</button><button class="btn pri" id="mYes">はい</button></div></div></div>
+<div class="note" id="note" hidden></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ★授業ごと：ここから下の「データ」だけを書きかえる
+   ============================================================ */
+const VER = "2026-12-02a";               // 直したら必ず上げる（画面右上に出る）
+const FOLDER = "datacenter";             // 配る場所のフォルダ名。保存の名前にも使う
+const TITLE = "止まらないデータセンター";   // 画面の題
+
+// 章（画面上の丸い札）。ページの sec に書く
+const SECS = ["予想", "中身", "分けて置く", "冷やす", "記述", "小テスト", "まとめ"];
+
+// 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
+const TERMS = {
+  "データセンター": "何万台ものコンピュータ（サーバー）を並べて、一日中動かしている建物。ネットのサービスはここで動いている。",
+  "サーバー": "データセンターに並んでいる、サービスを動かすためのコンピュータ。画面やキーボードはなく、棚（ラック）に何十台も積む。",
+  "クラウド": "自分の手元ではなく、ネットの向こうのデータセンターにあるコンピュータを借りて使うこと。",
+  "リージョン": "AWS がデータセンターを置いている、国や大きな地域のまとまり。日本には東京と大阪がある。",
+  "アベイラビリティゾーン": "1つのリージョンの中に、数km〜数十km（100km以内）はなして置いたデータセンターの集まり。電源・冷やす装置・通信がそれぞれ別になっている。AZ とも書く。",
+  "PUE": "データセンター全体の電力 ÷ コンピュータ（サーバー）の電力。1に近いほど、冷やすことなどに使うむだな電力が少ない。",
+  "外気冷却": "外の冷たい空気を取り入れて、サーバーを冷やすやり方。寒い地域ほど、冷やすための電力が減る。",
+};
+
+// 計算のもと（モデル）。シミュレーターも問題の答えも、ここだけを使う。
+// 都市の緯度・経度と地方の人口は「巨大なAmazon」の倉庫と同じ（8つの地方を代表する都市、合計 約1億2500万人）
+// PUE は都市ごとの「涼しさ」を表すための、説明用につくった数（本物の値ではない。北ほど涼しく小さい）
+const MODEL = {
+  REG: [["札幌", 43.06, 141.35, 5], ["仙台", 38.27, 140.87, 8], ["東京", 35.68, 139.77, 44], ["名古屋", 35.18, 136.91, 21], ["大阪", 34.69, 135.50, 22], ["広島", 34.39, 132.46, 7], ["高松", 34.34, 134.05, 4], ["福岡", 33.59, 130.40, 14]],
+  PUE: [1.15, 1.3, 1.45, 1.5, 1.5, 1.5, 1.5, 1.55],
+  it: 1000,              // 1つのデータセンターのサーバーが使う電力 [kW]
+  safeKm: 300,           // 2つがこれより近いと、同じ地震・停電・洪水で両方止まるおそれがある（説明用の目安）[km]
+  km(a, b) { const r = x => x * Math.PI / 180, p = Math.sin(r(b[1] - a[1]) / 2) ** 2 + Math.cos(r(a[1])) * Math.cos(r(b[1])) * Math.sin(r(b[2] - a[2]) / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(p)); },   // 直線の距離 [km]
+  idx(on) { return on.map((v, i) => v ? i : -1).filter(i => i >= 0); },
+  nearest(c, on) { let m = Infinity; this.REG.forEach((w, i) => { if (on[i]) m = Math.min(m, this.km(c, w)); }); return m; },
+  avgKm(on) { const all = this.REG.reduce((t, c) => t + c[3], 0); return this.REG.reduce((t, c) => t + c[3] * this.nearest(c, on), 0) / all; },   // 人口で重みをつけた平均
+  apart(on) { const k = this.idx(on); return k.length === 2 ? this.km(this.REG[k[0]], this.REG[k[1]]) : 0; },   // 2つの間の距離
+  safe(on) { return this.idx(on).length === 2 && this.apart(on) >= this.safeKm; },
+  cool(on) { return this.idx(on).reduce((t, i) => t + (this.PUE[i] - 1) * this.it, 0); },   // 冷やすことなどに使う電力の合計 [kW]
+  pue: (all, it) => all / it,
+  ok1(on) { return this.safe(on) && this.avgKm(on) <= 160; },
+  ok2(on) { return this.safe(on) && this.cool(on) <= 650 && this.avgKm(on) <= 300; },
+};
+
+// 分野（採点の内訳）。問題の ch に書く
+const CH = { A: "分けて置く", B: "冷やす", W: "記述", TA: "小テスト：分けて置く", TB: "小テスト：冷やす" };
+
+const Q = [
+  // ── ページの中の問題
+  { id: "P1", ch: "A", t: "one", q: "AWS のクラウド（S3）にしまった写真は、何か所のデータセンターにしまわれるでしょうか。",
+    o: ["はなれた3か所以上", "いちばん近い1か所", "スマホと、近くの1か所", "アメリカの本社の1か所"],
+    e: "同じ地域の中の、はなれた3か所以上（3つ以上のアベイラビリティゾーン）に写してしまいます。1か所が火事や停電で止まっても、写真は消えません。", term: "クラウド" },
+  { id: "P2", ch: "A", t: "one", q: "図の「AZ」のように、はなして置いたデータセンターの集まりを何というでしょうか。",
+    o: ["アベイラビリティゾーン", "リージョン", "サーバーのラック", "クラウドのバックアップ"],
+    e: "アベイラビリティゾーン（AZ）です。リージョンはもっと大きな地域のまとまり（東京・大阪など）で、その中に AZ が3つ以上あります。", term: "アベイラビリティゾーン" },
+  { id: "P3", ch: "B", t: "num", q: "データセンター全体で 1500 kW の電力を使っています。そのうちサーバーが使うのは 1000 kW です。PUE はいくつでしょうか。",
+    a: MODEL.pue(1500, 1000), tol: 0.01, unit: "",
+    e: "PUE ＝ 全体の電力 ÷ サーバーの電力 ＝ 1500 ÷ 1000 ＝ 1.5 です。サーバー以外（冷やす装置など）に、サーバーの半分の電力を使っています。", term: "PUE" },
+  { id: "P4", ch: "B", t: "one", q: "寒い所（北海道の石狩市など）に建てる、いちばんの良い点はどれでしょうか。",
+    o: ["冷やすための電力が少なくて済む", "人の多い都市に近く、通信が速い", "サーバーの計算そのものが速くなる", "土地が広く、サーバーが熱くならない"],
+    e: "外の空気で冷やせる時間が長いほど、冷やす装置の電力が減り、PUE が1に近づきます。いっぽうで、人の多い都市からは遠くなります。", term: "外気冷却" },
+  // ── 記述の練習（学年末考査の記述と同じ形：指定の2語を必ず使う。模範解答を見て自分で評価する）
+  { id: "W1", ch: "W", t: "w", q: "AWS は1つのリージョンの中でも、データセンターを何十kmもはなした数か所（アベイラビリティゾーン）に分けて置いている。その理由を「停電」「止まらない」の2つの言葉を必ず使って説明しなさい。",
+    m: "1か所のデータセンターが停電や災害で止まっても、はなれた別の場所のデータセンターが同じ仕事を続けるので、サービス全体が止まらないようにするため。",
+    k: ["1か所が停電や災害で止まることを書いている", "別の場所が代わりに動き、全体が止まらないことを書いている"], term: "アベイラビリティゾーン" },
+  { id: "W2", ch: "W", t: "w", q: "北海道のような寒い所にデータセンターを建てると、良い点と困る点がある。「外気」「距離」の2つの言葉を必ず使って説明しなさい。",
+    m: "冷たい外気でサーバーを冷やせるので、冷やすための電力が減る。いっぽうで、人の多い都市からの距離が遠くなるので、通信の反応が少しおそくなる。",
+    k: ["外気で冷やせて電力が減ること（良い点）を書いている", "都市からの距離が遠くなり、反応がおそくなること（困る点）を書いている"], term: "外気冷却" },
+  // ── 小テスト用（正解を先頭に書く。画面で位置を配り直す）
+  { id: "TA1", ch: "TA", t: "one", q: "AWS の「リージョン」の説明として、正しいものはどれでしょうか。",
+    o: ["データセンターを置いている、国や大きな地域のまとまり", "1つのビルの中にある、サーバーを積んだ棚のこと", "サーバーが使う電力と、全体の電力のわり算", "データを、ネットの向こうに借りてしまうこと", "1つの地域の中で、数十kmはなして置いた建物1つ1つのこと"],
+    e: "リージョンは、東京・大阪のような大きな地域のまとまりです。その中に、はなして置いた建物の集まり（アベイラビリティゾーン）が3つ以上あります。", term: "リージョン" },
+  { id: "TA2", ch: "TA", t: "one", q: "同じリージョンの中で、データセンターを何十kmもはなして置くのはなぜでしょうか。",
+    o: ["1か所が停電や洪水で止まっても、ほかが動き続けるため", "はなすほど、利用者への通信が速くなるため", "はなすほど、土地の値段が安くなるため", "サーバーから出る熱が、となりの建物にまで伝わらないようにするため", "1つの町に建ててよい数が、法律で決まっているため"],
+    e: "近いと、同じ停電・洪水・地震でまとめて止まってしまいます。はなしておけば、どこかが止まってもサービスは続きます。", term: "アベイラビリティゾーン" },
+  { id: "TA3", ch: "TA", t: "one", q: "いっぽうで、同じリージョンの中のデータセンターは、はなしすぎない（100km以内）ようにしています。なぜでしょうか。",
+    o: ["データを写し合う通信が、おそくならないようにするため", "同じ電力会社から、電気を買わなければならないため", "故障したとき、働く人が車ですぐに行き来できるようにするため", "地震が起きたとき、全部を同時に止めやすくするため", "建物どうしを、1本の電線でつながないといけないため"],
+    e: "同じデータを数か所に同時に写すので、遠すぎると待ち時間が長くなります。「止まらない」ためにはなし、「速い」ために近くに置く。そのちょうどよい距離です。", term: "アベイラビリティゾーン" },
+  { id: "TA4", ch: "TA", t: "one", q: "2025年10月20日、アメリカ東部の1つのリージョンの不具合で、多くのアプリが止まりました。ここから分かることはどれでしょうか。",
+    o: ["1つのリージョンだけに置いた仕組みは、そこが止まるとまとめて止まる", "クラウドを使ってさえいれば、どんなときでもアプリは止まらなくなる", "データセンターを1か所に集めるほど、止まりにくくなる", "アメリカ以外のリージョンには、不具合が起きることはない", "アプリが止まったのは、利用者のスマホが古かったからだ"],
+    e: "多くの会社が、同じリージョンの同じ仕組みにたよっていました。別のリージョンにも用意しておけば、切りかえて動き続けられます。", term: "リージョン" },
+  { id: "TA5", ch: "TA", t: "one", q: "シミュレーターで、「止まらない」と「速い（平均 160km 以内）」の両方を満たした置き方はどれでしょうか。",
+    o: ["東京と大阪", "東京と名古屋", "札幌と福岡", "大阪と高松", "仙台と東京"],
+    e: `東京と大阪は約${Math.round(MODEL.km(MODEL.REG[2], MODEL.REG[4]))}km はなれていて、人の多い2つの地方の近くです。名古屋・高松は近すぎて同じ災害で止まるおそれがあり、札幌と福岡は人の多い地方から遠くなります。AWS も日本では東京（2011年）と大阪（2021年）にリージョンを置いています。`, term: "リージョン" },
+  { id: "TB1", ch: "TB", t: "one", q: "PUE の求め方として、正しいものはどれでしょうか。",
+    o: ["データセンター全体の電力 ÷ サーバーの電力", "サーバーの電力 ÷ データセンター全体の電力", "データセンター全体の電力 − サーバーの電力", "冷やす装置の電力 ÷ 照明の電力", "1日に使った電力 ÷ 24時間"],
+    e: "全体 ÷ サーバー です。サーバー以外に電力を使わなければ 1.0 になります。わり算を逆にすると1より小さくなるので注意します。", term: "PUE" },
+  { id: "TB2", ch: "TB", t: "num", q: "データセンター全体で 1200 kW、そのうちサーバーが 1000 kW の電力を使っています。PUE はいくつでしょうか。",
+    a: MODEL.pue(1200, 1000), tol: 0.01, unit: "",
+    e: "1200 ÷ 1000 ＝ 1.2 です。冷やすことなどに、サーバーの2割の電力を使っています。", term: "PUE" },
+  { id: "TB3", ch: "TB", t: "one", q: "次の PUE のうち、いちばん省エネなデータセンターはどれでしょうか。",
+    o: ["1.1", "1.5", "2.0", "3.0", "0.9"],
+    e: "1に近いほど、冷やすことなどのむだが少なく省エネです。全体の電力はサーバーの電力より小さくならないので、1より小さい PUE はありません。AWS 全体では 1.15（2023年）です。", term: "PUE" },
+  { id: "TB4", ch: "TB", t: "one", q: "北海道のような寒い所にデータセンターを建てるときの、良い点と困る点の組み合わせはどれでしょうか。",
+    o: ["外気で冷やせて電力が減るが、人の多い都市から遠くなる", "外気で冷やせて電力が減り、人の多い都市にも近くなる", "冷やす電力は増えるが、人の多い都市に近くなる", "雪で冷やせるが、冬はサーバーがこおってしまい動かなくなる", "冷やす必要がなくなり、PUE が1より小さくなる"],
+    e: "涼しいほど冷やす電力は減ります。でも、利用者の多くは都市に住んでいるので、遠いぶん通信の反応はおそくなります。「近い・速い」と「涼しい・省エネ」はぶつかります。", term: "外気冷却" },
+  { id: "TB5", ch: "TB", t: "one", q: "世界の電力のうち、データセンターが使っている割合（2024年）は、およそどれくらいでしょうか。",
+    o: ["約1.5%", "約0.01%", "約5%", "約15%", "約40%"],
+    e: "IEA（国際エネルギー機関）によると、2024年は約415TWh で、世界の電力の約1.5%です。AI の計算が増えて、2030年には約2倍になると見こまれています。だから冷やす電力を減らすことが大切なのです。" },
+];
+const EXTRA = [];
+
+// シミュレーター。日本地図に、データセンターを2つ置く（ドラッグなし：都市の名前のボタンで置く・外す）
+function dcSim(withPower) {
+  return {
+    w: 800, h: 460,
+    init: () => ({ on: [false, false, true, false, false, false, false, false] }),
+    step() { },
+    draw(g, S, w, h) {
+      g.fillStyle = "#f6f7f9"; g.fillRect(0, 0, w, h);
+      const R = MODEL.REG, POS = { 札幌: [560, 70], 仙台: [640, 200], 東京: [590, 330], 名古屋: [460, 300], 大阪: [340, 330], 広島: [200, 300], 高松: [265, 352], 福岡: [80, 350] }, X = c => POS[c[0]][0], Y = c => POS[c[0]][1];   // 見やすいように位置はずらしてある（距離の数は本物の直線距離）
+      const k = MODEL.idx(S.on);
+      if (k.length === 2) {   // 2つのデータセンターを結ぶ線：近すぎると赤
+        const a = R[k[0]], b = R[k[1]], ok = MODEL.safe(S.on);
+        g.strokeStyle = ok ? "#1a5fd0" : "#c0392b"; g.lineWidth = 5; g.setLineDash([12, 8]); g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(b), Y(b)); g.stroke(); g.setLineDash([]);
+        g.fillStyle = ok ? "#1a5fd0" : "#c0392b"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(Math.round(MODEL.apart(S.on)) + "km" + (ok ? "" : " 近すぎ"), (X(a) + X(b)) / 2, (Y(a) + Y(b)) / 2 - 22);
+      }
+      R.forEach((c, i) => {
+        const r = 12 + Math.sqrt(c[3]) * 3.5;
+        g.beginPath(); g.arc(X(c), Y(c), r, 0, Math.PI * 2); g.fillStyle = S.on[i] ? "#f2c200" : "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = S.on[i] ? "#26292e" : "#9aa3ad"; g.stroke();
+        if (S.on[i]) { g.fillStyle = "#26292e"; g.font = "bold 18px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("DC", X(c), Y(c)); }
+        const side = c[0] === "札幌" || c[0] === "仙台", up = c[0] === "広島" || c[0] === "名古屋" || c[0] === "大阪";
+        const lx = side ? X(c) + r + 10 : X(c), ny = side ? Y(c) - 12 : up ? Y(c) - r - 40 : Y(c) + r + 18;
+        g.textAlign = side ? "left" : "center"; g.textBaseline = "middle";
+        g.fillStyle = "#26292e"; g.font = "bold 24px sans-serif"; g.fillText(c[0], lx, ny);
+        g.fillStyle = "#5d636b"; g.font = "20px sans-serif"; g.fillText(withPower ? "PUE " + MODEL.PUE[i] : c[3] * 100 + "万人", lx, ny + 24);
+      });
+      g.fillStyle = "#5d636b"; g.font = "20px sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+      g.fillText("丸の大きさ＝その地方に住む人の数", 20, 28);
+      g.fillText(withPower ? "PUE は涼しさを表す説明用の数（北ほど小さい）" : "2つが300kmより近いと、同じ災害で両方止まるおそれ", 20, 56);
+    },
+    ctrls(box, S) {
+      const out = el("div", "readout");
+      const upd = () => {
+        const n = S.on.filter(Boolean).length;
+        let t = `データセンター ${n} / 2`;
+        if (n) t += `　客までの平均 ${Math.round(MODEL.avgKm(S.on))} km`;
+        if (n === 2) t += `　${MODEL.safe(S.on) ? "1つ止まっても動く" : "近すぎて、同じ災害で両方止まるおそれ"}`;
+        else t += "　1か所だけだと、そこが止まると全部止まる";
+        if (withPower && n) t += `　冷やす電力 ${Math.round(MODEL.cool(S.on))} kW`;
+        out.textContent = t; btns.forEach((b, i) => b.classList.toggle("pri", S.on[i]));
+      };
+      const btns = MODEL.REG.map((c, i) => button(c[0], () => { if (S.on[i]) S.on[i] = false; else if (S.on.filter(Boolean).length < 2) S.on[i] = true; else tell("データセンターは2つまでです。どれかを外してから置きます。"); upd(); }));
+      box.append(...btns, out); upd();
+    },
+  };
+}
+const SIMS = { dc1: dcSim(false), dc2: dcSim(true) };
+
+// 図
+const PHOTOFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="スマホの写真が、はなれた3か所のデータセンターにしまわれる図">
+<rect x="20" y="100" width="70" height="120" rx="10" fill="#26292e"/><rect x="27" y="114" width="56" height="84" rx="3" fill="#eaf1fc"/><path d="M36 184l14-18 10 12 8-8 10 14z" fill="#1a5fd0"/><circle cx="70" cy="132" r="6" fill="#f2c200"/>
+${[[300, 40, "A"], [330, 140, "B"], [300, 240, "C"]].map(([x, y, n]) => `<path d="M95 160 C 180 160 ${x - 90} ${y} ${x - 30} ${y}" stroke="#1a5fd0" stroke-width="3" fill="none" stroke-dasharray="7 6"/><rect x="${x - 28}" y="${y - 26}" width="96" height="52" rx="8" fill="#fff" stroke="#26292e" stroke-width="2"/><text x="${x + 20}" y="${y + 6}" font-size="15" text-anchor="middle" fill="#26292e">？</text>`).join("")}
+<text x="210" y="292" font-size="14" text-anchor="middle" fill="#5d636b">写真は、どこに・いくつしまわれる？</text></svg>`;
+
+const RACKFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="データセンターの中：サーバーの棚、冷やす装置、電源、非常用の発電機">
+<rect x="10" y="20" width="400" height="200" rx="8" fill="#f5f6f8" stroke="#c3c9d2" stroke-width="2"/>
+${[0, 1, 2, 3, 4].map(i => `<rect x="${30 + i * 52}" y="50" width="40" height="150" rx="3" fill="#26292e"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(j => `<rect x="${34 + i * 52}" y="${56 + j * 18}" width="32" height="12" rx="2" fill="#3d434b"/><circle cx="${60 + i * 52}" cy="${62 + j * 18}" r="2" fill="#1a5fd0"/>`).join("")}`).join("")}
+<rect x="300" y="50" width="90" height="70" rx="6" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/><text x="345" y="80" font-size="14" text-anchor="middle" fill="#26292e">冷やす</text><text x="345" y="100" font-size="14" text-anchor="middle" fill="#26292e">装置</text>
+<rect x="300" y="132" width="90" height="68" rx="6" fill="#fff7d1" stroke="#f2c200" stroke-width="2"/><text x="345" y="160" font-size="14" text-anchor="middle" fill="#26292e">電源と</text><text x="345" y="180" font-size="14" text-anchor="middle" fill="#26292e">電池</text>
+<text x="140" y="40" font-size="14" text-anchor="middle" fill="#26292e">サーバーの棚（ラック）</text>
+<rect x="10" y="236" width="190" height="54" rx="8" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><text x="105" y="268" font-size="14" text-anchor="middle" fill="#26292e">非常用の発電機</text>
+<rect x="220" y="236" width="190" height="54" rx="8" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><text x="315" y="268" font-size="14" text-anchor="middle" fill="#26292e">太い通信の線（2本以上）</text></svg>`;
+
+const AZFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="リージョンの中に、はなして置いたアベイラビリティゾーンが3つある図">
+<rect x="10" y="10" width="400" height="230" rx="16" fill="#f5f6f8" stroke="#1a5fd0" stroke-width="3"/>
+<text x="26" y="38" font-size="16" font-weight="700" fill="#1a5fd0">リージョン（例：東京）</text>
+${[[90, 120], [320, 110], [205, 200]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="44" fill="#fff" stroke="#26292e" stroke-width="2"/><rect x="${x - 22}" y="${y - 18}" width="18" height="30" fill="#26292e"/><rect x="${x + 4}" y="${y - 18}" width="18" height="30" fill="#26292e"/><text x="${x}" y="${y + 32}" font-size="13" text-anchor="middle" fill="#26292e">AZ ${"ABC"[i]}</text>`).join("")}
+<path d="M134 120 H276 M120 150 L170 185 M290 140 L240 185" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="205" y="108" font-size="13" text-anchor="middle" fill="#5d636b">数km〜数十km</text>
+<text x="210" y="266" font-size="14" text-anchor="middle" fill="#26292e">電源・冷やす装置・通信が、AZ ごとに別</text>
+<text x="210" y="290" font-size="14" text-anchor="middle" fill="#26292e">日本のリージョン：<tspan font-weight="700">東京（2011年）・大阪（2021年）</tspan></text></svg>`;
+
+const PUEFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="PUE 1.5 と 1.1 の電力の内訳をくらべる棒">
+${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物）", 1.1, 160]].map(([n, p, y]) => `<text x="10" y="${y}" font-size="15" font-weight="700" fill="#26292e">${n}</text><rect x="10" y="${y + 12}" width="240" height="44" fill="#1a5fd0"/><text x="130" y="${y + 40}" font-size="14" text-anchor="middle" fill="#fff">サーバー 1000</text><rect x="250" y="${y + 12}" width="${(p - 1) * 240}" height="44" fill="#f2c200"/><text x="${250 + (p - 1) * 120}" y="${y + 40}" font-size="13" text-anchor="middle" fill="#26292e">${Math.round((p - 1) * 1000)}</text>`).join("")}
+<text x="10" y="270" font-size="14" fill="#26292e"><tspan fill="#1a5fd0" font-weight="700">青</tspan>＝サーバー　<tspan font-weight="700">黄</tspan>＝冷やす装置など（kW）</text>
+<text x="10" y="292" font-size="14" fill="#5d636b">PUE ＝ 全体 ÷ サーバー</text></svg>`;
+
+const COOLFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="冷やし方の3つの例">
+${[["外の空気で冷やす", "寒い地域（北海道の石狩など）", 20], ["水で冷やす", "熱いAIのチップに水の管を当てる", 110], ["海や川の近くに建てる", "冷たい水を使う（海外の例）", 200]].map(([a, b, y]) => `<rect x="10" y="${y}" width="400" height="76" rx="10" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><rect x="10" y="${y}" width="10" height="76" rx="4" fill="#1a5fd0"/><text x="36" y="${y + 32}" font-size="18" font-weight="700" fill="#26292e">${a}</text><text x="36" y="${y + 58}" font-size="15" fill="#5d636b">${b}</text>`).join("")}</svg>`;
+
+// ページ（上から順に進む）。kind：slide / sim / drill / test / end
+const PAGES = [
+  { sec: "予想", kind: "slide", title: "あなたの写真は、どこにある？", terms: ["クラウド", "データセンター"], fig: PHOTOFIG, q: "P1",
+    html: `<p>クラウドにしまった写真は、今どこにあるのでしょうか。</p>`,
+    note: "3分。前回の「巨大なAmazon」で、AWS がもうけの約6割を出していたことを思い出させてから。予想を隣と言い合ってから答えさせる。" },
+  { sec: "中身", kind: "slide", title: "データセンターの中", terms: ["データセンター", "サーバー"], fig: RACKFIG,
+    html: `<p>建物の中には、サーバーを積んだ棚がずらりと並びます。止まらないように、電源も通信の線も2つ以上。停電したら電池と発電機が動きます。</p><p class="lead">そして、サーバーはずっと熱を出しています。</p>`,
+    note: "2分。「止まらないための工夫」と「熱」の2つが今日の柱だと予告する。" },
+  { sec: "分けて置く", kind: "sim", id: "m1", title: "データセンターを2つ、どこに置く？", sim: "dc1", terms: ["データセンター", "リージョン"],
+    html: `<p>2025年10月20日、アメリカ東部の1つの地域の不具合で、世界中のアプリが止まりました。日本で、止まらず・速いサービスをつくります。</p>`,
+    goal: "2つを300km以上はなして（1つ止まっても動く）、客までの平均を160km以内にする",
+    ok: S => MODEL.ok1(S.on),
+    note: "6分。合格は1通りだけ（東京と大阪）。東京と名古屋は「近すぎ」で赤になる。できた生徒に「なぜ札幌や福岡ではない？」と聞く（人の多い地方から遠い）。" },
+  { sec: "分けて置く", kind: "slide", title: "答え：AWS も東京と大阪", terms: ["リージョン", "アベイラビリティゾーン"], fig: AZFIG, q: "P2",
+    html: `<p>日本のリージョンは東京と大阪。その中にも、はなした建物の集まりが3つ以上あります。</p>`,
+    note: "3分。図の「数km〜数十km」：近すぎると同じ災害で止まる、遠すぎるとデータを写し合うのがおそくなる。リージョンは遠く、AZ はほどほどにはなす、の2段がまえ。" },
+  { sec: "冷やす", kind: "slide", title: "冷やすのにも、電気がいる", terms: ["PUE"], fig: PUEFIG, q: "P3",
+    html: `<p>サーバーが使う電気のほかに、冷やす装置などにも電気を使います。その割合を表す数が <b>PUE</b> です。</p>`,
+    note: "3分。PUE＝全体÷サーバー。わり算の向きを逆にする生徒が多いので、1より小さくならないことを確かめる。AWS 全体は 1.15（2023年）。" },
+  { sec: "冷やす", kind: "sim", id: "m2", title: "冷やす電気も減らしたい", sim: "dc2", terms: ["PUE", "外気冷却"],
+    html: `<p>今度は、冷やす電力も考えます。都市の下の数は、その場所の涼しさを表す PUE です。</p>`,
+    goal: "止まらないまま（300km以上）、冷やす電力を合計 650kW 以下にする。客までの平均は300km以内",
+    ok: S => MODEL.ok2(S.on),
+    note: "5分。合格は札幌と東京・名古屋・大阪のどれか（3通り）。ミッション1の「東京と大阪」は冷やす電力 950kW で不合格になる。平均の距離が150km から250〜290km に増えることに気づかせる。PUE の数は説明用。" },
+  { sec: "冷やす", kind: "slide", title: "冷やし方の工夫", terms: ["外気冷却"], fig: COOLFIG, q: "P4",
+    html: `<p>データセンターの電力は世界の約1.5%（2024年）。AI で2030年には約2倍に。</p>`,
+    note: "2分。北海道の石狩市には、外の空気で冷やすデータセンターがある（2011年から）。AI のチップは熱いので、水で直接冷やすやり方が広がっている。" },
+  { sec: "記述", kind: "drill", title: "記述の練習", pick: q => q.ch === "W", terms: ["アベイラビリティゾーン", "外気冷却"],
+    note: "6分（2問）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で評価させる。学年末考査の記述はこの形（指定の2語を必ず使う）で出す。" },
+  { sec: "小テスト", kind: "test", title: "小テスト",
+    note: "6分（8問）。受けられるのは1回だけ。出席番号は4けた。先生用（#sensei）では何度でも受け直せる。提出はこの端末の中だけで、どこにも送らない。" },
+  { sec: "まとめ", kind: "end", title: "まとめ",
+    html: `<p>データセンターは、止まらないように<b>はなして</b>置き、電気を減らすために<b>涼しく</b>冷やします。でも、はなすほど・涼しい所ほど、人の多い都市からは遠くなります。置き場所は、速さ・止まらなさ・電気のバランスで決まります。</p>`,
+    note: "1分。次回は孫正義（スマホの中のチップ）につなぐ。" },
+];
+
+// 小テスト。plan：分野ごとの出題数、min：制限時間（分）、types：出す問題の種類、no：出席番号（4けた）
+const TEST = { plan: { TA: 4, TB: 4 }, min: 6, types: ["one", "num"], no: true };
+// まとめ画面に「この画面を先生に見せてください」を出すか
+const END_SHOW = false;
+
+/* ============================================================
+   ■共通：ここから下は直さない（直すならスキルのひな形を直す）
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const button = (label, fn, cls) => { const b = el("button", "btn " + (cls || ""), esc(label)); b.addEventListener("click", fn); return b; };
+function shuffle(a) { for (let n = a.length - 1; n > 0; n--) { const r = Math.floor(Math.random() * (n + 1)); [a[n], a[r]] = [a[r], a[n]]; } return a; }
+const norm = s => String(s).normalize("NFKC").toLowerCase().replace(/[\s・\-ー－―‐。、.,]/g, "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const fixNo = v => String(v).normalize("NFKC").replace(/\s/g, "");
+const LET = "アイウエオカキク";
+const fmt = x => (Math.round(x * 1000) / 1000).toString();
+let running = null, tick = null;   // 動いているシミュレーター・小テストの時計（部品を消しても残す）
+
+// 先生用：URL の末尾に #sensei。全部開く・正解が見える・とばせる・記録は別の箱（生徒の記録は消えない）
+const SENSEI = /^#sensei\b/.test(location.hash);
+window.addEventListener("hashchange", () => location.reload());
+
+// 保存：失敗しても動く。形を変えたら KEY の v を上げる
+const KEY = FOLDER + (SENSEI ? "-sensei" : "") + "-v1";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } },
+};
+const blank = () => ({ p: 0, ans: {}, pos: {}, ord: {}, missions: {}, sims: {}, test: null });
+let st = Object.assign(blank(), store.get(KEY) || {});
+const save = () => store.set(KEY, st);
+
+// ダイアログ（ブラウザの confirm / alert は使わない。Classroom などでは無言で失敗する）
+let onYes = null;
+function ask(msg, fn, label) { $("mMsg").innerHTML = msg; $("mYes").textContent = label || "はい"; $("mYes").hidden = false; $("mNo").textContent = "やめる"; onYes = fn; $("veil").classList.add("on"); }
+function tell(msg) { $("mMsg").innerHTML = msg; $("mYes").hidden = true; $("mNo").textContent = "とじる"; onYes = null; $("veil").classList.add("on"); }
+$("mYes").onclick = () => { $("veil").classList.remove("on"); const f = onYes; onYes = null; if (f) f(); };
+$("mNo").onclick = () => { $("veil").classList.remove("on"); onYes = null; };
+
+/*== 問題 ==*/
+const QI = Object.fromEntries(Q.map(q => [q.id, q]));
+const BANK = [...new Set(Q.filter(q => q.t === "term").map(q => q.a[0]).concat(EXTRA))].sort((a, b) => a.localeCompare(b, "ja"));
+const tolOf = q => q.tol != null ? q.tol : Math.abs(q.a) * 0.01;
+// judge：答えが正しいか（true / false）。記述は null（自分で評価する）
+function judge(q, a) {
+  if (a == null) return false;
+  switch (q.t) {
+    case "one": return a === 0;
+    case "multi": return Array.isArray(a) && a.length === q.a.length && q.a.every(k => a.includes(k));
+    case "term": return q.a.some(x => norm(x) === norm(a));
+    case "num": { const v = typeof a === "number" ? a : parseFloat(fixNo(a)); return Number.isFinite(v) && Math.abs(v - q.a) <= tolOf(q) + 1e-9; }
+    case "w": return null;
+  }
+  return false;
+}
+// 正解の位置（1つ選ぶ問題）：ア・イ・ウ…をなるべく同じ数ずつ、同じ位置が3問続かないように配る（人ごとに違う）
+function posOf(q) {
+  if (st.pos[q.id] != null) return st.pos[q.id];
+  const used = Object.values(st.pos), last = used.slice(-2), n = q.o.length;
+  const cnt = k => used.filter(v => v === k).length;
+  let cand = shuffle([...Array(n).keys()]).filter(k => !(last.length === 2 && last[0] === k && last[1] === k));
+  cand.sort((a, b) => cnt(a) - cnt(b));
+  st.pos[q.id] = cand[0]; save(); return cand[0];
+}
+// 画面の上から順に、元の選択肢の番号を並べる
+function orderOf(q) {
+  if (st.ord[q.id]) return st.ord[q.id];
+  let a;
+  if (q.t === "one") { a = shuffle([...Array(q.o.length).keys()].slice(1)); a.splice(posOf(q), 0, 0); }
+  else a = shuffle([...Array(q.o.length).keys()]);
+  st.ord[q.id] = a; save(); return a;
+}
+// 1問を box に描く。ans：今の答え、onAns(答え)：確定したとき、show：正解と解説を出すか
+function drawQ(box, q, ans, onAns, show, label) {
+  const done = ans !== undefined && ans !== null && !(q.t === "multi" && !show);
+  box.innerHTML = `<div class="qno">${esc(label || "")}</div><div class="qt">${q.q}</div>`;
+  const ok = show ? judge(q, ans) : null;
+  if (q.t === "one" || q.t === "multi") {
+    const wrap = el("div", "opts"); const ord = orderOf(q);
+    let pick = q.t === "multi" ? (Array.isArray(ans) ? ans.slice() : []) : null;
+    ord.forEach((k, pos) => {
+      const right = q.t === "one" ? k === 0 : q.a.includes(k);
+      const chosen = q.t === "one" ? ans === k : (pick || []).includes(k);
+      const b = el("button", "opt", `<span class="k">${LET[pos]}</span><span>${q.o[k]}${SENSEI && right ? '<span class="sensei-ans">正解</span>' : ""}</span>`);
+      b.dataset.k = k;
+      if (show) { b.disabled = true; if (right && chosen) b.classList.add("right"); else if (!right && chosen) b.classList.add("wrong"); else if (right) b.classList.add("miss"); }
+      else if (chosen) b.classList.add("sel");
+      if (!show) b.addEventListener("click", () => {
+        if (q.t === "one") onAns(k);
+        else { pick = pick.includes(k) ? pick.filter(x => x !== k) : pick.concat(k).sort(); b.classList.toggle("sel"); onAns(pick, true); }
+      });
+      wrap.append(b);
+    });
+    box.append(wrap);
+    if (q.t === "multi" && !show && onAns.confirm) { const g = button("答える", () => onAns.confirm(pick), "pri"); g.id = "go"; g.style.marginTop = "8px"; box.append(g); }
+  } else if (q.t === "term") {
+    const wrap = el("div", "bank");
+    BANK.forEach(w => {
+      const right = q.a.some(x => norm(x) === norm(w)), chosen = ans != null && norm(ans) === norm(w);
+      const b = el("button", "opt", esc(w) + (SENSEI && right ? '<span class="sensei-ans">正解</span>' : "")); b.dataset.w = w;
+      if (show) { b.disabled = true; if (right && chosen) b.classList.add("right"); else if (chosen) b.classList.add("wrong"); else if (right) b.classList.add("miss"); }
+      else { if (chosen) b.classList.add("sel"); b.addEventListener("click", () => onAns(w)); }
+      wrap.append(b);
+    });
+    box.append(wrap);
+  } else if (q.t === "num") {
+    const row = el("div", "numrow");
+    const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.id = "numIn"; inp.value = ans != null ? ans : ""; inp.disabled = !!show; inp.setAttribute("aria-label", "答え");
+    row.append(inp, el("span", "", esc(q.unit || "")));
+    if (!show) { const g = button("答える", () => { if (fixNo(inp.value) === "") return; onAns(fixNo(inp.value)); }, "pri"); g.id = "go"; row.append(g); inp.addEventListener("keydown", e => { if (e.key === "Enter") g.click(); }); }
+    if (SENSEI) row.append(el("span", "sensei-ans", "正解 " + esc(fmt(q.a))));
+    box.append(row);
+  } else if (q.t === "w") {
+    const wb = el("div", "wbox"); const ta = el("textarea"); ta.id = "wIn"; ta.value = ans && ans.text || ""; wb.append(ta); box.append(wb);
+    const self = ans && ans.self != null;
+    if (!self) {
+      const g = button("模範解答を見る", () => { if (ta.value.trim().length < 10) { tell("10文字以上書いてから見ましょう。"); return; } onAns({ text: ta.value, self: null }); }, "pri"); g.id = "go";
+      if (!(ans && ans.text != null && ans.self === null)) box.append(g);
+    }
+    if (ans && ans.text != null) {
+      const fb = el("div", "fb mid", `<b class="h">模範解答</b>${q.m}<br><b class="h" style="margin-top:6px">観点</b>・${q.k.map(esc).join("<br>・")}`);
+      box.append(fb);
+      if (!self) { const r = el("div", "ctrls"); [["できた", 2], ["半分", 1], ["できなかった", 0]].forEach(([l, v]) => r.append(button(l, () => onAns({ text: ta.value, self: v })))); box.append(r); }
+      else box.append(el("p", "lead", "自己評価：" + ["できなかった", "半分", "できた"][ans.self]));
+    }
+    return;
+  }
+  if (show) {
+    let right = "";
+    if (q.t === "one") right = `正解は「${LET[orderOf(q).indexOf(0)]}」です。`;
+    else if (q.t === "multi") right = `正解は「${orderOf(q).map((k, p) => q.a.includes(k) ? LET[p] : "").filter(Boolean).join("・")}」です。`;
+    else if (q.t === "term") right = `正解は「${esc(q.a[0])}」です。`;
+    else if (q.t === "num") right = `正解は ${esc(fmt(q.a))} ${esc(q.unit || "")} です。`;
+    box.append(el("div", "fb " + (ok ? "ok" : "ng"), `<b class="h">${ok ? "正解です。" : (ans == null ? "未回答です。" : "ちがいます。")}</b>${ok ? "" : right}${q.e ? "<br>" + q.e : ""}`));
+  }
+}
+// 練習・スライドの問題：答えるとすぐ正解と解説（まちがえても次へ進める）
+function drawPracticeQ(box, q, label) {
+  const ans = st.ans[q.id];
+  const shown = ans !== undefined && (q.t !== "w");
+  const on = (a, partial) => {
+    if (q.t === "multi" && partial) return;
+    st.ans[q.id] = a; save(); render();
+  };
+  on.confirm = pick => { if (!pick || !pick.length) { tell("1つ以上選んでから「答える」を押しましょう。"); return; } st.ans[q.id] = pick; save(); render(); };
+  drawQ(box, q, ans, on, shown, label);
+  if (shown || (q.t === "w" && ans && ans.self != null)) showTerm(q.term);
+}
+/*== 問題 おわり ==*/
+
+/*== シミュレーター ==*/
+// 押せる部品（ドラッグに頼らない）：− と ＋ のボタンで値を変える
+function stepper(label, show, add, stepv) {
+  const w = el("span", "stepper"); const lab = el("span", "lab", esc(label)), val = el("span", "val");
+  const upd = () => { val.textContent = show(); };
+  const minus = el("button", "", "−"), plus = el("button", "", "＋");
+  minus.setAttribute("aria-label", label + "を下げる"); plus.setAttribute("aria-label", label + "を上げる");
+  minus.onclick = () => { add(-stepv); upd(); }; plus.onclick = () => { add(stepv); upd(); };
+  upd(); w.append(lab, minus, val, plus); w.upd = upd; return w;
+}
+// シミュレーターを fig に置く。縦横比を保って拡大縮小し、0.05秒の固定きざみで進める
+const FIX = 0.05;
+const raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+function mountSim(fig, ctrlBox, name, keep) {
+  const def = SIMS[name];
+  const S = keep && st.sims[name] ? Object.assign(def.init(), st.sims[name]) : def.init();
+  fig.style.setProperty("--fig-ar", def.w + "/" + def.h);
+  const stage = el("div", "stage"), cv = el("canvas"); stage.append(cv); fig.append(stage);
+  const g = cv.getContext("2d");
+  const sim = { S, def, onDraw: null, acc: 0, last: 0, alive: true };
+  const fit = () => {
+    const r = fig.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const k = Math.min(r.width / def.w, r.height / def.h), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = Math.floor(def.w * k) + "px"; cv.style.height = Math.floor(def.h * k) + "px";
+    cv.width = Math.round(def.w * k * dpr); cv.height = Math.round(def.h * k * dpr); sim.scale = k * dpr; drawNow();
+  };
+  const drawNow = () => { if (!g) return; g.setTransform(sim.scale || 1, 0, 0, sim.scale || 1, 0, 0); g.clearRect(0, 0, def.w, def.h); def.draw(g, S, def.w, def.h); if (sim.onDraw) sim.onDraw(); };
+  const frame = t => {
+    if (!sim.alive) return;
+    if (!document.hidden) {
+      const dt = sim.last ? Math.min(0.25, (t - sim.last) / 1000) : 0; sim.last = t; sim.acc += dt;
+      while (sim.acc >= FIX) { def.step(S, FIX); sim.acc -= FIX; }
+      drawNow(); if (sim.tick) sim.tick();
+    } else sim.last = 0;
+    raf(frame);
+  };
+  if (ctrlBox && def.ctrls) def.ctrls(ctrlBox, S, sim);
+  if (typeof ResizeObserver === "function") { sim.ro = new ResizeObserver(fit); sim.ro.observe(fig); }
+  sim.stop = () => { sim.alive = false; if (sim.ro) sim.ro.disconnect(); if (keep) { st.sims[name] = S; save(); } };
+  setTimeout(fit, 0); raf(frame);
+  running = sim; return sim;
+}
+/*== シミュレーター おわり ==*/
+
+/*== 小テスト ==*/
+// 小テスト：出席番号4けた → くじで出題 → 制限時間（締め切りの時刻で持つ）→ 確認 → 提出（ダミー）→ 1回だけ
+function testBuild() {
+  const set = [];
+  for (const [c, n] of Object.entries(TEST.plan)) set.push(...shuffle(Q.filter(q => q.ch === c && TEST.types.includes(q.t)).map(q => q.id)).slice(0, n));
+  return set;
+}
+const tAnswered = ts => ts.set.filter(id => ts.ans[id] != null && !(Array.isArray(ts.ans[id]) && !ts.ans[id].length)).length;
+const tScore = ts => ts.set.filter(id => judge(QI[id], ts.ans[id])).length;
+function tFinish(timeUp) {
+  const ts = st.test; ts.sending = true; ts.timeUp = !!timeUp; save(); render();
+  setTimeout(() => { ts.sending = false; ts.sent = new Date().toLocaleString("ja-JP"); ts.score = tScore(ts); save(); render(); }, timeUp ? 0 : 1500);
+}
+function drawTest(card) {
+  const ts = st.test;
+  $("foot").hidden = !!(ts && !ts.sent);
+  if (!ts) {
+    const n = Object.values(TEST.plan).reduce((a, b) => a + b, 0);
+    card.innerHTML = `<h2>小テスト</h2><p>${n}問・制限時間 ${TEST.min}分。答え合わせは提出したあとです。<b>受けられるのは1回だけ</b>です。</p>`;
+    const useNo = TEST.no !== false;
+    const box = el("div", "nobox", useNo ? `<label for="no">出席番号（4けた）</label>` : ""); const inp = el("input"); inp.id = "no"; inp.inputMode = "numeric"; inp.maxLength = 4; inp.autocomplete = "off";
+    const msg = el("span", "lead"); msg.id = "nomsg";
+    const go = button("はじめる", () => {
+      const v = useNo ? fixNo(inp.value) : "—"; if (useNo && !/^\d{4}$/.test(v)) { msg.textContent = "4けたの数字で入れてください（例：0101）。"; return; }
+      st.test = { no: v, set: testBuild(), ans: {}, i: 0, dl: Date.now() + TEST.min * 60000, sent: null, warn: false }; save(); render();
+    }, "pri"); go.id = "tgo";
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+    if (useNo) box.append(inp); box.append(go); card.append(box, msg); return;
+  }
+  if (ts.sending) { card.innerHTML = `<h2>送信しています…</h2><p class="lead">そのまま待ってください。</p>`; return; }
+  if (ts.sent) {
+    const rows = ts.set.map((id, k) => { const q = QI[id], a = ts.ans[id], ok = judge(q, a); return `<tr><td>第${k + 1}問</td><td class="mark ${ok ? "o" : "x"}">${ok ? "○" : "×"}</td><td>${q.q}${a == null ? '<br><span class="lead">未回答</span>' : ""}<br><span class="lead">${q.e || ""}</span></td></tr>`; }).join("");
+    card.innerHTML = `<h2>小テストの結果</h2><div class="cert">${TEST.no !== false ? `<div class="box"><h3>出席番号</h3><div class="big">${esc(ts.no)}</div></div>` : ""}<div class="box"><h3>点数</h3><div class="big">${ts.score} / ${ts.set.length}</div></div><div class="box"><h3>提出</h3><div>${esc(ts.sent)}${ts.timeUp ? "（時間切れ）" : ""}</div></div></div><table class="rv">${rows}</table>`;
+    if (SENSEI) card.append(button("もう一度受ける（先生用）", () => { st.test = null; save(); render(); }));
+    return;
+  }
+  const left = () => Math.max(0, Math.ceil((ts.dl - Date.now()) / 1000));
+  if (left() <= 0) { tFinish(true); return; }
+  const head = el("div", "ctrls"); const tm = el("span", "timer"); tm.id = "timer"; if (TEST.no !== false) head.append(el("span", "lead", `出席番号 ${esc(ts.no)}`)); head.append(tm); card.append(head);
+  const upd = () => { const s = left(); tm.textContent = "のこり " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); tm.classList.toggle("hot", s <= 60); if (s <= 0) { clearInterval(tick); tFinish(true); } };
+  upd(); clearInterval(tick); tick = setInterval(upd, 250);
+  if (ts.i >= ts.set.length) {          // 確認画面
+    const miss = ts.set.map((id, k) => ts.ans[id] == null ? k : -1).filter(k => k >= 0);
+    card.append(el("h2", "", "提出の前に"), el("p", "", `答えた数 ${tAnswered(ts)} / ${ts.set.length} 問`));
+    if (miss.length) { const j = el("div", "jump"); miss.forEach(k => { const b = button("第" + (k + 1) + "問", () => { ts.i = k; save(); render(); }); b.dataset.k = k; j.append(b); }); card.append(el("p", "lead", "答えていない問題（押すとその問題へ）"), j); }
+    if (ts.warn) card.append(el("div", "warn", `まだ ${miss.length}問 答えていません。このまま出すなら、もう一度「提出する」を押してください。`));
+    const r = el("div", "ctrls"); r.append(button("← 問題にもどる", () => { ts.i = 0; ts.warn = false; save(); render(); }));
+    const send = button("提出する", () => { if (miss.length && !ts.warn) { ts.warn = true; save(); render(); return; } clearInterval(tick); tFinish(false); }, "pri"); send.id = "send"; r.append(send);
+    card.append(r); return;
+  }
+  const q = QI[ts.set[ts.i]], box = el("div");
+  const on = (a, partial) => { ts.ans[q.id] = a; save(); if (!partial) render(); };
+  on.confirm = null;
+  drawQ(box, q, ts.ans[q.id], on, false, `第${ts.i + 1}問 / ${ts.set.length}`);
+  card.append(box);
+  if ($("numIn")) $("numIn").addEventListener("input", e => { const v = fixNo(e.target.value); if (v) ts.ans[q.id] = v; else delete ts.ans[q.id]; save(); });
+  const r = el("div", "ctrls");
+  const pv = button("← 前の問題", () => { ts.i--; save(); render(); }); pv.disabled = ts.i === 0;
+  const nx = button(ts.i === ts.set.length - 1 ? "確認へ →" : "次の問題 →", () => {
+    if (q.t === "num") { const v = $("numIn") && fixNo($("numIn").value); if (v) ts.ans[q.id] = v; }
+    ts.i++; ts.warn = false; save(); render();
+  }, "pri"); nx.id = "tnext";
+  r.append(pv, nx); card.append(r);
+}
+/*== 小テスト おわり ==*/
+
+/* ■共通：ページの組み立て */
+// drill のページは、問題1問ずつのページに広げる
+const FLOW = [];
+PAGES.forEach((P, pi) => {
+  if (P.kind === "drill") { const qs = Q.filter(P.pick); qs.forEach((q, k) => FLOW.push(Object.assign({}, P, { qid: q.id, sub: `${k + 1} / ${qs.length}` }))); }
+  else FLOW.push(P);
+});
+const MISSIONS = FLOW.filter(P => P.kind === "sim");
+st.p = clamp(st.p | 0, 0, FLOW.length - 1);
+
+function showTerm(names) {
+  const list = [...new Set(Array.isArray(names) ? names : names ? [names] : [])].filter(n => TERMS[n]);
+  $("gloss").innerHTML = `<h2>用語</h2>` + (list.length ? `<dl>${list.map(n => `<dt>${esc(n)}</dt><dd>${TERMS[n]}</dd>`).join("")}</dl>` : `<p class="none">このページの用語は、ここに出ます。</p>`);
+}
+function chrome() {
+  const P = FLOW[st.p];
+  document.title = TITLE; $("ttl").textContent = TITLE; $("ver").textContent = "版 " + VER;
+  const curSec = SECS.indexOf(P.sec);
+  $("chips").innerHTML = SECS.map((s, k) => `<span class="chip ${k === curSec ? "now" : k < curSec ? "done" : ""}">${esc(s)}</span>`).join("");
+  const nowc = $("chips").querySelector(".now"); if (nowc && nowc.scrollIntoView) nowc.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("bar").style.width = (FLOW.length > 1 ? st.p / (FLOW.length - 1) * 100 : 100) + "%";
+  $("pno").textContent = (st.p + 1) + " / " + FLOW.length;
+  $("prev").disabled = st.p === 0;
+  $("next").disabled = st.p === FLOW.length - 1 || !canNext();
+  $("foot").hidden = false;
+  $("note").textContent = P.note || "（このページの先生用メモはありません）";
+}
+// 次へ進めるか：問題は答えてから（正解でなくてよい）。先生用はいつでも
+function canNext() {
+  if (SENSEI) return true;
+  const P = FLOW[st.p];
+  const qid = P.kind === "drill" ? P.qid : P.q;
+  if (qid) { const a = st.ans[qid]; if (a === undefined) return false; if (QI[qid].t === "w" && (a == null || a.self == null)) return false; }
+  if (P.kind === "test") return !!(st.test && st.test.sent);
+  return true;
+}
+function render() {
+  if (running) { running.stop(); running = null; }
+  clearInterval(tick);
+  const P = FLOW[st.p], card = $("card");
+  card.innerHTML = ""; card.scrollTop = 0;
+  chrome(); showTerm(P.terms);
+  if (P.kind === "slide" || P.kind === "sim") {
+    const hasFig = P.fig || P.sim;
+    const wrap = el("div", hasFig ? "split" : ""); const txt = el("div", "txt");
+    txt.append(el("h2", "", esc(P.title || "")));
+    if (P.html) txt.append(el("div", "", P.html));
+    if (P.goal) txt.append(el("div", "goal", "<b>ミッション：</b>" + P.goal));
+    const ctrl = el("div", "ctrls"); txt.append(ctrl);
+    const clr = el("div", "clear", "🎉 クリア！ 次へ進みましょう。"); clr.id = "clear"; clr.hidden = !st.missions[P.id]; txt.append(clr);
+    if (P.q && QI[P.q]) { const qb = el("div"); qb.id = "qbox"; txt.append(qb); drawPracticeQ(qb, QI[P.q], "問題"); }
+    if (hasFig) { const fig = el("div", "fig"); wrap.append(fig, txt); card.append(wrap); if (P.fig) fig.innerHTML = P.fig; else { const sim = mountSim(fig, ctrl, P.sim, true); if (P.kind === "sim") sim.tick = () => { if (!st.missions[P.id] && P.ok(sim.S)) { st.missions[P.id] = true; save(); clr.hidden = false; showTerm(P.terms); } }; } }
+    else { card.append(txt); }
+    if (P.q && QI[P.q] && st.ans[P.q] !== undefined) showTerm([].concat(P.terms || [], QI[P.q].term || []));
+  } else if (P.kind === "drill") {
+    const q = QI[P.qid]; card.append(el("h2", "", esc(P.title) + ` <span class="qno">${P.sub}</span>`));
+    const qb = el("div"); qb.id = "qbox"; card.append(qb); drawPracticeQ(qb, q, CH[q.ch] || "");
+  } else if (P.kind === "test") {
+    drawTest(card);
+  } else if (P.kind === "end") {
+    card.append(el("h2", "", esc(P.title || "まとめ"))); if (P.html) card.append(el("div", "", P.html));
+    card.append(endSummary());
+  }
+  $("next").disabled = st.p === FLOW.length - 1 || !canNext();
+}
+// まとめ：数は全部ここで数える（手で書かない。「5 / 4」のような食い違いを防ぐ）
+function scoreBy() {
+  const qs = Q.filter(q => q.t !== "w" && FLOW.some(P => P.qid === q.id || P.q === q.id));
+  const by = {}; for (const q of qs) { const b = by[q.ch] || (by[q.ch] = { n: 0, ok: 0 }); b.n++; if (judge(q, st.ans[q.id])) b.ok++; }
+  return { n: qs.length, ok: qs.filter(q => judge(q, st.ans[q.id])).length, by };
+}
+function endSummary() {
+  const s = scoreBy(), ms = MISSIONS.filter(P => st.missions[P.id]).length;
+  const learned = [...new Set(FLOW.filter(P => (P.kind !== "sim" || st.missions[P.id]) && FLOW.indexOf(P) <= st.p).flatMap(P => P.terms || []))];
+  const w = el("div", "cert");
+  w.innerHTML = `<div class="box"><h3>練習の正解</h3><div class="big" id="endScore">${s.ok} / ${s.n}</div><div class="bars">${Object.entries(s.by).map(([c, b]) => `<div class="row"><span>${esc(CH[c] || c)}</span><span class="track"><span class="fill" style="width:${b.n ? b.ok / b.n * 100 : 0}%;display:block"></span></span><span>${b.ok}/${b.n}</span></div>`).join("")}</div></div>`
+    + (MISSIONS.length ? `<div class="box"><h3>クリアしたミッション</h3><div class="big" id="endMis">${ms} / ${MISSIONS.length}</div></div>` : "")
+    + (FLOW.some(P => P.kind === "test") ? `<div class="box"><h3>小テスト</h3><div class="big">${st.test && st.test.sent ? st.test.score + " / " + st.test.set.length : "未受験"}</div></div>` : "")
+    + `<div class="box"><h3>出てきた用語</h3><div>${learned.map(t => "<b>" + esc(t) + "</b>").join("・") || "—"}</div></div>`;
+  const wrap = el("div"); wrap.append(w); if (END_SHOW) wrap.append(el("p", "lead", "この画面を先生に見せてください。"));
+  wrap.append(button("記録を消して最初から", () => ask("記録を全部消して、最初からやり直します。よいですか。", () => { st = blank(); save(); render(); }, "消す")));
+  return wrap;
+}
+
+function go(d) { const n = clamp(st.p + d, 0, FLOW.length - 1); if (n === st.p) return; if (d > 0 && !canNext()) return; st.p = n; save(); render(); }
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("glossBtn").onclick = () => $("gloss").classList.toggle("open");
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase(); if (tag === "input" || tag === "textarea") return;
+  if ($("veil").classList.contains("on")) { if (e.key === "Escape") $("mNo").click(); return; }
+  if (e.key === "ArrowRight" && !$("foot").hidden) go(1);
+  else if (e.key === "ArrowLeft" && !$("foot").hidden) go(-1);
+  else if (e.key === "n" || e.key === "N") $("note").hidden = !$("note").hidden;
+});
+// 横のスワイプでページ送り（シミュレーターの上ではしない）
+(() => { let x0 = null, y0 = 0; const c = $("card");
+  c.addEventListener("pointerdown", e => { x0 = e.target.closest("canvas,input,textarea,.stepper") ? null : e.clientX; y0 = e.clientY; });
+  c.addEventListener("pointerup", e => { if (x0 == null || $("foot").hidden) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1); });
+})();
+if (SENSEI) {
+  const b = $("sbar"); b.hidden = false;
+  b.innerHTML = `<span>先生用（記録は別の箱）</span><select id="sJump" aria-label="ページへ">${FLOW.map((P, k) => `<option value="${k}">${k + 1}. ${esc(P.sec)}：${esc(P.title || "")}${P.sub ? " " + P.sub : ""}</option>`).join("")}</select>`;
+  b.append(button("最初から", () => ask("先生用の記録を消します。生徒の記録は消えません。", () => { st = blank(); save(); render(); }, "消す")));
+  $("sJump").onchange = e => { st.p = +e.target.value; save(); render(); };
+  const _chrome = chrome; chrome = function () { _chrome(); $("sJump").value = st.p; };
+}
+render();
+</script>
+</body>
+</html>
