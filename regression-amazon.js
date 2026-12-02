@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // 期待する数（問題を足したら直す）
-const EXPECT = { questions: 23, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
+const EXPECT = { questions: 26, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
 // 計算の検証：決算の発表の数から、ここで別に計算し直す（教材の MODEL を使わない）
 //   出典：Amazon.com Announces Fourth Quarter Results（2026-02-05）Full Year 2025：
 //   net sales $716.9B、operating income $80.0B、AWS net sales $128.7B、AWS operating income $45.6B
@@ -23,11 +23,14 @@ const avgOf = ws => Object.values(C).reduce((t, c) => t + c[2] * Math.min(...ws.
 const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
+  { name: 'H1 AWSの利益率÷全体の利益率 ≒ 3倍（45.6/128.7 ÷ 80.0/716.9）', actual: w => +/約(\d+)倍/.exec(w.eval('QI.H1.o[0]'))[1], expect: Math.round((45.6/128.7)/(80.0/716.9)), tol: 0 },
+  { name: 'H2 借りる値段の境目 700÷230 ≒ 3.0', actual: w => +/約(\d+)/.exec(w.eval('QI.H2.o[0]'))[1], expect: Math.round(700/230), tol: 0 },
+  { name: 'H2 解説の数（700÷230=3.0）', actual: w => +/≒ ([\d.]+) より/.exec(w.eval('QI.H2.e'))[1], expect: 3.0, tol: 0.05 },
+  { name: 'H5 サーバー以外 800×1.5−800 ＝ 400kW', actual: w => parseFloat(w.eval('QI.H5.o[0]')), expect: 400, tol: 0 },
+  { name: 'H6 減る電気代 1000×0.4×24×20 ＝ 19.2万円', actual: w => parseFloat(/約([\d.]+)万円/.exec(w.eval('QI.H6.o[0]'))[1]), expect: 1000*0.4*24*20/1e4, tol: 0.01 },
+  { name: 'H7 サーバー 10万÷1.25 ＝ 8万kW', actual: w => parseFloat(w.eval('QI.H7.o[0]')), expect: 100000/1.25/1e4, tol: 0 },
   { name: 'E2 電気代 10万kW×8760h×20円 ＝ 175.2億円（目安の値段で）', actual: w => w.eval('QI.E2.a'), expect: 100000*8760*20/1e8, tol: 0.01 },
   { name: 'E1 PUE 1500÷1000 ＝ 1.5', actual: w => w.eval('QI.E1.a'), expect: 1.5, tol: 0.001 },
-  { name: 'TE2 PUE 1200÷1000 ＝ 1.2', actual: w => w.eval('QI.TE2.a'), expect: 1.2, tol: 0.001 },
-  { name: 'TE5 1万kW×24h×20円 ＝ 480万円', actual: w => w.eval('QI.TE5.a'), expect: 480, tol: 0.01 },
-  { name: 'T7 の正解が「利益の約6割、売上の約2割」（45.6/80.0・128.7/716.9 から）', actual: w => w.eval('QI.T7.o[0]') === `利益の約${Math.round(45.6/80.0*10)}割、売上の約${Math.round(128.7/716.9*10)}割` ? 1 : 0, expect: 1, tol: 0 },
   { name: '売上（兆円）≒ 107.5', actual: w => w.eval('MODEL.cho(MODEL.sales)'), expect: salesCho, tol: 1e-9 },
   { name: 'A1：売上は国の予算の「ほぼ同じ」（0.8〜1.2倍）', actual: w => { const r = w.eval('MODEL.cho(MODEL.sales)/MODEL.budget'); return r > 0.8 && r < 1.2 ? 1 : 0; }, expect: 1, tol: 0 },
   { name: 'A1 の正解が「ほぼ同じくらい」', actual: w => w.eval('QI.A1.o[0]') === 'ほぼ同じくらい' ? 1 : 0, expect: 1, tol: 0 },
