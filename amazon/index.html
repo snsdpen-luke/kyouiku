@@ -15,8 +15,8 @@
 /* ■共通：色と文字。ライトモード固定・端末内のフォントだけ */
 :root{
   color-scheme:light;
-  --bg:#eef2f6; --card:#fff; --ink:#1c2836; --sub:#5b6876; --line:#d5dde6; --panel:#f3f6f9;
-  --accent:#1a5fd0; --accent-soft:#eaf1fc;          /* ★授業ごと：アクセント色はこの2つだけ変える */
+  --bg:#EAEDED; --card:#fff; --ink:#0F1111; --sub:#565959; --line:#D5D9D9; --panel:#F7F8F8;
+  --accent:#232F3E; --accent-soft:#FEF3E2; --navy:#232F3E; --orange:#FF9900;          /* ★授業ごと：アクセント色はこの2つだけ変える */
   --ok:#1d7f55; --ok-soft:#e1f3ea; --ng:#b8402b; --ng-soft:#fbe7e2; --warn:#8a5a00; --warn-soft:#fff3d6;
   --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
   --f-num:ui-monospace,"Cascadia Mono","Menlo","Noto Sans Mono",monospace;
@@ -154,6 +154,19 @@ b{font-weight:700}
 .sbar .btn{min-height:var(--tap);border:0;padding:0 12px;color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{body{overflow:visible}.foot,.top .hbtn,.sbar{display:none}}
+/* ★授業ごと：Amazon に近い配色（紺 #232F3E とオレンジ #FF9900。つよしさんの指定 2026-12-03） */
+.top{background:var(--navy);color:#fff;border-radius:10px;padding:6px 12px}
+.top .chip{background:transparent;border-color:#4a5868;color:#fff}
+.top .chip.now{background:var(--orange);border-color:var(--orange);color:#0F1111}
+.top .chip.done{background:#37475A;color:#FFD8A0;border-color:transparent}
+.top .ver{color:#D5D9D9}
+.top .hbtn{background:#37475A;color:#fff;border-color:#4a5868}
+.prog>i{background:var(--orange)}
+.btn.pri{background:#FFA41C;border-color:#FF8F00;color:#0F1111}
+.card h2{border-left:6px solid var(--orange);padding-left:10px}
+.gloss dt{color:#C45500}
+.think{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FEF3E2;border:2px solid var(--orange);font-size:1.15em;font-weight:700;line-height:1.5}
+.think .h{display:block;font-size:.75em;color:#8a4b00;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -185,12 +198,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03h";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03i";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["利益", "お客さん", "なぜ貸す", "借りる", "Netflix", "データセンター", "電気", "記述", "レポート", "まとめ"];
+const SECS = ["利益", "お客さん", "なぜ貸す", "借りる", "Netflix", "データセンター", "電気", "記述", "小テスト", "レポート", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -294,35 +307,35 @@ const Q = [
     m: "データセンターではサーバーが熱を出し続けるので、冷やす装置にも電気を使う。PUE は全体の電力をサーバーの電力でわった数で、1に近いほどむだが少ない。授業の例では、10万kW のデータセンターが1年動くと、電気代は1kWh 20円（目安）で約175億円になる。PUE が1.5なら、そのうち3分の1はサーバー以外に使っている。工夫として、寒い地域に建てて外の冷たい空気でサーバーを冷やすことを提案する。冷やす装置の電気が減り、PUE が1に近づき、電気代も減らせる。",
     k: ["電気を多く使う理由と、PUE の意味を正しく説明している", "電気を減らす工夫を1つ、理由とともに提案している"], term: "PUE" },
   // ── 小テスト（難しめ。考えるか計算しないと解けない。5択。正解を先頭に書く。画面で位置を配り直す）
-  { id: "HK", ch: "B", t: "one", q: "AWS は売上では約2割なのに、営業利益では約6割を生んでいます。その理由の説明として、最も適切なものはどれでしょうか。",
+  { id: "HK", ch: "TB", t: "one", q: "AWS は売上では約2割なのに、営業利益では約6割を生んでいます。その理由の説明として、最も適切なものはどれでしょうか。",
     o: ["一度つくったデータセンターを多くの会社に貸し続けられ、売上の多くが利益に残る", "AWS は通販よりずっと高い値段をつけているので、お客さんが少なくても利益が出る", "通販は毎年赤字なので、AWS の利益だけが Amazon 全体の利益になっている", "データセンターは電気代がほとんどかからないので、費用が売上の1割もない", "AWS の売上は、きまりですべて利益として数えることになっている"],
     e: "建物やサーバーには大きなお金がかかりますが、一度つくれば、同じ設備をたくさんの会社に何度も貸せます。お客さんが増えても費用はそれほど増えないので、売上の多くが利益として残ります。通販も利益は出ていて、データセンターの電気代は大きな費用です。", term: "営業利益" },
-  { id: "HR", ch: "B", t: "one", q: "次の会社のうち、自分でサーバーを買うより AWS から借りるほうが、いちばん得をしやすいのはどれでしょうか。",
+  { id: "HR", ch: "TB", t: "one", q: "次の会社のうち、自分でサーバーを買うより AWS から借りるほうが、いちばん得をしやすいのはどれでしょうか。",
     o: ["年に1回のセールの日だけ、アクセスがふだんの100倍になる通販の会社", "1年中、毎日ほぼ同じ量の計算を、休まず何年も続けている大きな研究所", "インターネットにつながず、工場の中だけで機械を動かしている会社", "社員5人で、注文を紙の帳簿だけで管理している小さな店", "データを外の会社に置かないよう、決まりで定められている仕事"],
     e: "借りる強みは「必要なときだけ、必要な分だけ」使えることです。使う量が大きく上下する会社ほど得をします。毎日同じ量を使い続けるなら、自分で買ったほうが安くなることもあります。", term: "クラウド" },
-  { id: "HP", ch: "E", t: "one", q: "データセンターの PUE を 1 に近づける工夫として、正しいものはどれでしょうか。",
+  { id: "HP", ch: "TE", t: "one", q: "データセンターの PUE を 1 に近づける工夫として、正しいものはどれでしょうか。",
     o: ["寒い土地に建てて、外の冷たい空気でサーバーを冷やす", "サーバーを2倍に増やし、冷やす装置も同じく2倍にする", "サーバーの電気を減らし、冷やす装置はそのまま動かす", "夜はサーバーを止め、冷やす装置だけは動かし続ける", "建物の照明を明るくして、作業をしやすくする"],
     e: "PUE は「全体 ÷ サーバー」です。サーバー以外（冷やす装置・照明など）の電気を減らすと 1 に近づきます。両方を同じ割合で増やしても PUE は変わりません。サーバーだけ減らすと、かえって大きくなります。", term: "PUE" },
-  { id: "HL", ch: "E", t: "one", q: "新しいデータセンターを建てる場所として、最も条件がよいのはどれでしょうか。",
+  { id: "HL", ch: "TE", t: "one", q: "新しいデータセンターを建てる場所として、最も条件がよいのはどれでしょうか。",
     o: ["すずしく、電気が安定して手に入り、太い通信の線を2本以上引ける土地", "すずしく電気も安いが、通信の線が1本しか引けない山の奥", "通信の線は多いが、1年中暑く、夏は電気が足りなくなる土地", "電気も通信もそろうが、川のそばで、よく洪水が起きる土地", "人が多い大都市のまん中で、土地は高いが、利用者にはとても近くて便利な土地"],
     e: "冷やす電気が少なくてすむ（すずしい）、電気が止まらない、通信が1本切れても大丈夫、災害が少ない。データセンターは、止まらないためと電気代のために、この全部を満たす場所をさがします。", term: "データセンター" },
-  { id: "H3", ch: "B", t: "one", q: "2025年10月20日、AWS のアメリカ東部の1つの地域の不具合で、世界中のアプリが止まりました。この出来事から言えることとして、最も正しいものはどれでしょうか。",
+  { id: "H3", ch: "TB", t: "one", q: "2025年10月20日、AWS のアメリカ東部の1つの地域の不具合で、世界中のアプリが止まりました。この出来事から言えることとして、最も正しいものはどれでしょうか。",
     o: ["多くの会社が同じ地域に頼ると、1か所の不具合が世界中に広がる", "AWS のコンピュータは、自分で買うものより必ず壊れやすい", "AZ に分けて置けば、地域全体の不具合でも必ず止まらない", "止まったのは、Amazon の通販のサイトだけだった", "クラウドを使っていた会社は、データを全部失った"],
     e: "AZ は地域の中で分けるしくみなので、地域全体に広がる不具合までは防げません。止まったのは Amazon 以外の会社のアプリです。データが全部消えたわけではありません。", term: "AWS" },
-  { id: "H4", ch: "B", t: "one", q: "Netflix が通信会社の建物に動画の箱を置いても、変わらず AWS で動かしているものはどれでしょうか。",
+  { id: "H4", ch: "TB", t: "one", q: "Netflix が通信会社の建物に動画の箱を置いても、変わらず AWS で動かしているものはどれでしょうか。",
     o: ["作品の一覧やおすすめを出す計算", "再生した動画のデータそのもの", "近くの箱に入れてある人気作品", "スマホまでの最後の短い通信", "家のテレビの画面の明るさ"],
     e: "おすすめは、たくさんの会員の記録を集めて計算するので AWS で動きます。近くの箱が受け持つのは、データの量が大きい動画を送る部分です。", term: "AWS" },
-  { id: "H8", ch: "E", t: "one", q: "AWS は AZ（データセンターの集まり）どうしを、はなすけれど 100km 以内にしています。1000km もはなさない理由はどれでしょうか。",
+  { id: "H8", ch: "TE", t: "one", q: "AWS は AZ（データセンターの集まり）どうしを、はなすけれど 100km 以内にしています。1000km もはなさない理由はどれでしょうか。",
     o: ["遠すぎると、データを写し合うのに時間がかかるから", "1000km はなすと、地震の心配がまったくなくなるから", "100km より遠いと、電気を送ることが法律で禁止だから", "近いほうが、土地の値段が必ず安くなるから", "遠いと、PUE がかならず 2 をこえてしまうから"],
     e: "AZ どうしはいつもデータを写し合っています。遠すぎると、その通信に時間がかかってしまいます。同じ災害で止まらない距離と、写し合いが速い距離の、両方を満たすのが 100km 以内です。", term: "アベイラビリティゾーン" },
-  { id: "H9", ch: "E", t: "one", q: "停電のとき、非常用の発電機が動き出すまで約60秒かかります。電池の装置（UPS）が電気を送れる時間を、30秒にしてしまうと何が起きるでしょうか。",
+  { id: "H9", ch: "TE", t: "one", q: "停電のとき、非常用の発電機が動き出すまで約60秒かかります。電池の装置（UPS）が電気を送れる時間を、30秒にしてしまうと何が起きるでしょうか。",
     o: ["発電機が動く前に電池が切れて、サーバーが止まる", "発電機が動けなくなり、停電が終わるまで止まる", "冷やす装置だけが止まり、サーバーは動き続ける", "電池が早く切れるので、PUE が下がり電気代が安くなる", "何も起きない。UPS は停電と関係がない"],
     e: "UPS は、発電機が動くまでの間をつなぐ装置です。つなげる時間が発電機の準備より短いと、その間にサーバーが止まってしまいます。", term: "UPS" },
 ];
 const EXTRA = [];
 
 // 「ポチッ」の裏側。注文ボタンを押すと、裏で動くコンピュータを順にたどる
-const LAYER = { 5: ["AI", "#1a5fd0"], 4: ["ネット", "#4a82dc"], 3: ["ソフト", "#5b8fd9"], 2: ["機械", "#8fb0e8"], 1: ["部品", "#c7d8f5"] };
+const LAYER = { 5: ["AI", "#232F3E"], 4: ["ネット", "#4a82dc"], 3: ["ソフト", "#5b8fd9"], 2: ["機械", "#FFB84D"], 1: ["部品", "#FFD8A0"] };
 const STEPS = [
   { nm: "スマホ", ly: 2, x: 80, y: 340, t: "あなたのスマホが、注文のデータ（何を・いくつ・どこへ）をつくって送ります。" },
   { nm: "ネット", ly: 4, x: 210, y: 150, t: "データは電波と光ファイバーのケーブルを通って、Amazon のデータセンター（コンピュータが何万台も並ぶ建物）へ届きます。" },
@@ -342,18 +355,18 @@ const SIMS = {
       const any = S.on.some(Boolean);
       // いちばん近い倉庫への線
       if (any) R.forEach((c, i) => { if (S.on[i]) return; let b = -1, m = Infinity; R.forEach((v, k) => { if (S.on[k]) { const d = MODEL.km(c, v); if (d < m) { m = d; b = k; } } });
-        g.strokeStyle = m > 200 ? "#c0392b" : "#1a5fd0"; g.lineWidth = 4; g.beginPath(); g.moveTo(X(c), Y(c)); g.lineTo(X(R[b]), Y(R[b])); g.stroke();
+        g.strokeStyle = m > 200 ? "#c0392b" : "#232F3E"; g.lineWidth = 4; g.beginPath(); g.moveTo(X(c), Y(c)); g.lineTo(X(R[b]), Y(R[b])); g.stroke();
          });
       R.forEach((c, i) => {
         const r = 12 + Math.sqrt(c[3]) * 3.5;
-        g.beginPath(); g.arc(X(c), Y(c), r, 0, Math.PI * 2); g.fillStyle = S.on[i] ? "#f2c200" : "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = S.on[i] ? "#26292e" : "#9aa3ad"; g.stroke();
+        g.beginPath(); g.arc(X(c), Y(c), r, 0, Math.PI * 2); g.fillStyle = S.on[i] ? "#FF9900" : "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = S.on[i] ? "#26292e" : "#9aa3ad"; g.stroke();
         if (S.on[i]) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("倉", X(c), Y(c)); }
         const side = c[0] === "札幌" || c[0] === "仙台", up = c[0] === "広島" || c[0] === "名古屋" || c[0] === "大阪";   // 名前の置き場所：右・上・下（重ならないように）
         const lx = side ? X(c) + r + 10 : X(c), ny = side ? Y(c) - 12 : up ? Y(c) - r - 40 : Y(c) + r + 18;
         g.textAlign = side ? "left" : "center"; g.textBaseline = "middle";
         g.fillStyle = "#26292e"; g.font = "bold 24px sans-serif"; g.fillText(c[0], lx, ny);
         g.fillStyle = "#6b7078"; g.font = "20px sans-serif"; g.fillText(c[3] * 100 + "万人", lx, ny + 24);
-        if (any && !S.on[i]) { const m = MODEL.nearest(c, S.on); g.fillStyle = m > 200 ? "#c0392b" : "#1a5fd0"; g.font = "bold 22px sans-serif"; g.fillText("→ " + Math.round(m) + "km", lx, up ? ny - 26 : ny + 50); }
+        if (any && !S.on[i]) { const m = MODEL.nearest(c, S.on); g.fillStyle = m > 200 ? "#c0392b" : "#232F3E"; g.font = "bold 22px sans-serif"; g.fillText("→ " + Math.round(m) + "km", lx, up ? ny - 26 : ny + 50); }
       });
       g.fillStyle = "#6b7078"; g.font = "20px sans-serif"; g.textAlign = "left"; g.fillText("丸の大きさ＝その地方に住む人の数", 20, 28);
       g.fillText("→ ○km＝いちばん近い倉庫まで（赤は200kmより遠い）", 20, 58);
@@ -378,13 +391,13 @@ const SIMS = {
       D.forEach((d, i) => {
         const x = x0 + i * (bw + gap), have = S.rent ? d : S.n;
         if (!S.rent && have > d) { g.fillStyle = "#dfe3e8"; g.fillRect(x, y0 - have * k, bw, (have - d) * k); }           // 使わずに余っている台
-        g.fillStyle = "#1a5fd0"; g.fillRect(x, y0 - Math.min(d, have) * k, bw, Math.min(d, have) * k);                       // 動いている台
+        g.fillStyle = "#232F3E"; g.fillRect(x, y0 - Math.min(d, have) * k, bw, Math.min(d, have) * k);                       // 動いている台
         if (d > have) { g.fillStyle = "#c0392b"; g.fillRect(x, y0 - d * k, bw, (d - have) * k); g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.fillText("止まる", x + bw / 2, y0 - d * k - 16); }
         g.fillStyle = "#26292e"; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText((i + 1) + "日目", x + bw / 2, y0 + 24);
         if (i === 5) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.fillText("新作の公開", x + bw / 2, y0 + 54); }
       });
       if (!S.rent) { g.strokeStyle = "#26292e"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x0 - 10, y0 - S.n * k); g.lineTo(w - 30, y0 - S.n * k); g.stroke(); g.setLineDash([]); }
-      g.font = "20px sans-serif"; g.textAlign = "left"; g.fillStyle = "#6b7078"; g.fillText("青＝動いている　灰色＝余り　赤＝足りない　点線＝買った台数", 20, 28);
+      g.font = "20px sans-serif"; g.textAlign = "left"; g.fillStyle = "#6b7078"; g.fillText("紺＝動いている　灰色＝余り　赤＝足りない　点線＝買った台数", 20, 28);
     },
     ctrls(box, S, sim) {
       const out = el("div", "readout");
@@ -411,7 +424,7 @@ const SIMS = {
       STEPS.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.setLineDash([]);
       // 通ったところ
       if (S.k >= 0) {
-        g.strokeStyle = "#1a5fd0"; g.lineWidth = 6; g.beginPath(); g.moveTo(STEPS[0].x, STEPS[0].y);
+        g.strokeStyle = "#232F3E"; g.lineWidth = 6; g.beginPath(); g.moveTo(STEPS[0].x, STEPS[0].y);
         for (let i = 1; i <= S.k; i++) g.lineTo(STEPS[i].x, STEPS[i].y);
         if (S.run && S.k < STEPS.length - 1) { const a = STEPS[S.k], b = STEPS[S.k + 1], f = Math.min(1, S.t / 1.0); if (S.t > 2.2) { const u = (S.t - 2.2) / 1.0; g.lineTo(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u); } }
         g.stroke();
@@ -420,7 +433,7 @@ const SIMS = {
       STEPS.forEach((p, i) => {
         const on = i <= S.k, cur = i === S.k, [lyn, col] = LAYER[p.ly];
         g.beginPath(); g.arc(p.x, p.y, cur ? 46 : 40, 0, Math.PI * 2); g.fillStyle = on ? col : "#ffffff"; g.fill();
-        g.lineWidth = cur ? 6 : 3; g.strokeStyle = on ? "#1a5fd0" : "#c3c9d2"; g.stroke();
+        g.lineWidth = cur ? 6 : 3; g.strokeStyle = on ? "#232F3E" : "#c3c9d2"; g.stroke();
         g.fillStyle = on && p.ly >= 3 ? "#ffffff" : "#26292e"; g.font = "bold 26px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText(String(i + 1), p.x, p.y);
         g.fillStyle = "#26292e"; g.font = "bold 26px sans-serif"; g.fillText(p.nm, p.x, p.y + 66);
@@ -448,7 +461,7 @@ const MAPFIG = (() => {
     const y = 10 + i * 62, col = LAYER[ly][1];
     s += `<rect x="4" y="${y}" width="412" height="54" rx="8" fill="#fff" stroke="#e2e4e8"/><rect x="4" y="${y}" width="8" height="54" rx="3" fill="${col}"/>`;
     s += `<text x="22" y="${y + 33}" font-size="15" font-weight="700" fill="#26292e">${nm}</text>`;
-    s += `<rect x="150" y="${y + 10}" width="258" height="34" rx="17" fill="${ly === 4 ? "#fff7d1" : "#eaf1fc"}" stroke="${ly === 4 ? "#f2c200" : "#1a5fd0"}"/><text x="279" y="${y + 32}" font-size="13.5" text-anchor="middle" fill="#26292e">${it}</text>`;
+    s += `<rect x="150" y="${y + 10}" width="258" height="34" rx="17" fill="${ly === 4 ? "#FFF3E0" : "#FEF3E2"}" stroke="${ly === 4 ? "#FF9900" : "#232F3E"}"/><text x="279" y="${y + 32}" font-size="13.5" text-anchor="middle" fill="#26292e">${it}</text>`;
   });
   return s + `</svg>`;
 })();
@@ -456,7 +469,7 @@ const MAPFIG = (() => {
 const TIMELINE = `<svg viewBox="0 0 420 320" width="100%" height="100%" role="img" aria-label="Amazon の年表">
 <line x1="60" y1="20" x2="60" y2="300" stroke="#c3c9d2" stroke-width="4"/>
 ${[[1994, "ガレージで、ネットの本屋を始める", 1], [2006, "AWS（コンピュータを貸す仕事）", 0], [2007, "電子書籍の Kindle", 0], [2014, "スピーカー型の Echo と Alexa", 0], [2018, "自前のチップ Graviton", 0], [2025, "倉庫のロボットが100万台に", 0]].map(([y, t, hi], i) => {
-  const yy = 34 + i * 52; return `<circle cx="60" cy="${yy}" r="${hi ? 11 : 8}" fill="${hi ? "#f2c200" : "#1a5fd0"}"/><text x="14" y="${yy + 5}" font-size="13" font-weight="700" fill="#26292e" text-anchor="start">${y}</text><text x="82" y="${yy + 6}" font-size="16" fill="#26292e"${hi ? ' font-weight="700"' : ""}>${t}</text>`; }).join("")}
+  const yy = 34 + i * 52; return `<circle cx="60" cy="${yy}" r="${hi ? 11 : 8}" fill="${hi ? "#FF9900" : "#232F3E"}"/><text x="14" y="${yy + 5}" font-size="13" font-weight="700" fill="#26292e" text-anchor="start">${y}</text><text x="82" y="${yy + 6}" font-size="16" fill="#26292e"${hi ? ' font-weight="700"' : ""}>${t}</text>`; }).join("")}
 </svg>`;
 
 const OUTFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="同じ日に止まったアプリの名前">
@@ -464,16 +477,16 @@ const OUTFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img"
 ${["Snapchat", "Fortnite", "Roblox", "Disney+", "Zoom", "PlayStation", "Apple Music", "Reddit", "Canva"].map((n, i) => { const x = 12 + (i % 3) * 136, y = 60 + Math.floor(i / 3) * 72; return `<rect x="${x}" y="${y}" width="124" height="56" rx="10" fill="#fff" stroke="#c0392b" stroke-width="2"/><text x="${x + 62}" y="${y + 26}" font-size="15" font-weight="700" fill="#26292e" text-anchor="middle">${n}</text><text x="${x + 62}" y="${y + 46}" font-size="12" fill="#c0392b" text-anchor="middle">つながらない</text>`; }).join("")}
 <text x="210" y="290" font-size="13" fill="#6b7078" text-anchor="middle">当日の報道で名前が挙がったものの一部</text></svg>`;
 const NEARFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="Netflix の画面は AWS で動き、動画は近くの箱から届く図">
-<rect x="10" y="20" width="170" height="90" rx="10" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/>
+<rect x="10" y="20" width="170" height="90" rx="10" fill="#FEF3E2" stroke="#232F3E" stroke-width="2"/>
 <text x="95" y="48" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">AWS のデータセンター</text>
 <text x="95" y="72" font-size="13" text-anchor="middle" fill="#26292e">一覧・おすすめ・会員</text><text x="95" y="94" font-size="13" text-anchor="middle" fill="#26292e">（遠い）</text>
-<rect x="10" y="170" width="170" height="90" rx="10" fill="#f2c200"/>
+<rect x="10" y="170" width="170" height="90" rx="10" fill="#FF9900"/>
 <text x="95" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">動画の箱</text>
 <text x="95" y="224" font-size="13" text-anchor="middle" fill="#26292e">通信会社の建物の中</text><text x="95" y="246" font-size="13" text-anchor="middle" fill="#26292e">（近い）</text>
 <rect x="300" y="110" width="110" height="80" rx="10" fill="#fff" stroke="#26292e" stroke-width="2"/>
 <text x="355" y="146" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">あなたの</text><text x="355" y="168" font-size="15" font-weight="700" text-anchor="middle" fill="#26292e">スマホ</text>
 <path d="M180 65 L296 130" stroke="#9aa3ad" stroke-width="3" stroke-dasharray="6 5"/><text x="248" y="84" font-size="12" text-anchor="middle" fill="#5d636b">選ぶまで</text>
-<path d="M180 215 L296 170" stroke="#1a5fd0" stroke-width="6"/><text x="248" y="222" font-size="12" text-anchor="middle" fill="#1a5fd0">再生した動画</text>
+<path d="M180 215 L296 170" stroke="#232F3E" stroke-width="6"/><text x="248" y="222" font-size="12" text-anchor="middle" fill="#232F3E">再生した動画</text>
 <text x="210" y="290" font-size="13" text-anchor="middle" fill="#5d636b">よく見られる作品は、先に近くの箱へ入れておく</text></svg>`;
 
 // 2025年の Amazon の売上と営業利益を、AWS とそれ以外に分けた横棒（1ドル＝150円で円にする。為替は目安）
@@ -484,7 +497,7 @@ const PROFITFIG = (() => {
   return `<svg viewBox="0 0 420 320" width="100%" height="100%" role="img" aria-label="Amazon の売上と営業利益の、AWS とそれ以外のくらべ（2025年、円）">
 <text x="10" y="26" font-size="16" font-weight="700" fill="#26292e">Amazon の2025年（円にすると）</text>
 ${rows.map(([n, all, aws], i) => { const yy = 60 + i * 110, wa = W * aws / all; return `<text x="10" y="${yy + 30}" font-size="16" font-weight="700" fill="#26292e">${n}</text>
-<rect x="${x0}" y="${yy}" width="${wa}" height="48" fill="#f2c200"/><rect x="${x0 + wa}" y="${yy}" width="${W - wa}" height="48" fill="#c9ced6"/>
+<rect x="${x0}" y="${yy}" width="${wa}" height="48" fill="#FF9900"/><rect x="${x0 + wa}" y="${yy}" width="${W - wa}" height="48" fill="#c9ced6"/>
 <text x="${x0 + 6}" y="${yy + 30}" font-size="15" font-weight="700" fill="#26292e">AWS ${y(aws)}兆</text>
 <text x="${x0 + W - 6}" y="${yy + 30}" font-size="15" text-anchor="end" fill="#26292e">それ以外 ${y(all - aws)}兆</text>
 <text x="${x0}" y="${yy + 68}" font-size="15" fill="#26292e">合計 約${Math.round(M.cho(all))}兆円 のうち AWS は 約${Math.round(aws / all * 10)}割</text>`; }).join("")}
@@ -492,94 +505,82 @@ ${rows.map(([n, all, aws], i) => { const yy = 60 + i * 110, wa = W * aws / all; 
 })();
 
 const CUSTFIG = `<svg viewBox="0 0 420 316" width="100%" height="100%" role="img" aria-label="AWS を使っている大口のお客さんの例（公式の発表や事例から）">
-${[["Netflix", "動画", "Netflix の発表（2016年）"], ["Fortnite", "ゲーム（Epic Games）", "AWS の公開事例"], ["任天堂", "eショップなど", "AWS の公開事例"], ["PlayStation", "ソニー（ゲーム機）", "AWS の公開事例"], ["Zoom", "オンライン会議", "Amazon の発表（2020年）"], ["F1", "レースのデータ", "F1 の発表（2018年〜）"]].map(([n, t, src], i) => { const x = 6 + (i % 2) * 208, y = 6 + Math.floor(i / 2) * 100; return `<rect x="${x}" y="${y}" width="200" height="90" rx="10" fill="#fff" stroke="#1a5fd0" stroke-width="2"/><text x="${x + 12}" y="${y + 32}" font-size="20" font-weight="700" fill="#26292e">${n}</text><text x="${x + 12}" y="${y + 56}" font-size="14" fill="#26292e">${t}</text><text x="${x + 12}" y="${y + 78}" font-size="12" fill="#5d636b">${src}</text>`; }).join("")}
+${[["Netflix", "動画", "Netflix の発表（2016年）"], ["Fortnite", "ゲーム（Epic Games）", "AWS の公開事例"], ["任天堂", "eショップなど", "AWS の公開事例"], ["PlayStation", "ソニー（ゲーム機）", "AWS の公開事例"], ["Zoom", "オンライン会議", "Amazon の発表（2020年）"], ["F1", "レースのデータ", "F1 の発表（2018年〜）"]].map(([n, t, src], i) => { const x = 6 + (i % 2) * 208, y = 6 + Math.floor(i / 2) * 100; return `<rect x="${x}" y="${y}" width="200" height="90" rx="10" fill="#fff" stroke="#232F3E" stroke-width="2"/><text x="${x + 12}" y="${y + 32}" font-size="20" font-weight="700" fill="#26292e">${n}</text><text x="${x + 12}" y="${y + 56}" font-size="14" fill="#26292e">${t}</text><text x="${x + 12}" y="${y + 78}" font-size="12" fill="#5d636b">${src}</text>`; }).join("")}
 </svg>`;
 
 const KASUFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="社内の共通のしくみを、外の会社にも貸すようになった図">
 <rect x="10" y="14" width="400" height="120" rx="12" fill="#f5f6f8" stroke="#c3c9d2" stroke-width="2"/>
 <text x="24" y="38" font-size="15" font-weight="700" fill="#26292e">Amazon の中のチーム</text>
 ${[["本", 30], ["家電", 120], ["支払い", 210], ["おすすめ", 300]].map(([n, x]) => `<rect x="${x}" y="50" width="80" height="30" rx="6" fill="#fff" stroke="#9aa3ad"/><text x="${x + 40}" y="70" font-size="13" text-anchor="middle" fill="#26292e">${n}</text>`).join("")}
-<rect x="30" y="94" width="350" height="30" rx="6" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/><text x="205" y="114" font-size="13" text-anchor="middle" fill="#26292e">共通のしくみ（計算・保存・データベース）</text>
-<path d="M205 134 V170" stroke="#1a5fd0" stroke-width="4"/><path d="M196 162 L205 176 L214 162" fill="#1a5fd0"/>
-<rect x="130" y="180" width="150" height="34" rx="8" fill="#f2c200"/><text x="205" y="202" font-size="14" font-weight="700" text-anchor="middle" fill="#26292e">AWS（2006年）</text>
-${[["ゲーム", 20], ["動画", 120], ["銀行", 220], ["学校", 320]].map(([n, x]) => `<path d="M205 214 L${x + 40} 244" stroke="#9aa3ad" stroke-width="2"/><rect x="${x}" y="244" width="80" height="30" rx="6" fill="#fff" stroke="#1a5fd0"/><text x="${x + 40}" y="264" font-size="13" text-anchor="middle" fill="#26292e">${n}の会社</text>`).join("")}
+<rect x="30" y="94" width="350" height="30" rx="6" fill="#FEF3E2" stroke="#232F3E" stroke-width="2"/><text x="205" y="114" font-size="13" text-anchor="middle" fill="#26292e">共通のしくみ（計算・保存・データベース）</text>
+<path d="M205 134 V170" stroke="#232F3E" stroke-width="4"/><path d="M196 162 L205 176 L214 162" fill="#232F3E"/>
+<rect x="130" y="180" width="150" height="34" rx="8" fill="#FF9900"/><text x="205" y="202" font-size="14" font-weight="700" text-anchor="middle" fill="#26292e">AWS（2006年）</text>
+${[["ゲーム", 20], ["動画", 120], ["銀行", 220], ["学校", 320]].map(([n, x]) => `<path d="M205 214 L${x + 40} 244" stroke="#9aa3ad" stroke-width="2"/><rect x="${x}" y="244" width="80" height="30" rx="6" fill="#fff" stroke="#232F3E"/><text x="${x + 40}" y="264" font-size="13" text-anchor="middle" fill="#26292e">${n}の会社</text>`).join("")}
 <text x="210" y="294" font-size="12" text-anchor="middle" fill="#5d636b">外の会社も、同じしくみを借りて使う（会社の種類は例）</text></svg>`;
 
 const RACKFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="データセンターの中：サーバーの棚、冷やす装置、電池の装置、非常用の発電機、通信の線">
 <rect x="10" y="20" width="400" height="200" rx="8" fill="#f5f6f8" stroke="#c3c9d2" stroke-width="2"/>
-${[0, 1, 2, 3, 4].map(i => `<rect x="${30 + i * 52}" y="50" width="40" height="150" rx="3" fill="#26292e"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(j => `<rect x="${34 + i * 52}" y="${56 + j * 18}" width="32" height="12" rx="2" fill="#3d434b"/><circle cx="${60 + i * 52}" cy="${62 + j * 18}" r="2" fill="#1a5fd0"/>`).join("")}`).join("")}
-<rect x="300" y="50" width="90" height="70" rx="6" fill="#eaf1fc" stroke="#1a5fd0" stroke-width="2"/><text x="345" y="80" font-size="14" text-anchor="middle" fill="#26292e">冷やす</text><text x="345" y="100" font-size="14" text-anchor="middle" fill="#26292e">装置</text>
-<rect x="300" y="132" width="90" height="68" rx="6" fill="#fff7d1" stroke="#f2c200" stroke-width="2"/><text x="345" y="160" font-size="14" text-anchor="middle" fill="#26292e">電池の</text><text x="345" y="180" font-size="14" text-anchor="middle" fill="#26292e">装置</text>
+${[0, 1, 2, 3, 4].map(i => `<rect x="${30 + i * 52}" y="50" width="40" height="150" rx="3" fill="#26292e"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(j => `<rect x="${34 + i * 52}" y="${56 + j * 18}" width="32" height="12" rx="2" fill="#3d434b"/><circle cx="${60 + i * 52}" cy="${62 + j * 18}" r="2" fill="#232F3E"/>`).join("")}`).join("")}
+<rect x="300" y="50" width="90" height="70" rx="6" fill="#FEF3E2" stroke="#232F3E" stroke-width="2"/><text x="345" y="80" font-size="14" text-anchor="middle" fill="#26292e">冷やす</text><text x="345" y="100" font-size="14" text-anchor="middle" fill="#26292e">装置</text>
+<rect x="300" y="132" width="90" height="68" rx="6" fill="#FFF3E0" stroke="#FF9900" stroke-width="2"/><text x="345" y="160" font-size="14" text-anchor="middle" fill="#26292e">電池の</text><text x="345" y="180" font-size="14" text-anchor="middle" fill="#26292e">装置</text>
 <text x="140" y="40" font-size="14" text-anchor="middle" fill="#26292e">サーバーの棚（ラック）</text>
 <rect x="10" y="236" width="190" height="54" rx="8" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><text x="105" y="268" font-size="14" text-anchor="middle" fill="#26292e">非常用の発電機</text>
 <rect x="220" y="236" width="190" height="54" rx="8" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><text x="315" y="268" font-size="14" text-anchor="middle" fill="#26292e">太い通信の線（2本以上）</text></svg>`;
 
 const AZFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="1つの地域の中に、はなして置いたデータセンターの集まりが3つある図">
-<rect x="10" y="10" width="400" height="230" rx="16" fill="#f5f6f8" stroke="#1a5fd0" stroke-width="3"/>
-<text x="26" y="38" font-size="16" font-weight="700" fill="#1a5fd0">地域（リージョン）の例：東京</text>
+<rect x="10" y="10" width="400" height="230" rx="16" fill="#f5f6f8" stroke="#232F3E" stroke-width="3"/>
+<text x="26" y="38" font-size="16" font-weight="700" fill="#232F3E">地域（リージョン）の例：東京</text>
 ${[[90, 120], [320, 110], [205, 196]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="42" fill="#fff" stroke="#26292e" stroke-width="2"/><rect x="${x - 22}" y="${y - 18}" width="18" height="30" fill="#26292e"/><rect x="${x + 4}" y="${y - 18}" width="18" height="30" fill="#26292e"/><text x="${x}" y="${y + 30}" font-size="13" text-anchor="middle" fill="#26292e">AZ ${"ABC"[i]}</text>`).join("")}
 <text x="205" y="104" font-size="13" text-anchor="middle" fill="#5d636b">数km〜数十km</text>
 <text x="210" y="266" font-size="14" text-anchor="middle" fill="#26292e">電源・冷やす装置・通信が、AZ ごとに別</text>
 <text x="210" y="290" font-size="14" text-anchor="middle" fill="#26292e">日本の AWS の地域：東京（2011年）・大阪（2021年）</text></svg>`;
 
 const PUEFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="PUE 1.5 と 1.1 の電力の内訳をくらべる棒">
-${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物）", 1.1, 160]].map(([n, p, y]) => `<text x="10" y="${y}" font-size="15" font-weight="700" fill="#26292e">${n}</text><rect x="10" y="${y + 12}" width="240" height="44" fill="#1a5fd0"/><text x="130" y="${y + 40}" font-size="14" text-anchor="middle" fill="#fff">サーバー 1000</text><rect x="250" y="${y + 12}" width="${(p - 1) * 240}" height="44" fill="#f2c200"/><text x="${250 + (p - 1) * 120}" y="${y + 40}" font-size="13" text-anchor="middle" fill="#26292e">${Math.round((p - 1) * 1000)}</text>`).join("")}
-<text x="10" y="270" font-size="14" fill="#26292e"><tspan fill="#1a5fd0" font-weight="700">青</tspan>＝サーバー　<tspan font-weight="700">黄</tspan>＝冷やす装置など（kW）</text>
+${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物）", 1.1, 160]].map(([n, p, y]) => `<text x="10" y="${y}" font-size="15" font-weight="700" fill="#26292e">${n}</text><rect x="10" y="${y + 12}" width="240" height="44" fill="#232F3E"/><text x="130" y="${y + 40}" font-size="14" text-anchor="middle" fill="#fff">サーバー 1000</text><rect x="250" y="${y + 12}" width="${(p - 1) * 240}" height="44" fill="#FF9900"/><text x="${250 + (p - 1) * 120}" y="${y + 40}" font-size="13" text-anchor="middle" fill="#26292e">${Math.round((p - 1) * 1000)}</text>`).join("")}
+<text x="10" y="270" font-size="14" fill="#26292e"><tspan fill="#232F3E" font-weight="700">紺</tspan>＝サーバー　<tspan font-weight="700">オレンジ</tspan>＝冷やす装置など（kW）</text>
 <text x="10" y="292" font-size="14" fill="#5d636b">PUE ＝ 全体 ÷ サーバー</text></svg>`;
 
 const PAGES = [
   // ── Amazonの本当の主役は？（2026-12-03b：物流の話を外し、AWS とデータセンターだけにした）
-  { sec: "利益", kind: "slide", title: "Amazon の利益、どこから？", terms: ["営業利益", "AWS"], fig: PROFITFIG,
+  { sec: "利益", kind: "slide", title: "Amazon の利益、どこから？", think: { q: "AWS は売上では約2割なのに、営業利益では約6割。なぜだろう？", a: "一度つくったデータセンターを、たくさんの会社に何度も貸せる。お客さんが増えても費用はあまり増えないので、売上の多くが利益に残る。" }, terms: ["営業利益", "AWS"], fig: PROFITFIG,
     html: `<p>売上は通販がほとんど。でも営業利益の半分以上は AWS です。</p>`,
     note: "4分（始まり）。前回の「利益の約6割は AWS」の復習。グラフで、売上の黄色は細いのに、利益の黄色は太いことを見せる。そのあとのテストは「なぜ売上2割で利益6割なのか」。数字は Amazon の2025年の決算（十億ドル）を1ドル＝150円で円にした目安。" },
-  { sec: "利益", kind: "slide", title: "テスト", terms: [], q: "HK",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
   { sec: "お客さん", kind: "slide", title: "そんな AWS を使っている会社", terms: ["AWS"],
-    html: `<p>どれも Amazon とは別の会社です。サービスの一部や全部を、AWS のコンピュータを借りて動かしています。</p><table style="border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">ゲーム</th><td style="padding:5px 4px;font-weight:700">Fortnite（Epic Games）・任天堂・PlayStation（ソニー・インタラクティブエンタテインメント）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">動画・SNS</th><td style="padding:5px 4px;font-weight:700">Netflix・Pinterest</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">会議・旅行</th><td style="padding:5px 4px;font-weight:700">Zoom・Airbnb</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">通信</th><td style="padding:5px 4px;font-weight:700">NTTドコモ</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">銀行</th><td style="padding:5px 4px;font-weight:700">三菱UFJ銀行</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">自動車</th><td style="padding:5px 4px;font-weight:700">トヨタ（Toyota Connected）・フォルクスワーゲン</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">飛行機</th><td style="padding:5px 4px;font-weight:700">ANA（全日本空輸）・JAL（日本航空）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#1a5fd0">スポーツ</th><td style="padding:5px 4px;font-weight:700">F1・NFL（アメリカンフットボール）</td></tr></table><p style="font-size:.85em;color:#5d636b;margin-top:8px">出典：AWS の公開事例（各社）、Netflix の発表（2016年に AWS へ引っこし完了）、Amazon の発表（Zoom 2020年、フォルクスワーゲン 2019年）、F1 の発表（2018年〜）。</p>`,
+    html: `<p>どれも Amazon とは別の会社です。サービスの一部や全部を、AWS のコンピュータを借りて動かしています。</p><table style="border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">ゲーム</th><td style="padding:5px 4px;font-weight:700">Fortnite（Epic Games）・任天堂・PlayStation（ソニー・インタラクティブエンタテインメント）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">動画・SNS</th><td style="padding:5px 4px;font-weight:700">Netflix・Pinterest</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">会議・旅行</th><td style="padding:5px 4px;font-weight:700">Zoom・Airbnb</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">通信</th><td style="padding:5px 4px;font-weight:700">NTTドコモ</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">銀行</th><td style="padding:5px 4px;font-weight:700">三菱UFJ銀行</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">自動車</th><td style="padding:5px 4px;font-weight:700">トヨタ（Toyota Connected）・フォルクスワーゲン</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">飛行機</th><td style="padding:5px 4px;font-weight:700">ANA（全日本空輸）・JAL（日本航空）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">スポーツ</th><td style="padding:5px 4px;font-weight:700">F1・NFL（アメリカンフットボール）</td></tr></table><p style="font-size:.85em;color:#5d636b;margin-top:8px">出典：AWS の公開事例（各社）、Netflix の発表（2016年に AWS へ引っこし完了）、Amazon の発表（Zoom 2020年、フォルクスワーゲン 2019年）、F1 の発表（2018年〜）。</p>`,
     note: "3分。「この中で使ったことがあるもの・知っている会社は？」と手を挙げさせる。分野がばらばら（ゲーム・銀行・車・飛行機まで）なのがポイント。会社名は AWS の公開事例と各社・Amazon の公式発表で確かめたものだけ。サービスの全部が AWS とは限らないので「一部や全部」と言う。" },
-  { sec: "なぜ貸す", kind: "slide", title: "通販の会社が、なぜ貸す？", terms: ["AWS", "クラウド"], fig: KASUFIG, q: "K1",
+  { sec: "なぜ貸す", kind: "slide", title: "通販の会社が、なぜ貸す？", think: { q: "通販の会社が、なぜコンピュータを貸し始めたのだろう？", a: "社内のどのチームでも使える共通のしくみ（計算・保存・データベース）をつくったら便利だったので、2006年に外の会社にも売り始めた。「余ったコンピュータを貸した」はよくある誤解で、Amazon の技術の責任者が否定している。" }, terms: ["AWS", "クラウド"], fig: KASUFIG,
     html: `<p>2006年、AWS 開始。</p>`,
     note: "3分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },
-  { sec: "借りる", kind: "sim", id: "m3", title: "買う？ 借りる？", sim: "kariru", terms: ["クラウド"],
+  { sec: "借りる", kind: "sim", id: "m3", title: "買う？ 借りる？", think: { q: "自分で買うより AWS から借りるほうが得をするのは、どんな会社だろう？", a: "使う量が大きく上下する会社。例：新作の日だけお客が急に増えるゲームの会社、セールの日だけアクセスが増える通販の会社。毎日同じ量を使い続けるなら、自分で買うほうが安いこともある。" }, sim: "kariru", terms: ["クラウド"],
     html: `<p>ゲームや動画の会社は、新作の日だけお客が急に増えます。自分でコンピュータを買うか、AWS から借りるか。</p>`,
     goal: "あなたは動画の会社の社長です。1日も止めずに、1週間の費用を 400 以下にする（数は説明用につくったもの）",
     ok: S => (S.rent ? 0 : MODEL.downDays(S.n)) === 0 && (S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n)) <= 400,
     note: "5分。まず「買う」で台数を変えさせる。少ないと新作の日に止まる。100台買えば止まらないが、ほかの日は余る（費用700）。「借りる」は1台あたりは高い（1.5倍）のに合計は安い（315）。これが世界中の会社が AWS を使う理由。" },
-  { sec: "借りる", kind: "slide", title: "テスト", terms: [], q: "HR",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "借りる", kind: "slide", title: "世界中のアプリが止まった日", terms: ["AWS"], fig: OUTFIG,
+  { sec: "借りる", kind: "slide", title: "世界中のアプリが止まった日", think: { q: "1つの地域の不具合で、なぜ世界中のアプリが同じ日に止まったのだろう？ 防ぐにはどうする？", a: "多くの会社が、同じ AWS の同じ地域のコンピュータを借りていたから。防ぐには、データや仕事を別の地域にも置き、1か所が止まっても続けられるようにしておく。" }, terms: ["AWS"], fig: OUTFIG,
     html: `<p>つくっている会社は、全部ちがいます。</p>`,
     note: "3分。「この中で使ったことがあるものは？」と聞いてから予想させる。原因はアメリカ東部（バージニア北部）の AWS の1つの地域の不具合（AWS の報告）。止まったアプリの名前は当日の報道から。" },
-  { sec: "借りる", kind: "slide", title: "テスト", terms: [], q: "H3",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "Netflix", kind: "slide", title: "Netflix は AWS をどう使う？", terms: ["クラウド", "AWS"], q: "H4",
+  { sec: "Netflix", kind: "slide", title: "Netflix は AWS をどう使う？", think: { q: "Netflix は、何を AWS で動かしているのだろう？ 何は AWS から送らないのだろう？", a: "会員の記録・作品の一覧・おすすめの計算などは AWS で動かす。再生した動画そのものは AWS からは送らず、通信会社の建物に置いた Netflix の箱から送る。" }, terms: ["クラウド", "AWS"],
     html: `<p>Netflix は Amazon のライバル。それでも、会員の記録・作品の一覧・おすすめの計算などを AWS で動かしています（2016年〜）。</p>`,
     note: "3分。いちばんの見せ場。先に「Netflix と Amazon は仲間？ライバル？」と聞いてから。Netflix は2016年に AWS への引っこしを終えた（Netflix の公式の説明）。" },
-  { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", terms: ["クラウド"], fig: NEARFIG, q: "N1",
+  { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", think: { q: "動画の箱を、わざわざ通信会社の建物に置くのはなぜだろう？", a: "動画はデータの量がとても大きい。遠くから毎回送ると時間がかかり、途中のネットも混む。よく見られる作品を先に近くへ置いておけば、早く、混ませずに届けられる。" }, terms: ["クラウド"], fig: NEARFIG,
     html: `<p>動画は、通信会社の建物に置いた Netflix の箱から届きます。</p>`,
     note: "2分。画面とおすすめは遠くの AWS、動画は近くの箱。「なぜ全部 AWS から送らないの？」と聞いてから答えさせる。" },
-  { sec: "データセンター", kind: "slide", title: "データセンターの中", terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG,
+  { sec: "データセンター", kind: "slide", title: "データセンターの中", think: { q: "停電した瞬間、データセンターはどうやって止まらずにいるのだろう？", a: "停電した瞬間は電池の装置（UPS）が電気を送り、その間に非常用の発電機が動き出す。電池がもつ時間は、発電機が動き出すまでの時間より長くしておく。" }, terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG,
     html: `<p>サーバーを積んだ棚がずらりと並びます。電源も通信も2つ以上です。</p>`,
     note: "3分。1つの大きなデータセンターに、サーバーは何万台。AWS・Microsoft・Google の3社が世界の大きなクラウドの会社。日本では東京と大阪に AWS の地域（リージョン）がある。" },
-  { sec: "データセンター", kind: "slide", title: "テスト", terms: [], q: "H9",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "データセンター", kind: "slide", title: "分けて置く", terms: ["アベイラビリティゾーン"], fig: AZFIG,
+  { sec: "データセンター", kind: "slide", title: "分けて置く", think: { q: "なぜ何十kmもはなして置くのだろう？ では、なぜ1000kmまでははなさないのだろう？", a: "近くに固めると、同じ停電・洪水・地震でまとめて止まるので、はなす。でも遠すぎるとデータを写し合うのに時間がかかるので、100km 以内にしている。" }, terms: ["アベイラビリティゾーン"], fig: AZFIG,
     html: `<p>1つの地域に、3か所以上はなして置きます。</p>`,
     note: "3分。近すぎると同じ災害で止まる。遠すぎるとデータを写し合うのがおそくなるので、100km 以内。時間がなければこのページはとばしてよい（記述には出る）。" },
-  { sec: "データセンター", kind: "slide", title: "テスト", terms: [], q: "H8",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "電気", kind: "slide", title: "冷やすのにも、電気がいる", terms: ["PUE"], fig: PUEFIG,
+  { sec: "電気", kind: "slide", title: "冷やすのにも、電気がいる", think: { q: "PUE を1に近づけるには、何の電気を減らせばよいだろう？ どんな工夫がある？", a: "サーバー以外（冷やす装置・照明など）の電気を減らす。例：寒い土地に建てて外の冷たい空気で冷やす。サーバーと冷やす装置を同じ割合で増やしても PUE は変わらない。" }, terms: ["PUE"], fig: PUEFIG,
     html: `<p>サーバーはずっと熱を出します。冷やす装置などに使う電気の割合を表す数が <b>PUE</b> です。AWS 全体では 1.15（2023年）。</p>`,
     note: "3分。PUE＝全体÷サーバー。わり算の向きを逆にする生徒が多いので、1より小さくならないことを確かめる。" },
-  { sec: "電気", kind: "slide", title: "テスト", terms: [], q: "HP",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
-  { sec: "電気", kind: "slide", title: "電気代は、いくら？", terms: ["kWh"],
+  { sec: "電気", kind: "slide", title: "電気代は、いくら？", think: { q: "あなたなら、新しいデータセンターをどこに建てる？ 条件を3つ挙げよう。", a: "すずしい（冷やす電気が少なくてすむ）、電気が安定して安く手に入る、太い通信の線を2本以上引ける、洪水や地震などの災害が少ない。" }, terms: ["kWh"],
     html: `<p>データセンターが使う電気は、世界の電気の約1.5%（2024年、IEA）。AI の計算が増えて、2030年には約2倍になると見こまれています。</p><p>例：大きなデータセンター（10万 kW）が1年動くと、電気代は1kWh 20円（目安）で約175億円。家 約22万軒分の電気です（家1軒 年4000kWh、目安）。</p>`,
     note: "4分。例の数字は見せるだけ（計算はさせない）。10万 kW は大きなデータセンター1つぶんの目安。1kWh 20円と家1軒4000kWh は目安（画面にも書いてある）。答えは約175億円、約22万軒分。" },
-  { sec: "電気", kind: "slide", title: "テスト", terms: [], q: "HL",
-    note: "2分。すぐ答えさせず、30秒考えさせる。理由を言わせてから答え合わせ。" },
   { sec: "記述", kind: "drill", title: "記述の練習", pick: q => ["W2x", "WB", "W3"].includes(q.id), terms: ["AWS", "アベイラビリティゾーン", "PUE"],
     note: "8分（3問）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で評価させる。学年末考査の記述はこの形（指定の2語を必ず使う）で出す。" },
+  { sec: "小テスト", kind: "test", title: "小テスト",
+    note: "8分（8問・5択。授業の「考えよう」と同じ考え方を、選ぶ形で確かめる）。受けられるのは1回だけ。出席番号は4けた。先生用（#sensei）では何度でも受け直せる。提出はどこにも送らない。" },
   { sec: "レポート", kind: "report", title: "レポート（持ち帰り）", pick: q => q.ch === "R", terms: ["AWS", "PUE"],
     html: `<p>4問、それぞれ200〜300字で書きます。書いた文はこの端末に残ります。最後のページで1つの文にまとめて、Classroom の課題に貼りつけて提出します。</p>`,
     note: "持ち帰り（授業では1問目だけ書き始めてもよい）。模範解答と観点は先生用（#sensei）の画面にだけ出る。提出は Classroom の課題に貼りつける形（この教材からはどこにも送らない）。" },
@@ -903,6 +904,10 @@ function render() {
     const ctrl = el("div", "ctrls"); txt.append(ctrl);
     const clr = el("div", "clear", "🎉 クリア！ 次へ進みましょう。"); clr.id = "clear"; clr.hidden = !st.missions[P.id]; txt.append(clr);
     if (P.q && QI[P.q]) { const qb = el("div"); qb.id = "qbox"; txt.append(qb); drawPracticeQ(qb, QI[P.q], "問題"); }
+    if (P.think) {   // みんなで考える問い。答えと考え方は先生用の画面だけ（ボタンで出す）
+      txt.append(el("div", "think", `<b class="h">考えよう</b>${esc(P.think.q)}`));
+      if (SENSEI && P.think.a) { const ab = el("div", "fb mid", `<b class="h">答えと考え方（先生用）</b>${esc(P.think.a)}`); ab.hidden = true; ab.id = "thinkAns"; const tb = button("答えと考え方を見せる", () => { ab.hidden = !ab.hidden; }); tb.id = "thinkBtn"; txt.append(tb, ab); }
+    }
     if (hasFig) { const fig = el("div", "fig"); wrap.append(fig, txt); card.append(wrap); if (P.fig) fig.innerHTML = P.fig; else { const sim = mountSim(fig, ctrl, P.sim, true); if (P.kind === "sim") sim.tick = () => { if (!st.missions[P.id] && P.ok(sim.S)) { st.missions[P.id] = true; save(); clr.hidden = false; showTerm(P.terms); } }; } }
     else { card.append(txt); }
     if (P.q && QI[P.q] && st.ans[P.q] !== undefined) showTerm([].concat(P.terms || [], QI[P.q].term || []));
