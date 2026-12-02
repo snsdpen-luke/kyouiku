@@ -27,7 +27,7 @@ const CALC = [
   { name: 'E1 PUE 1500÷1000 ＝ 1.5', actual: w => w.eval('QI.E1.a'), expect: 1.5, tol: 0.001 },
   { name: 'TE2 PUE 1200÷1000 ＝ 1.2', actual: w => w.eval('QI.TE2.a'), expect: 1.2, tol: 0.001 },
   { name: 'TE5 1万kW×24h×20円 ＝ 480万円', actual: w => w.eval('QI.TE5.a'), expect: 480, tol: 0.01 },
-  { name: 'T7 の正解が「もうけの約6割、売上の約2割」（45.6/80.0・128.7/716.9 から）', actual: w => w.eval('QI.T7.o[0]') === `もうけの約${Math.round(45.6/80.0*10)}割、売上の約${Math.round(128.7/716.9*10)}割` ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'T7 の正解が「利益の約6割、売上の約2割」（45.6/80.0・128.7/716.9 から）', actual: w => w.eval('QI.T7.o[0]') === `利益の約${Math.round(45.6/80.0*10)}割、売上の約${Math.round(128.7/716.9*10)}割` ? 1 : 0, expect: 1, tol: 0 },
   { name: '売上（兆円）≒ 107.5', actual: w => w.eval('MODEL.cho(MODEL.sales)'), expect: salesCho, tol: 1e-9 },
   { name: 'A1：売上は国の予算の「ほぼ同じ」（0.8〜1.2倍）', actual: w => { const r = w.eval('MODEL.cho(MODEL.sales)/MODEL.budget'); return r > 0.8 && r < 1.2 ? 1 : 0; }, expect: 1, tol: 0 },
   { name: 'A1 の正解が「ほぼ同じくらい」', actual: w => w.eval('QI.A1.o[0]') === 'ほぼ同じくらい' ? 1 : 0, expect: 1, tol: 0 },
