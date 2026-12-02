@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>進路ナビ</title>
+<style>
+/* Layout: a navigation-app look. Sticky step bar on top, one step per screen, the route map is the hero of steps 2-4. */
+:root{
+  color-scheme:light;
+  --bg:#EEF1F4; --surface:#FFFFFF; --soft:#E3E8EE; --ink:#1C2633; --muted:#556170; --line:#CDD5DE;
+  --route:#2A6CB0; --route-soft:#DCE8F6; --pin:#C4401C; --pin-soft:#FBE3DA; --ok:#2C7A4B; --ok-soft:#DDF0E4;
+  --f-jp:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-num:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-jp);font-size:16px;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.5rem;font-weight:900;line-height:1.35;text-wrap:balance}
+h3{font-size:1.05rem;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:880px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand b{font-size:1.15rem;font-weight:900;display:flex;align-items:center;gap:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.3;min-width:0}
+.steps button .s1{font-size:.8rem;font-weight:700}
+.steps button .s2{font-size:.72rem;color:var(--muted)}
+.steps button[aria-current="step"]{background:var(--route);border-color:var(--route);color:var(--surface)}
+.steps button[aria-current="step"] .s2{color:var(--surface);opacity:.85}
+
+main{max-width:880px;margin:0 auto;padding-block:20px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.lead{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-family:var(--f-num);font-size:.78rem;letter-spacing:.14em;color:var(--pin);font-weight:600}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.choice{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.choice b{font-size:1rem}
+.choice span{font-size:.8rem;color:var(--muted);line-height:1.5}
+.choice[aria-pressed="true"]{border-color:var(--route);background:var(--route-soft)}
+
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem;min-width:0}
+label.f span.h{font-weight:400;color:var(--muted);font-size:.8rem}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-width:0}
+textarea{resize:vertical;min-height:64px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+
+.btn{border:0;border-radius:8px;padding:11px 20px;font-weight:700;background:var(--route);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* distance */
+.dist{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px}
+.dist .big{font-family:var(--f-num);font-size:2.6rem;font-weight:600;line-height:1;color:var(--pin)}
+.bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--route);border-radius:7px;transition:width .4s ease}
+.map{width:100%;height:auto;display:block}
+.goalname{font-weight:900;font-size:1.1rem}
+
+/* checkpoints */
+.cp,.qz{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.cp-head{display:flex;gap:10px;align-items:flex-start}
+.badge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-num);font-weight:600;font-size:.85rem;border:2px solid var(--line);color:var(--muted)}
+.badge.done{background:var(--route);border-color:var(--route);color:var(--surface)}
+.badge.doing{background:var(--route-soft);border-color:var(--route);color:var(--route)}
+.badge.unknown{border-style:dashed;border-color:var(--pin);color:var(--pin)}
+.cp-name{flex:1;min-width:0}
+.cp-name input{font-weight:700;background:transparent;border:1px dashed transparent;padding:2px 4px}
+.cp-name input:hover,.cp-name input:focus{border-color:var(--line)}
+.cp-hint{font-size:.8rem;color:var(--muted);padding-left:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px 2px;font-size:.82rem;font-weight:700}
+.seg button[aria-pressed="true"][data-v="done"]{background:var(--route);border-color:var(--route);color:var(--surface)}
+.seg button[aria-pressed="true"][data-v="doing"]{background:var(--route-soft);border-color:var(--route);color:var(--route)}
+.seg button[aria-pressed="true"][data-v="todo"]{background:var(--soft);border-color:var(--muted)}
+.seg button[aria-pressed="true"][data-v="unknown"]{background:var(--pin-soft);border-color:var(--pin);color:var(--pin)}
+.numrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.x{border:0;background:transparent;color:var(--muted);font-size:1.1rem;padding:0 4px;line-height:1}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px}
+.chip.unknown{background:var(--pin-soft);color:var(--pin)}
+.chip.gap{background:var(--soft);color:var(--ink)}
+
+/* route */
+.act{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:start}
+.act[data-picked="true"]{border-color:var(--route);background:var(--route-soft)}
+.act input[type=checkbox]{width:22px;height:22px;margin-top:3px;accent-color:var(--route)}
+.act .body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.act .row{display:grid;grid-template-columns:1fr 150px;gap:8px}
+@media (max-width:520px){.act .row{grid-template-columns:1fr}.numrow{grid-template-columns:1fr}}
+
+.cal{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal-r{display:grid;grid-template-columns:9.5em 1fr auto;gap:4px 12px;padding:8px 12px;font-size:.9rem;align-items:baseline}
+.cal-r+.cal-r{border-top:1px solid var(--line)}
+.cal-w{font-weight:700;color:var(--route)}
+.cal-m{color:var(--pin);font-weight:600;font-size:.8rem;white-space:nowrap}
+.win{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.win input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--route)}
+@media (max-width:520px){.cal-r{grid-template-columns:1fr auto}.cal-r span:nth-child(2){grid-column:1/-1;grid-row:2}}
+/* teacher mode: full-screen projector slides, single dark look on purpose */
+.tm{position:fixed;inset:0;z-index:50;background:#141A22;color:#E6EBF1;display:flex;flex-direction:column}
+.tm-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:3vh;padding:5vh max(5vw,env(safe-area-inset-left,0px)) 2vh;overflow:auto}
+.tm-eye{font-family:var(--f-num);letter-spacing:.14em;color:#F08060;font-weight:600;font-size:clamp(.9rem,1.6vw,1.4rem)}
+.tm-h{font-size:clamp(1.8rem,4.6vw,4.2rem);font-weight:900;line-height:1.3}
+.tm-p{font-size:clamp(1.1rem,2.6vw,2.4rem);line-height:1.7;color:#C6CED7}
+.tm-p b{color:#F08060}
+.tm-note{font-size:clamp(.85rem,1.3vw,1.1rem);color:#A3AFBD;border-top:1px solid #33404F;padding-top:1.5vh}
+.tm-bar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #33404F}
+.tm-bar button{border:1px solid #33404F;background:#1C2430;color:#E6EBF1;border-radius:8px;padding:8px 16px;font-weight:700}
+.tm-bar button.go{background:#7FB0E8;border-color:#7FB0E8;color:#141A22}
+.tm-load{display:flex;flex-direction:column;align-items:center;gap:4vh}
+.tm-sp{width:min(22vh,180px);height:min(22vh,180px);border-radius:50%;border:16px solid #2B3440;border-top-color:#9CC2EA;animation:tmr 1.1s linear infinite}
+@keyframes tmr{to{transform:rotate(360deg)}}
+.tm-track{width:min(80vw,1100px);height:44px;border-radius:22px;background:#2B3440;overflow:hidden}
+.tm-fill{height:100%;width:0;background:#9CC2EA;border-radius:22px}
+.tm-row{width:min(80vw,1100px);display:flex;justify-content:space-between;font-size:clamp(1.2rem,3vw,2.6rem);font-family:var(--f-num)}
+.tm-two{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
+.tm-txt{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:3vh}
+.tm-art{flex:1 1 46vw;min-width:280px;max-width:min(60vw,110vh)}
+.tm-art svg{width:100%;height:auto;display:block}
+.tm-two .tm-h{font-size:clamp(1.5rem,3vw,2.8rem)}
+.tm-two .tm-p{font-size:clamp(1rem,1.9vw,1.7rem)}
+.tm-done{color:#F08060;font-weight:900}
+.tm-vote{display:flex;gap:2vw;flex-wrap:wrap}
+.tm-vote span{border:2px solid #33404F;border-radius:14px;padding:1.5vh 2.5vw;font-size:clamp(1.1rem,2.6vw,2.2rem);font-weight:700}
+.pinbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pinbox input{width:8em}
+.how{background:var(--route-soft);border-color:var(--route)}
+.picked{border:2px solid var(--pin)}
+.pk-edit[hidden]{display:none}
+.pk{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.pk[data-picked="true"]{border-color:var(--route);background:var(--route-soft)}
+.pk-top{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.pk-top input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--route)}
+.pk-act{display:block;font-weight:700}
+.pk-for{display:block;font-size:.8rem;color:var(--muted)}
+.pk-edit{display:grid;grid-template-columns:1fr 160px;gap:8px;padding-left:36px}
+@media (max-width:520px){.pk-edit{grid-template-columns:1fr;padding-left:0}}
+.two-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.d-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.d-big{font-size:2.4rem;font-weight:600;line-height:1.1;color:var(--pin)}
+.d-big span{font-size:1rem;margin-left:2px}
+.tray{border:2px solid var(--pin)}
+.pk-list{display:flex;flex-direction:column;gap:8px}
+.pk-in{font-weight:700;background:var(--surface)!important}
+.pk-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pk-row select{width:auto;max-width:100%}
+.road{display:flex;flex-direction:column;border-left:4px solid var(--route);margin-left:8px;padding-left:16px;gap:14px}
+.road-now{font-weight:700}
+.road-p{display:flex;flex-direction:column;gap:8px}
+.road-h{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:2px}
+.road-fix{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:.9rem}
+.road-fix span{display:block;color:var(--muted);font-size:.72rem}
+.road-empty{padding-left:4px}
+.win-box{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--line);border-radius:10px;padding:10px}
+.road-goal{display:flex;gap:10px;align-items:center;font-size:1.05rem}
+/* final */
+.card{border:2px solid var(--route);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--surface)}
+.steps-list{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.note{font-size:.8rem;color:var(--muted)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem}
+.sample{background:var(--pin-soft);color:var(--pin);font-weight:700;font-size:.8rem;border-radius:8px;padding:6px 10px}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><b><svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 0C4.5 0 0 4.3 0 9.6 0 16.8 10 26 10 26s10-9.2 10-16.4C20 4.3 15.5 0 10 0z" fill="var(--pin)"/><circle cx="10" cy="9.6" r="3.8" fill="var(--surface)"/></svg>進路ナビ</b><span class="small muted num" id="clock">全部で20分 ・ <span id="ver"></span></span></div>
+  <nav class="steps" aria-label="手順">
+    <button data-step="0"><span class="s1">1 目的地</span><span class="s2">3分</span></button>
+    <button data-step="1"><span class="s1">2 現在地</span><span class="s2">8分</span></button>
+    <button data-step="2"><span class="s1">3 道のり</span><span class="s2">6分</span></button>
+    <button data-step="3"><span class="s1">4 完成</span><span class="s2">3分</span></button>
+  </nav>
+</div></header>
+<main id="app"></main>
+
+<script>
+(function(){
+const TYPES={
+ suisen:{label:"大学・短大（推薦・総合型）",sub:"評定や活動の実績、面接で決まる",items:[
+  ["評定平均","hyotei","募集要項に「評定◯.◯以上」と書いてあることが多い","評定を上げたい科目を1つ決めて、次の定期テストの目標点を書く"],
+  ["欠席日数","absent","推薦では欠席の少なさも見られる","今月は遅刻・欠席0を目標にする"],
+  ["資格・検定（英検など）","status","出願に使えるのは、7月までに取れたものが中心","受ける検定と試験日を決めて申し込む"],
+  ["部活・活動の実績","status","部活は6月の総体で引退。実績を残せるのはそこまで","今の活動で、あと1つ残せそうな実績を決める"],
+  ["志望理由を自分の言葉で言える","status","なぜその学校か、入って何をしたいか","志望理由を200字で書いて先生に見せる"],
+  ["オープンキャンパスに行く","status","学校の空気を知る。志望理由の材料にもなる","次のオープンキャンパスの日を調べて予約する"],
+  ["面接で自分のことを話す自信","conf","練習はこれから。今の時点で、自信があるかどうかを答える","先生か家族を相手に、自己紹介を1分で話してみる"],
+  ["小論文・作文を書く","status","","過去のテーマで400字書いて先生に見せる"]]},
+ ippan:{label:"大学・短大（一般入試）",sub:"試験の点で決まる",items:[
+  ["受験科目を調べる","status","学部ごとに科目と配点がちがう","志望校の受験科目と配点を調べる"],
+  ["模試の偏差値","hensa","今の偏差値と、合格の目安の偏差値","次の模試の日を調べて申し込む"],
+  ["苦手科目をつぶす","status","足を引っぱっている科目","苦手科目の問題集を1冊決めて、毎日1ページやる"],
+  ["過去問を解く","status","","志望校の過去問を1年分、時間を計って解く"],
+  ["オープンキャンパスに行く","status","","次のオープンキャンパスの日を調べて予約する"],
+  ["学費・奨学金を家族と話す","status","","学費を調べて、家族と話す日を決める"]]},
+ senmon:{label:"専門学校",sub:"仕事に直結する技術と資格をとる",items:[
+  ["学校を2校以上くらべる","status","学費、取れる資格、就職先","2校の資料を取り寄せて、くらべる表をつくる"],
+  ["体験入学に行く","status","授業を体験できる","体験入学の日を調べて予約する"],
+  ["欠席日数","absent","出席は入試でも就職でも見られる","今月は遅刻・欠席0を目標にする"],
+  ["関係する資格・検定","status","7月までに取れるものを考える","今から取れる検定を1つ調べる"],
+  ["面接で自分のことを話す自信","conf","練習はこれから。今の時点で、自信があるかどうかを答える","先生か家族を相手に、自己紹介を1分で話してみる"],
+  ["学費・奨学金を家族と話す","status","","学費を調べて、家族と話す日を決める"]]},
+ shushoku:{label:"就職（企業）",sub:"学校に届く求人から応募する",items:[
+  ["評定平均","hyotei","会社によっては校内選考で見られる","評定を上げたい科目を1つ決めて、次の定期テストの目標点を書く"],
+  ["欠席日数","absent","会社が一番よく見るところの1つ","今月は遅刻・欠席0を目標にする"],
+  ["求人票を見る","status","仕事内容、給料、休み、勤務地","昨年の求人票を3社分読んで、気になる所に印をつける"],
+  ["職場見学に行く","status","","職場見学に行きたい会社を先生に伝える"],
+  ["仕事に関係する資格","status","履歴書に書けるのは、7月までに取れたものが中心","その仕事で役立つ資格を1つ調べる"],
+  ["志望動機を自分の言葉で言える","status","なぜその仕事か、なぜその会社か","志望動機を200字で書いて先生に見せる"],
+  ["面接で自分のことを話す自信","conf","練習はこれから。今の時点で、自信があるかどうかを答える","先生か家族を相手に、自己紹介を1分で話してみる"],
+  ["一般常識・適性検査","status","筆記試験がある会社が多い","一般常識の問題集を1冊決める"]]},
+ koumuin:{label:"公務員",sub:"市役所、警察、消防、自衛隊など",items:[
+  ["試験の種類と日程を調べる","status","職種で試験日も内容もちがう","受けたい試験の日程と内容を調べる"],
+  ["教養試験の勉強","status","数的処理、文章理解、一般知識など","問題集を1冊決めて、毎日1ページやる"],
+  ["作文の練習","status","","過去の作文テーマで1本書いて先生に見せる"],
+  ["面接で自分のことを話す自信","conf","練習はこれから。今の時点で、自信があるかどうかを答える","先生か家族を相手に、自己紹介を1分で話してみる"],
+  ["体力","status","警察・消防などは体力試験がある","腕立て・持久走の今の記録を測る"],
+  ["欠席日数","absent","","今月は遅刻・欠席0を目標にする"]]}
+};
+const CAL={
+ suisen:{dates:[["2年 3月","2年の評定が決まる",3],["3年 6月","総体。部活生はここで引退",6],["3年 7月","調査書に入る成績はここまで（多くの学校）",7],["3年 9月1日〜","総合型選抜の出願",9],["3年 11月1日〜","学校推薦型の出願。総合型の合格発表",11],["3年 12月1日〜","学校推薦型の合格発表",12]],
+  know:["1年の評定はもう決まっています。まだ動かせるのは、2年の学年末と3年の1学期だけです。","今年の3年生向けの募集要項がもう出ています。評定の条件や必要な検定は、それで分かります。","部活の実績を残せるのは6月の総体までです。資格・検定は7月までに取れたものが出願に使えます。"],
+  todo:["2学期の通知表で、今の評定平均を計算する","志望校の今年の募集要項で、評定の条件と出願に使える検定を調べる","学年末テストで上げる科目を1つ決める","1〜2月の検定（英検など）の申し込み日を調べる","3月のオープンキャンパスを調べて予約する","今までの活動（部活・委員会・ボランティア）を全部書き出す"]},
+ ippan:{dates:[["2027年 1月16・17日","今年の共通テスト（今の3年生が受ける）",1],["3年 4月〜","模試で判定が出はじめる",4],["3年 6月","総体。部活生はここで引退",6],["3年 秋","共通テストの出願",10],["2028年 1月中旬","自分が受ける共通テスト（日はまだ未発表）",13],["2028年 2〜3月","大学ごとの試験",14]],
+  know:["本番まであと約13か月です。","来月の共通テストの問題は公開されます。解けば、今の点と目標の差が数字で分かります。","志望校の受験科目と配点は、今年の募集要項で分かります。"],
+  todo:["来月の共通テストの問題を、1教科だけ時間を計って解く","志望校の受験科目と配点を調べる","冬休みに、1・2年の苦手単元を1つやり直す","次に受ける模試を決める","学費を調べて、家族と話す日を決める"]},
+ senmon:{dates:[["2年 3月","春の体験入学・オープンキャンパス",3],["3年 春","奨学金の予約の申し込み（学校を通す。例年）",5],["3年 6月","総体。部活生はここで引退",6],["3年 6月1日〜","AO入試のエントリー（東京都の例。都道府県でちがう）",6],["3年 夏","体験入学が一番多い時期",8],["3年 9月1日〜","AO入試の出願（東京都の例）。秋から推薦・一般",9]],
+  know:["学費、取れる資格、就職先は、パンフレットと学校のサイトで今すぐ分かります。","AO入試は3年の6月に始まる学校が多いです。あと約6か月です。","出席の記録は調査書に載ります。今も積み上がっています。"],
+  todo:["気になる学校を2校決めて、資料を取り寄せる","学費（入学金・授業料・実習費）を2校でくらべる","春の体験入学を調べて予約する","学費と奨学金について、家族と話す日を決める","今から取れる関係の検定を1つ調べる","3学期は遅刻・欠席0を目標にする"]},
+ shushoku:{dates:[["3年 6月","総体。部活生はここで引退",6],["3年 7月1日","会社から学校へ求人が届く。求人票を見られる",7],["3年 夏休み","職場見学",8],["3年 9月5日","応募書類を出せるようになる（沖縄は8月30日）",9],["3年 9月15日ごろ","就職試験が始まる（決まりでは9月16日から）",9]],
+  know:["就職試験は9月15日ごろからです。あと約9か月です。求人票が見られるのは7月からです。","去年の求人票は、進路室で今すぐ見られます。仕事内容、給料、休みが分かります。","履歴書に書ける資格・検定は、7月までに取れたものが中心です。部活は6月の総体までです。"],
+  todo:["進路室で去年の求人票を3社分読む","働きたい場所（地元か、県外か）を家族と話す","3学期は遅刻・欠席0を目標にする","1〜2月の検定を1つ受ける（申し込み日を調べる）","学年末テストで上げる科目を1つ決める","気になる仕事をしている人に話を聞く"]},
+ koumuin:{dates:[["3年 春","今年度の試験案内が出る（例年）",5],["3年 6月","総体。部活生はここで引退",6],["3年 6〜7月","申し込み（例年。職種でちがう）",7],["3年 9月ごろ","一次試験（高卒程度の多く。例年）",9],["3年 10〜11月","二次試験（面接など）",11]],
+  know:["今年の試験案内と倍率は、自治体や職種のサイトで今すぐ見られます。","一次試験まであと約9か月です。筆記は範囲が広いので、始めるのが早いほど有利です。","試験日がちがえば、いくつか受けられます。落ちたときの道も今から考えられます。"],
+  todo:["受けたい職種の今年の試験案内を見て、試験日と科目を書き出す","教養試験の問題集を1冊決めて、冬休みに始める","落ちたときの道（民間就職・進学）を先生に相談する","体力試験がある職種は、今の記録を測る","3学期は遅刻・欠席0を目標にする"]}
+};
+const QUIZ={
+ suisen:["選抜の種類（総合型か学校推薦型か、指定校か公募か）","試験で何をするか（面接、小論文、プレゼン、学力検査など）","出願の条件（評定、検定、欠席など）","面接でよく聞かれること","出願から合格発表までの時期"],
+ ippan:["共通テストを使うか、大学独自の試験だけか","受験科目と配点","問題の形（マーク式か記述式か）","合格の目安（偏差値や得点率）","出願から試験日までの時期"],
+ senmon:["入試の種類（AO、推薦、一般）と自分が受けるもの","試験で何をするか（面接、作文、書類など）","AO入試のエントリーで何をするか","面接でよく聞かれること","学費の金額と、納める時期"],
+ shushoku:["応募の決まり（学校を通す、一度に受けられる会社の数）","試験で何をするか（筆記、面接、作文、適性検査）","筆記試験の中身（一般常識、国語・数学など）","面接でよく聞かれること","校内選考があるか、何で決まるか"],
+ koumuin:["受けたい試験の種類（国、県、市、警察、消防など）と受けられる条件","一次試験の科目（教養試験の中身）","二次試験で何をするか（面接、作文、体力）","去年の倍率","申し込みの方法と時期"]
+};
+const PERIODS=[["この冬","12〜1月"],["3学期","1〜3月"],["春休み","3〜4月"],["3年1学期","4〜7月"],["3年夏休み","7〜8月"],["3年2学期から","9月〜"]];
+const pOf=m=>m<=1?0:m<=3?1:m<=7?3:m===8?4:5;
+const pIdx=w=>PERIODS.findIndex(p=>p[0]===w);
+const GOALDAY={suisen:["出願（総合型は3年9月、推薦は11月）",9],ippan:["共通テスト（2028年1月）",13],senmon:["AO入試のエントリー（3年6月から）",6],shushoku:["就職試験（3年9月15日ごろ）",9],koumuin:["一次試験（3年9月ごろ）",9]};
+const VER="2026-12-02a";document.getElementById("ver").textContent="版 "+VER;
+const KEY="navi-v1";
+let S=load()||blank();
+function blank(){return{step:0,type:"",job:"",goal:"",me:{hyotei:"",absent:"",shikaku:"",katsudo:"",plan:""},items:[],sample:false,winter:[],quiz:{}}}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let uid=Date.now();
+function mkItems(type){return TYPES[type].items.map(r=>({id:"i"+(uid++),name:r[0],kind:r[1],hint:r[2],act:r[3],status:"",target:"",now:"",pick:false,when:""}))}
+
+/* scoring */
+const clamp=v=>Math.max(0,Math.min(1,v));
+function evalItem(it){
+  const n=parseFloat, me=S.me;
+  if(it.kind==="hyotei"){const now=n(me.hyotei),t=n(it.target);
+    if(isNaN(now)||isNaN(t))return{score:0,state:"unknown",gap:"数字を入れる"};
+    if(now>=t)return{score:1,state:"done"};return{score:clamp((now-1)/(t-1)),state:"doing",gap:"あと "+(t-now).toFixed(1)};}
+  if(it.kind==="absent"){const now=n(me.absent),t=n(it.target);
+    if(isNaN(now)||isNaN(t))return{score:0,state:"unknown",gap:"数字を入れる"};
+    if(now<=t)return{score:1,state:"done"};return{score:clamp(1-(now-t)/Math.max(t,1)),state:"doing",gap:(now-t)+"日 多い"};}
+  if(it.kind==="hensa"){const now=n(it.now),t=n(it.target);
+    if(isNaN(now)||isNaN(t))return{score:0,state:"unknown",gap:"数字を入れる"};
+    if(now>=t)return{score:1,state:"done"};return{score:clamp((now-30)/(t-30)),state:"doing",gap:"あと "+(t-now).toFixed(1)};}
+  const m={done:1,doing:.5,todo:0,unknown:0};
+  return{score:m[it.status]||0,state:it.status||"blank"};
+}
+function totals(){const ev=S.items.map(evalItem);const n=ev.length||1;
+  const pct=Math.round(ev.reduce((a,e)=>a+e.score,0)/n*100);
+  return{ev,pct,done:ev.filter(e=>e.state==="done").length,unknown:ev.filter(e=>e.state==="unknown").length,blank:ev.filter(e=>e.state==="blank").length};}
+
+/* map */
+function mapSVG(){
+  const W=1000,H=200,x0=50,x1=900,ev=S.items.map(evalItem),n=S.items.length,t=totals();
+  const y=x=>110+42*Math.sin((x-x0)/(x1-x0)*Math.PI*2.2);
+  let pts=[];for(let x=x0;x<=x1;x+=10)pts.push(x+","+y(x).toFixed(1));
+  const px=x0+(x1-x0)*t.pct/100;let done=[];for(let x=x0;x<=px;x+=10)done.push(x+","+y(x).toFixed(1));done.push(px+","+y(px).toFixed(1));
+  let s=`<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="ゴールまでの道のり。いま ${t.pct}% の位置">`;
+  s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 16"/>`;
+  s+=`<polyline points="${done.join(" ")}" fill="none" stroke="var(--route)" stroke-width="8" stroke-linecap="round"/>`;
+  S.items.forEach((it,i)=>{const x=x0+(x1-x0)*(i+0.5)/n,yy=y(x),st=ev[i].state;
+    const fill=st==="done"?"var(--route)":st==="doing"?"var(--route-soft)":"var(--surface)";
+    const stroke=st==="unknown"?"var(--pin)":st==="done"||st==="doing"?"var(--route)":"var(--muted)";
+    const txt=st==="done"?"var(--surface)":st==="unknown"?"var(--pin)":"var(--ink)";
+    s+=`<circle cx="${x}" cy="${yy}" r="17" fill="${fill}" stroke="${stroke}" stroke-width="4" ${st==="unknown"?'stroke-dasharray="5 4"':""}/>`;
+    s+=`<text x="${x}" y="${yy+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${txt}" font-family="sans-serif">${i+1}</text>`;});
+  const gy=y(x1);
+  s+=`<line x1="${x1+40}" y1="${gy+20}" x2="${x1+40}" y2="${gy-48}" stroke="var(--ink)" stroke-width="4"/><path d="M${x1+42} ${gy-48} h40 l-10 13 l10 13 h-40z" fill="var(--pin)"/>`;
+  const py=y(px);
+  s+=`<g transform="translate(${px-17},${py-62})"><path d="M17 0C7.6 0 0 7.3 0 16.4 0 28.6 17 44 17 44s17-15.4 17-27.6C34 7.3 26.4 0 17 0z" fill="var(--pin)" stroke="var(--surface)" stroke-width="3"/><circle cx="17" cy="16.4" r="6.5" fill="var(--surface)"/></g>`;
+  return s+"</svg>";
+}
+function distanceBlock(){const t=totals();
+  return `<div class="dist"><div><div class="small muted">ゴールまで進んだ距離</div><div class="big">${t.pct}<span style="font-size:1.2rem">%</span></div></div>
+  <div class="small"><span class="num">${t.done}</span> / <span class="num">${S.items.length}</span> 関門 通過${t.unknown?` ・ <span class="chip unknown">わからない ${t.unknown}</span>`:""}${t.blank?` ・ <span class="muted">未入力 ${t.blank}</span>`:""}</div></div>
+  <div class="bar" aria-hidden="true"><i style="width:${t.pct}%"></i></div>`;}
+
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app=document.getElementById("app");
+
+function render(){
+  document.querySelectorAll(".steps button").forEach(b=>{if(+b.dataset.step===S.step)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  [step1,step2,step3,step4][S.step]();save();
+}
+function goalLine(){return `<div><div class="small muted">目的地</div><div class="goalname">${esc(S.goal||"（学校名・会社名）")}${S.job?` <span class="small muted">／ ${esc(S.job)}</span>`:""}</div></div>`}
+const sampleTag=()=>S.sample?`<p class="sample">これは例です。自分のぶんは「最初からやり直す」で始めます。</p>`:"";
+
+function step1(){
+  app.innerHTML=`${sampleTag()}<div class="lead"><p class="eyebrow">STEP 1 ／ 3分</p><h2>目的地を入れる</h2><p class="muted">ナビは目的地がないと道を出せません。まだ決まっていなくても、今いちばん近いものでかまいません。</p></div>
+  <section class="panel"><h3>進み方を選ぶ</h3><div class="choices">${Object.entries(TYPES).map(([k,v])=>`<button class="choice" data-type="${k}" aria-pressed="${S.type===k}"><b>${v.label}</b><span>${v.sub}</span></button>`).join("")}</div></section>
+  <section class="panel"><div class="grid2">
+    <label class="f" for="job">なりたい職業<span class="h">例：保育士、調理師、整備士、まだ分からない</span><input type="text" id="job" value="${esc(S.job)}"></label>
+    <label class="f" for="goal">行きたい学校・会社<span class="h">例：◯◯短大 保育科、◯◯市役所</span><input type="text" id="goal" value="${esc(S.goal)}"></label>
+  </div></section>
+  <div class="nav"><button class="btn ghost" id="sampleBtn">例を入れて試す</button><button class="btn" id="next" ${S.type?"":"disabled"}>次へ：現在地</button></div>`;
+  app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{const k=b.dataset.type;
+    if(S.sample){S=blank();}
+    if(S.type!==k){S.type=k;S.items=mkItems(k);S.winter=[];S.quiz={};}render();});
+  app.querySelector("#job").oninput=e=>{S.job=e.target.value;save()};
+  app.querySelector("#goal").oninput=e=>{S.goal=e.target.value;save()};
+  app.querySelector("#next").onclick=()=>go(1);
+  app.querySelector("#sampleBtn").onclick=loadSample;
+}
+
+function calPanel(){const c=CAL[S.type];
+  return `<section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>時間の現在地</h3><span class="chip unknown">今：高校2年の12月</span></div>
+  <div class="cal">${c.dates.map(d=>`<div class="cal-r"><span class="cal-w">${d[0]}</span><span>${d[1]}</span><span class="cal-m num">あと約${d[2]}か月</span></div>`).join("")}</div>
+  <div><h3 style="font-size:.95rem">今の時期に、もう分かること</h3><ul class="steps-list small">${c.know.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+  <p class="note">日程は、今の3年生の年の公式発表をもとにしています（就職は厚生労働省、大学は文部科学省の実施要項案、専門学校は東京都の例）。例年ほぼ同じですが、自分の年の日程は3年生になってから必ず確かめてください。</p></section>`}
+function quizPanel(){const q=QUIZ[S.type];S.quiz=S.quiz||{};
+  return `<section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h3>試験のこと、どこまで知っている？</h3><span class="small"><span class="num" id="qc">0</span> / ${q.length} 説明できる</span></div>
+  <p class="small muted">「説明できる」を押したら、一言で書いてください。書けなかったら「なんとなく」に下げます。知らないことが分かるのも現在地です。</p>
+  <div id="quiz" style="display:flex;flex-direction:column;gap:10px">${q.map((t,i)=>{const a=S.quiz[i]||{};return `<div class="qz" data-q="${i}"><div style="font-weight:700">${t}</div>
+   <div class="seg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="${t}">${[["done","説明できる"],["doing","なんとなく"],["unknown","知らない"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${a.v===v}">${l}</button>`).join("")}</div>
+   <input type="text" id="qm${i}" aria-label="一言で書く" placeholder="一言で書く" value="${esc(a.memo||"")}" ${a.v==="done"?"":"hidden"}></div>`}).join("")}</div></section>`}
+function bindQuiz(){const cnt=()=>{const c=document.getElementById("qc");if(c)c.textContent=Object.values(S.quiz).filter(a=>a.v==="done").length};cnt();
+  document.querySelectorAll("#quiz .qz").forEach(el=>{const i=el.dataset.q,inp=el.querySelector("input");
+    el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.quiz[i]=Object.assign(S.quiz[i]||{},{v:b.dataset.v});el.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));inp.hidden=b.dataset.v!=="done";cnt();save()});
+    inp.oninput=()=>{S.quiz[i]=Object.assign(S.quiz[i]||{},{memo:inp.value});save()};});}
+function quizLeft(){const q=QUIZ[S.type]||[];return q.filter((t,i)=>{const a=(S.quiz||{})[i];return !a||a.v!=="done"})}
+function step2(){
+  if(!S.type){go(0);return}
+  app.innerHTML=`${sampleTag()}<div class="lead"><p class="eyebrow">STEP 2 ／ 8分</p><h2>全体像を見て、現在地を入れる</h2><p class="muted">目的地までの関門が並んでいます。済んだもの、進めているものを押してください。わからない関門は「わからない」でかまいません。それも現在地です。</p></div>
+  <section class="panel" id="mapPanel"></section>
+  ${calPanel()}
+  ${quizPanel()}
+  <section class="panel"><h3>今の自分</h3><div class="grid2">
+    <label class="f" for="hy">評定平均<span class="h">通知表の平均。だいたいでかまいません</span><input type="number" id="hy" step="0.1" min="1" max="5" inputmode="decimal" value="${esc(S.me.hyotei)}"></label>
+    <label class="f" for="ab">今年の欠席日数<input type="number" id="ab" min="0" inputmode="numeric" value="${esc(S.me.absent)}"></label>
+    <label class="f" for="sk">持っている資格・検定<textarea id="sk" placeholder="例：英検3級、食物調理技術検定4級">${esc(S.me.shikaku)}</textarea></label>
+    <label class="f" for="kt">部活・活動の実績<textarea id="kt" placeholder="例：バレー部 地区大会ベスト8、生徒会、農業クラブ">${esc(S.me.katsudo)}</textarea></label>
+    <label class="f" for="pl" style="grid-column:1/-1">ここから7月までに取れそうな資格・検定<span class="h">受ける月も書いてください。分からなければ、先生や進路室で試験日を調べます</span><textarea id="pl" placeholder="例：2月 漢字検定準2級、6月 英検準2級、7月 危険物取扱者 乙4">${esc(S.me.plan)}</textarea></label>
+  </div></section>
+  <section class="panel"><h3>関門（全体像）</h3><div id="cps" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="row" style="display:flex;gap:8px"><input type="text" id="newcp" placeholder="足りない関門を足す（例：運転免許をとる）"><button class="btn sm" id="addcp" style="flex:none;white-space:nowrap">足す</button></div></section>
+  <div class="nav"><button class="btn ghost" id="back">戻る</button><button class="btn" id="next">次へ：道のりを並べる</button></div>`;
+  const bindMe=(id,k)=>app.querySelector("#"+id).oninput=e=>{S.me[k]=e.target.value;refresh()};
+  bindMe("hy","hyotei");bindMe("ab","absent");bindMe("sk","shikaku");bindMe("kt","katsudo");bindMe("pl","plan");
+  drawCps();refresh();bindQuiz();
+  app.querySelector("#addcp").onclick=()=>{const v=app.querySelector("#newcp").value.trim();if(!v)return;
+    S.items.push({id:"i"+(uid++),name:v,kind:"status",hint:"",act:v+"のために、今週できることを1つ決める",status:"",target:"",now:"",pick:false,when:""});drawCps();refresh();};
+  app.querySelector("#back").onclick=()=>go(0);app.querySelector("#next").onclick=()=>go(2);
+}
+function refresh(){const mp=document.getElementById("mapPanel");if(mp)mp.innerHTML=goalLine()+mapSVG()+distanceBlock();
+  const ev=S.items.map(evalItem);
+  document.querySelectorAll(".cp").forEach((el,i)=>{const e=ev[i];if(!e)return;const b=el.querySelector(".badge");b.className="badge "+(e.state==="blank"?"":e.state);
+    const g=el.querySelector(".gapchip");if(g){g.textContent=e.gap||"通過";g.className="chip gapchip "+(e.state==="unknown"?"unknown":"gap")}});
+  save();}
+function drawCps(){
+  const box=document.getElementById("cps");
+  box.innerHTML=S.items.map((it,i)=>{
+    let ctl="";
+    if(it.kind==="hyotei")ctl=`<div class="numrow"><label class="f small">今の評定<input type="number" value="${esc(S.me.hyotei)}" disabled></label><label class="f small" for="t${it.id}">必要な評定<span class="h">募集要項・求人票で調べる</span><input type="number" step="0.1" min="1" max="5" id="t${it.id}" data-k="target" value="${esc(it.target)}"></label></div>`;
+    else if(it.kind==="absent")ctl=`<div class="numrow"><label class="f small">今の欠席<input type="number" value="${esc(S.me.absent)}" disabled></label><label class="f small" for="t${it.id}">ここまでならOKの日数<span class="h">先生に聞く</span><input type="number" min="0" id="t${it.id}" data-k="target" value="${esc(it.target)}"></label></div>`;
+    else if(it.kind==="hensa")ctl=`<div class="numrow"><label class="f small" for="n${it.id}">今の偏差値<input type="number" step="0.1" id="n${it.id}" data-k="now" value="${esc(it.now)}"></label><label class="f small" for="t${it.id}">合格の目安<span class="h">模試の結果表で調べる</span><input type="number" step="0.1" id="t${it.id}" data-k="target" value="${esc(it.target)}"></label></div>`;
+    else ctl=`<div class="seg" role="group" aria-label="${esc(it.name)}の現在地">${(it.kind==="conf"?[["done","自信がある"],["doing","少しある"],["todo","自信がない"],["unknown","わからない"]]:[["done","済んだ"],["doing","進めている"],["todo","まだ"],["unknown","わからない"]]).map(([v,l])=>`<button data-v="${v}" aria-pressed="${it.status===v}">${l}</button>`).join("")}</div>`;
+    return `<div class="cp" data-i="${i}"><div class="cp-head"><span class="badge">${i+1}</span><div class="cp-name"><input type="text" aria-label="関門${i+1}の名前" data-k="name" value="${esc(it.name)}">${it.hint?`<div class="cp-hint">${esc(it.hint)}</div>`:""}</div>${["hyotei","absent","hensa"].includes(it.kind)?`<span class="chip gapchip gap"></span>`:""}<button class="x" aria-label="関門${i+1}を消す" data-del>×</button></div>${ctl}</div>`;}).join("");
+  box.querySelectorAll(".cp").forEach(el=>{const it=S.items[+el.dataset.i];
+    el.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=e=>{it[inp.dataset.k]=e.target.value;refresh()});
+    el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{it.status=b.dataset.v;el.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
+    el.querySelector("[data-del]").onclick=()=>{S.items.splice(+el.dataset.i,1);drawCps();refresh()};});
+}
+
+function remaining(){const ev=S.items.map(evalItem);return S.items.map((it,i)=>({it,e:ev[i],i})).filter(o=>o.e.state!=="done")}
+function step3(){
+  if(!S.type){go(0);return}
+  S.winter=S.winter||[];const rem=remaining(),t=totals(),gd=GOALDAY[S.type],cal=CAL[S.type];
+  rem.forEach(o=>{const it=o.it,unk=o.e.state==="unknown";if(pIdx(it.when)<0)it.when="";
+    if(!it.actEdited)it.act=unk&&it.kind!=="status"&&it.kind!=="conf"?`${it.name}の目標の数字を、募集要項・求人票・先生で調べる`:unk&&it.kind!=="conf"?`「${it.name}」について、何をすればいいか先生に聞く`:it.act;});
+  const card=o=>{const it=o.it;return `<div class="pk" data-i="${o.i}"><input type="text" class="pk-in" aria-label="やること" value="${esc(it.act)}" data-act><div class="pk-row"><span class="pk-for">関門${o.i+1}「${esc(it.name)}」のために</span><select aria-label="いつやるか" data-when><option value="">いつやる？</option>${PERIODS.map(p=>`<option value="${p[0]}" ${it.when===p[0]?"selected":""}>${p[0]}（${p[1]}）</option>`).join("")}</select></div></div>`};
+  const tray=rem.filter(o=>!o.it.when);
+  app.innerHTML=`${sampleTag()}<div class="lead"><p class="eyebrow">STEP 3 ／ 6分</p><h2>ゴールまでの道のりを、順番に並べる</h2><p class="muted">ゴールまでに何が残っているか、時間はどれだけあるかを見ます。残っていることを「いつやるか」決めると、やる順番が決まります。</p></div>
+  <section class="panel">${goalLine()}<div class="two-d"><div class="d-box"><div class="small muted">残っていること</div><div class="d-big num">${rem.length}<span>個</span></div><div class="small muted">関門 ${S.items.length}個のうち ${t.done}個は通過</div></div>
+   <div class="d-box"><div class="small muted">ゴールの日まで</div><div class="d-big num">約${gd[1]}<span>か月</span></div><div class="small muted">${gd[0]}</div></div></div></section>
+  ${tray.length?`<section class="panel tray"><h3>いつやるか、まだ決めていないこと（${tray.length}個）</h3><p class="small muted">文は書き直してかまいません。右の「いつやる？」で時期を選ぶと、下の道のりに入ります。</p><div class="pk-list">${tray.map(card).join("")}</div></section>`:`<section class="panel how"><b>残り全部の時期が決まりました。</b><span class="small">下の道のりを上から読んで、順番に無理がないか見直してください。</span></section>`}
+  <section class="panel"><h3>ゴールまでの道のり</h3>
+   <div class="road"><div class="road-now"><span class="chip unknown">現在地</span> 高校2年の12月</div>
+   ${PERIODS.map((p,pi)=>{const fixed=cal.dates.filter(d=>pOf(d[2])===pi),mine=rem.filter(o=>o.it.when===p[0]);
+     return `<div class="road-p"><div class="road-h"><b>${p[0]}</b><span class="small muted">${p[1]}</span></div>
+     ${fixed.map(d=>`<div class="road-fix"><span class="small">決まっている日程</span>${d[0]}　${d[1]}</div>`).join("")}
+     <div class="pk-list">${mine.map(card).join("")}</div>
+     ${pi===0?`<div class="win-box"><div class="small muted">この冬だからできること（やるものに印）</div>${cal.todo.map((x,i)=>`<label class="win" for="wn${i}"><input type="checkbox" id="wn${i}" data-w="${i}" ${S.winter.includes(i)?"checked":""}><span>${x}</span></label>`).join("")}</div>`:(!fixed.length&&!mine.length?`<div class="small muted road-empty">何も入っていません</div>`:"")}</div>`}).join("")}
+   <div class="road-goal"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 26V2" stroke="var(--ink)" stroke-width="3"/><path d="M4 2h17l-5 6 5 6H4z" fill="var(--pin)"/></svg><div><div class="small muted">ゴール</div><b>${esc(S.goal||"（学校名・会社名）")}</b></div></div></div></section>
+  <div class="nav"><button class="btn ghost" id="back">戻る</button><button class="btn" id="next">次へ：マップ完成</button></div>`;
+  app.querySelectorAll(".pk[data-i]").forEach(el=>{const it=S.items[+el.dataset.i];
+    el.querySelector("[data-act]").oninput=e=>{it.act=e.target.value;it.actEdited=true;save()};
+    el.querySelector("[data-when]").onchange=e=>{it.when=e.target.value;const y=window.scrollY;render();window.scrollTo(0,y)};});
+  app.querySelectorAll("[data-w]").forEach(c=>c.onchange=()=>{const i=+c.dataset.w;S.winter=S.winter.filter(x=>x!==i);if(c.checked)S.winter.push(i);S.winter.sort();save()});
+  app.querySelector("#back").onclick=()=>go(1);app.querySelector("#next").onclick=()=>go(3);
+}
+
+function summaryText(){const t=totals(),ev=t.ev;
+  const far=S.items.map((it,i)=>({it,e:ev[i]})).filter(o=>o.e.state!=="done").sort((a,b)=>a.e.score-b.e.score)[0];
+  const rem=remaining();const picks=[...(S.winter||[]).map(i=>({a:CAL[S.type].todo[i],w:"この冬",p:0})),...rem.filter(o=>pIdx(o.it.when)>=0).map(o=>({a:o.it.act,w:o.it.when,p:pIdx(o.it.when)}))].sort((a,b)=>a.p-b.p);const unplaced=rem.filter(o=>pIdx(o.it.when)<0).length;
+  return {t,far,picks,unplaced,text:[`【進路ナビ】`,`目的地：${S.goal||"（未入力）"}${S.job?"（"+S.job+"）":""}`,`進み方：${TYPES[S.type].label}`,`進んだ距離：${t.pct}%（${t.done}/${S.items.length} 関門 通過）／高2・12月時点`,
+   `今の自分：評定 ${S.me.hyotei||"-"} ／ 欠席 ${S.me.absent||"-"}日 ／ 資格 ${S.me.shikaku||"-"} ／ 実績 ${S.me.katsudo||"-"}`,
+   `7月までに取る資格・検定：${S.me.plan||"-"}`,
+   `いちばん遠い関門：${far?far.it.name:"なし"}`,`試験のことで、まだ説明できないこと：${quizLeft().join("／")||"なし"}`,`ゴールの日まで：約${GOALDAY[S.type][1]}か月（${GOALDAY[S.type][0]}）`,`ゴールまでの道のり（やる順）：`,...picks.map((it,i)=>`${i+1}. ${it.w}：${it.a}`)].join("\n")}}
+function step4(){
+  if(!S.type){go(0);return}
+  const r=summaryText();
+  app.innerHTML=`${sampleTag()}<div class="lead"><p class="eyebrow">STEP 4 ／ 3分</p><h2>現在地マップ、完成</h2><p class="muted">となりの人に見せて、「ゴールまでの距離」と「最初にやること」を説明してください。</p></div>
+  <section class="card">${goalLine()}${mapSVG()}${distanceBlock()}
+   <div class="grid2"><div><div class="small muted">いちばん遠い関門</div><div style="font-weight:900;font-size:1.1rem">${r.far?esc(r.far.it.name):"なし（全部通過）"}</div></div>
+   <div><div class="small muted">今の自分</div><div class="small">評定 <span class="num">${esc(S.me.hyotei||"-")}</span> ・ 欠席 <span class="num">${esc(S.me.absent||"-")}</span>日<br>${esc(S.me.shikaku||"資格：未入力")}<br>${esc(S.me.katsudo||"実績：未入力")}</div></div>
+   <div style="grid-column:1/-1"><div class="small muted">7月までに取る資格・検定</div><div class="small">${esc(S.me.plan||"未入力")}</div></div></div>
+   ${quizLeft().length?`<div><h3 style="margin-bottom:6px">試験のことで、まだ説明できないこと（調べる）</h3><ul class="steps-list small">${quizLeft().map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}
+   <div><h3 style="margin-bottom:6px">ゴールまでの道のり（やる順）</h3><p class="small muted">ゴールの日まで 約${GOALDAY[S.type][1]}か月：${GOALDAY[S.type][0]}</p>${r.picks.length?`<ol class="steps-list">${r.picks.map(it=>`<li><span class="chip gap">${esc(it.w)}</span> ${esc(it.a)}</li>`).join("")}</ol>`:`<p class="muted">まだ並べていません。STEP 3 で、いつやるかを決めてください。</p>`}${r.unplaced?`<p class="small" style="color:var(--pin)">いつやるか決めていないことが、あと${r.unplaced}個あります。</p>`:""}</div>
+  </section>
+  <div class="nav"><button class="btn ghost" id="back">戻る</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="reset">最初からやり直す</button><button class="btn" id="copy">文章でコピー</button></div></div>
+  <div id="confirmBox"></div>
+  <textarea id="out" readonly style="min-height:180px" aria-label="コピー用の文章">${esc(r.text)}</textarea>
+  <p class="note">入れた内容はこの端末の中だけに残り、先生にも他の人にも送られません。提出するときは「文章でコピー」して、指示された場所に貼ってください。</p>`;
+  app.querySelector("#back").onclick=()=>go(2);
+  app.querySelector("#copy").onclick=async e=>{const ta=app.querySelector("#out");try{await navigator.clipboard.writeText(ta.value);e.target.textContent="コピーした"}catch(err){ta.focus();ta.select();e.target.textContent="選んだ。長押しでコピー"}};
+  app.querySelector("#reset").onclick=askReset;
+}
+function askReset(){const b=document.getElementById("confirmBox")||app;const box=document.createElement("div");box.className="panel confirm";
+  box.innerHTML=`<span>入れた内容を全部消して、最初からやり直しますか？</span><button class="btn sm" id="yes">消してやり直す</button><button class="btn ghost sm" id="no">やめる</button>`;
+  b.innerHTML="";b.appendChild(box);box.querySelector("#yes").onclick=()=>{S=blank();go(0)};box.querySelector("#no").onclick=()=>{b.innerHTML=""};}
+
+function loadSample(){S=blank();S.sample=true;S.type="suisen";S.job="保育士";S.goal="◯◯短期大学 保育学科（例）";
+  S.me={hyotei:"3.6",absent:"4",shikaku:"漢字検定3級",katsudo:"吹奏楽部、地域の子ども会のボランティア",plan:"2月 漢字検定準2級、6月 英検準2級"};
+  S.items=mkItems("suisen");const st=["","","todo","done","doing","done","todo","unknown"];
+  S.items.forEach((it,i)=>{it.status=st[i]||""});S.quiz={0:{v:"done",memo:"公募の学校推薦型"},1:{v:"doing"},2:{v:"unknown"},3:{v:"unknown"},4:{v:"doing"}};S.items[2].when="3学期";S.items[4].when="この冬";S.winter=[2];S.items[0].target="3.8";S.items[1].target="10";S.step=1;render();}
+function go(n){S.step=n;render();window.scrollTo({top:0,behavior:"smooth"})}
+
+/* ---- teacher mode ---- */
+const ART={
+ lost:`<svg viewBox="0 0 640 400" role="img" aria-label="砂漠で立ちつくす冒険家。足あとは同じ所をぐるぐる回っている。地図、コンパス、水、食料は持っている">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B267"/><stop offset="1" stop-color="#FBE3B5"/></linearGradient></defs>
+  <rect width="640" height="400" rx="18" fill="url(#sky)"/>
+  <circle cx="540" cy="78" r="44" fill="#FFF3D6"/><circle cx="540" cy="78" r="62" fill="#FFF3D6" opacity=".35"/>
+  <path d="M0 215 Q110 150 230 205 T450 180 T640 210 V400 H0Z" fill="#E9B872"/>
+  <path d="M0 250 Q150 190 300 245 T640 225 V400 H0Z" fill="#DDA15E"/>
+  <path d="M0 305 Q170 250 340 300 T640 285 V400 H0Z" fill="#CC8B45"/>
+  <path d="M230 205 Q300 190 360 215 Q300 210 260 232Z" fill="#C98A47" opacity=".6"/>
+  <g fill="#6B8F4E"><rect x="92" y="196" width="14" height="52" rx="7"/><rect x="74" y="210" width="10" height="24" rx="5"/><rect x="74" y="226" width="24" height="9" rx="4"/><rect x="112" y="204" width="10" height="22" rx="5"/><rect x="100" y="218" width="22" height="9" rx="4"/></g>
+  <path d="M210 352 C110 350 100 290 200 284 C300 278 380 300 366 338 C355 366 270 372 210 352" fill="none" stroke="#7A4B22" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round"/>
+  <ellipse cx="352" cy="350" rx="34" ry="7" fill="#7A4B22" opacity=".35"/>
+  <g transform="translate(350 250) scale(1.35)"><rect x="-17" y="18" width="14" height="30" rx="5" fill="#7A5A3A"/><circle cx="0" cy="0" r="12" fill="#F3D9A4"/><path d="M-17 -3 h34 l-6 -11 h-22z" fill="#B83C1C"/><rect x="-9" y="13" width="18" height="34" rx="6" fill="#2A6CB0"/><rect x="-8" y="46" width="7" height="26" rx="3" fill="#F3EFE6"/><rect x="1" y="46" width="7" height="26" rx="3" fill="#F3EFE6"/><path d="M9 20 l16 12" stroke="#F3D9A4" stroke-width="6" stroke-linecap="round"/><rect x="20" y="24" width="24" height="18" rx="2" fill="#FFFFFF" stroke="#7A4B22" stroke-width="1.5" transform="rotate(12 32 33)"/></g>
+  <text x="392" y="226" font-size="52" font-weight="900" fill="#B83C1C" font-family="sans-serif">?</text>
+  <g font-family="sans-serif" font-size="19" font-weight="700" fill="#3B2A16" text-anchor="middle">
+   <g transform="translate(70 62)"><rect x="-28" y="-20" width="56" height="40" rx="3" fill="#FFFFFF" stroke="#7A4B22" stroke-width="2"/><path d="M-10 -20 v40 M10 -20 v40" stroke="#D9D2C2" stroke-width="2"/><path d="M-18 6 q10 -16 18 -3 t16 -8" stroke="#B83C1C" stroke-width="3" fill="none" stroke-dasharray="4 4"/><text y="46">地図</text></g>
+   <g transform="translate(160 62)"><circle r="23" fill="#FFFFFF" stroke="#2A6CB0" stroke-width="5"/><path d="M0 -15 l6 15 h-12z" fill="#B83C1C"/><path d="M0 15 l6 -15 h-12z" fill="#55606C"/><text y="46">コンパス</text></g>
+   <g transform="translate(250 62)"><rect x="-13" y="-12" width="26" height="34" rx="8" fill="#2A6CB0"/><rect x="-6" y="-23" width="12" height="11" rx="2" fill="#FFFFFF" stroke="#2A6CB0" stroke-width="2"/><text y="46">水</text></g>
+   <g transform="translate(340 62)"><rect x="-22" y="-15" width="44" height="32" rx="6" fill="#B83C1C"/><rect x="-22" y="-5" width="44" height="8" fill="#FBE3B5"/><text y="46">食料</text></g>
+  </g></svg>`,
+ nopin:`<svg viewBox="0 0 480 360" role="img" aria-label="地図。目的地には旗が立っているが、現在地のピンがどこにもない">
+  <rect width="480" height="360" rx="18" fill="#DDA15E"/>
+  <g transform="rotate(-4 240 180)"><rect x="50" y="50" width="380" height="260" rx="6" fill="#F3EFE6"/>
+  <path d="M177 50 v260 M303 50 v260" stroke="#D9D2C2" stroke-width="3"/>
+  <path d="M80 250 q40 -50 90 -20 t100 -40 t110 -30" fill="none" stroke="#9CC2EA" stroke-width="10" stroke-linecap="round"/>
+  <path d="M90 110 l30 -40 l28 40z M250 270 l24 -34 l22 34z" fill="#C8BFAB"/>
+  <path d="M385 150 v-60" stroke="#1E2833" stroke-width="5"/><path d="M387 90 h40 l-10 13 l10 13 h-40z" fill="#B83C1C"/>
+  <g font-family="sans-serif" font-weight="900" fill="#B83C1C" text-anchor="middle"><text x="130" y="205" font-size="54">?</text><text x="225" y="150" font-size="40">?</text><text x="300" y="235" font-size="46">?</text></g>
+  <text x="240" y="296" font-size="20" font-weight="700" fill="#1E2833" text-anchor="middle" font-family="sans-serif">現在地は、どこ？</text></g></svg>`
+};
+const TM=[
+ {e:"第1問",h:"これを見てください。",n:"説明はしない。次へ進むと、すぐ1回目が始まる（10秒）。→キーか「次へ」で進む。"},
+ {e:"1回目",load:"a",n:"何も言わずに見せる。"},
+ {e:"2回目",load:"b",n:"何も言わずに見せる。"},
+ {e:"第1問",h:"どっちがロード長かったでしょう？",vote:["1回目","2回目","同じ"],n:"手を挙げさせる。"},
+ {e:"第1問の答え",h:"どちらも、同じ10秒。",p:"終わりが見えないと、同じ時間でも<b>長く、不安に</b>感じる。",n:"「なぜ2回目は楽だった？」と1人に聞く。今どこまで来たか分かるから、が出ればよい。"},
+ {e:"第2問",h:"ある冒険家が、<br>遭難した。",p:"地図も、コンパスも、水も、食料も持っていた。<br>それなのに、目的地にたどり着けずに死んでしまった。<br><b>なぜか。</b>",img:"lost",n:"近くの人と30秒話させる。2〜3人に聞く。"},
+ {e:"第2問の答え",h:"自分が今どこにいるのか、<br>分からなかった。",p:"地図は、<b>現在地</b>が分かって初めて使える。<br>目的地だけ分かっていても、どっちへ歩けばいいか決められない。",img:"nopin",n:"1問目とつなぐ：バーも地図も「今どこか」が分かるから役に立つ。"},
+ {e:"今日やること",h:"進路も、同じ。",p:"目的地（なりたい職業、行きたい学校・会社）。<br>地図（そこまでに何があるか）。<br>そして<b>現在地</b>（今の自分）。<br>今から20分で、自分の現在地を調べる。",n:"生徒に進路ナビを開かせる。教師用モードは「閉じる」で終わる。"}
+];
+let tmI=0,tmT=null,tmRaf=null,tmNote=false,tmEl=null;
+function tmStop(){clearTimeout(tmT);cancelAnimationFrame(tmRaf)}
+function tmOpen(){if(tmEl)return;tmEl=document.createElement("div");tmEl.className="tm";tmEl.setAttribute("role","dialog");tmEl.setAttribute("aria-label","教師用モード");
+  tmEl.innerHTML=`<div class="tm-stage" id="tmStage"></div><div class="tm-bar"><div style="display:flex;gap:8px"><button id="tmClose">閉じる</button><button id="tmN">メモ</button><button id="tmFs">全画面</button></div><span class="num small" id="tmPg"></span><div style="display:flex;gap:8px"><button id="tmPrev">戻る</button><button class="go" id="tmNext">次へ</button></div></div>`;
+  document.body.appendChild(tmEl);tmI=0;
+  tmEl.querySelector("#tmClose").onclick=tmClose;tmEl.querySelector("#tmPrev").onclick=()=>tmGo(tmI-1);tmEl.querySelector("#tmNext").onclick=()=>tmGo(tmI+1);
+  tmEl.querySelector("#tmN").onclick=()=>{tmNote=!tmNote;tmDraw(false)};
+  tmEl.querySelector("#tmFs").onclick=()=>{try{const r=tmEl.requestFullscreen&&tmEl.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+  document.addEventListener("keydown",tmKey);tmDraw(true);tmEl.querySelector("#tmNext").focus();}
+function tmClose(){tmStop();document.removeEventListener("keydown",tmKey);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(tmEl)tmEl.remove();tmEl=null}
+function tmKey(e){if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();tmGo(tmI+1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();tmGo(tmI-1)}else if(e.key==="Escape"&&!document.fullscreenElement)tmClose()}
+function tmGo(n){if(n<0||n>=TM.length)return;tmI=n;tmDraw(true)}
+function tmDraw(restart){const d=TM[tmI],st=tmEl.querySelector("#tmStage");tmEl.querySelector("#tmPg").textContent=(tmI+1)+" / "+TM.length;
+  if(!restart&&d.load){const n=st.querySelector(".tm-note");if(n)n.hidden=!tmNote;return}
+  tmStop();const note=`<p class="tm-note" ${tmNote?"":"hidden"}>${d.n||""}</p>`;
+  if(d.load==="a"){st.innerHTML=`<p class="tm-eye">${d.e}</p><div class="tm-load"><div class="tm-sp" id="tmSp"></div><div class="tm-p" id="tmTx">読み込み中…</div></div>${note}`;
+    tmT=setTimeout(()=>{const sp=st.querySelector("#tmSp"),tx=st.querySelector("#tmTx");if(sp)sp.remove();if(tx){tx.textContent="完了";tx.className="tm-h tm-done"}},10000);return}
+  if(d.load==="b"){st.innerHTML=`<p class="tm-eye">${d.e}</p><div class="tm-load"><div class="tm-p" id="tmTx">読み込み中…</div><div class="tm-track"><div class="tm-fill" id="tmFill"></div></div><div class="tm-row"><span id="tmPc">0%</span></div></div>${note}`;
+    const D=10000,t0=performance.now(),fill=st.querySelector("#tmFill"),pc=st.querySelector("#tmPc"),tx=st.querySelector("#tmTx");
+    const tick=now=>{const e=now-t0,p=Math.min(1,e/D);fill.style.width=(p*100)+"%";pc.textContent=Math.floor(p*100)+"%";
+      if(p<1){tmRaf=requestAnimationFrame(tick)}else{tx.textContent="完了";tx.className="tm-h tm-done"}};
+    tmRaf=requestAnimationFrame(tick);return}
+  const body=`<h2 class="tm-h">${d.h}</h2>${d.p?`<p class="tm-p">${d.p}</p>`:""}${d.vote?`<div class="tm-vote">${d.vote.map(v=>`<span>${v}</span>`).join("")}</div>`:""}`;
+  st.innerHTML=`<p class="tm-eye">${d.e}</p>${d.img?`<div class="tm-two"><div class="tm-txt">${body}</div><div class="tm-art">${ART[d.img]}</div></div>`:body}${note}`;}
+/* the code is kept only as a SHA-256 hash, so the number itself is not in this file */
+function sha256(s){const K=[],H=[];let n=2,i=0;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(i<64){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}if(p){if(i<8)H[i]=fr(Math.sqrt(n));K[i++]=fr(Math.cbrt(n))}n++}
+  const b=[];for(const c of unescape(encodeURIComponent(s)))b.push(c.charCodeAt(0));const L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let j=7;j>=0;j--)b.push(j>3?0:(L>>>(j*8))&255);
+  const h=H.slice(),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<b.length;o+=64){const w=[];for(let t=0;t<64;t++)w[t]=t<16?(b[o+t*4]<<24)|(b[o+t*4+1]<<16)|(b[o+t*4+2]<<8)|b[o+t*4+3]:(w[t-16]+(r(w[t-15],7)^r(w[t-15],18)^(w[t-15]>>>3))+w[t-7]+(r(w[t-2],17)^r(w[t-2],19)^(w[t-2]>>>10)))|0;
+    let [a,B,c,d,e,f,g,hh]=h;for(let t=0;t<64;t++){const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[t]+w[t])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&B)^(a&c)^(B&c)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=B;B=a;a=(t1+t2)|0}
+    [a,B,c,d,e,f,g,hh].forEach((v,j)=>h[j]=(h[j]+v)|0)}
+  return h.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("")}
+/* hidden entrance: tap the logo 5 times within 2 seconds, then the code */
+let taps=[];
+document.querySelector(".brand b").addEventListener("click",()=>{const now=Date.now();taps=taps.filter(t=>now-t<2000);taps.push(now);if(taps.length>=5){taps=[];askPin()}});
+function askPin(){if(document.getElementById("pinPanel"))return;const box=document.createElement("section");box.className="panel";box.id="pinPanel";
+  box.innerHTML=`<h3>教師用モード</h3><form class="pinbox" id="pinForm"><label class="f" for="pin" style="flex-direction:row;align-items:center;gap:8px">暗証番号<input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="8"></label><button class="btn sm" type="submit">開く</button><button class="btn ghost sm" type="button" id="pinNo">やめる</button><span class="small" id="pinMsg" style="color:var(--pin)"></span></form>`;
+  app.prepend(box);box.querySelector("#pin").focus();
+  box.querySelector("#pinNo").onclick=()=>box.remove();
+  box.querySelector("#pinForm").onsubmit=e=>{e.preventDefault();if(sha256("navi:"+box.querySelector("#pin").value)==="86d503bd78537642c7f012f04a7a8c2f9b7a2c8474c456c9b6a0fe6726e43f43"){box.remove();tmOpen()}else{box.querySelector("#pinMsg").textContent="番号がちがいます"}};}
+document.querySelectorAll(".steps button").forEach(b=>b.onclick=()=>{const n=+b.dataset.step;if(n>0&&!S.type)return;go(n)});
+render();
+})();
+</script>
+</body>
+</html>
