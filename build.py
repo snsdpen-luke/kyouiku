@@ -43,6 +43,7 @@ PAGES = [
     ("巨大なAmazon.html",          "amazon/index.html",   "テックリーダー：巨大なAmazon（ポチッの裏側・AWS・コンピュータの地図）"),
     ("巨大なAmazon導入.html",      "amazon/intro.html",   "巨大なAmazon 1回目の前に大画面に映す導入スライド"),
     ("止まらないデータセンター.html", "datacenter/index.html", "テックリーダー：データセンター編（分けて置く・PUE・冷やし方）"),
+    ("孫正義と2つの賭け.html",      "son/index.html",      "テックリーダー：孫正義編（ADSL とネットの速さ・Arm の設計図）"),
     ("3つの部品RLC.html",          "rlcintro/index.html", "電気回路α：導入。世界を変えた3つの部品 R・L・C（30分）"),
     ("コイルとコンデンサ.html",    "rlc/index.html",      "電気回路α：RLC回路から学ぶコイルとコンデンサ（30分の序論）"),
     ("コンデンサのしくみ.html",    "capacitor/index.html", "電気回路α：コンデンサ1回目。しくみと公式（タッチパネルの導入・電気力線・Q=CV・C=ε0εr A/l・W=½CV²）"),
