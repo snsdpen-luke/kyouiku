@@ -46,6 +46,11 @@ p.lead{font-size:30px;line-height:1.55;margin:18px 0 0}
 .person .q{margin-top:18px;font-size:32px;line-height:1.5;background:var(--yel-soft);border-left:10px solid var(--yel);padding:14px 22px;border-radius:6px}
 
 /* 3枚目：予想 */
+.cust{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+.cu{border:3px solid var(--line);border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+.cu b{font-size:36px}
+.cu span{font-size:20px}
+.cu i{font-style:normal;font-size:16px;color:var(--sub)}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;width:100%}
 .ch{border:3px solid var(--line);border-radius:18px;padding:26px 10px;text-align:center}
 .ch .k{display:inline-block;width:54px;height:54px;line-height:54px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:700}
@@ -99,14 +104,17 @@ nav button:disabled{opacity:.3;cursor:default}
   </div>
 </section>
 
-<section class="slide" data-note="2分。手を挙げさせるだけで、答えは言わない（教材の「Netflix」のページで確かめる）。Netflix は Amazon（Prime Video）のライバルなのに、答えは B。ここで驚かせたい。">
-  <div class="tag">予想しよう</div>
-  <h2>Netflix の画面やおすすめは、<br>どこのコンピュータで動いている？</h2>
+<section class="slide" data-note="2分。「この中で使ったことがあるものは？」と手を挙げさせる。そのあと「全部、Amazon の AWS のコンピュータを借りて動いている（一部や全部）」と言う。どの会社も、AWS の公開事例・各社や Amazon の公式発表で確かめたものだけ。">
+  <div class="tag">AWS の大口のお客さん（例）</div>
+  <h2>このアプリ、全部 <span class="blue">AWS</span> の上で動いている</h2>
   <div class="fill">
-    <div class="choices">
-      <div class="ch"><span class="k">A</span><div class="v">Netflix</div><div class="s">自分の会社の建物</div></div>
-      <div class="ch"><span class="k">B</span><div class="v">Amazon</div><div class="s">ライバルの会社</div></div>
-      <div class="ch"><span class="k">C</span><div class="v">テレビ局</div><div class="s">放送の設備</div></div>
+    <div class="cust">
+      <div class="cu"><b>Netflix</b><span>動画</span><i>2016年に引っこし完了（Netflix の発表）</i></div>
+      <div class="cu"><b>Fortnite</b><span>ゲーム（Epic Games）</span><i>AWS の公開事例</i></div>
+      <div class="cu"><b>任天堂</b><span>ニンテンドーeショップなど</span><i>AWS の公開事例</i></div>
+      <div class="cu"><b>PlayStation</b><span>ソニー・インタラクティブエンタテインメント</span><i>AWS の公開事例</i></div>
+      <div class="cu"><b>Zoom</b><span>オンライン会議</span><i>2020年（Amazon の発表）</i></div>
+      <div class="cu"><b>F1</b><span>レース中継のデータ</span><i>2018年〜（F1・AWS の発表）</i></div>
     </div>
   </div>
 </section>
@@ -116,9 +124,9 @@ nav button:disabled{opacity:.3;cursor:default}
   <h2>教材「<span class="blue">Amazonの本当の主役は？</span>」で確かめる</h2>
   <div class="fill">
     <div class="steps">
-      <div class="st"><span class="n">1</span><span class="x">なぜ貸す？ 借りる会社と、止まった日</span><span class="m">13分</span></div>
+      <div class="st"><span class="n">1</span><span class="x">AWS のお客さん、なぜ貸す？、止まった日</span><span class="m">14分</span></div>
       <div class="st"><span class="n">2</span><span class="x">Netflix のしくみ</span><span class="m">5分</span></div>
-      <div class="st"><span class="n">3</span><span class="x">データセンターの中と電気代（計算）</span><span class="m">11分</span></div>
+      <div class="st"><span class="n">3</span><span class="x">データセンターの中と電気代（計算）</span><span class="m">10分</span></div>
       <div class="st"><span class="n">4</span><span class="x">記述3問（<span class="blue">考査と同じ形</span>）と難しめの小テスト</span><span class="m">16分</span></div>
     </div>
   </div>
@@ -142,7 +150,7 @@ nav button:disabled{opacity:.3;cursor:default}
 </div></div>
 
 <script>
-const VER="2026-12-03d";
+const VER="2026-12-03e";
 (()=>{
 const $=id=>document.getElementById(id);
 $('ver').textContent='版 '+VER;
