@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>宇宙から届くネット</title>
+<!--
+  kyouzai ひな形（.claude/skills/kyouzai/template.html）。写して、日本語名の本体（例：音で距離を測る.html）にして使う。
+  直すのは「★授業ごと」の所だけ。「■共通」の所は、直さない（直すならスキルのひな形のほうを直す）。
+  使わない部品は、/*== 部品名 ==*/ から /*== 部品名 おわり ==*/ までを消してよい。
+  外から何も読まない（フォント・ライブラリ・画像も中に入れる）。confirm / alert は使わない（ask / tell を使う）。
+-->
+<style>
+/* ■共通：色と文字。ライトモード固定・端末内のフォントだけ */
+:root{
+  color-scheme:light;
+  --bg:#eef2f6; --card:#fff; --ink:#1c2836; --sub:#5b6876; --line:#d5dde6; --panel:#f3f6f9;
+  --accent:#1a5fd0; --accent-soft:#eaf1fc;          /* ★授業ごと：アクセント色はこの2つだけ変える */
+  --ok:#1d7f55; --ok-soft:#e1f3ea; --ng:#b8402b; --ng-soft:#fbe7e2; --warn:#8a5a00; --warn-soft:#fff3d6;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --f-num:ui-monospace,"Cascadia Mono","Menlo","Noto Sans Mono",monospace;
+  --fs:clamp(15px,0.55vw + 11px,19px);              /* 本文の大きさ：画面の幅に合わせて 15〜19px */
+  --tap:44px;                                       /* 押せる物の最小の大きさ */
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--fs);line-height:1.6;
+  -webkit-text-size-adjust:100%;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+b{font-weight:700}
+
+/* ■共通：画面の枠。上（題・章）→ 進み具合 → 本文（左：カード／右：用語欄）→ 下（前へ・次へ） */
+.app{height:100%;height:100dvh;display:flex;flex-direction:column;gap:6px;
+  padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  max-width:1400px;margin:0 auto}
+.top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-width:0}
+.top h1{font-size:1.15em;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.chips{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.chip{font-size:max(14px,.85em);padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);background:var(--card);white-space:nowrap}
+.chip.now{border-color:var(--accent);color:var(--accent);font-weight:700}
+.chip.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ver{font-size:max(14px,.75em);color:var(--sub);white-space:nowrap}
+.hbtn{min-height:var(--tap);padding:2px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:max(14px,.85em)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.body{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,22vw,280px);gap:10px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,1.6vw,22px);
+  overflow:auto;min-height:0;container-type:inline-size;overscroll-behavior:contain}
+.gloss{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto;min-height:0;font-size:max(14px,.9em)}
+.gloss h2{font-size:.95em;margin:0 0 6px;color:var(--sub)}
+.gloss dt{font-weight:700;margin-top:10px;color:var(--accent)}
+.gloss dd{margin:2px 0 0}
+.gloss .none{color:var(--sub)}
+.foot{display:flex;align-items:center;gap:10px}
+.foot .pno{flex:1;text-align:center;color:var(--sub);font-size:max(14px,.85em)}
+.btn{min-height:var(--tap);min-width:var(--tap);padding:6px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+#glossBtn{display:none}
+
+/* 狭い画面（縦長タブレット・スマートフォン）：用語欄は「用語」ボタンで開く引き出しにする */
+@media (max-width:820px), (max-aspect-ratio:1/1){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .gloss{position:fixed;inset:auto 8px 8px 8px;max-height:55dvh;z-index:20;box-shadow:0 8px 30px #0003;display:none}
+  .gloss.open{display:block}
+  #glossBtn{display:inline-block}
+  .top h1{flex:1}
+  .chips{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}
+
+/* ■共通：カードの中身 */
+.card h2{font-size:1.25em;margin:0 0 .3em;line-height:1.3}
+.card p{margin:.4em 0}
+.lead{color:var(--sub)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.5vw,20px);height:100%;min-height:0}
+.split>.fig{min-height:0;position:relative}
+.split>.txt{min-height:0;overflow:auto}
+@container (max-width:640px){
+  .split{grid-template-columns:minmax(0,1fr);height:auto}
+  .split>.fig{aspect-ratio:var(--fig-ar,4/3);max-height:60dvh}
+}
+.goal{background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:.5em 0}
+.clear{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:8px 12px;font-weight:700;margin:.5em 0}
+
+/*== 問題 ==*/
+.qno{color:var(--sub);font-size:max(14px,.85em)}
+.qt{font-size:1.05em;margin:.2em 0 .5em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:var(--tap);padding:8px 12px;border-radius:10px;
+  border:2px solid var(--line);background:var(--card);line-height:1.45}
+.opt .k{flex:none;font-weight:700;color:var(--sub);min-width:1.4em}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--ng);background:var(--ng-soft)}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{cursor:default;color:var(--ink)}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.bank .opt{display:inline-flex;padding:6px 12px}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numrow input,.wbox textarea{min-height:var(--tap);padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;font-size:1em}
+.numrow input{width:9em;font-family:var(--f-num)}
+.wbox textarea{width:100%;min-height:6em}
+.fb{margin-top:8px;padding:8px 12px;border-radius:10px;line-height:1.5}
+.fb.ok{background:var(--ok-soft)} .fb.ng{background:var(--ng-soft)} .fb.mid{background:var(--warn-soft)}
+.fb b.h{display:block;margin-bottom:2px}
+.sensei-ans{font-size:max(14px,.75em);color:#fff;background:var(--warn);border-radius:6px;padding:0 6px;margin-left:6px}
+/*== 問題 おわり ==*/
+
+/*== シミュレーター ==*/
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.stage canvas{display:block;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;touch-action:none}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.stepper .lab{padding:0 6px;font-size:max(14px,.85em);color:var(--sub)}
+.stepper .val{min-width:5.5em;text-align:center;font-family:var(--f-num);font-weight:700}
+.stepper button{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:1.1em}
+.readout{font-family:var(--f-num);background:var(--panel);border-radius:10px;padding:4px 10px;margin:.3em 0}
+/*== シミュレーター おわり ==*/
+
+/*== 小テスト ==*/
+.nobox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.6em 0}
+.nobox input{width:6em;min-height:var(--tap);font-size:1.3em;text-align:center;font-family:var(--f-num);border:2px solid var(--line);border-radius:10px}
+.timer{font-family:var(--f-num);font-weight:700;padding:2px 10px;border-radius:8px;background:var(--panel)}
+.timer.hot{background:var(--ng-soft);color:var(--ng)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
+.jump .btn{min-width:var(--tap);padding:4px 10px}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;margin:.5em 0}
+.rv{width:100%;border-collapse:collapse;font-size:max(14px,.9em)}
+.rv td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.mark{font-weight:700} .mark.o{color:var(--ok)} .mark.x{color:var(--ng)}
+/*== 小テスト おわり ==*/
+
+/* ■共通：まとめ（修了画面） */
+.cert{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cert .box{background:var(--panel);border-radius:12px;padding:10px 14px}
+.cert h3{margin:0;font-size:max(14px,.85em);color:var(--sub)}
+.cert .big{font-size:1.6em;font-weight:700}
+.bars{display:grid;gap:4px;margin-top:4px}
+.bars .row{display:grid;grid-template-columns:7em 1fr 3.5em;gap:6px;align-items:center;font-size:max(14px,.85em)}
+.bars .track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bars .fill{height:100%;background:var(--accent)}
+
+/* ■共通：ダイアログ・先生用 */
+.veil{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.veil.on{display:flex}
+.modal{background:#fff;border-radius:14px;padding:18px;max-width:440px;width:100%}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.note{position:fixed;left:12px;right:12px;bottom:70px;z-index:40;background:#fffbe8;border:2px solid #e2c56b;border-radius:12px;padding:10px 14px;max-height:40dvh;overflow:auto;font-size:.9em}
+.sbar{background:var(--warn);color:#fff;border-radius:10px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:max(14px,.8em)}
+.sbar select{min-height:var(--tap);max-width:100%;flex:1 1 12em;border-radius:8px;border:0;padding:0 6px;background:#fff;color:var(--ink)}
+.sbar .btn{min-height:var(--tap);border:0;padding:0 12px;color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{overflow:visible}.foot,.top .hbtn,.sbar{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sbar" id="sbar" hidden></div>
+  <header class="top">
+    <h1 id="ttl"></h1>
+    <nav class="chips" id="chips"></nav>
+    <button class="hbtn" id="glossBtn">用語</button>
+    <span class="ver" id="ver"></span>
+  </header>
+  <div class="prog"><i id="bar"></i></div>
+  <main class="body">
+    <section class="card" id="card" aria-live="polite"></section>
+    <aside class="gloss" id="gloss"></aside>
+  </main>
+  <footer class="foot" id="foot">
+    <button class="btn" id="prev">← 前へ</button>
+    <span class="pno" id="pno"></span>
+    <button class="btn pri" id="next">次へ →</button>
+  </footer>
+</div>
+<div class="veil" id="veil"><div class="modal" role="dialog"><div id="mMsg"></div>
+  <div class="row"><button class="btn" id="mNo">やめる</button><button class="btn pri" id="mYes">はい</button></div></div></div>
+<div class="note" id="note" hidden></div>
+
+<script>
+"use strict";
+/* ============================================================
+   ★授業ごと：ここから下の「データ」だけを書きかえる
+   ============================================================ */
+const VER = "2026-12-02a";               // 直したら必ず上げる（画面右上に出る）
+const FOLDER = "musk";                   // 配る場所のフォルダ名。保存の名前にも使う
+const TITLE = "宇宙から届くネット";        // 画面の題
+
+// 章（画面上の丸い札）。ページの sec に書く
+const SECS = ["予想", "ロケット", "衛星の高さ", "使い道", "記述", "小テスト", "まとめ"];
+
+// 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
+const TERMS = {
+  "人工衛星": "地球のまわりを回るように打ち上げた機械。通信・天気・位置（GPS）などに使う。",
+  "静止衛星": "高さ約3万6000km を、地球の自転と同じ速さで回る衛星。地上からは空の同じ場所に止まって見える。",
+  "低軌道衛星": "高さ数百km〜2000km ほどの低い所を回る衛星。地球を約1時間半で1周するので、空をすぐ通りすぎる。",
+  "遅延": "送ってから返事が届くまでの遅れ。ms（ミリ秒＝1000分の1秒）で表す。オンラインゲームでは小さいほどよい。",
+  "Starlink": "イーロン・マスクの会社 SpaceX が、数千機の低軌道衛星でつくったインターネットのサービス。",
+  "再使用ロケット": "打ち上げたあと、地上や船の上に着陸させて、また使うロケット。SpaceX の Falcon 9 が代表。",
+};
+
+// 計算のもと（モデル）。シミュレーターも問題の答えも、ここだけを使う。
+// 電波の速さ＝光の速さ 約30万 km/s。遅延は「地上→衛星→地上」を行きと帰りで計4回（高さ×4）として計算する（地上の局の中の時間は入れない）
+// 1周の時間：ケプラーの法則 T＝2π√((R＋h)³／GM)、地球の半径 R＝6371km、GM＝398600 km³/s²
+const MODEL = {
+  c: 300000,                                     // [km/s]
+  R: 6371, GM: 398600,
+  H: [550, 1200, 8000, 20200, 35786],            // 選べる高さ [km]
+  NAME: ["Starlink の高さ", "低い衛星", "中くらい", "GPS 衛星の高さ", "静止衛星の高さ"],
+  delayMs(h) { return 4 * h / this.c * 1000; },  // [ms]
+  periodMin(h) { return 2 * Math.PI * Math.sqrt((this.R + h) ** 3 / this.GM) / 60; },   // 1周の時間 [分]
+  ok1: S => S.i === 1,                           // 遅延20ms以内で、いちばん高い（少ない衛星で広くおおえる）高さ
+};
+const fmtMin = m => m < 120 ? Math.round(m) + " 分" : (Math.round(m / 6) / 10) + " 時間";
+
+// 分野（採点の内訳）。問題の ch に書く
+const CH = { A: "衛星の高さ", B: "ロケットと使い道", W: "記述", TA: "小テスト：衛星の高さ", TB: "小テスト：ロケットと使い道" };
+
+const Q = [
+  // ── ページの中の問題
+  { id: "P1", ch: "A", t: "one", q: "Starlink の衛星は、どれくらいの高さを飛んでいるでしょうか。",
+    o: ["約550km", "約10km", "約3万6000km", "約38万km"],
+    e: "約550km です。旅客機（約10km）よりずっと高く、テレビの静止衛星（約3万6000km）よりずっと低い所です。38万km は月までの距離です。", term: "低軌道衛星" },
+  { id: "P2", ch: "A", t: "num", q: "高さ550km の衛星を使うと、遅延は何 ms でしょうか。電波は1秒に30万km 進み、行きと帰りで高さを4回通ります（小数第1位まで）。",
+    a: MODEL.delayMs(550), tol: 0.1, unit: "ms",
+    e: "550 × 4 ＝ 2200 km。2200 ÷ 300000 ＝ 0.00733 秒 ＝ 約7.3 ms です。", term: "遅延" },
+  { id: "P3", ch: "A", t: "one", q: "Starlink は、なぜ何千機もの衛星が必要なのでしょうか。",
+    o: ["低い衛星は速く動き、1機が見えるのは数分だけだから", "衛星が小さくて、1機では電波が弱すぎるから", "1機の衛星は、1人の利用者としかつながれないから", "衛星がすぐこわれてしまうので、予備をたくさん宇宙に飛ばしておくから"],
+    e: "低い衛星は約1時間半で地球を1周します。空を数分で通りすぎるので、いつも頭の上にどれかがいるように、たくさん並べます。", term: "低軌道衛星" },
+  { id: "P4", ch: "B", t: "one", q: "何千機もの衛星を打ち上げられたのは、なぜでしょうか。",
+    o: ["ロケットを着陸させて、何度も使ったから", "国に、費用を全部出してもらったから", "1機のロケットに、衛星を1機ずつ積んだから", "ほかの会社のロケットを、安く借りたから"],
+    e: "ロケットの1段目を着陸させ、また飛ばしました。打ち上げの費用が大きく下がりました。", term: "再使用ロケット" },
+  { id: "P5", ch: "B", t: "one", q: "2024年の能登半島地震で、Starlink はどう使われたでしょうか。",
+    o: ["線が切れた地域の避難所で、ネットをつなぐ", "地震を予知して、スマホに知らせる", "こわれた道路を、宇宙から直す", "停電した家に、宇宙の太陽の光から電気を送って届ける"],
+    e: "線や基地局がこわれても、空が見えれば衛星とつながります。避難所にアンテナが置かれました。", term: "Starlink" },
+  // ── 記述の練習（学年末考査の記述と同じ形：指定の2語を必ず使う）
+  { id: "W1", ch: "W", t: "w", q: "Starlink は、静止衛星を使うネットよりも、オンラインゲームなどに向いている。その理由を「高さ」「遅延」の2つの言葉を必ず使って説明しなさい。",
+    m: "衛星の高さが約550kmと静止衛星よりずっと低いので、電波が行き来する距離が短く、遅延が数ミリ秒と小さいから。",
+    k: ["衛星の高さが低いことを書いている", "電波の距離が短く、遅延が小さいことを書いている"], term: "遅延" },
+  { id: "W2", ch: "W", t: "w", q: "SpaceX は、何千機もの衛星を打ち上げることができた。その理由を「再使用」「費用」の2つの言葉を必ず使って説明しなさい。",
+    m: "打ち上げたロケットを着陸させて再使用することで、1回の打ち上げにかかる費用を大きく下げたから。",
+    k: ["ロケットを着陸させて再使用することを書いている", "打ち上げの費用が下がったことを書いている"], term: "再使用ロケット" },
+  // ── 小テスト用（正解を先頭に書く。画面で位置を配り直す）
+  { id: "TA1", ch: "TA", t: "num", q: "高さ 3万6000km の静止衛星を使うと、遅延は何 ms でしょうか。電波は1秒に30万km 進み、高さを4回通ります。",
+    a: MODEL.delayMs(36000), tol: 1, unit: "ms",
+    e: "36000 × 4 ＝ 144000 km。144000 ÷ 300000 ＝ 0.48 秒 ＝ 480 ms です。約7 ms の Starlink の60倍以上です。", term: "遅延" },
+  { id: "TA2", ch: "TA", t: "one", q: "「静止衛星」の説明として、正しいものはどれでしょうか。",
+    o: ["地球の自転と同じ速さで回り、空の同じ場所に見える衛星", "宇宙で止まっていて、まったく動いていない衛星", "高さ約550km を、約1時間半で1周する衛星", "地上に着陸して、また打ち上げられる衛星", "月のまわりを回りながら、遠くから地球の全体をずっと見ている衛星"],
+    e: "静止衛星も動いています。地球の自転と同じ24時間で1周するので、地上からは止まって見えます。高さは約3万6000km です。", term: "静止衛星" },
+  { id: "TA3", ch: "TA", t: "one", q: "遅延を小さくするには、通信衛星をどうするとよいでしょうか。",
+    o: ["低い所を飛ばして、電波の距離を短くする", "高い所を飛ばして、広い範囲をおおう", "衛星の数を減らして、1機に集める", "電波を強くして、遠くまで届くようにする", "衛星を大きくして、アンテナを広げる"],
+    e: "電波は光と同じ速さで、それ以上は速くできません。遅延を小さくするには、行き来する距離を短くするしかありません。", term: "遅延" },
+  { id: "TA4", ch: "TA", t: "one", q: "低い所を回る衛星の弱点はどれでしょうか。",
+    o: ["1機が空に見える時間が短く、たくさん必要になる", "遠いので、電波が届くまでの遅延が大きくなる", "地球の自転と同じなので、動かすことができない", "空気がないので、電波が届かなくなる", "高さが低いので、地上の電波とまったく同じになる"],
+    e: "低い衛星は速く回り、数分で空を通りすぎます。だから、いつも1機がつながるように、何千機も並べる必要があります。", term: "低軌道衛星" },
+  { id: "TA5", ch: "TA", t: "one", q: "高さ約550km の衛星は、地球を何分で1周するでしょうか。",
+    o: [`約${Math.round(MODEL.periodMin(550) / 5) * 5}分`, "約24時間", "約10分", "約1週間", "約1年"],
+    e: `ケプラーの法則で計算すると約${Math.round(MODEL.periodMin(550))}分です。24時間は静止衛星、1年は地球が太陽のまわりを回る時間です。`, term: "低軌道衛星" },
+  { id: "TB1", ch: "TB", t: "one", q: "SpaceX のロケット（Falcon 9）の、いちばん大きな工夫はどれでしょうか。",
+    o: ["使ったロケットを着陸させて、また飛ばす", "ロケットを小さくして、手で運べるようにした", "燃料を使わず、電気だけで飛ぶようにした", "1回の打ち上げに、衛星を1機だけ積むようにした", "ロケットを使わず、気球で宇宙へ運ぶようにした"],
+    e: "それまでのロケットは使い捨てでした。1段目を着陸させて再使用することで、打ち上げの費用を大きく下げました。", term: "再使用ロケット" },
+  { id: "TB2", ch: "TB", t: "one", q: "ロケットを再使用できるようになって、いちばん変わったことはどれでしょうか。",
+    o: ["1回の打ち上げの費用が下がり、何度も打ち上げられる", "ロケットが速くなり、月まで1時間で行ける", "衛星がこわれなくなり、何百年も使える", "打ち上げに、天気が関係なくなった", "打ち上げたあとの衛星の高さを、地上から自由に変えられるようになった"],
+    e: "使い捨てをやめて費用が下がったので、数千機の衛星を何度にも分けて打ち上げられました。", term: "再使用ロケット" },
+  { id: "TB3", ch: "TB", t: "one", q: "Starlink が地上の回線より役に立つのは、どんな場所でしょうか。",
+    o: ["線を引けない山の中や海の上、災害で線が切れた所", "光回線がすでに引かれている、都会のマンション", "地下鉄の駅や、地下のショッピングモール", "屋根のある、ビルの中のいちばん奥の部屋", "電波を出す機械を止めている、大きな病院の手術室のいちばん奥"],
+    e: "空が見えれば、どこでも衛星とつながります。いっぽう地下やビルの奥は、空が見えないのでつながりにくくなります。", term: "Starlink" },
+  { id: "TB4", ch: "TB", t: "one", q: "2025年4月から日本で始まった、Starlink を使ったサービスはどれでしょうか。",
+    o: ["ふつうのスマホが、衛星と直接つながる", "テレビが、衛星から番組を受け取る", "車が、衛星の電気で走る", "家の電話線が、宇宙につながる", "だれでもロケットに乗って、宇宙旅行に申しこめるようになる"],
+    e: "au のスマホが、基地局のない山や海でも、Starlink の衛星と直接つながってメッセージなどを送れるようになりました。", term: "Starlink" },
+  { id: "TB5", ch: "TB", t: "one", q: "イーロン・マスクが率いる会社のうち、電気自動車をつくっている会社はどれでしょうか。",
+    o: ["Tesla", "SpaceX", "Starlink", "PayPal", "Arm"],
+    e: "電気自動車は Tesla です。SpaceX はロケット、Starlink は SpaceX の衛星インターネット、PayPal は若いころに関わったネットの支払いの会社です。Arm は前回の孫正義の話でした。" },
+];
+const EXTRA = [];
+
+// シミュレーター：衛星の高さを選ぶと、遅延と1周の時間が出る（ドラッグなし：− ＋ で選ぶ）
+const SIMS = {
+  orbit: {
+    w: 800, h: 460,
+    init: () => ({ i: 4, a: 0 }),
+    step(S, dt) { S.a = (S.a + dt * 60 / MODEL.periodMin(MODEL.H[S.i]) * 2 * Math.PI / 10) % (2 * Math.PI); },   // 1周の時間に合わせて回す（見やすいように速めてある）
+    draw(g, S, w, h) {
+      g.fillStyle = "#f6f7f9"; g.fillRect(0, 0, w, h);
+      const cx = 250, cy = 240, er = 70, hh = MODEL.H[S.i];
+      const rr = er + 150 * Math.log10(1 + hh / 550) / Math.log10(1 + 35786 / 550);   // 高さは目もりを縮めて描く
+      g.beginPath(); g.arc(cx, cy, er, 0, Math.PI * 2); g.fillStyle = "#1a5fd0"; g.fill();
+      g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.strokeStyle = "#9aa3ad"; g.lineWidth = 2; g.setLineDash([6, 6]); g.stroke(); g.setLineDash([]);
+      const sx = cx + rr * Math.cos(S.a - Math.PI / 2), sy = cy + rr * Math.sin(S.a - Math.PI / 2);
+      g.fillStyle = "#f2c200"; g.fillRect(sx - 10, sy - 7, 20, 14); g.strokeStyle = "#26292e"; g.lineWidth = 2; g.strokeRect(sx - 10, sy - 7, 20, 14);
+      g.fillStyle = "#ffffff"; g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.fillText("地球", cx, cy + 6);
+      g.textAlign = "left"; g.textBaseline = "middle";
+      const d = MODEL.delayMs(hh), ok = d <= 20;
+      g.fillStyle = "#26292e"; g.font = "bold 26px sans-serif"; g.fillText(MODEL.NAME[S.i], 470, 80);
+      g.font = "22px sans-serif"; g.fillText("高さ " + hh.toLocaleString() + " km", 470, 120);
+      g.fillStyle = ok ? "#1a5fd0" : "#26292e"; g.font = "bold 30px sans-serif"; g.fillText("遅延 " + (Math.round(d * 10) / 10) + " ms", 470, 180);
+      g.fillStyle = "#26292e"; g.font = "22px sans-serif"; g.fillText("1周 " + fmtMin(MODEL.periodMin(hh)), 470, 230);
+      g.fillStyle = "#5d636b"; g.font = "18px sans-serif";
+      g.fillText(S.i === 4 ? "空の同じ場所に止まって見える" : "空を通りすぎる（たくさん要る）", 470, 270);
+      g.fillText("高さの目もりは縮めて描いています", 20, 440);
+    },
+    ctrls(box, S) {
+      const out = el("div", "readout");
+      const upd = () => { const hh = MODEL.H[S.i]; out.textContent = `遅延 ＝ ${hh} km × 4 ÷ 300000 km/s ＝ ${Math.round(MODEL.delayMs(hh) * 10) / 10} ms`; };
+      const sp = stepper("高さ", () => MODEL.H[S.i].toLocaleString() + " km", d => { S.i = clamp(S.i + d, 0, MODEL.H.length - 1); upd(); }, 1);
+      box.append(sp, out); upd();
+    },
+  },
+};
+
+const ROCKETFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="ロケットの1段目が、打ち上げのあと地上に着陸して、また使われる図">
+<path d="M70 250 C 90 120 160 60 210 40" stroke="#9aa3ad" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<path d="M210 40 C 260 60 320 130 340 240" stroke="#1a5fd0" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<rect x="60" y="200" width="20" height="50" rx="4" fill="#26292e"/><path d="M60 200 L70 182 L80 200z" fill="#26292e"/>
+<rect x="330" y="200" width="20" height="40" rx="4" fill="#26292e"/><path d="M326 240 L320 252 M354 240 L360 252" stroke="#26292e" stroke-width="3"/>
+<rect x="20" y="252" width="380" height="6" fill="#c3c9d2"/>
+<text x="70" y="284" font-size="15" text-anchor="middle" fill="#26292e">打ち上げ</text>
+<text x="340" y="284" font-size="15" text-anchor="middle" fill="#26292e">着陸して、また使う</text>
+<rect x="150" y="100" width="130" height="40" rx="8" fill="#fff7d1" stroke="#f2c200" stroke-width="2"/><text x="215" y="126" font-size="14" text-anchor="middle" fill="#26292e">1段目がもどる</text></svg>`;
+
+const USEFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="Starlink が使われる3つの場所">
+${[["山の中・海の上", "線を引けない所", 20], ["災害の避難所", "2024年 能登半島地震", 110], ["スマホと直接", "2025年4月から日本でも", 200]].map(([a, b, y]) => `<rect x="10" y="${y}" width="400" height="76" rx="10" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><rect x="10" y="${y}" width="10" height="76" rx="4" fill="#1a5fd0"/><text x="36" y="${y + 32}" font-size="18" font-weight="700" fill="#26292e">${a}</text><text x="36" y="${y + 58}" font-size="15" fill="#5d636b">${b}</text>`).join("")}</svg>`;
+
+// ページ（上から順に進む）。kind：slide / sim / drill / test / end
+const PAGES = [
+  { sec: "予想", kind: "slide", title: "空の上のインターネット", terms: ["人工衛星", "Starlink"], q: "P1",
+    html: `<p>イーロン・マスクの会社 SpaceX は、何千機もの衛星を打ち上げて、宇宙からネットを届けています。その衛星は、どこを飛んでいるのでしょうか。</p>`,
+    note: "3分。調べノートでマスクを選んだ生徒が多かった。「何をつくった人？」と聞いてから（電気自動車の Tesla が多いはず）。今日は宇宙の話。" },
+  { sec: "ロケット", kind: "slide", title: "ロケットは、使い捨てだった", terms: ["再使用ロケット"], fig: ROCKETFIG, q: "P4",
+    html: `<p>それまでは、1回飛ぶと海に落ちて終わりでした。</p>`,
+    note: "3分。Falcon 9 の1段目が立ったまま着陸する動画を見せてもよい（先生の端末で）。費用が下がったから、何千機も打ち上げられた。" },
+  { sec: "衛星の高さ", kind: "sim", id: "m1", title: "衛星の高さと遅延", sim: "orbit", terms: ["遅延", "静止衛星", "低軌道衛星"],
+    html: `<p>− ＋ で衛星の高さを変えます。高いほど1機で広くおおえますが…</p>`,
+    goal: "オンラインゲームに使えるよう遅延を20ms以内にしたまま、いちばん高い所を選ぶ",
+    ok: S => MODEL.ok1(S),
+    note: "6分。答えは1200km（約16ms。イギリスの OneWeb の衛星はこのくらいの高さ）。550km は合格の条件を満たすがもっと高くできる。8000km では約107ms で遅すぎる。静止衛星（480ms）は、話すと声が遅れて聞こえるくらい。1周の時間にも気づかせる（550km で約96分）。" },
+  { sec: "衛星の高さ", kind: "slide", title: "遅延を計算する", terms: ["遅延"], q: "P2",
+    html: `<p>電波は1秒に30万km 進みます。地上→衛星→地上の行きと帰りで、高さを4回通ります。</p>`,
+    note: "3分。ms＝1000分の1秒。0.00733 秒を ms に直せない生徒には、1000 をかけると言う。" },
+  { sec: "衛星の高さ", kind: "slide", title: "なぜ何千機も？", terms: ["低軌道衛星"], q: "P3",
+    html: `<p>低い衛星は、約1時間半で地球を1周します。</p>`,
+    note: "2分。シミュレーターの「空を通りすぎる」を思い出させる。" },
+  { sec: "使い道", kind: "slide", title: "空が見えれば、つながる", terms: ["Starlink"], fig: USEFIG, q: "P5",
+    html: `<p>線を引けない所や、線が切れた所で役に立ちます。</p>`,
+    note: "3分。2025年4月から、au のスマホが Starlink の衛星と直接つながるサービスが始まった。地下やビルの奥は空が見えないのでつながりにくい。" },
+  { sec: "記述", kind: "drill", title: "記述の練習", pick: q => q.ch === "W", terms: ["遅延", "再使用ロケット"],
+    note: "6分（2問）。書いてから模範解答を見て、観点の2つで自分で評価させる。" },
+  { sec: "小テスト", kind: "test", title: "小テスト",
+    note: "6分（8問）。計算の問題が出ることがある（高さ×4÷30万）。受けられるのは1回だけ。先生用（#sensei）では何度でも。" },
+  { sec: "まとめ", kind: "end", title: "まとめ",
+    html: `<p>マスクの会社は、<b>ロケットを使い回して</b>打ち上げの費用を下げ、<b>低い所に何千機も衛星を並べて</b>、遅延の小さいネットを宇宙から届けました。電話線（孫正義）→ データセンター（Amazon）→ 宇宙（マスク）。ネットの線は、ここまで広がっています。</p>`,
+    note: "1分。4回のふりかえり：倉庫と AWS、データセンター、ADSL と Arm、ロケットと衛星。学年末考査の記述はこの4回から出す。" },
+];
+
+// 小テスト。plan：分野ごとの出題数、min：制限時間（分）、types：出す問題の種類、no：出席番号（4けた）
+const TEST = { plan: { TA: 4, TB: 4 }, min: 6, types: ["one", "num"], no: true };
+// まとめ画面に「この画面を先生に見せてください」を出すか
+const END_SHOW = false;
+
+/* ============================================================
+   ■共通：ここから下は直さない（直すならスキルのひな形を直す）
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const button = (label, fn, cls) => { const b = el("button", "btn " + (cls || ""), esc(label)); b.addEventListener("click", fn); return b; };
+function shuffle(a) { for (let n = a.length - 1; n > 0; n--) { const r = Math.floor(Math.random() * (n + 1)); [a[n], a[r]] = [a[r], a[n]]; } return a; }
+const norm = s => String(s).normalize("NFKC").toLowerCase().replace(/[\s・\-ー－―‐。、.,]/g, "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const fixNo = v => String(v).normalize("NFKC").replace(/\s/g, "");
+const LET = "アイウエオカキク";
+const fmt = x => (Math.round(x * 1000) / 1000).toString();
+let running = null, tick = null;   // 動いているシミュレーター・小テストの時計（部品を消しても残す）
+
+// 先生用：URL の末尾に #sensei。全部開く・正解が見える・とばせる・記録は別の箱（生徒の記録は消えない）
+const SENSEI = /^#sensei\b/.test(location.hash);
+window.addEventListener("hashchange", () => location.reload());
+
+// 保存：失敗しても動く。形を変えたら KEY の v を上げる
+const KEY = FOLDER + (SENSEI ? "-sensei" : "") + "-v1";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } },
+};
+const blank = () => ({ p: 0, ans: {}, pos: {}, ord: {}, missions: {}, sims: {}, test: null });
+let st = Object.assign(blank(), store.get(KEY) || {});
+const save = () => store.set(KEY, st);
+
+// ダイアログ（ブラウザの confirm / alert は使わない。Classroom などでは無言で失敗する）
+let onYes = null;
+function ask(msg, fn, label) { $("mMsg").innerHTML = msg; $("mYes").textContent = label || "はい"; $("mYes").hidden = false; $("mNo").textContent = "やめる"; onYes = fn; $("veil").classList.add("on"); }
+function tell(msg) { $("mMsg").innerHTML = msg; $("mYes").hidden = true; $("mNo").textContent = "とじる"; onYes = null; $("veil").classList.add("on"); }
+$("mYes").onclick = () => { $("veil").classList.remove("on"); const f = onYes; onYes = null; if (f) f(); };
+$("mNo").onclick = () => { $("veil").classList.remove("on"); onYes = null; };
+
+/*== 問題 ==*/
+const QI = Object.fromEntries(Q.map(q => [q.id, q]));
+const BANK = [...new Set(Q.filter(q => q.t === "term").map(q => q.a[0]).concat(EXTRA))].sort((a, b) => a.localeCompare(b, "ja"));
+const tolOf = q => q.tol != null ? q.tol : Math.abs(q.a) * 0.01;
+// judge：答えが正しいか（true / false）。記述は null（自分で評価する）
+function judge(q, a) {
+  if (a == null) return false;
+  switch (q.t) {
+    case "one": return a === 0;
+    case "multi": return Array.isArray(a) && a.length === q.a.length && q.a.every(k => a.includes(k));
+    case "term": return q.a.some(x => norm(x) === norm(a));
+    case "num": { const v = typeof a === "number" ? a : parseFloat(fixNo(a)); return Number.isFinite(v) && Math.abs(v - q.a) <= tolOf(q) + 1e-9; }
+    case "w": return null;
+  }
+  return false;
+}
+// 正解の位置（1つ選ぶ問題）：ア・イ・ウ…をなるべく同じ数ずつ、同じ位置が3問続かないように配る（人ごとに違う）
+function posOf(q) {
+  if (st.pos[q.id] != null) return st.pos[q.id];
+  const used = Object.values(st.pos), last = used.slice(-2), n = q.o.length;
+  const cnt = k => used.filter(v => v === k).length;
+  let cand = shuffle([...Array(n).keys()]).filter(k => !(last.length === 2 && last[0] === k && last[1] === k));
+  cand.sort((a, b) => cnt(a) - cnt(b));
+  st.pos[q.id] = cand[0]; save(); return cand[0];
+}
+// 画面の上から順に、元の選択肢の番号を並べる
+function orderOf(q) {
+  if (st.ord[q.id]) return st.ord[q.id];
+  let a;
+  if (q.t === "one") { a = shuffle([...Array(q.o.length).keys()].slice(1)); a.splice(posOf(q), 0, 0); }
+  else a = shuffle([...Array(q.o.length).keys()]);
+  st.ord[q.id] = a; save(); return a;
+}
+// 1問を box に描く。ans：今の答え、onAns(答え)：確定したとき、show：正解と解説を出すか
+function drawQ(box, q, ans, onAns, show, label) {
+  const done = ans !== undefined && ans !== null && !(q.t === "multi" && !show);
+  box.innerHTML = `<div class="qno">${esc(label || "")}</div><div class="qt">${q.q}</div>`;
+  const ok = show ? judge(q, ans) : null;
+  if (q.t === "one" || q.t === "multi") {
+    const wrap = el("div", "opts"); const ord = orderOf(q);
+    let pick = q.t === "multi" ? (Array.isArray(ans) ? ans.slice() : []) : null;
+    ord.forEach((k, pos) => {
+      const right = q.t === "one" ? k === 0 : q.a.includes(k);
+      const chosen = q.t === "one" ? ans === k : (pick || []).includes(k);
+      const b = el("button", "opt", `<span class="k">${LET[pos]}</span><span>${q.o[k]}${SENSEI && right ? '<span class="sensei-ans">正解</span>' : ""}</span>`);
+      b.dataset.k = k;
+      if (show) { b.disabled = true; if (right && chosen) b.classList.add("right"); else if (!right && chosen) b.classList.add("wrong"); else if (right) b.classList.add("miss"); }
+      else if (chosen) b.classList.add("sel");
+      if (!show) b.addEventListener("click", () => {
+        if (q.t === "one") onAns(k);
+        else { pick = pick.includes(k) ? pick.filter(x => x !== k) : pick.concat(k).sort(); b.classList.toggle("sel"); onAns(pick, true); }
+      });
+      wrap.append(b);
+    });
+    box.append(wrap);
+    if (q.t === "multi" && !show && onAns.confirm) { const g = button("答える", () => onAns.confirm(pick), "pri"); g.id = "go"; g.style.marginTop = "8px"; box.append(g); }
+  } else if (q.t === "term") {
+    const wrap = el("div", "bank");
+    BANK.forEach(w => {
+      const right = q.a.some(x => norm(x) === norm(w)), chosen = ans != null && norm(ans) === norm(w);
+      const b = el("button", "opt", esc(w) + (SENSEI && right ? '<span class="sensei-ans">正解</span>' : "")); b.dataset.w = w;
+      if (show) { b.disabled = true; if (right && chosen) b.classList.add("right"); else if (chosen) b.classList.add("wrong"); else if (right) b.classList.add("miss"); }
+      else { if (chosen) b.classList.add("sel"); b.addEventListener("click", () => onAns(w)); }
+      wrap.append(b);
+    });
+    box.append(wrap);
+  } else if (q.t === "num") {
+    const row = el("div", "numrow");
+    const inp = el("input"); inp.type = "text"; inp.inputMode = "decimal"; inp.id = "numIn"; inp.value = ans != null ? ans : ""; inp.disabled = !!show; inp.setAttribute("aria-label", "答え");
+    row.append(inp, el("span", "", esc(q.unit || "")));
+    if (!show) { const g = button("答える", () => { if (fixNo(inp.value) === "") return; onAns(fixNo(inp.value)); }, "pri"); g.id = "go"; row.append(g); inp.addEventListener("keydown", e => { if (e.key === "Enter") g.click(); }); }
+    if (SENSEI) row.append(el("span", "sensei-ans", "正解 " + esc(fmt(q.a))));
+    box.append(row);
+  } else if (q.t === "w") {
+    const wb = el("div", "wbox"); const ta = el("textarea"); ta.id = "wIn"; ta.value = ans && ans.text || ""; wb.append(ta); box.append(wb);
+    const self = ans && ans.self != null;
+    if (!self) {
+      const g = button("模範解答を見る", () => { if (ta.value.trim().length < 10) { tell("10文字以上書いてから見ましょう。"); return; } onAns({ text: ta.value, self: null }); }, "pri"); g.id = "go";
+      if (!(ans && ans.text != null && ans.self === null)) box.append(g);
+    }
+    if (ans && ans.text != null) {
+      const fb = el("div", "fb mid", `<b class="h">模範解答</b>${q.m}<br><b class="h" style="margin-top:6px">観点</b>・${q.k.map(esc).join("<br>・")}`);
+      box.append(fb);
+      if (!self) { const r = el("div", "ctrls"); [["できた", 2], ["半分", 1], ["できなかった", 0]].forEach(([l, v]) => r.append(button(l, () => onAns({ text: ta.value, self: v })))); box.append(r); }
+      else box.append(el("p", "lead", "自己評価：" + ["できなかった", "半分", "できた"][ans.self]));
+    }
+    return;
+  }
+  if (show) {
+    let right = "";
+    if (q.t === "one") right = `正解は「${LET[orderOf(q).indexOf(0)]}」です。`;
+    else if (q.t === "multi") right = `正解は「${orderOf(q).map((k, p) => q.a.includes(k) ? LET[p] : "").filter(Boolean).join("・")}」です。`;
+    else if (q.t === "term") right = `正解は「${esc(q.a[0])}」です。`;
+    else if (q.t === "num") right = `正解は ${esc(fmt(q.a))} ${esc(q.unit || "")} です。`;
+    box.append(el("div", "fb " + (ok ? "ok" : "ng"), `<b class="h">${ok ? "正解です。" : (ans == null ? "未回答です。" : "ちがいます。")}</b>${ok ? "" : right}${q.e ? "<br>" + q.e : ""}`));
+  }
+}
+// 練習・スライドの問題：答えるとすぐ正解と解説（まちがえても次へ進める）
+function drawPracticeQ(box, q, label) {
+  const ans = st.ans[q.id];
+  const shown = ans !== undefined && (q.t !== "w");
+  const on = (a, partial) => {
+    if (q.t === "multi" && partial) return;
+    st.ans[q.id] = a; save(); render();
+  };
+  on.confirm = pick => { if (!pick || !pick.length) { tell("1つ以上選んでから「答える」を押しましょう。"); return; } st.ans[q.id] = pick; save(); render(); };
+  drawQ(box, q, ans, on, shown, label);
+  if (shown || (q.t === "w" && ans && ans.self != null)) showTerm(q.term);
+}
+/*== 問題 おわり ==*/
+
+/*== シミュレーター ==*/
+// 押せる部品（ドラッグに頼らない）：− と ＋ のボタンで値を変える
+function stepper(label, show, add, stepv) {
+  const w = el("span", "stepper"); const lab = el("span", "lab", esc(label)), val = el("span", "val");
+  const upd = () => { val.textContent = show(); };
+  const minus = el("button", "", "−"), plus = el("button", "", "＋");
+  minus.setAttribute("aria-label", label + "を下げる"); plus.setAttribute("aria-label", label + "を上げる");
+  minus.onclick = () => { add(-stepv); upd(); }; plus.onclick = () => { add(stepv); upd(); };
+  upd(); w.append(lab, minus, val, plus); w.upd = upd; return w;
+}
+// シミュレーターを fig に置く。縦横比を保って拡大縮小し、0.05秒の固定きざみで進める
+const FIX = 0.05;
+const raf = window.requestAnimationFrame ? f => window.requestAnimationFrame(f) : f => setTimeout(() => f(performance.now()), 16);
+function mountSim(fig, ctrlBox, name, keep) {
+  const def = SIMS[name];
+  const S = keep && st.sims[name] ? Object.assign(def.init(), st.sims[name]) : def.init();
+  fig.style.setProperty("--fig-ar", def.w + "/" + def.h);
+  const stage = el("div", "stage"), cv = el("canvas"); stage.append(cv); fig.append(stage);
+  const g = cv.getContext("2d");
+  const sim = { S, def, onDraw: null, acc: 0, last: 0, alive: true };
+  const fit = () => {
+    const r = fig.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const k = Math.min(r.width / def.w, r.height / def.h), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.style.width = Math.floor(def.w * k) + "px"; cv.style.height = Math.floor(def.h * k) + "px";
+    cv.width = Math.round(def.w * k * dpr); cv.height = Math.round(def.h * k * dpr); sim.scale = k * dpr; drawNow();
+  };
+  const drawNow = () => { if (!g) return; g.setTransform(sim.scale || 1, 0, 0, sim.scale || 1, 0, 0); g.clearRect(0, 0, def.w, def.h); def.draw(g, S, def.w, def.h); if (sim.onDraw) sim.onDraw(); };
+  const frame = t => {
+    if (!sim.alive) return;
+    if (!document.hidden) {
+      const dt = sim.last ? Math.min(0.25, (t - sim.last) / 1000) : 0; sim.last = t; sim.acc += dt;
+      while (sim.acc >= FIX) { def.step(S, FIX); sim.acc -= FIX; }
+      drawNow(); if (sim.tick) sim.tick();
+    } else sim.last = 0;
+    raf(frame);
+  };
+  if (ctrlBox && def.ctrls) def.ctrls(ctrlBox, S, sim);
+  if (typeof ResizeObserver === "function") { sim.ro = new ResizeObserver(fit); sim.ro.observe(fig); }
+  sim.stop = () => { sim.alive = false; if (sim.ro) sim.ro.disconnect(); if (keep) { st.sims[name] = S; save(); } };
+  setTimeout(fit, 0); raf(frame);
+  running = sim; return sim;
+}
+/*== シミュレーター おわり ==*/
+
+/*== 小テスト ==*/
+// 小テスト：出席番号4けた → くじで出題 → 制限時間（締め切りの時刻で持つ）→ 確認 → 提出（ダミー）→ 1回だけ
+function testBuild() {
+  const set = [];
+  for (const [c, n] of Object.entries(TEST.plan)) set.push(...shuffle(Q.filter(q => q.ch === c && TEST.types.includes(q.t)).map(q => q.id)).slice(0, n));
+  return set;
+}
+const tAnswered = ts => ts.set.filter(id => ts.ans[id] != null && !(Array.isArray(ts.ans[id]) && !ts.ans[id].length)).length;
+const tScore = ts => ts.set.filter(id => judge(QI[id], ts.ans[id])).length;
+function tFinish(timeUp) {
+  const ts = st.test; ts.sending = true; ts.timeUp = !!timeUp; save(); render();
+  setTimeout(() => { ts.sending = false; ts.sent = new Date().toLocaleString("ja-JP"); ts.score = tScore(ts); save(); render(); }, timeUp ? 0 : 1500);
+}
+function drawTest(card) {
+  const ts = st.test;
+  $("foot").hidden = !!(ts && !ts.sent);
+  if (!ts) {
+    const n = Object.values(TEST.plan).reduce((a, b) => a + b, 0);
+    card.innerHTML = `<h2>小テスト</h2><p>${n}問・制限時間 ${TEST.min}分。答え合わせは提出したあとです。<b>受けられるのは1回だけ</b>です。</p>`;
+    const useNo = TEST.no !== false;
+    const box = el("div", "nobox", useNo ? `<label for="no">出席番号（4けた）</label>` : ""); const inp = el("input"); inp.id = "no"; inp.inputMode = "numeric"; inp.maxLength = 4; inp.autocomplete = "off";
+    const msg = el("span", "lead"); msg.id = "nomsg";
+    const go = button("はじめる", () => {
+      const v = useNo ? fixNo(inp.value) : "—"; if (useNo && !/^\d{4}$/.test(v)) { msg.textContent = "4けたの数字で入れてください（例：0101）。"; return; }
+      st.test = { no: v, set: testBuild(), ans: {}, i: 0, dl: Date.now() + TEST.min * 60000, sent: null, warn: false }; save(); render();
+    }, "pri"); go.id = "tgo";
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+    if (useNo) box.append(inp); box.append(go); card.append(box, msg); return;
+  }
+  if (ts.sending) { card.innerHTML = `<h2>送信しています…</h2><p class="lead">そのまま待ってください。</p>`; return; }
+  if (ts.sent) {
+    const rows = ts.set.map((id, k) => { const q = QI[id], a = ts.ans[id], ok = judge(q, a); return `<tr><td>第${k + 1}問</td><td class="mark ${ok ? "o" : "x"}">${ok ? "○" : "×"}</td><td>${q.q}${a == null ? '<br><span class="lead">未回答</span>' : ""}<br><span class="lead">${q.e || ""}</span></td></tr>`; }).join("");
+    card.innerHTML = `<h2>小テストの結果</h2><div class="cert">${TEST.no !== false ? `<div class="box"><h3>出席番号</h3><div class="big">${esc(ts.no)}</div></div>` : ""}<div class="box"><h3>点数</h3><div class="big">${ts.score} / ${ts.set.length}</div></div><div class="box"><h3>提出</h3><div>${esc(ts.sent)}${ts.timeUp ? "（時間切れ）" : ""}</div></div></div><table class="rv">${rows}</table>`;
+    if (SENSEI) card.append(button("もう一度受ける（先生用）", () => { st.test = null; save(); render(); }));
+    return;
+  }
+  const left = () => Math.max(0, Math.ceil((ts.dl - Date.now()) / 1000));
+  if (left() <= 0) { tFinish(true); return; }
+  const head = el("div", "ctrls"); const tm = el("span", "timer"); tm.id = "timer"; if (TEST.no !== false) head.append(el("span", "lead", `出席番号 ${esc(ts.no)}`)); head.append(tm); card.append(head);
+  const upd = () => { const s = left(); tm.textContent = "のこり " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); tm.classList.toggle("hot", s <= 60); if (s <= 0) { clearInterval(tick); tFinish(true); } };
+  upd(); clearInterval(tick); tick = setInterval(upd, 250);
+  if (ts.i >= ts.set.length) {          // 確認画面
+    const miss = ts.set.map((id, k) => ts.ans[id] == null ? k : -1).filter(k => k >= 0);
+    card.append(el("h2", "", "提出の前に"), el("p", "", `答えた数 ${tAnswered(ts)} / ${ts.set.length} 問`));
+    if (miss.length) { const j = el("div", "jump"); miss.forEach(k => { const b = button("第" + (k + 1) + "問", () => { ts.i = k; save(); render(); }); b.dataset.k = k; j.append(b); }); card.append(el("p", "lead", "答えていない問題（押すとその問題へ）"), j); }
+    if (ts.warn) card.append(el("div", "warn", `まだ ${miss.length}問 答えていません。このまま出すなら、もう一度「提出する」を押してください。`));
+    const r = el("div", "ctrls"); r.append(button("← 問題にもどる", () => { ts.i = 0; ts.warn = false; save(); render(); }));
+    const send = button("提出する", () => { if (miss.length && !ts.warn) { ts.warn = true; save(); render(); return; } clearInterval(tick); tFinish(false); }, "pri"); send.id = "send"; r.append(send);
+    card.append(r); return;
+  }
+  const q = QI[ts.set[ts.i]], box = el("div");
+  const on = (a, partial) => { ts.ans[q.id] = a; save(); if (!partial) render(); };
+  on.confirm = null;
+  drawQ(box, q, ts.ans[q.id], on, false, `第${ts.i + 1}問 / ${ts.set.length}`);
+  card.append(box);
+  if ($("numIn")) $("numIn").addEventListener("input", e => { const v = fixNo(e.target.value); if (v) ts.ans[q.id] = v; else delete ts.ans[q.id]; save(); });
+  const r = el("div", "ctrls");
+  const pv = button("← 前の問題", () => { ts.i--; save(); render(); }); pv.disabled = ts.i === 0;
+  const nx = button(ts.i === ts.set.length - 1 ? "確認へ →" : "次の問題 →", () => {
+    if (q.t === "num") { const v = $("numIn") && fixNo($("numIn").value); if (v) ts.ans[q.id] = v; }
+    ts.i++; ts.warn = false; save(); render();
+  }, "pri"); nx.id = "tnext";
+  r.append(pv, nx); card.append(r);
+}
+/*== 小テスト おわり ==*/
+
+/* ■共通：ページの組み立て */
+// drill のページは、問題1問ずつのページに広げる
+const FLOW = [];
+PAGES.forEach((P, pi) => {
+  if (P.kind === "drill") { const qs = Q.filter(P.pick); qs.forEach((q, k) => FLOW.push(Object.assign({}, P, { qid: q.id, sub: `${k + 1} / ${qs.length}` }))); }
+  else FLOW.push(P);
+});
+const MISSIONS = FLOW.filter(P => P.kind === "sim");
+st.p = clamp(st.p | 0, 0, FLOW.length - 1);
+
+function showTerm(names) {
+  const list = [...new Set(Array.isArray(names) ? names : names ? [names] : [])].filter(n => TERMS[n]);
+  $("gloss").innerHTML = `<h2>用語</h2>` + (list.length ? `<dl>${list.map(n => `<dt>${esc(n)}</dt><dd>${TERMS[n]}</dd>`).join("")}</dl>` : `<p class="none">このページの用語は、ここに出ます。</p>`);
+}
+function chrome() {
+  const P = FLOW[st.p];
+  document.title = TITLE; $("ttl").textContent = TITLE; $("ver").textContent = "版 " + VER;
+  const curSec = SECS.indexOf(P.sec);
+  $("chips").innerHTML = SECS.map((s, k) => `<span class="chip ${k === curSec ? "now" : k < curSec ? "done" : ""}">${esc(s)}</span>`).join("");
+  const nowc = $("chips").querySelector(".now"); if (nowc && nowc.scrollIntoView) nowc.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("bar").style.width = (FLOW.length > 1 ? st.p / (FLOW.length - 1) * 100 : 100) + "%";
+  $("pno").textContent = (st.p + 1) + " / " + FLOW.length;
+  $("prev").disabled = st.p === 0;
+  $("next").disabled = st.p === FLOW.length - 1 || !canNext();
+  $("foot").hidden = false;
+  $("note").textContent = P.note || "（このページの先生用メモはありません）";
+}
+// 次へ進めるか：問題は答えてから（正解でなくてよい）。先生用はいつでも
+function canNext() {
+  if (SENSEI) return true;
+  const P = FLOW[st.p];
+  const qid = P.kind === "drill" ? P.qid : P.q;
+  if (qid) { const a = st.ans[qid]; if (a === undefined) return false; if (QI[qid].t === "w" && (a == null || a.self == null)) return false; }
+  if (P.kind === "test") return !!(st.test && st.test.sent);
+  return true;
+}
+function render() {
+  if (running) { running.stop(); running = null; }
+  clearInterval(tick);
+  const P = FLOW[st.p], card = $("card");
+  card.innerHTML = ""; card.scrollTop = 0;
+  chrome(); showTerm(P.terms);
+  if (P.kind === "slide" || P.kind === "sim") {
+    const hasFig = P.fig || P.sim;
+    const wrap = el("div", hasFig ? "split" : ""); const txt = el("div", "txt");
+    txt.append(el("h2", "", esc(P.title || "")));
+    if (P.html) txt.append(el("div", "", P.html));
+    if (P.goal) txt.append(el("div", "goal", "<b>ミッション：</b>" + P.goal));
+    const ctrl = el("div", "ctrls"); txt.append(ctrl);
+    const clr = el("div", "clear", "🎉 クリア！ 次へ進みましょう。"); clr.id = "clear"; clr.hidden = !st.missions[P.id]; txt.append(clr);
+    if (P.q && QI[P.q]) { const qb = el("div"); qb.id = "qbox"; txt.append(qb); drawPracticeQ(qb, QI[P.q], "問題"); }
+    if (hasFig) { const fig = el("div", "fig"); wrap.append(fig, txt); card.append(wrap); if (P.fig) fig.innerHTML = P.fig; else { const sim = mountSim(fig, ctrl, P.sim, true); if (P.kind === "sim") sim.tick = () => { if (!st.missions[P.id] && P.ok(sim.S)) { st.missions[P.id] = true; save(); clr.hidden = false; showTerm(P.terms); } }; } }
+    else { card.append(txt); }
+    if (P.q && QI[P.q] && st.ans[P.q] !== undefined) showTerm([].concat(P.terms || [], QI[P.q].term || []));
+  } else if (P.kind === "drill") {
+    const q = QI[P.qid]; card.append(el("h2", "", esc(P.title) + ` <span class="qno">${P.sub}</span>`));
+    const qb = el("div"); qb.id = "qbox"; card.append(qb); drawPracticeQ(qb, q, CH[q.ch] || "");
+  } else if (P.kind === "test") {
+    drawTest(card);
+  } else if (P.kind === "end") {
+    card.append(el("h2", "", esc(P.title || "まとめ"))); if (P.html) card.append(el("div", "", P.html));
+    card.append(endSummary());
+  }
+  $("next").disabled = st.p === FLOW.length - 1 || !canNext();
+}
+// まとめ：数は全部ここで数える（手で書かない。「5 / 4」のような食い違いを防ぐ）
+function scoreBy() {
+  const qs = Q.filter(q => q.t !== "w" && FLOW.some(P => P.qid === q.id || P.q === q.id));
+  const by = {}; for (const q of qs) { const b = by[q.ch] || (by[q.ch] = { n: 0, ok: 0 }); b.n++; if (judge(q, st.ans[q.id])) b.ok++; }
+  return { n: qs.length, ok: qs.filter(q => judge(q, st.ans[q.id])).length, by };
+}
+function endSummary() {
+  const s = scoreBy(), ms = MISSIONS.filter(P => st.missions[P.id]).length;
+  const learned = [...new Set(FLOW.filter(P => (P.kind !== "sim" || st.missions[P.id]) && FLOW.indexOf(P) <= st.p).flatMap(P => P.terms || []))];
+  const w = el("div", "cert");
+  w.innerHTML = `<div class="box"><h3>練習の正解</h3><div class="big" id="endScore">${s.ok} / ${s.n}</div><div class="bars">${Object.entries(s.by).map(([c, b]) => `<div class="row"><span>${esc(CH[c] || c)}</span><span class="track"><span class="fill" style="width:${b.n ? b.ok / b.n * 100 : 0}%;display:block"></span></span><span>${b.ok}/${b.n}</span></div>`).join("")}</div></div>`
+    + (MISSIONS.length ? `<div class="box"><h3>クリアしたミッション</h3><div class="big" id="endMis">${ms} / ${MISSIONS.length}</div></div>` : "")
+    + (FLOW.some(P => P.kind === "test") ? `<div class="box"><h3>小テスト</h3><div class="big">${st.test && st.test.sent ? st.test.score + " / " + st.test.set.length : "未受験"}</div></div>` : "")
+    + `<div class="box"><h3>出てきた用語</h3><div>${learned.map(t => "<b>" + esc(t) + "</b>").join("・") || "—"}</div></div>`;
+  const wrap = el("div"); wrap.append(w); if (END_SHOW) wrap.append(el("p", "lead", "この画面を先生に見せてください。"));
+  wrap.append(button("記録を消して最初から", () => ask("記録を全部消して、最初からやり直します。よいですか。", () => { st = blank(); save(); render(); }, "消す")));
+  return wrap;
+}
+
+function go(d) { const n = clamp(st.p + d, 0, FLOW.length - 1); if (n === st.p) return; if (d > 0 && !canNext()) return; st.p = n; save(); render(); }
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("glossBtn").onclick = () => $("gloss").classList.toggle("open");
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase(); if (tag === "input" || tag === "textarea") return;
+  if ($("veil").classList.contains("on")) { if (e.key === "Escape") $("mNo").click(); return; }
+  if (e.key === "ArrowRight" && !$("foot").hidden) go(1);
+  else if (e.key === "ArrowLeft" && !$("foot").hidden) go(-1);
+  else if (e.key === "n" || e.key === "N") $("note").hidden = !$("note").hidden;
+});
+// 横のスワイプでページ送り（シミュレーターの上ではしない）
+(() => { let x0 = null, y0 = 0; const c = $("card");
+  c.addEventListener("pointerdown", e => { x0 = e.target.closest("canvas,input,textarea,.stepper") ? null : e.clientX; y0 = e.clientY; });
+  c.addEventListener("pointerup", e => { if (x0 == null || $("foot").hidden) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1); });
+})();
+if (SENSEI) {
+  const b = $("sbar"); b.hidden = false;
+  b.innerHTML = `<span>先生用（記録は別の箱）</span><select id="sJump" aria-label="ページへ">${FLOW.map((P, k) => `<option value="${k}">${k + 1}. ${esc(P.sec)}：${esc(P.title || "")}${P.sub ? " " + P.sub : ""}</option>`).join("")}</select>`;
+  b.append(button("最初から", () => ask("先生用の記録を消します。生徒の記録は消えません。", () => { st = blank(); save(); render(); }, "消す")));
+  $("sJump").onchange = e => { st.p = +e.target.value; save(); render(); };
+  const _chrome = chrome; chrome = function () { _chrome(); $("sJump").value = st.p; };
+}
+render();
+</script>
+</body>
+</html>
