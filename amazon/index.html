@@ -123,6 +123,16 @@ b{font-weight:700}
 
 
 /* ■共通：まとめ（修了画面） */
+.nobox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.6em 0}
+.nobox input{width:6em;min-height:var(--tap);font-size:1.3em;text-align:center;font-family:var(--f-num);border:2px solid var(--line);border-radius:10px}
+.timer{font-family:var(--f-num);font-weight:700;padding:2px 10px;border-radius:8px;background:var(--panel)}
+.timer.hot{background:var(--ng-soft);color:var(--ng)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
+.jump .btn{min-width:var(--tap);padding:4px 10px}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;margin:.5em 0}
+.rv{width:100%;border-collapse:collapse;font-size:max(14px,.9em)}
+.rv td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.mark{font-weight:700} .mark.o{color:var(--ok)} .mark.x{color:var(--ng)}
 .cert{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .cert .box{background:var(--panel);border-radius:12px;padding:10px 14px}
 .cert h3{margin:0;font-size:max(14px,.85em);color:var(--sub)}
@@ -174,12 +184,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-01b";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-02a";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "巨大なAmazon";             // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["予想", "はじまり", "ポチッ", "なぜ早い", "止まった日", "借りる", "地図", "まとめ"];
+const SECS = ["予想", "はじまり", "ポチッ", "なぜ早い", "止まった日", "借りる", "地図", "記述", "小テスト", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -220,7 +230,7 @@ const MODEL = {
   downDays(n) { return this.DEM.filter(d => d > n).length; },                    // 台数が足りなくて止まる日
 };
 
-const CH = { A: "大きさ", D: "なぜ早い", B: "見えない本業", C: "地図" };
+const CH = { A: "大きさ", D: "なぜ早い", B: "見えない本業", C: "地図", W: "記述", TD: "小テスト：なぜ早い", TB: "小テスト：見えない本業", TC: "小テスト：地図" };
 
 const Q = [
   { id: "A1", ch: "A", t: "one", q: "Amazon の1年の売上（2025年）は、日本の国の1年の予算（約115兆円）とくらべて、どれくらいでしょうか。",
@@ -247,6 +257,41 @@ const Q = [
   { id: "C1", ch: "C", t: "multi", q: "Amazon が自分でつくっているものを、すべて選びなさい。",
     o: ["データセンターで使う半導体チップ", "スピーカー型の機械（Echo）", "スマホの OS（Android）", "パソコンの OS（Windows）"], a: [0, 1],
     e: "チップ（Graviton・Trainium）と Echo は Amazon がつくっています。Android は Google、Windows は Microsoft です。", term: "半導体チップ" },
+  // ── 記述の練習（学年末考査の記述と同じ形：指定の2語を必ず使う。模範解答を見て自分で評価する）
+  { id: "W1x", ch: "W", t: "w", q: "Amazon が、注文した次の日に商品を届けられるのはなぜか。「予測」「倉庫」の2つの言葉を必ず使って説明しなさい。",
+    m: "どの地域で何が売れそうかをコンピュータが予測し、注文の前に近くの倉庫へ運んでおくので、届けるまでの距離が短くなるから。",
+    k: ["コンピュータが売れそうな商品を予測し、注文の前に近くの倉庫へ運んでおくことを書いている", "運ぶ距離が短くなることを書いている（速く走るのではない）"], term: "物流" },
+  { id: "W2x", ch: "W", t: "w", q: "2025年10月20日、ゲームや動画など多くのアプリが同じ日に止まった。その理由を「AWS」「借りる」の2つの言葉を必ず使って説明しなさい。",
+    m: "多くのアプリが、Amazon の AWS からデータセンターのコンピュータを借りて動いていたので、AWS の不具合で一斉に止まったから。",
+    k: ["多くのアプリが同じ AWS のコンピュータを借りていることを書いている", "AWS の不具合が、借りているアプリ全部に広がったことを書いている"], term: "AWS" },
+  // ── 小テスト用（5択。正解を先頭に書く。画面で位置を配り直す）
+  { id: "T1", ch: "TD", t: "one", q: "Amazon が、注文した次の日に商品を届けられる、いちばんの理由はどれでしょうか。",
+    o: ["売れそうな商品を、注文の前に近くの倉庫へ運んでおくから", "トラックを、ほかの会社より多く速く走らせているから", "注文が入ってから、いちばん近い工場でつくるから", "全国の商品を、1つの大きな倉庫にまとめているから", "配達する人が、毎日同じ順番で家を回っているから"],
+    e: "速く走るのではなく、運ぶ距離を短くしています。何が売れそうかはコンピュータが予測します。", term: "物流" },
+  { id: "T2", ch: "TD", t: "one", q: "倉庫を3つ置いて、客までの平均の距離をいちばん短くしたい。どの考え方がよいでしょうか。",
+    o: ["人が多く住む地域の近くに、離して置く", "日本の北・まん中・南のはしに1つずつ置く", "土地の安い地方に、3つまとめて置く", "人の少ない地域から順に、近くに置く", "いちばん人が多い東京のそばに3つ並べる"],
+    e: "平均の距離は、人の多い地域の近くに置くほど短くなります。ただし近くに固めると、遠くの地域が遠いままです。ミッションでは東京・大阪・福岡などが合格でした。" },
+  { id: "T3", ch: "TD", t: "one", q: "いちばん速い倉庫では、注文から約11分で出荷の用意ができます。倉庫の中で、商品をどうやってさがしているでしょうか。",
+    o: ["どの棚に何があるかをコンピュータが覚え、ロボットが棚ごと運ぶ", "働く人が倉庫を歩き回って、目で見てさがす", "商品を名前の順に並べ、働く人が端から取る", "注文した人が、ほしい商品の棚の番号を伝える", "よく売れる商品だけを、入口の近くに積んでおく"],
+    e: "棚の場所と在庫はデータベースに全部入っています。人が歩くのではなく、棚のほうがロボットで運ばれてきます。", term: "データベース" },
+  { id: "T4", ch: "TB", t: "one", q: "2025年10月20日、多くのアプリが同じ日に止まりました。その理由はどれでしょうか。",
+    o: ["多くのアプリが、同じ AWS のコンピュータを借りていたから", "世界のあちこちで、同じ日に大きな停電が起きたから", "海の底の通信ケーブルが、同じ日に切れたから", "どのアプリも、同じウイルスに感染していたから", "スマホの OS の更新に、不具合があったから"],
+    e: "原因は AWS のアメリカのデータセンターの不具合でした。借りている会社のアプリが、まとめて止まりました。", term: "AWS" },
+  { id: "T5", ch: "TB", t: "one", q: "「クラウド」の意味として、正しいものはどれでしょうか。",
+    o: ["ネットの向こうのデータセンターのコンピュータを、借りて使うこと", "自分のスマホの中に、写真や記録をしまっておくこと", "会社が自分でコンピュータを買い、社内に置いて使うこと", "何台ものスマホを無線でつないで、いっしょに計算すること", "空を飛ぶドローンを使って、荷物を家まで運ぶこと"],
+    e: "クラウドは、手元ではなくネットの向こうにあるコンピュータを借りて使うことです。AWS はその代表です。", term: "クラウド" },
+  { id: "T6", ch: "TB", t: "one", q: "コンピュータを「買う」より「借りる」ほうが得になりやすいのは、どんなときでしょうか。",
+    o: ["使う台数が、日によって大きく変わるとき", "毎日ずっと、同じ台数を使い続けるとき", "1台1日あたりの値段を、いちばん安くしたいとき", "新しい作品が出ても、見る人が増えないとき", "一度買ったコンピュータを、何年も使いたいとき"],
+    e: "買うと、使わない日も持っている台数ぶんお金がかかります。借りると、使った日に使ったぶんだけです。1台あたりは借りるほうが高くても、合計は安くなることがあります。", term: "クラウド" },
+  { id: "T7", ch: "TB", t: "one", q: "2025年の Amazon で、AWS（コンピュータを貸す仕事）が出しているのは、どれでしょうか。",
+    o: [`もうけの約${Math.round(MODEL.share(MODEL.awsOp, MODEL.op) * 10)}割、売上の約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割`, `もうけの約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割、売上の約${Math.round(MODEL.share(MODEL.awsOp, MODEL.op) * 10)}割`, "もうけの約1割、売上の約5割", "もうけの約9割、売上の約8割", "もうけの約3割、売上の約3割"],
+    e: `営業利益（もうけ）は約${Math.round(MODEL.op * 10)}億ドルで、そのうち AWS が約${Math.round(MODEL.awsOp * 10)}億ドル。売上では AWS は約${Math.round(MODEL.awsSales * 10)}億ドルで、全体の約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割です。`, term: "営業利益" },
+  { id: "T8", ch: "TB", t: "one", q: "Netflix で再生ボタンを押したあと、動画そのものは主にどこから届くでしょうか。",
+    o: ["通信会社の中などに置いた、Netflix の動画の箱から", "押すたびに、アメリカの Netflix の本部から直接", "その映画をつくった会社の、自前のコンピュータから", "同じ作品を見ている、ほかの人のスマホから少しずつ", "毎晩テレビにしまっておいた、全部の作品の中から"],
+    e: "再生の前（一覧・おすすめ）は AWS、再生のあとの動画は近くに置いた Netflix の箱から届きます。荷物と同じで「先に近くへ置いておく」から早いのです。" },
+  { id: "T9", ch: "TC", t: "one", q: "Amazon が自分でつくっているものは、どれでしょうか。",
+    o: ["データセンターで使う半導体チップ", "スマホの OS（Android）", "パソコンの OS（Windows）", "スマホの機械（iPhone）", "動画サイト（YouTube）"],
+    e: "チップ（Graviton・Trainium）は Amazon がつくっています。Android は Google、Windows は Microsoft、iPhone は Apple、YouTube は Google です。", term: "半導体チップ" },
 ];
 const EXTRA = [];
 
@@ -472,11 +517,18 @@ const PAGES = [
   { sec: "地図", kind: "slide", title: "本屋は、5段ぜんぶへ", terms: ["半導体チップ"], fig: MAPFIG,
     html: `<p>前の時間の「コンピュータの地図」に、Amazon がつくったものを置きました。</p><p class="lead">黄色が、始まりの本屋のある段です。今は5段すべてに入っています。</p>`,
     note: "3分。「本屋から始まった会社が、5段すべてに入っている」が巨大の正体。最後に「なぜ自分でチップまでつくるのか」を問い、来週の話題（AI と計算の量）につなげてもよい。" },
+  { sec: "記述", kind: "drill", title: "記述の練習", pick: q => q.ch === "W", terms: ["物流", "AWS"],
+    note: "8分（2問）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で「できた・半分・できなかった」を押す。学年末考査の記述はこの形（指定の2語を必ず使う）で出す、と伝える。" },
+  { sec: "小テスト", kind: "test", title: "小テスト",
+    note: "7分（9問・5択）。受けられるのは1回だけ。出席番号は4けた。先生用（#sensei）では何度でも受け直せる。提出はこの端末の中だけで、どこにも送らない。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<p>早く届くのは、先に近くへ置いておくから。それを決めているのはコンピュータです。そして Amazon は、そのコンピュータを世界中の会社に貸して、いちばんもうけています。</p>` },
 ];
 
 const END_SHOW = false;
+
+// 小テスト。plan：分野ごとの出題数、min：制限時間（分）、types：出す問題の種類、no：出席番号（4けた）
+const TEST = { plan: { TD: 3, TB: 5, TC: 1 }, min: 7, types: ["one"], no: true };
 
 /* ============================================================
    ■共通：ここから下は直さない（直すならスキルのひな形を直す）
@@ -671,6 +723,70 @@ function mountSim(fig, ctrlBox, name, keep) {
 /*== シミュレーター おわり ==*/
 
 
+
+/* ■共通：小テスト（kyouzai のひな形から） */
+function testBuild() {
+  const set = [];
+  for (const [c, n] of Object.entries(TEST.plan)) set.push(...shuffle(Q.filter(q => q.ch === c && TEST.types.includes(q.t)).map(q => q.id)).slice(0, n));
+  return set;
+}
+const tAnswered = ts => ts.set.filter(id => ts.ans[id] != null && !(Array.isArray(ts.ans[id]) && !ts.ans[id].length)).length;
+const tScore = ts => ts.set.filter(id => judge(QI[id], ts.ans[id])).length;
+function tFinish(timeUp) {
+  const ts = st.test; ts.sending = true; ts.timeUp = !!timeUp; save(); render();
+  setTimeout(() => { ts.sending = false; ts.sent = new Date().toLocaleString("ja-JP"); ts.score = tScore(ts); save(); render(); }, timeUp ? 0 : 1500);
+}
+function drawTest(card) {
+  const ts = st.test;
+  $("foot").hidden = !!(ts && !ts.sent);
+  if (!ts) {
+    const n = Object.values(TEST.plan).reduce((a, b) => a + b, 0);
+    card.innerHTML = `<h2>小テスト</h2><p>${n}問・制限時間 ${TEST.min}分。答え合わせは提出したあとです。<b>受けられるのは1回だけ</b>です。</p>`;
+    const useNo = TEST.no !== false;
+    const box = el("div", "nobox", useNo ? `<label for="no">出席番号（4けた）</label>` : ""); const inp = el("input"); inp.id = "no"; inp.inputMode = "numeric"; inp.maxLength = 4; inp.autocomplete = "off";
+    const msg = el("span", "lead"); msg.id = "nomsg";
+    const go = button("はじめる", () => {
+      const v = useNo ? fixNo(inp.value) : "—"; if (useNo && !/^\d{4}$/.test(v)) { msg.textContent = "4けたの数字で入れてください（例：0101）。"; return; }
+      st.test = { no: v, set: testBuild(), ans: {}, i: 0, dl: Date.now() + TEST.min * 60000, sent: null, warn: false }; save(); render();
+    }, "pri"); go.id = "tgo";
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go.click(); });
+    if (useNo) box.append(inp); box.append(go); card.append(box, msg); return;
+  }
+  if (ts.sending) { card.innerHTML = `<h2>送信しています…</h2><p class="lead">そのまま待ってください。</p>`; return; }
+  if (ts.sent) {
+    const rows = ts.set.map((id, k) => { const q = QI[id], a = ts.ans[id], ok = judge(q, a); return `<tr><td>第${k + 1}問</td><td class="mark ${ok ? "o" : "x"}">${ok ? "○" : "×"}</td><td>${q.q}${a == null ? '<br><span class="lead">未回答</span>' : ""}<br><span class="lead">${q.e || ""}</span></td></tr>`; }).join("");
+    card.innerHTML = `<h2>小テストの結果</h2><div class="cert">${TEST.no !== false ? `<div class="box"><h3>出席番号</h3><div class="big">${esc(ts.no)}</div></div>` : ""}<div class="box"><h3>点数</h3><div class="big">${ts.score} / ${ts.set.length}</div></div><div class="box"><h3>提出</h3><div>${esc(ts.sent)}${ts.timeUp ? "（時間切れ）" : ""}</div></div></div><table class="rv">${rows}</table>`;
+    if (SENSEI) card.append(button("もう一度受ける（先生用）", () => { st.test = null; save(); render(); }));
+    return;
+  }
+  const left = () => Math.max(0, Math.ceil((ts.dl - Date.now()) / 1000));
+  if (left() <= 0) { tFinish(true); return; }
+  const head = el("div", "ctrls"); const tm = el("span", "timer"); tm.id = "timer"; if (TEST.no !== false) head.append(el("span", "lead", `出席番号 ${esc(ts.no)}`)); head.append(tm); card.append(head);
+  const upd = () => { const s = left(); tm.textContent = "のこり " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); tm.classList.toggle("hot", s <= 60); if (s <= 0) { clearInterval(tick); tFinish(true); } };
+  upd(); clearInterval(tick); tick = setInterval(upd, 250);
+  if (ts.i >= ts.set.length) {          // 確認画面
+    const miss = ts.set.map((id, k) => ts.ans[id] == null ? k : -1).filter(k => k >= 0);
+    card.append(el("h2", "", "提出の前に"), el("p", "", `答えた数 ${tAnswered(ts)} / ${ts.set.length} 問`));
+    if (miss.length) { const j = el("div", "jump"); miss.forEach(k => { const b = button("第" + (k + 1) + "問", () => { ts.i = k; save(); render(); }); b.dataset.k = k; j.append(b); }); card.append(el("p", "lead", "答えていない問題（押すとその問題へ）"), j); }
+    if (ts.warn) card.append(el("div", "warn", `まだ ${miss.length}問 答えていません。このまま出すなら、もう一度「提出する」を押してください。`));
+    const r = el("div", "ctrls"); r.append(button("← 問題にもどる", () => { ts.i = 0; ts.warn = false; save(); render(); }));
+    const send = button("提出する", () => { if (miss.length && !ts.warn) { ts.warn = true; save(); render(); return; } clearInterval(tick); tFinish(false); }, "pri"); send.id = "send"; r.append(send);
+    card.append(r); return;
+  }
+  const q = QI[ts.set[ts.i]], box = el("div");
+  const on = (a, partial) => { ts.ans[q.id] = a; save(); if (!partial) render(); };
+  on.confirm = null;
+  drawQ(box, q, ts.ans[q.id], on, false, `第${ts.i + 1}問 / ${ts.set.length}`);
+  card.append(box);
+  if ($("numIn")) $("numIn").addEventListener("input", e => { const v = fixNo(e.target.value); if (v) ts.ans[q.id] = v; else delete ts.ans[q.id]; save(); });
+  const r = el("div", "ctrls");
+  const pv = button("← 前の問題", () => { ts.i--; save(); render(); }); pv.disabled = ts.i === 0;
+  const nx = button(ts.i === ts.set.length - 1 ? "確認へ →" : "次の問題 →", () => {
+    if (q.t === "num") { const v = $("numIn") && fixNo($("numIn").value); if (v) ts.ans[q.id] = v; }
+    ts.i++; ts.warn = false; save(); render();
+  }, "pri"); nx.id = "tnext";
+  r.append(pv, nx); card.append(r);
+}
 
 /* ■共通：ページの組み立て */
 // drill のページは、問題1問ずつのページに広げる

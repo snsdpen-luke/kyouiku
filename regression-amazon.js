@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // 期待する数（問題を足したら直す）
-const EXPECT = { questions: 8, missions: 3 };
+const EXPECT = { questions: 19, missions: 3 };   // 練習8・記述2・小テスト9（2026-12-02）
 // 計算の検証：決算の発表の数から、ここで別に計算し直す（教材の MODEL を使わない）
 //   出典：Amazon.com Announces Fourth Quarter Results（2026-02-05）Full Year 2025：
 //   net sales $716.9B、operating income $80.0B、AWS net sales $128.7B、AWS operating income $45.6B
@@ -23,6 +23,7 @@ const avgOf = ws => Object.values(C).reduce((t, c) => t + c[2] * Math.min(...ws.
 const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
+  { name: 'T7 の正解が「もうけの約6割、売上の約2割」（45.6/80.0・128.7/716.9 から）', actual: w => w.eval('QI.T7.o[0]') === `もうけの約${Math.round(45.6/80.0*10)}割、売上の約${Math.round(128.7/716.9*10)}割` ? 1 : 0, expect: 1, tol: 0 },
   { name: '売上（兆円）≒ 107.5', actual: w => w.eval('MODEL.cho(MODEL.sales)'), expect: salesCho, tol: 1e-9 },
   { name: 'A1：売上は国の予算の「ほぼ同じ」（0.8〜1.2倍）', actual: w => { const r = w.eval('MODEL.cho(MODEL.sales)/MODEL.budget'); return r > 0.8 && r < 1.2 ? 1 : 0; }, expect: 1, tol: 0 },
   { name: 'A1 の正解が「ほぼ同じくらい」', actual: w => w.eval('QI.A1.o[0]') === 'ほぼ同じくらい' ? 1 : 0, expect: 1, tol: 0 },
@@ -189,7 +190,7 @@ async function takeTest(w, right, no = '0101') {
   }
   {
     const w = open();
-    const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill")');
+    const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill"&&QI[P.qid].t!=="w")');
     if (qp >= 0) {
       w.eval(`st.p=${qp};render()`);
       ok('答える前は「次へ」が押せない', $(w, '#next').disabled);
@@ -206,7 +207,7 @@ async function takeTest(w, right, no = '0101') {
     const w = open({ hash: '#sensei' });
     ok('先生用の帯が出る', !$(w, '#sbar').hidden);
     ok('保存の箱が生徒と別', w.eval('KEY') !== open().eval('KEY') && /sensei/.test(w.eval('KEY')));
-    const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill")');
+    const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill"&&QI[P.qid].t!=="w")');
     if (qp >= 0) { w.eval(`st.p=${qp};render()`); ok('答えなくても次へ進める', !$(w, '#next').disabled); ok('正解の印が見える', !!$(w, '.sensei-ans')); }
     ok('ページへ飛ぶ選択肢が全ページ分ある', w.document.querySelectorAll('#sJump option').length === w.eval('FLOW.length'));
     const s = open(); ok('生徒の画面には先生用の帯が出ない', $(s, '#sbar').hidden && !$(s, '.sensei-ans'));
@@ -216,7 +217,7 @@ async function takeTest(w, right, no = '0101') {
 
   console.log('■ 5 保存');
   {
-    const w = open(); const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill")');
+    const w = open(); const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill"&&QI[P.qid].t!=="w")');
     w.eval(`st.p=${Math.max(qp, 1)};save();render()`);
     if (qp >= 0) answer(w, w.eval(`QI["${cur(w).qid}"]`), true);
     const key = w.eval('KEY'), saved = w.localStorage.getItem(key);
