@@ -77,6 +77,7 @@ function open(opt = {}) {
     beforeParse(w) {
       if (opt.noStorage) Object.defineProperty(w, 'localStorage', { get() { throw new Error('SecurityError'); } });
       else for (const [k, s] of Object.entries(opt.store || {})) w.localStorage.setItem(k, s);
+      if (opt.sensei) w.sessionStorage.setItem('amazon-sensei-on', '1');
       // 実環境（Classroom のサンドボックス）では confirm が常に false。alert は使わない約束
       w.confirm = () => false; w.alert = () => { throw new Error('alert は使わない'); }; w.prompt = () => null;
     },
@@ -202,9 +203,10 @@ async function takeTest(w, right, no = '0101') {
     void terms;
   }
 
-  console.log('■ 4 先生用（#sensei）');
+  console.log('■ 4 先生用（隠しモード）');
   {
-    const w = open({ hash: '#sensei' });
+    ok('#sensei だけでは先生用にならない', open({ hash: '#sensei' }).document.getElementById('sbar').hidden);
+    const w = open({ sensei: true });
     ok('先生用の帯が出る', !$(w, '#sbar').hidden);
     ok('保存の箱が生徒と別', w.eval('KEY') !== open().eval('KEY') && /sensei/.test(w.eval('KEY')));
     const qp = w.eval('FLOW.findIndex(P=>P.kind==="drill"&&QI[P.qid].t!=="w")');
@@ -212,7 +214,9 @@ async function takeTest(w, right, no = '0101') {
     ok('ページへ飛ぶ選択肢が全ページ分ある', w.document.querySelectorAll('#sJump option').length === w.eval('FLOW.length'));
     const s = open(); ok('生徒の画面には先生用の帯が出ない', $(s, '#sbar').hidden && !$(s, '.sensei-ans'));
     s.document.dispatchEvent(new s.KeyboardEvent('keydown', { key: 'n' }));
-    ok('N キーで先生用メモが出る', !$(s, '#note').hidden);
+    ok('生徒は N キーを押しても先生用メモが出ない', $(s, '#note').hidden);
+    ok('先生用は最初からメモが出る', !$(w, '#note').hidden);
+    ok('暗証番号はコードに書かずハッシュだけ', /^[0-9a-f]{64}$/.test(w.eval('SENSEI_HASH')));
   }
 
   console.log('■ 5 保存');
@@ -261,7 +265,7 @@ async function takeTest(w, right, no = '0101') {
       ok('開き直したとき時間切れなら、その場で採点', !!w2.eval('st.test.sent') && w2.eval('st.test.timeUp') === true);
     }
     {
-      const w = open({ hash: '#sensei' }); toTest(w); await takeTest(w, true, '9999');
+      const w = open({ sensei: true }); toTest(w); await takeTest(w, true, '9999');
       ok('先生用は何度でも受け直せる', [...w.document.querySelectorAll('#card .btn')].some(b => /もう一度/.test(b.textContent)));
     }
   }

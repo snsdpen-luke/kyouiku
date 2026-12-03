@@ -200,7 +200,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03r";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03s";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -726,10 +726,10 @@ const PAGES = [
   { sec: "記述", kind: "drill", title: "記述の練習", pick: q => ["W2x", "WB", "W3"].includes(q.id), terms: ["AWS", "アベイラビリティゾーン", "PUE"],
     note: "6〜8分（3問。時間がなければ1・2問目だけ）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で評価させる。学年末考査の記述はこの形（指定の2語を必ず使う）で出す。" },
   { sec: "小テスト", kind: "test", title: "小テスト",
-    note: "8分（8問・5択。授業の「考えよう」と同じ考え方を、選ぶ形で確かめる）。受けられるのは1回だけ。出席番号は4けた。先生用（#sensei）では何度でも受け直せる。提出はどこにも送らない。" },
+    note: "8分（8問・5択。授業の「考えよう」と同じ考え方を、選ぶ形で確かめる）。受けられるのは1回だけ。出席番号は4けた。先生用モードでは何度でも受け直せる。提出はどこにも送らない。" },
   { sec: "レポート", kind: "report", title: "レポート（持ち帰り）", pick: q => q.ch === "R", terms: ["AWS", "PUE"],
     html: `<p>4問、それぞれ200〜300字で書きます。書いた文はこの端末に残ります。最後のページで1つの文にまとめて、Classroom の課題に貼りつけて提出します。</p>`,
-    note: "持ち帰り（授業では1問目だけ書き始めてもよい）。模範解答と観点は先生用（#sensei）の画面にだけ出る。提出は Classroom の課題に貼りつける形（この教材からはどこにも送らない）。" },
+    note: "持ち帰り（授業では1問目だけ書き始めてもよい）。模範解答と観点は先生用モードの画面にだけ出る。提出は Classroom の課題に貼りつける形（この教材からはどこにも送らない）。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<p>Amazon は、自分のためにつくったコンピュータのしくみを世界中の会社に貸して、いちばん大きな利益を上げています。その中身は、止まらないように分けて置き、たくさんの電気で冷やし続けるデータセンターです。</p>`,
     note: "1分。次回は「止まらないデータセンター」でもっと深く（置き場所のシミュレーター）。" },
@@ -755,9 +755,24 @@ const LET = "アイウエオカキク";
 const fmt = x => (Math.round(x * 1000) / 1000).toString();
 let running = null, tick = null;   // 動いているシミュレーター・小テストの時計（部品を消しても残す）
 
-// 先生用：URL の末尾に #sensei。全部開く・正解が見える・とばせる・記録は別の箱（生徒の記録は消えない）
-const SENSEI = /^#sensei\b/.test(location.hash);
-window.addEventListener("hashchange", () => location.reload());
+// 先生用（2026-12-03 つよしさんの指示で隠しモードに）：右上の版の表示を5回続けて押し、暗証番号を入れる。
+// 全部開く・どのページへもすぐ飛べる・正解と答えと先生用メモが見える・記録は別の箱（生徒の記録は消えない）。
+// 暗証番号はコードに書かず、ハッシュ（PBKDF2）だけを置く。ただしページの中に答えがあるので、本当の鍵ではない（コードを読める人には分かる）
+const SENSEI_ON = FOLDER + "-sensei-on";
+const SENSEI_HASH = "3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
+const SENSEI = (() => { try { if (sessionStorage.getItem(SENSEI_ON) === "1") return true; } catch (e) { } return window.name === SENSEI_ON; })();
+function senseiSet(on) {
+  try { if (on) sessionStorage.setItem(SENSEI_ON, "1"); else sessionStorage.removeItem(SENSEI_ON); } catch (e) { }
+  window.name = on ? SENSEI_ON : "";
+  location.reload();
+}
+async function senseiCheck(pin) {
+  try {
+    const enc = new TextEncoder(), k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode("kyouiku-amazon-sensei"), iterations: 200000, hash: "SHA-256" }, k, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("") === SENSEI_HASH;
+  } catch (e) { return null; }
+}
 
 // 保存：失敗しても動く。形を変えたら KEY の v を上げる
 const KEY = FOLDER + (SENSEI ? "-sensei" : "") + "-v1";
@@ -1128,7 +1143,7 @@ document.addEventListener("keydown", e => {
   if ($("veil").classList.contains("on")) { if (e.key === "Escape") $("mNo").click(); return; }
   if (e.key === "ArrowRight" && !$("foot").hidden) go(1);
   else if (e.key === "ArrowLeft" && !$("foot").hidden) go(-1);
-  else if (e.key === "n" || e.key === "N") $("note").hidden = !$("note").hidden;
+  else if (SENSEI && (e.key === "n" || e.key === "N")) $("note").hidden = !$("note").hidden;
 });
 // 横のスワイプでページ送り（シミュレーターの上ではしない）
 (() => { let x0 = null, y0 = 0; const c = $("card");
@@ -1138,10 +1153,22 @@ document.addEventListener("keydown", e => {
 if (SENSEI) {
   const b = $("sbar"); b.hidden = false;
   b.innerHTML = `<span>先生用（記録は別の箱）</span><select id="sJump" aria-label="ページへ">${FLOW.map((P, k) => `<option value="${k}">${k + 1}. ${esc(P.sec)}：${esc(P.title || "")}${P.sub ? " " + P.sub : ""}</option>`).join("")}</select>`;
+  b.append(button("メモ", () => { $("note").hidden = !$("note").hidden; }));
   b.append(button("最初から", () => ask("先生用の記録を消します。生徒の記録は消えません。", () => { st = blank(); save(); render(); }, "消す")));
+  b.append(button("生徒用にもどる", () => senseiSet(false)));
+  $("note").hidden = false;
   $("sJump").onchange = e => { st.p = +e.target.value; save(); render(); };
   const _chrome = chrome; chrome = function () { _chrome(); $("sJump").value = st.p; };
 }
+// 隠しの入口：版の表示を5回続けて押す
+if (!SENSEI) { let n = 0, t0 = 0; $("ver").addEventListener("click", () => {
+  const t = Date.now(); n = t - t0 < 1500 ? n + 1 : 1; t0 = t; if (n < 5) return; n = 0;
+  ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" style="font:inherit;font-size:1.3em;width:10em;margin-top:8px;padding:6px 8px">', async () => {
+    const v = ($("pinIn") || {}).value || "", r = await senseiCheck(v.trim());
+    if (r === true) senseiSet(true); else tell(r === null ? "この画面では入れません。" : "番号がちがいます。");
+  }, "入る");
+  setTimeout(() => { const i = $("pinIn"); if (i) { i.focus(); i.onkeydown = e => { if (e.key === "Enter") $("mYes").click(); }; } }, 50);
+}); }
 render();
 </script>
 </body>
