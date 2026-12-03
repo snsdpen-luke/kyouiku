@@ -24,9 +24,13 @@ const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
   // Netflix の世界ゲーム：独立に計算（待ち時間 0.2 + 距離/120、見る人で重みづけ）
-  { name: '世界：何も置かないと平均約2.1秒', actual: w => w.eval('MODEL.nfStat([0,0,0,0,0,0]).wait'), expect: (()=>{const R=[[190,150,80],[270,320,40],[420,130,70],[430,270,20],[610,165,90],[690,335,10]];let s=0,a=0;for(const r of R){s+=(0.2+Math.hypot(r[0]-190,r[1]-150)/120)*r[2];a+=r[2];}return s/a;})(), tol: 1e-9 },
-  { name: '世界：合格する置き方は1通り（アジア・ヨーロッパ・南アメリカ）', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); let n = 0, hit = ''; for (let m = 0; m < 64; m++) { const on = [0,1,2,3,4,5].map(k => !!(m >> k & 1)); if (on[0] || on.filter(Boolean).length > 3) continue; if (ok({ on })) { n++; hit = on.map(Number).join(''); } } return n === 1 && hit === '011010' ? 1 : 0; }, expect: 1, tol: 0 },
-  { name: '世界：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok(SIMS.haishin.init())') ? 1 : 0, expect: 0, tol: 0 },
+  // 作品を箱に入れるゲーム（2026-12-03o）。割合の表は教材のコードを使わずに書き直して突き合わせる
+  { name: '作品：各地域の割合の合計は100%', actual: w => w.eval('MODEL.NF.like.every(r=>r.reduce((a,b)=>a+b,0)===100)') ? 1 : 0, expect: 1, tol: 0 },
+  { name: '作品：地域ごとに上から3つ入れると平均71.8%', actual: w => w.eval('MODEL.nfAvg(MODEL.NF.like.map(r=>r.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])))'), expect: (()=>{const L=[[15,10,40,10,2,3,10,10],[12,5,18,40,0,15,2,8],[12,6,20,5,2,25,22,8],[10,12,15,0,45,5,3,10],[45,25,12,0,0,3,5,10]];return L.reduce((s,r)=>s+[...r].sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0),0)/100/5;})(), tol: 1e-9 },
+  { name: '作品：全部の箱に同じ3作品（映画・アニメ・韓国）は約51%で不合格', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); const v = w.eval('MODEL.nfAvg([[2,0,1],[2,0,1],[2,0,1],[2,0,1],[2,0,1]])'); return !ok({ box: [[2,0,1],[2,0,1],[2,0,1],[2,0,1],[2,0,1]] }) && Math.abs(v - (()=>{const L=[[15,10,40,10,2,3,10,10],[12,5,18,40,0,15,2,8],[12,6,20,5,2,25,22,8],[10,12,15,0,45,5,3,10],[45,25,12,0,0,3,5,10]];return L.reduce((s,r)=>s+r[2]+r[0]+r[1],0)/100/5;})()) < 1e-9 ? 1 : 0; }, expect: 1, tol: 0 },
+  { name: '作品：同じ3作品をどう選んでも全部の箱に入れるだけでは合格しない', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) { const t = [a, b, c]; if (ok({ box: [t, t, t, t, t] })) return 0; } return 1; }, expect: 1, tol: 0 },
+  { name: '作品：地域ごとに上から3つ入れると合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok({box:[[2,0,1],[3,2,5],[5,6,2],[4,2,1],[0,1,2]]})') ? 1 : 0, expect: 1, tol: 0 },
+  { name: '作品：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok(SIMS.haishin.init())') ? 1 : 0, expect: 0, tol: 0 },
   // 買う・借りる（目安の金額）：独立に計算。1台1か月 = 150万/60 + 20万/20 + 0.5kW×24×30×1.5×20円 = 45,800円
   { name: '1台1か月の費用 45,800円', actual: w => w.eval('MODEL.ownMonth()'), expect: 1.5e6/60 + 2e5/20 + 0.5*24*30*1.5*20, tol: 1e-6 },
   { name: '借りる1週間 = 360台日 × 2,400円 = 86.4万円', actual: w => w.eval('MODEL.rentCost()'), expect: (20*5+200+60)*100*24, tol: 1e-6 },

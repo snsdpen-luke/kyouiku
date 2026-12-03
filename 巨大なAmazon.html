@@ -200,7 +200,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03n";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03o";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -257,21 +257,22 @@ const MODEL = {
   pue: (all, it) => all / it,                                // PUE ＝ 全体の電力 ÷ サーバーの電力
   kwh: (kw, h) => kw * h,                                    // 電気の量 [kWh] ＝ 電力 [kW] × 時間 [h]
   yenPerKwh: 20,                                             // 1kWh あたりの電気代 [円]（目安）
-  homeKwh: 4000,
-  // Netflix の配信ゲーム（数はすべて説明用につくった目安）。世界の6地域。本部のサーバーは北アメリカ（AWS）
+  homeKwh: 4000,                                             // 家1軒が1年に使う電気 [kWh]（目安）
+  // Netflix の配信ゲーム（2026-12-03o 作り直し）。地域ごとの箱に、よく見られる作品を3つまで先に入れておく。
+  // 作品はジャンルの名前で、実在の作品名は使わない。人気の割合はすべて説明用につくった目安
   NF: {
-    regions: [["北アメリカ", 190, 150, 80], ["南アメリカ", 270, 320, 40], ["ヨーロッパ", 420, 130, 70], ["アフリカ", 430, 270, 20], ["アジア", 610, 165, 90], ["オセアニア", 690, 335, 10]],  // 名前, x, y, 見る人 [百万人]
-    home: 0, boxes: 3, base: 0.2, perPx: 120,   // 待ち時間 ＝ 0.2秒 ＋ いちばん近いサーバーまでの距離 ÷ 120（秒、目安）
+    works: [["日本のアニメ", "アニメ", "#f5a623"], ["韓国ドラマ", "韓国", "#e05297"], ["アメリカ映画", "映画", "#4a90e2"], ["中南米ドラマ", "中南米", "#2ecc71"],
+            ["インド映画", "インド", "#b36bff"], ["サッカー番組", "サッカー", "#1abc9c"], ["英国ミステリー", "英国", "#c8a26b"], ["子どもアニメ", "子ども", "#f06a4a"]],  // 名前, 短い名前, 色
+    regions: [["北アメリカ", 175, 175], ["南アメリカ", 265, 345], ["ヨーロッパ", 435, 150], ["インド", 570, 300], ["日本", 690, 165]],   // 名前, x, y
+    like: [[15, 10, 40, 10, 2, 3, 10, 10],   // 北アメリカ：作品ごとの見られる割合 [%]（目安）
+           [12, 5, 18, 40, 0, 15, 2, 8],     // 南アメリカ
+           [12, 6, 20, 5, 2, 25, 22, 8],     // ヨーロッパ
+           [10, 12, 15, 0, 45, 5, 3, 10],    // インド
+           [45, 25, 12, 0, 0, 3, 5, 10]],    // 日本
+    cap: 3,
   },
-  nfFrom(on, i) {                          // 地域 i の動画を送るサーバー（いちばん近いところ）
-    const R = this.NF.regions, srcs = R.map((r, k) => k).filter(k => k === this.NF.home || on[k]);
-    let best = srcs[0], bd = Infinity; for (const k of srcs) { const d = Math.hypot(R[k][1] - R[i][1], R[k][2] - R[i][2]); if (d < bd) { bd = d; best = k; } }
-    return { from: best, wait: this.NF.base + bd / this.NF.perPx };
-  },
-  nfStat(on) {
-    const R = this.NF.regions; let sum = 0, all = 0; const per = R.map((r, i) => { const f = this.nfFrom(on, i); sum += f.wait * r[3]; all += r[3]; return f; });
-    return { wait: sum / all, per };
-  },                                             // 家1軒が1年に使う電気 [kWh]（目安）
+  nfHit(box, i) { return (box[i] || []).reduce((s, k) => s + this.NF.like[i][k], 0) / 100; },   // 地域 i で、近くの箱から届く割合
+  nfAvg(box) { const n = this.NF.regions.length; let s = 0; for (let i = 0; i < n; i++) s += this.nfHit(box, i); return s / n; },  // 5地域の平均
 };
 
 const CH = { A: "大きさ", B: "AWS と Netflix", E: "データセンターと電気", W: "記述", R: "レポート", TB: "小テスト：AWS と Netflix", TE: "小テスト：データセンターと電気" };
@@ -401,51 +402,63 @@ const SIMS = {
   },
   haishin: {
     w: 800, h: 460,
-    init: () => ({ on: [false, false, false, false, false, false], t: 0 }),
+    init: () => ({ box: [[], [], [], [], []], sel: 4, t: 0 }),
     step(S, dt) { S.t = (S.t || 0) + dt; },
     draw(g, S, w, h) {
-      const N = MODEL.NF, R = N.regions, st = MODEL.nfStat(S.on || []);
+      const N = MODEL.NF, R = N.regions, box = S.box || [[], [], [], [], []], sel = S.sel ?? 4, HQ = [112, 62];
       g.fillStyle = "#141414"; g.fillRect(0, 0, w, h);
-      // 大陸（形はおおまか）
-      g.fillStyle = "#2f2f2f";
+      g.fillStyle = "#2b2b2b";
       const blob = (pts) => { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
-      blob([[90, 70], [300, 60], [320, 110], [260, 200], [220, 240], [170, 220], [110, 160]]);
-      blob([[230, 250], [310, 260], [320, 320], [280, 420], [250, 410], [235, 320]]);
-      blob([[370, 80], [480, 70], [480, 150], [420, 175], [370, 150]]);
-      blob([[370, 190], [480, 190], [500, 260], [450, 380], [410, 360], [380, 260]]);
-      blob([[490, 70], [740, 70], [760, 150], [700, 230], [620, 250], [540, 210], [490, 150]]);
-      blob([[630, 300], [740, 300], [750, 370], [650, 380]]);
-      // 動画が流れる線と、動く粒
+      blob([[60, 90], [300, 80], [320, 120], [260, 230], [220, 260], [150, 240], [80, 170]]);
+      blob([[220, 275], [320, 280], [330, 340], [290, 440], [255, 430], [235, 340]]);
+      blob([[370, 90], [520, 80], [520, 190], [450, 215], [370, 190]]);
+      blob([[380, 230], [500, 230], [520, 300], [470, 420], [420, 400], [395, 300]]);
+      blob([[525, 80], [760, 80], [770, 200], [700, 250], [640, 260], [600, 360], [545, 330], [525, 200]]);
+      blob([[660, 360], [760, 360], [770, 420], [670, 430]]);
+      // 本部の倉庫（AWS）：全部の作品がある。箱にない作品は、ここから遠くを通って届く
       R.forEach((r, i) => {
-        const f = st.per[i], src = R[f.from];
-        if (f.from !== i) {
-          g.strokeStyle = f.wait > 1.5 ? "rgba(229,9,20,.55)" : "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(src[1], src[2]); g.lineTo(r[1], r[2]); g.stroke();
-          const n = 3, sp = 1 / f.wait;
-          for (let k = 0; k < n; k++) { const q = ((S.t || 0) * sp * 0.6 + k / n) % 1; g.fillStyle = "#E50914"; g.beginPath(); g.arc(src[1] + (r[1] - src[1]) * q, src[2] + (r[2] - src[2]) * q, 5, 0, 7); g.fill(); }
+        const miss = 1 - MODEL.nfHit(box, i); if (miss <= 0) return;
+        g.strokeStyle = "rgba(229,9,20," + (0.25 + 0.5 * miss) + ")"; g.lineWidth = 2 + 6 * miss; g.beginPath(); g.moveTo(HQ[0], HQ[1]); g.lineTo(r[1], r[2]); g.stroke();
+        const n = Math.max(1, Math.round(miss * 6));
+        for (let k = 0; k < n; k++) { const q = ((S.t || 0) * 0.25 + k / n) % 1; g.fillStyle = "#E50914"; g.beginPath(); g.arc(HQ[0] + (r[1] - HQ[0]) * q, HQ[1] + (r[2] - HQ[1]) * q, 5, 0, 7); g.fill(); }
+      });
+      g.fillStyle = "#FF9900"; g.fillRect(HQ[0] - 100, HQ[1] - 22, 200, 44); g.fillStyle = "#141414"; g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("本部 AWS（全作品）", HQ[0], HQ[1]);
+      // 地域の箱（3つ分の棚）
+      R.forEach((r, i) => {
+        const x = r[1], y = r[2], sw = 60, bx = x - sw * 1.5, hit = MODEL.nfHit(box, i);
+        if (i === sel) { g.strokeStyle = "#fff"; g.lineWidth = 4; g.strokeRect(bx - 6, y - 24, sw * 3 + 12, 48); }
+        for (let k = 0; k < N.cap; k++) {
+          const wk = (box[i] || [])[k];
+          g.fillStyle = wk == null ? "#3a3a3a" : N.works[wk][2]; g.fillRect(bx + k * sw + 2, y - 18, sw - 4, 36);
+          if (wk != null) { g.fillStyle = "#141414"; g.font = "bold " + (N.works[wk][1].length > 3 ? 15 : 18) + "px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(N.works[wk][1], bx + k * sw + sw / 2, y); }
         }
-      });
-      R.forEach((r, i) => {
-        const f = st.per[i], hasBox = i === N.home || (S.on || [])[i], x = r[1], y = r[2];
-        if (hasBox) { g.fillStyle = i === N.home ? "#FF9900" : "#E50914"; g.fillRect(x - 22, y - 16, 44, 32); g.fillStyle = "#fff"; g.font = "bold 16px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i === N.home ? "AWS" : "箱", x, y); }
-        else { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
-        const ok = f.wait <= 1.0;
         g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.fillText(r[0], x, y - 38);
-        g.fillStyle = ok ? "#46d369" : "#ff3b45"; g.font = "bold 24px sans-serif"; g.fillText((ok ? "サクサク " : "遅い ") + f.wait.toFixed(1) + "秒", x, y + 38);
-        g.fillStyle = "#d0d0d0"; g.font = "18px sans-serif"; g.fillText(r[3] / 10 + "億人", x, y + 62);
+        g.fillStyle = "#fff"; g.font = "bold 24px sans-serif"; g.fillText(r[0], x, y - 42);
+        const ok = hit >= 0.6;
+        g.fillStyle = ok ? "#46d369" : "#ff3b45"; g.font = "bold 22px sans-serif"; g.fillText("サクサク " + Math.round(hit * 100) + "%", x, y + 40);
       });
-      g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
-      g.fillText("世界の平均 " + st.wait.toFixed(2) + "秒", 16, 26);
-      g.textAlign = "right"; g.fillStyle = "#d0d0d0"; g.font = "bold 22px sans-serif"; g.fillText("箱 " + (S.on || []).filter(Boolean).length + " / " + N.boxes, w - 16, 26); g.font = "15px sans-serif"; g.fillText("人数・秒は説明用の目安", w - 16, h - 14);
+      g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
+      g.fillText("世界の平均 サクサク " + Math.round(MODEL.nfAvg(box) * 100) + "%", w - 16, 30);
+      g.fillStyle = "#d0d0d0"; g.font = "15px sans-serif"; g.fillText("人気の割合は説明用の目安", w - 16, h - 14);
     },
     ctrls(box, S, sim) {
-      const N = MODEL.NF, out = el("div", "readout"), grid = el("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%";
-      if (!S.on) S.on = [false, false, false, false, false, false];
-      const bs = N.regions.map((r, i) => { if (i === N.home) return null; const b = button(r[0] + "に箱を置く", () => {
-        if (S.on[i]) S.on[i] = false; else if (S.on.filter(Boolean).length >= N.boxes) { tell("箱は" + N.boxes + "つまでです。どれかを押して外してから置きましょう。"); return; } else S.on[i] = true; upd(); }); grid.append(b); return b; });
-      function upd() { bs.forEach((b, i) => { if (!b) return; b.classList.toggle("pri", !!S.on[i]); b.textContent = (S.on[i] ? "■ " : "") + N.regions[i][0]; });
-        out.textContent = "世界の平均 " + MODEL.nfStat(S.on).wait.toFixed(2) + "秒　箱 " + S.on.filter(Boolean).length + " / " + N.boxes; }
-      box.append(grid, out); upd();
+      const N = MODEL.NF, out = el("div", "readout");
+      if (!S.box) S.box = [[], [], [], [], []]; if (S.sel == null) S.sel = 4;
+      const head = el("div"); head.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%";
+      const list = el("div"); list.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%";
+      const rb = N.regions.map((r, i) => { const b = button(r[0], () => { S.sel = i; upd(); }); head.append(b); return b; });
+      const wb = N.works.map((wk, k) => { const b = button(wk[0], () => {
+        const a = S.box[S.sel], at = a.indexOf(k);
+        if (at >= 0) a.splice(at, 1); else if (a.length >= N.cap) { tell("1つの箱に入るのは" + N.cap + "作品までです。入れた作品を押して出してから入れましょう。"); return; } else a.push(k);
+        upd(); }); list.append(b); return b; });
+      function upd() {
+        rb.forEach((b, i) => b.classList.toggle("pri", i === S.sel));
+        const a = S.box[S.sel], L = N.like[S.sel];
+        wb.forEach((b, k) => { const on = a.includes(k); b.classList.toggle("pri", on); b.textContent = (on ? "■ " : "") + N.works[k][0] + "  " + L[k] + "%"; });
+        out.textContent = N.regions[S.sel][0] + "の箱 " + a.length + " / " + N.cap + "　サクサク " + Math.round(MODEL.nfHit(S.box, S.sel) * 100) + "%";
+      }
+      [...rb, ...wb].forEach(b => b.style.cssText = "padding:4px;min-height:44px;font-size:16px;white-space:nowrap");
+      box.append(head, list); upd();
     },
   },
   kariru: {
@@ -672,11 +685,11 @@ const PAGES = [
   { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", think: { q: "動画の箱を、わざわざ通信会社の建物に置くのはなぜだろう？", a: "動画はデータの量がとても大きい。遠くから毎回送ると時間がかかり、途中のネットも混む。よく見られる作品を先に近くへ置いておけば、早く、混ませずに届けられる。" }, terms: ["クラウド"], fig: NEARFIG,
     html: `<p>動画は、通信会社の建物に置いた Netflix の箱から届きます。</p>`,
     note: "2分。画面とおすすめは遠くの AWS、動画は近くの箱。「なぜ全部 AWS から送らないの？」と聞いてから答えさせる。" },
-  { sec: "Netflix", kind: "sim", id: "m4", wide: true, title: "SE になって、世界に箱を置こう", sim: "haishin", terms: ["サーバー"],
-    html: `<p>本部は北アメリカの AWS。遠い国ほど読みこみが遅い。動画の「箱」を3つ、どこに置く？ 地域のボタンを押すと箱を置けます（もう一度押すと外れます）。</p>`,
-    goal: "世界の平均の待ち時間を 0.4秒 以下に（数は説明用の目安）",
-    ok: S => MODEL.nfStat(S.on || []).wait <= 0.4,
-    note: "5分。まず何も置かずに、アジアやオセアニアが「読みこみ中」になるのを見せる。見る人が多い地域から置くのがコツ：アジア・ヨーロッパ・南アメリカに置くと約0.33秒でクリア（ほかの組み合わせは0.45秒以上）。アフリカはヨーロッパの箱から、オセアニアはアジアの箱から近いので、置かなくても待ち時間が短くなる。「Netflix は実際に、世界中の通信会社の建物に動画の箱を置いている」とまとめる。人数・待ち時間は説明用の目安。配色は動画サービスふうの黒と赤（会社のロゴは使っていない）。" },
+  { sec: "Netflix", kind: "sim", id: "m4", wide: true, title: "SE になって、作品を箱に入れよう", sim: "haishin", terms: ["サーバー"],
+    html: `<p>各地域の箱に3作品まで。箱にない作品は遠い本部から届き、遅くなります。% はその地域で見られている割合。</p>`,
+    goal: "世界の平均 サクサク 70% 以上（数は目安）",
+    ok: S => MODEL.nfAvg(S.box || []) >= 0.7,
+    note: "5分。最初は日本を選んだ状態。まず「どの地域でも見られているアメリカ映画・日本のアニメ・韓国ドラマを全部の箱に入れる」とどうなるか試させると、平均 約51%で足りない。地域ごとに見られている割合（ボタンの%）を見て、上から3つ入れると約72%でクリア。同じ作品をいくつもの箱に入れてよい。「Netflix は実際に、地域で人気の作品を、見られる前（夜中など空いている時間）に近くの箱へ入れておく」とまとめる。作品はジャンル名で、実在の作品名は使っていない。割合は説明用の目安。" },
   { sec: "データセンター", kind: "slide", title: "データセンターの中", think: { q: "停電した瞬間、データセンターはどうやって止まらずにいるのだろう？", a: "停電した瞬間は電池の装置（UPS）が電気を送り、その間に非常用の発電機が動き出す。電池がもつ時間は、発電機が動き出すまでの時間より長くしておく。" }, terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG,
     html: `<p>サーバーを積んだ棚がずらりと並びます。電源も通信も2つ以上です。</p>`,
     note: "3分。1つの大きなデータセンターに、サーバーは何万台。AWS・Microsoft・Google の3社が世界の大きなクラウドの会社。日本では東京と大阪に AWS の地域（リージョン）がある。" },
