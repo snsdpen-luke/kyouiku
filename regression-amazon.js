@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // 期待する数（問題を足したら直す）
-const EXPECT = { questions: 23, missions: 1 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
+const EXPECT = { questions: 23, missions: 2 };   // 2026-12-03b：物流の話を外し AWS とデータセンターだけに（A1 は使わないが計算の確かめのため残す）
 // 計算の検証：決算の発表の数から、ここで別に計算し直す（教材の MODEL を使わない）
 //   出典：Amazon.com Announces Fourth Quarter Results（2026-02-05）Full Year 2025：
 //   net sales $716.9B、operating income $80.0B、AWS net sales $128.7B、AWS operating income $45.6B
@@ -23,6 +23,12 @@ const avgOf = ws => Object.values(C).reduce((t, c) => t + c[2] * Math.min(...ws.
 const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
+  // Netflix の配信ゲーム：独立に計算。全国の回数 435、地域ごとの上位3作品の合計 330 → 75.9%
+  { name: '配信：全部同じ3作品（アニメ・海外・恋愛）は不合格（約61%）', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok({box:[[0,1,2],[0,1,2],[0,1,2],[0,1,2]]})') ? 1 : 0, expect: 0, tol: 0 },
+  { name: '配信：同じ3作品の割合 265/435', actual: w => w.eval('MODEL.nfStat([[0,1,2],[0,1,2],[0,1,2],[0,1,2]]).rate'), expect: 265/435, tol: 1e-9 },
+  { name: '配信：地域ごとの上位3作品で合格（330/435）', actual: w => w.eval('MODEL.nfStat([[0,4,2],[0,1,2],[0,3,2],[0,5,2]]).rate'), expect: 330/435, tol: 1e-9 },
+  { name: '配信：合格する組み合わせは1通りだけ（総当たり）', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); const C = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let c = b + 1; c < 6; c++) C.push([a, b, c]); let n = 0; for (const x of C) for (const y of C) for (const z of C) for (const u of C) if (ok({ box: [x, y, z, u] })) n++; return n; }, expect: 1, tol: 0 },
+  { name: '配信：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok(SIMS.haishin.init())') ? 1 : 0, expect: 0, tol: 0 },
   { name: '売上（兆円）≒ 107.5', actual: w => w.eval('MODEL.cho(MODEL.sales)'), expect: salesCho, tol: 1e-9 },
   { name: 'A1：売上は国の予算の「ほぼ同じ」（0.8〜1.2倍）', actual: w => { const r = w.eval('MODEL.cho(MODEL.sales)/MODEL.budget'); return r > 0.8 && r < 1.2 ? 1 : 0; }, expect: 1, tol: 0 },
   { name: 'A1 の正解が「ほぼ同じくらい」', actual: w => w.eval('QI.A1.o[0]') === 'ほぼ同じくらい' ? 1 : 0, expect: 1, tol: 0 },
