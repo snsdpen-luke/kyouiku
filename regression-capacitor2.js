@@ -58,6 +58,12 @@ const CALC = [
   { name: 'さわる：直列の上のコンデンサが C1、下が C2', actual: w => w.eval('(()=>{const S=SIMS.chokuretsu.init(),P=SIMS.chokuretsu.ptr;P.down(S,270,118);const a=S.i1*10+S.i2;P.down(S,270,234);return a*100+S.i1*10+S.i2})()'), expect: 2122, tol: 0 },
   { name: 'さわる：予備の電池をタップで2個、2個より増えない。つないだ電池をタップで1個、1個より減らない', actual: w => w.eval('(()=>{const S=SIMS.heiretsu.init(),P=SIMS.heiretsu.ptr;P.down(S,45,387);const a=S.n;P.down(S,45,387);const b=S.n;P.down(S,70,176);const c=S.n;P.down(S,70,176);return a*1000+b*100+c*10+S.n})()'), expect: 2211, tol: 0 },
   { name: 'さわる：何もない所をタップしても変わらない', actual: w => w.eval('(()=>{const S=SIMS.kuraberu.init(),P=SIMS.kuraberu.ptr;P.down(S,645,160);P.down(S,300,400);return S.mode==="par"&&S.i1===1&&S.i2===2&&S.n===1?1:0})()'), expect: 1, tol: 0 },
+  // 数式の表示（⟦ ⟧ → 分数・下つき）
+  { name: '数式：a/b が上下に重ねた分数になる', actual: w => w.eval('fx("⟦C ＝ Q/V⟧")'), str: '<span class="m">C ＝ <span class="fr"><span>Q</span><span>V</span></span></span>' },
+  { name: '数式：かっこつきの分数は、かっこを外して重ねる。C1 は下つき', actual: w => w.eval('fx("⟦(C1×C2)/(C1＋C2)⟧")'), str: '<span class="m"><span class="fr"><span>C<sub>1</sub>×C<sub>2</sub></span><span>C<sub>1</sub>＋C<sub>2</sub></span></span></span>' },
+  { name: '数式：⟦ ⟧ の外の「F/m」は分数にしない', actual: w => w.eval('fx("単位は F/m です")'), str: '単位は F/m です' },
+  { name: '数式：画面に出る文（用語・問題・選択肢・解説・ページ）に、⟦ ⟧ が残っていない', actual: w => w.eval('[...Object.values(TERMS),...Q.flatMap(q=>[q.q,q.e,...(q.o||[])]),...PAGES.map(P=>P.html||"")].filter(t=>/[⟦⟧]/.test(t)).length'), expect: 0, tol: 0 },
+  { name: '数式：先生用メモと題には、タグも ⟦ ⟧ も入っていない（文字のまま出る所）', actual: w => w.eval('PAGES.filter(P=>/[⟦⟧<]/.test((P.note||"")+(P.title||""))).length'), expect: 0, tol: 0 },
   // 問題の答え
   { name: 'R3：20µF × 6V ＝ 120µC', actual: qa('R3'), expect: 20 * 6, tol: 1e-9 },
   { name: 'R4：40µC ÷ 8V ＝ 5µF', actual: qa('R4'), expect: 40 / 8, tol: 1e-9 },
@@ -73,7 +79,7 @@ const CALC = [
   { name: 'S6：6µF 2個、並列 12µF ÷ 直列 3µF ＝ 4倍', actual: qa('S6'), expect: solve('par', 6, 6, 1).C / solve('ser', 6, 6, 1).C, tol: 1e-9 },
   { name: '復習①の例：30µF × 4V ＝ 120µC（ページの文）', actual: w => /120 µC/.test(w.eval('PAGES.find(P=>/復習①/.test(P.title)).html')) ? 30 * 4 : -1, expect: 120, tol: 0 },
   { name: '復習②の例：空気・100cm²・1mm ＝ 88.5pF（ページの文）', actual: w => /88\.5 pF/.test(w.eval('PAGES.find(P=>/復習②/.test(P.title)).html')) ? w.eval('MODEL.C(1,100e-4,1e-3)*1e12') : -1, expect: cap(1, 100e-4, 1e-3) * 1e12, tol: 1e-9 },
-  { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /18 ÷ 9 ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
+  { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /<span>18<\/span><span>9<\/span><\/span><\/span> ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
   { name: '小テストは復習（R）の10問を全部出す。接続（S）の6問は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>q.ch==="R"&&TEST.types.includes(q.t)).length*100+TEST.plan.R*10+Q.filter(q=>q.ch==="S"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 1106, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
