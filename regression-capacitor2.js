@@ -26,7 +26,7 @@ const NETS = []; for (const s1 of STAGES) { NETS.push([s1]); for (const s2 of ST
 // 教材の答えが、電気のきまりを全部みたしているかを見る（合成の公式は使わない）。ずれの最大を返す
 //   ①段の電圧を足すと電池の電圧 ②1個ずつ q = C×v ③どの段も、電荷の合計が同じ（＝全体の電荷） ④C = Q/V ⑤W = 1個ずつの qv/2 の合計
 const lawDiff = w => { let m = 0; for (const st of NETS) for (const V of VSET) { const T = w.eval(`MODEL.net(${JSON.stringify(st)},${V})`); m = Math.max(m, Math.abs(T.v.reduce((a, b) => a + b, 0) - V)); let W = 0; st.forEach((a, k) => { let qs = 0; a.forEach((c, j) => { m = Math.max(m, Math.abs(T.q[k][j] - c * T.v[k])); qs += T.q[k][j]; W += T.q[k][j] * T.v[k] / 2; }); m = Math.max(m, Math.abs(qs - T.Q)); }); m = Math.max(m, Math.abs(T.C - T.Q / V), Math.abs(T.W - W)); } return m; };
-const build = (w, name, ops) => w.eval(`(()=>{const S=SIMS.${name}.init();${ops};for(let k=0;k<40;k++)SIMS.${name}.step(S,0.05);return S})()`);
+const build = (w, name, ops) => w.eval(`(()=>{const S=SIMS.${name}.init();${ops};for(let k=0;k<80;k++)SIMS.${name}.step(S,0.05);return S})()`);
 const CALC = [
   { name: 'シミュレーターで選べる値が、確認スクリプトの表と同じ（2・3・6 µF、6 V・12 V、段は3つまで・並列は2個まで）', actual: w => w.eval('MODEL.CS.join()+"/"+MODEL.VB+"/"+MODEL.NB+"/"+B_MAXST+"/"+B_MAXPAR') === '2,3,6/6/2/3/2' ? 1 : 0, expect: 1, tol: 0 },
   { name: `回路：作れる回路 ${NETS.length * 2} 通りすべてで、教材の数が電気のきまり（電圧の和・q＝Cv・電荷が同じ・W の和）をみたす`, actual: lawDiff, expect: 0, tol: 1e-9 },
@@ -45,7 +45,9 @@ const CALC = [
   // 回路をつくる操作
   { name: 'つくる：直列は3段まで、並列は2個まで。それ以上は足せない', actual: w => { const S = build(w, 'kairo3', 'for(let k=0;k<5;k++)bAddSer(S);for(let k=0;k<5;k++)bAddPar(S,0)'); return S.st.length * 10 + S.st[0].length; }, expect: 32, tol: 0 },
   { name: 'つくる：はずすと1個へる。段が空になれば段ごと消える。最後の1個ははずせない', actual: w => { const S = build(w, 'kairo3', 'bAddSer(S);bAddPar(S,1);bRemove(S);const a=JSON.stringify(S.st);bRemove(S);const b=JSON.stringify(S.st);bRemove(S);bRemove(S);S.zz=a+b+JSON.stringify(S.st)'); return S.zz === '[[1],[1]][[1]][[1]]' ? 1 : 0; }, expect: 1, tol: 0 },
-  { name: 'つくる：形を変えると、ためなおす（f が 0 にもどり、2秒以内に 1）', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init();for(let k=0;k<40;k++)SIMS.kairo1.step(S,0.05);const a=S.f;bAddPar(S,0);const b=S.f;for(let k=0;k<40;k++)SIMS.kairo1.step(S,0.05);return a*100+b*10+S.f})()'), expect: 101, tol: 0 },
+  { name: 'つくる：形を変えると、ためなおす（f が 0 にもどり、3秒以内に 1）', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init();for(let k=0;k<60;k++)SIMS.kairo1.step(S,0.05);const a=S.f;bAddPar(S,0);const b=S.f;for(let k=0;k<60;k++)SIMS.kairo1.step(S,0.05);return a*100+b*10+S.f})()'), expect: 101, tol: 0 },
+  { name: '動き：たまり切るまでの時間は、並列（3µF＋3µF）＞ 1個（3µF）＞ 直列（3µF・3µF）。どれも 0.7〜2.5秒', actual: w => { const d = st => w.eval(`bDur({st:${JSON.stringify(st)},n:1})`); const a = d([[1, 1]]), b = d([[1]]), c = d([[1], [1]]); return (a > b && b > c && c >= 0.7 && a <= 2.5) ? 1 : 0; }, expect: 1, tol: 0 },
+  { name: '動き：全体の電荷は、並列 36µC ＞ 1個 18µC ＞ 直列 9µC（棒が黒い線より長い・短い）', actual: () => { const P = solve('par', 3, 3, 6), S = solve('ser', 3, 3, 6); return P.Q * 1e4 + 3 * 6 * 100 + S.Q; }, expect: 36e4 + 1800 + 9, tol: 1e-9 },
   // 図を指で直接さわる（ptr）。座標は図の中の位置（800×450）
   { name: 'さわる：「＋並列に足す」をタップで並列2個、「＋直列に足す」をタップで2段', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;let G=bGeo(S);P.down(S,G.par[0][0]+10,G.par[0][1]+10);const a=S.st[0].length;G=bGeo(S);P.down(S,G.ser[0]+10,G.ser[1]+10);return a*10+S.st.length})()'), expect: 22, tol: 0 },
   { name: 'さわる：コンデンサを1回タップでえらぶ（大きさは変わらない）、えらんだ物をもう一度タップで 3→6→2 µF', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;bAddSer(S);S.sel=[0,0];const c=bGeo(S).caps[1];P.down(S,c.x,c.y);const a=MODEL.CS[S.st[1][0]],s=S.sel.join("");P.down(S,c.x,c.y);const b=MODEL.CS[S.st[1][0]];P.down(S,c.x,c.y);return s+a+b+MODEL.CS[S.st[1][0]]})()') === '10362' ? 1 : 0, expect: 1, tol: 0 },

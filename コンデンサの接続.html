@@ -203,7 +203,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04c";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04d";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -406,6 +406,8 @@ const B_MAXST = 3, B_MAXPAR = 2;
 const bCaps = S => S.st.map(a => a.map(i => MODEL.CS[i]));
 const bNow = S => MODEL.net(bCaps(S), MODEL.VB * S.n);
 const bTouch = S => { S.f = 0; const k = clamp(S.sel[0], 0, S.st.length - 1); S.sel = [k, clamp(S.sel[1], 0, S.st[k].length - 1)]; };   // 形を変えたら、ためなおす
+// たまり切るまでの時間 [秒]：全体の電荷が多いほど、長く流れる（見せるための長さ）
+const bDur = S => clamp(0.5 + bNow(S).Q / 40, 0.7, 2.5);
 function bAddSer(S) { if (S.st.length >= B_MAXST) return; S.st.push([1]); S.sel = [S.st.length - 1, 0]; bTouch(S); }                  // 直列に1個足す（右はしに 3 µF）
 function bAddPar(S, k) { if (S.st[k].length >= B_MAXPAR) return; S.st[k].push(1); S.sel = [k, S.st[k].length - 1]; bTouch(S); }      // k 番目の段に、並列に1個足す
 function bRemove(S) {                                                                                                               // えらんだ1個をはずす（最後の1個は残す）
@@ -424,9 +426,10 @@ function bGeo(S) {
 function builder(start) {
   return {
     w: 800, h: 450,
-    init: () => ({ st: JSON.parse(JSON.stringify(start)), sel: [0, 0], n: 1, f: 0, fP: false, fS: false, fM: false }),
+    init: () => ({ st: JSON.parse(JSON.stringify(start)), sel: [0, 0], n: 1, f: 0, t: 0, fP: false, fS: false, fM: false }),
     step(S, dt) {
-      if (S.f < 1) { S.f = Math.min(1, S.f + dt / (MODEL.tau * 2)); return; }      // ためている途中は数えない
+      S.t += dt;
+      if (S.f < 1) { S.f = Math.min(1, S.f + dt / bDur(S)); return; }      // ためている途中は数えない
       const T = bNow(S), N = S.st.length, cnt = S.st.reduce((a, b) => a + b.length, 0), is = v => Math.abs(T.C - v) < 1e-9;
       if (N === 1 && cnt === 2 && is(9)) S.fP = true;                                // 並列2個で 9 µF
       if (N === 2 && cnt === 2 && is(2)) S.fS = true;                                // 直列2個で 2 µF
@@ -461,23 +464,34 @@ function builder(start) {
           if (on) { box(g, cx - 44, y - hC / 2 - 5, 88, hC + 10, YSOFT, YEL, 3); }
           line(g, [[xa, y], [cx - 9, y]], INK, 3); line(g, [[cx + 9, y], [xb, y]], INK, 3);
           box(g, cx - 12, y - hC / 2, 6, hC, INK); box(g, cx + 6, y - hC / 2, 6, hC, INK);
-          const n = Math.min(5, Math.round(q / 6));
-          for (let m = 0; m < n; m++) { const py = y - hC / 2 + hC * (m + 0.5) / n + 4; txt(g, "+", cx - 20, py, 12, INK, "center", true); txt(g, "−", cx + 20, py, 12, INK, "center", true); }
+          const n = Math.min(12, Math.round(q / 6)), rows = Math.min(n, C >= 6 ? 6 : 4);      // ＋と−の数＝電荷の量（6 µC で1組）。板に入りきらない分は2列目へ
+          for (let m = 0; m < n; m++) { const col = Math.floor(m / rows), inCol = Math.min(rows, n - col * rows), py = y - hC / 2 + hC * (m % rows + 0.5) / inCol + 4; txt(g, "+", cx - 19 - col * 10, py, 12, INK, "center", true); txt(g, "−", cx + 19 + col * 10, py, 12, INK, "center", true); }
           txt(g, "C" + "₁₂₃₄₅₆"[no - 1] + " " + C + " µF", cx, y - hC / 2 - 9, 17, INK, "center", true);
           txt(g, num2(v) + " V・" + num2(q) + " µC", cx, y + hC / 2 + 19, 16, BLUE, "center", true);
         });
       });
+      // ためている間：電子（−の電気）が、左の板から電池を通って右の板へ流れる。全体の電荷が多いほど、粒が多い
+      if (f < 1) {
+        const path = [[G.xs(0), yM], [60, yM], [60, yB], [G.xEnd, yB], [G.xEnd, yM], [G.xs(G.N - 1) + 150, yM]], nd = clamp(Math.round(T.Q / 4), 1, 18);
+        for (let m = 0; m < nd; m++) { const [px, py] = along(path, (S.t * 0.45 + m / nd) % 1); disc(g, px, py, 7, BLUE); txt(g, "−", px, py + 4, 12, "#fff", "center", true); }
+      }
       // 足す場所（黄色い点線＝タップできる）
       G.par.forEach(b => { tapBox(g, b[0], b[1], b[2], b[3]); txt(g, "＋ 並列に足す", b[0] + b[2] / 2, b[1] + 28, 16, INK, "center", true); });
       if (G.ser) { tapBox(g, ...G.ser); txt(g, "＋ 直列", G.ser[0] + 48, G.ser[1] + 22, 16, INK, "center", true); txt(g, "に足す", G.ser[0] + 48, G.ser[1] + 40, 16, INK, "center", true); }
-      // 下：全体の数
-      [["合成静電容量 C", num2(T.C) + " µF"], ["全体の電荷 Q", num2(T.Q * f) + " µC"], ["全体の静電エネルギー W", num2(T.W * f * f) + " µJ"]].forEach(([name, val], k) => {
-        const x = 20 + k * 260; box(g, x, 268, 240, 84, k ? "#f6f7f9" : YSOFT, LINE, 2);
-        txt(g, name, x + 120, 294, 17, INK, "center"); txt(g, val, x + 120, 336, 32, BLUE, "center", true);
+      // 下：全体の数を、棒でくらべる（黒い線＝C₁ 1個だけのとき）
+      const one = MODEL.net([[MODEL.CS[S.st[0][0]]]], V), Cm = B_MAXPAR * MODEL.CS[MODEL.CS.length - 1], Vm = V;      // 棒のはしからはしまで＝いまの電池で、いちばん大きい回路（6 µF を2個並列）
+      [["合成静電容量 C", T.C, one.C, Cm, " µF"], ["全体の電荷 Q", T.Q * f, one.Q, Cm * Vm, " µC"], ["静電エネルギー W", T.W * f * f, one.W, MODEL.W(Cm, Vm), " µJ"]].forEach(([name, val, base, max, unit], k) => {
+        const y = 266 + k * 36, bx = 200, bw = 400;
+        txt(g, name, bx - 10, y + 20, 16, INK, "right", true);
+        bar(g, bx, y + 4, bw, 22, val / max, k ? BLUE : YEL); box(g, bx, y + 4, bw, 22, null, LINE, 1);
+        const mx = bx + bw * clamp(base / max, 0, 1); line(g, [[mx, y], [mx, y + 30]], INK, 3);
+        txt(g, num2(val) + unit, bx + bw + 12, y + 23, 22, BLUE, "left", true);
       });
-      if (multi) txt(g, "直列につないだ所は、どこも電荷が同じです（" + num2(T.Q * f) + " µC）。電圧は足すと " + V + " V", 400, 384, 18, INK, "center");
-      if (anyPar) txt(g, "並列の2個は、電圧が同じです。電荷は2個の足し算", 400, multi ? 410 : 384, 18, INK, "center");
-      txt(g, "コンデンサをタップ＝えらぶ。もう一度タップ＝大きさを変える", 400, 438, 15, SUBC, "center");
+      const cnt = S.st.reduce((a, b) => a + b.length, 0);
+      txt(g, "黒い線＝C₁ 1個だけのとき" + (cnt > 1 ? (Math.abs(T.C - one.C) < 1e-9 ? "（同じ）" : T.C > one.C ? "　→ いまは、それよりたくさんたまります" : "　→ いまは、それより少ししかたまりません") : ""), 400, 388, 16, INK, "center", true);
+      if (multi) txt(g, "直列の所は、どこも電荷が同じ（" + num2(T.Q * f) + " µC）。電圧は足すと " + V + " V", 400, 410, 15, INK, "center");
+      if (anyPar) txt(g, "並列の2個は、電圧が同じ。電荷は2個の足し算", multi ? 400 : 400, multi ? 428 : 410, 15, INK, "center");
+      if (!multi && !anyPar) txt(g, "コンデンサをタップ＝えらぶ。もう一度タップ＝大きさを変える", 400, 412, 15, SUBC, "center");
     },
     ctrls(box_, S, sim) {
       const sz = stepper("えらんだ1個", () => MODEL.CS[S.st[S.sel[0]][S.sel[1]]] + " µF", v => bSize(S, v), 1);
@@ -719,10 +733,10 @@ const PAGES = [
 <p>⟦Q ＝ CV⟧ を入れると、2つめの形になります。</p>`,
     note: "（3分）教科書 p.73（式(3)、図5）。教科書の図は横が電圧・たてが電荷だが、三角形の面積は同じ ½QV。½ がつく理由は、三角形（四角の半分）だから。V を2倍にすると、W は4倍（V が2回かかる）。Q と V がわかるなら ½QV、C と V がわかるなら ½CV²。下の問題を1問。" },
   { sec: "並列", kind: "sim", id: "p1", title: "回路をつくる①　並列につなぐ", sim: "kairo1", terms: ["並列接続", "合成静電容量"],
-    html: `<p>図の<b>「＋ 並列に足す」をタップ</b>すると、コンデンサがつながります。コンデンサは、タップでえらび、もう一度タップで大きさが変わります。</p>`,
+    html: `<p>図の<b>「＋ 並列に足す」をタップ</b>すると、コンデンサがつながり、電子（青い粒）が流れてたまります。コンデンサは、タップでえらび、もう一度タップで大きさが変わります。</p>`,
     goal: "2個を並列につなぎ、合成静電容量を 9 µF にする。2個の電圧と電荷を見る。",
     ok: S => S.fP,
-    note: "（3分）最初は 3 µF が1個（6 V・18 µC）。並列に足すと 3＋3＝6 µF。9 µF は 3 と 6。見るところ：①2個の電圧は、どちらも電池と同じ。②電荷はそれぞれ C に比例。全体は足し算。③電池をタップすると 12 V になり、電荷は2倍、エネルギーは4倍、合成は変わらない。問い「2個の電圧はどうなっている？」" },
+    note: "（3分）最初は 3 µF が1個（6 V・18 µC）。並列に足すと 3＋3＝6 µF。9 µF は 3 と 6。見るところ：①2個の電圧は、どちらも電池と同じ。②電荷はそれぞれ C に比例。全体は足し算。③つないだ瞬間、青い粒（電子）が流れる。全体の電荷が多いほど、粒が多く、長く流れる。下の棒が黒い線（1個だけのとき）より右へのびる＝たくさんたまる。④電池をタップすると 12 V になり、電荷は2倍、エネルギーは4倍、合成は変わらない。問い「2個の電圧はどうなっている？」" },
   { sec: "並列", kind: "slide", title: "並列の式：C ＝ C₁ ＋ C₂", terms: ["並列接続", "合成静電容量"], fig: FIG_PAR, q: "S1",
     html: `<p>並列では、どちらにも同じ電圧 V がかかります。全体の電荷は ⟦Q ＝ C1V ＋ C2V ＝ (C1＋C2)V⟧ なので、合成静電容量は<b>足し算</b>です。</p>`,
     note: "（2分）教科書 p.74〜。板書：Q ＝ Q1＋Q2 ＝ C1V＋C2V ＝ (C1＋C2)V。板の面積を足したのと同じ。下の問題を1問。" },
@@ -732,7 +746,7 @@ const PAGES = [
     html: `<p>今度は<b>「＋ 直列に足す」をタップ</b>して、1本の道にたてにつなぎます。2個の電圧と電荷が、並列のときとどうちがうかを見ましょう。</p>`,
     goal: "2個を直列につなぎ、合成静電容量を 2 µF にする。電圧が大きいのはどちらかを見る。",
     ok: S => S.fS,
-    note: "（3分）最初は 3 µF が1個。直列に足すと 3 と 3 で 1.5 µF（1個のときの半分）。2 µF は 3 と 6。見るところ：①2個の電荷が同じ（間の部分は外とつながっていない）。②電圧は2個で分け合い、足すと電池の電圧。③小さいコンデンサに大きい電圧（3 µF に 4 V、6 µF に 2 V）。④合成は、小さいほうよりさらに小さい。" },
+    note: "（3分）最初は 3 µF が1個。直列に足すと 3 と 3 で 1.5 µF（1個のときの半分）。2 µF は 3 と 6。見るところ：①2個の電荷が同じ（間の部分は外とつながっていない）。②電圧は2個で分け合い、足すと電池の電圧。③小さいコンデンサに大きい電圧（3 µF に 4 V、6 µF に 2 V）。④合成は、小さいほうよりさらに小さい。⑤流れる青い粒が少なく、下の棒が黒い線（1個だけのとき）より短い＝少ししかたまらない。" },
   { sec: "直列", kind: "slide", title: "直列の式：逆数の足し算", terms: ["直列接続", "合成静電容量"], fig: FIG_SER, q: "S2",
     html: `<p>直列では、どちらにも同じ電荷 Q がたまります。電圧は ⟦V ＝ Q/C1 ＋ Q/C2⟧ と足し算なので、<b>逆数の足し算</b>になります。</p>
 <div class="fml">⟦1/C ＝ 1/C1 ＋ 1/C2⟧　　⟦C ＝ (C1×C2)/(C1＋C2)⟧</div>
