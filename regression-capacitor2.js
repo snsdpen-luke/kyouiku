@@ -8,110 +8,84 @@ const file = process.argv[2] || 'template.html';
 const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
-// コンデンサの接続（コンデンサの接続.html）。電気回路α・コンデンサ2回目
-const EXPECT = { questions: 30, missions: 4 };
-// 独立の計算（教科書の式から書く。教材の MODEL は使わない）
-//   Q = CV、C = ε0 εr A / l（ε0 = 8.85×10^-12 F/m）
-//   並列：電圧が同じ → Q = Q1 + Q2。直列：電荷が同じ → V = V1 + V2
-const E0 = 8.85e-12;
-const cap = (er, A, l) => er * E0 * A / l;
-// 並列・直列を、合成の公式を使わずに「電圧が同じ／電荷が同じ」から解く
-function solve(mode, C1, C2, V) {
+// コンデンサの接続（コンデンサの接続.html）。電気回路α・コンデンサ2回目（1コマ45分）
+const EXPECT = { questions: 21, missions: 4 };
+// 独立の計算（教科書の式と、電気のきまりから書く。教材の MODEL は使わない）
+//   Q = CV、W = QV/2。並列：電圧が同じ → Q = Q1 + Q2。直列：電荷が同じ → V = V1 + V2
+const solve = (mode, C1, C2, V) => {
   if (mode === 'par') { const Q1 = C1 * V, Q2 = C2 * V; return { C: (Q1 + Q2) / V, V1: V, V2: V, Q1, Q2, Q: Q1 + Q2 }; }
-  const Q = V / (1 / C1 + 1 / C2);            // V = Q/C1 + Q/C2
-  return { C: Q / V, V1: Q / C1, V2: Q / C2, Q1: Q, Q2: Q, Q };
-}
+  const Q = V / (1 / C1 + 1 / C2); return { C: Q / V, V1: Q / C1, V2: Q / C2, Q1: Q, Q2: Q, Q };
+};
 const CSET = [2, 3, 6], VSET = [6, 12];
 const mis = id => `FLOW.find(P=>P.id==="${id}").ok`;
 const runSim = (w, name, set, sec, policy) => w.eval(`(()=>{const S=Object.assign(SIMS.${name}.init(),${JSON.stringify(set)});const pol=${policy || 'null'};for(let k=0;k<${Math.round(sec / 0.05)};k++){if(pol)pol(S,k*0.05);SIMS.${name}.step(S,0.05)}return S})()`);
 const qa = id => w => w.eval(`QI["${id}"].a`);
-// 教材の MODEL.all と、独立の solve を、選べる全部の組み合わせ（2つなぎ方×3×3×2電圧）で突き合わせ、ずれの最大を返す
-const allDiff = w => { let m = 0; for (const mode of ['par', 'ser']) for (const a of CSET) for (const b of CSET) for (const V of VSET) { const T = w.eval(`MODEL.all("${mode}",${a},${b},${V})`), E = solve(mode, a, b, V); for (const k of ['C', 'V1', 'V2', 'Q1', 'Q2', 'Q']) m = Math.max(m, Math.abs(T[k] - E[k])); } return m; };
-// 画面に出る数（小数1けた）が、丸めなしで正しいか：全部の組み合わせで、10倍すると整数になる
-let notRound = 0; for (const mode of ['par', 'ser']) for (const a of CSET) for (const b of CSET) for (const V of VSET) { const E = solve(mode, a, b, V); for (const k of ['C', 'V1', 'V2', 'Q']) if (Math.abs(E[k] * 10 - Math.round(E[k] * 10)) > 1e-9) notRound++; }
+// シミュレーターで作れる回路を全部ならべる（段は3つまで、1つの段は1個か並列2個、大きさは 2・3・6 µF）
+const STAGES = []; for (const a of CSET) { STAGES.push([a]); for (const b of CSET) STAGES.push([a, b]); }
+const NETS = []; for (const s1 of STAGES) { NETS.push([s1]); for (const s2 of STAGES) { NETS.push([s1, s2]); for (const s3 of STAGES) NETS.push([s1, s2, s3]); } }
+// 教材の答えが、電気のきまりを全部みたしているかを見る（合成の公式は使わない）。ずれの最大を返す
+//   ①段の電圧を足すと電池の電圧 ②1個ずつ q = C×v ③どの段も、電荷の合計が同じ（＝全体の電荷） ④C = Q/V ⑤W = 1個ずつの qv/2 の合計
+const lawDiff = w => { let m = 0; for (const st of NETS) for (const V of VSET) { const T = w.eval(`MODEL.net(${JSON.stringify(st)},${V})`); m = Math.max(m, Math.abs(T.v.reduce((a, b) => a + b, 0) - V)); let W = 0; st.forEach((a, k) => { let qs = 0; a.forEach((c, j) => { m = Math.max(m, Math.abs(T.q[k][j] - c * T.v[k])); qs += T.q[k][j]; W += T.q[k][j] * T.v[k] / 2; }); m = Math.max(m, Math.abs(qs - T.Q)); }); m = Math.max(m, Math.abs(T.C - T.Q / V), Math.abs(T.W - W)); } return m; };
+const build = (w, name, ops) => w.eval(`(()=>{const S=SIMS.${name}.init();${ops};for(let k=0;k<40;k++)SIMS.${name}.step(S,0.05);return S})()`);
 const CALC = [
-  { name: 'シミュレーターで選べる値が、確認スクリプトの表と同じ（2・3・6 µF、6 V × 2個まで）', actual: w => w.eval('MODEL.CS.join()+"/"+MODEL.VB+"/"+MODEL.NB') === '2,3,6/6/2' ? 1 : 0, expect: 1, tol: 0 },
-  { name: '並列・直列：全部の組み合わせ（36通り）で、教材の数が独立計算と同じ', actual: allDiff, expect: 0, tol: 1e-9 },
-  { name: '画面の数（小数1けた）は、どの組み合わせでも丸めずに出せる', actual: () => notRound, expect: 0, tol: 0 },
-  { name: '直列：V1 ＋ V2 ＝ 電池の電圧（3µF と 6µF・12V）', actual: w => { const T = w.eval('MODEL.all("ser",3,6,12)'); return T.V1 + T.V2; }, expect: 12, tol: 1e-9 },
-  { name: '並列 3µF＋6µF ＝ 9µF、直列 3µF・6µF ＝ 2µF（ミッションの値）', actual: w => w.eval('MODEL.par(3,6)*10+MODEL.ser(3,6)'), expect: solve('par', 3, 6, 6).C * 10 + solve('ser', 3, 6, 6).C, tol: 1e-9 },
-  { name: '並列で 9µF になるのは 3 と 6 の組だけ・直列で 2µF になるのも 3 と 6 の組だけ', actual: () => { let p = 0, s = 0; for (const a of CSET) for (const b of CSET) { if (Math.abs(solve('par', a, b, 6).C - 9) < 1e-9) p++; if (Math.abs(solve('ser', a, b, 6).C - 2) < 1e-9) s++; } return p * 10 + s; }, expect: 22, tol: 0 },
-  // 先生メモの数
-  { name: 'メモ：並列の最初は 3µF＋3µF ＝ 6µF', actual: w => { const S = w.eval('SIMS.heiretsu.init()'); return w.eval(`MODEL.all("${S.mode}",MODEL.CS[${S.i1}],MODEL.CS[${S.i2}],6).C`); }, expect: solve('par', 3, 3, 6).C, tol: 1e-9 },
-  { name: 'メモ：直列の最初は 3µF・3µF ＝ 1.5µF', actual: w => { const S = w.eval('SIMS.chokuretsu.init()'); return w.eval(`MODEL.all("${S.mode}",MODEL.CS[${S.i1}],MODEL.CS[${S.i2}],6).C`); }, expect: 1.5, tol: 1e-9 },
-  { name: 'メモ：直列 3µF・6µF・6V で 3µF に 4V、6µF に 2V', actual: w => { const T = w.eval('MODEL.all("ser",3,6,6)'); return T.V1 * 10 + T.V2; }, expect: 42, tol: 1e-9 },
-  { name: 'メモ：くらべる（3µF・6µF・6V）並列 54µC、直列 12µC、4.5倍', actual: w => { const S = w.eval('SIMS.kuraberu.init()'); const a = w.eval(`MODEL.all("par",MODEL.CS[${S.i1}],MODEL.CS[${S.i2}],6).Q`), b = w.eval(`MODEL.all("ser",MODEL.CS[${S.i1}],MODEL.CS[${S.i2}],6).Q`); return a === 54 && b === 12 ? a / b : -1; }, expect: solve('par', 3, 6, 6).Q / solve('ser', 3, 6, 6).Q, tol: 1e-9 },
-  // シミュレーターの動き
-  { name: '並列：3秒でたまり切り、表の電荷が C×V になる（3µF・3µF・6V → 18µC ずつ）', actual: w => { const S = runSim(w, 'heiretsu', {}, 3); return S.q1 * 100 + S.q2; }, expect: 18 * 100 + 18, tol: 1e-9 },
-  { name: '直列：3秒でたまり切り、2個の電荷が同じ（3µF・6µF・12V → 24µC）', actual: w => { const S = runSim(w, 'chokuretsu', { i2: 2, n: 2 }, 3); return S.q1 === S.q2 ? S.q1 : -1; }, expect: solve('ser', 3, 6, 12).Q, tol: 1e-9 },
-  { name: 'p1：9µF にしてから電池2個で合格', actual: w => w.eval(mis('p1'))(runSim(w, 'heiretsu', {}, 6, '(S,t)=>{if(t>=1)S.i2=2;if(t>=3)S.n=2}')) ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'p1：9µF にしただけ（電池1個のまま）では不合格', actual: w => w.eval(mis('p1'))(runSim(w, 'heiretsu', { i2: 2 }, 4)) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'p1：電池2個にしただけ（9µF にしていない）では不合格', actual: w => w.eval(mis('p1'))(runSim(w, 'heiretsu', { n: 2 }, 4)) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'p1：最初の状態では不合格', actual: w => w.eval(mis('p1'))(runSim(w, 'heiretsu', {}, 4)) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 's1：3µF と 6µF の直列（2µF）で合格', actual: w => w.eval(mis('s1'))(runSim(w, 'chokuretsu', { i1: 2, i2: 1 }, 3)) ? 1 : 0, expect: 1, tol: 0 },
-  { name: 's1：最初（1.5µF）・6µF 2個（3µF）では不合格', actual: w => (w.eval(mis('s1'))(runSim(w, 'chokuretsu', {}, 3)) || w.eval(mis('s1'))(runSim(w, 'chokuretsu', { i1: 2, i2: 2 }, 3))) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'k1：並列と直列の両方をためすと合格', actual: w => w.eval(mis('k1'))(runSim(w, 'kuraberu', {}, 6, '(S,t)=>{if(t>=3)S.mode="ser"}')) ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'k1：並列のままでは不合格', actual: w => w.eval(mis('k1'))(runSim(w, 'kuraberu', {}, 6)) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'シミュレーターで選べる値が、確認スクリプトの表と同じ（2・3・6 µF、6 V・12 V、段は3つまで・並列は2個まで）', actual: w => w.eval('MODEL.CS.join()+"/"+MODEL.VB+"/"+MODEL.NB+"/"+B_MAXST+"/"+B_MAXPAR') === '2,3,6/6/2/3/2' ? 1 : 0, expect: 1, tol: 0 },
+  { name: `回路：作れる回路 ${NETS.length * 2} 通りすべてで、教材の数が電気のきまり（電圧の和・q＝Cv・電荷が同じ・W の和）をみたす`, actual: lawDiff, expect: 0, tol: 1e-9 },
+  { name: '回路：2個の並列・直列は、独立計算と同じ（18通り×2電圧）', actual: w => { let m = 0; for (const a of CSET) for (const b of CSET) for (const V of VSET) { const P = w.eval(`MODEL.net([[${a},${b}]],${V})`), S = w.eval(`MODEL.net([[${a}],[${b}]],${V})`), EP = solve('par', a, b, V), ES = solve('ser', a, b, V); m = Math.max(m, Math.abs(P.C - EP.C), Math.abs(P.q[0][0] - EP.Q1), Math.abs(P.q[0][1] - EP.Q2), Math.abs(S.C - ES.C), Math.abs(S.v[0] - ES.V1), Math.abs(S.v[1] - ES.V2), Math.abs(S.Q - ES.Q)); } return m; }, expect: 0, tol: 1e-9 },
+  { name: 'メモ：最初は 3µF が1個・6V・18µC', actual: w => { const S = w.eval('SIMS.kairo1.init()'); const T = w.eval(`MODEL.net(${JSON.stringify(S.st.map(a => a.map(i => CSET[i])))},6)`); return T.C * 100 + T.Q; }, expect: 3 * 100 + 18, tol: 1e-9 },
+  { name: 'メモ：並列 3＋3＝6µF、直列 3・3＝1.5µF、直列 3・6 で 4V と 2V', actual: w => { const S = solve('ser', 3, 6, 6); return solve('par', 3, 3, 6).C * 1e4 + solve('ser', 3, 3, 6).C * 1e3 + S.V1 * 10 + S.V2; }, expect: 6e4 + 1500 + 42, tol: 1e-9 },
+  // ミッション
+  { name: 'p1：並列に足して、足した1個を 6µF にすると合格（3＋6＝9）', actual: w => w.eval(mis('p1'))(build(w, 'kairo1', 'bAddPar(S,0);bSize(S,1)')) ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'p1：並列に足しただけ（6µF）・直列で足した・最初の状態では不合格', actual: w => (w.eval(mis('p1'))(build(w, 'kairo1', 'bAddPar(S,0)')) || w.eval(mis('p1'))(build(w, 'kairo1', 'bAddSer(S);bSize(S,1)')) || w.eval(mis('p1'))(build(w, 'kairo1', ''))) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 's1：直列に足して、足した1個を 6µF にすると合格（3×6÷9＝2）', actual: w => w.eval(mis('s1'))(build(w, 'kairo2', 'bAddSer(S);bSize(S,1)')) ? 1 : 0, expect: 1, tol: 0 },
+  { name: 's1：直列に足しただけ（1.5µF）・並列で足したのでは不合格', actual: w => (w.eval(mis('s1'))(build(w, 'kairo2', 'bAddSer(S)')) || w.eval(mis('s1'))(build(w, 'kairo2', 'bAddPar(S,0);bSize(S,1)'))) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'm1：3µF に「3µF と 3µF の並列」を直列（メモの答えの例）で合格', actual: w => w.eval(mis('m1'))(build(w, 'kairo3', 'bAddSer(S);bAddPar(S,1)')) ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'm1：2個の直列で 2µF（3個使っていない）・3個の直列・3µF＋並列(3,6) では不合格', actual: w => (w.eval(mis('m1'))(build(w, 'kairo3', 'bAddSer(S);bSize(S,1)')) || w.eval(mis('m1'))(build(w, 'kairo3', 'bAddSer(S);bAddSer(S)')) || w.eval(mis('m1'))(build(w, 'kairo3', 'bAddSer(S);bAddPar(S,1);bSize(S,1)'))) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'm1：3個の直並列で 2µF になる回路が、作れる回路の中にある（独立に数える）', actual: () => NETS.filter(st => st.length >= 2 && st.flat().length === 3 && st.some(a => a.length === 2) && Math.abs(1 / st.reduce((x, a) => x + 1 / a.reduce((p, c) => p + c, 0), 0) - 2) < 1e-9).length > 0 ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'メモ：6µF に「6µF と 6µF の並列」を直列で 4µF', actual: w => w.eval('MODEL.net([[6],[6,6]],6).C'), expect: 6 * 12 / 18, tol: 1e-9 },
+  // 回路をつくる操作
+  { name: 'つくる：直列は3段まで、並列は2個まで。それ以上は足せない', actual: w => { const S = build(w, 'kairo3', 'for(let k=0;k<5;k++)bAddSer(S);for(let k=0;k<5;k++)bAddPar(S,0)'); return S.st.length * 10 + S.st[0].length; }, expect: 32, tol: 0 },
+  { name: 'つくる：はずすと1個へる。段が空になれば段ごと消える。最後の1個ははずせない', actual: w => { const S = build(w, 'kairo3', 'bAddSer(S);bAddPar(S,1);bRemove(S);const a=JSON.stringify(S.st);bRemove(S);const b=JSON.stringify(S.st);bRemove(S);bRemove(S);S.zz=a+b+JSON.stringify(S.st)'); return S.zz === '[[1],[1]][[1]][[1]]' ? 1 : 0; }, expect: 1, tol: 0 },
+  { name: 'つくる：形を変えると、ためなおす（f が 0 にもどり、2秒以内に 1）', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init();for(let k=0;k<40;k++)SIMS.kairo1.step(S,0.05);const a=S.f;bAddPar(S,0);const b=S.f;for(let k=0;k<40;k++)SIMS.kairo1.step(S,0.05);return a*100+b*10+S.f})()'), expect: 101, tol: 0 },
   // 図を指で直接さわる（ptr）。座標は図の中の位置（800×450）
-  { name: 'さわる：並列の C1 をタップで 3→6→2→3 µF', actual: w => w.eval('(()=>{const S=SIMS.heiretsu.init(),P=SIMS.heiretsu.ptr,r=[];for(let k=0;k<3;k++){P.down(S,215,176);r.push(MODEL.CS[S.i1])}return r.join("")})()') === '623' ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'さわる：並列の C2 をタップしても C1 は変わらない', actual: w => w.eval('(()=>{const S=SIMS.heiretsu.init(),P=SIMS.heiretsu.ptr;P.down(S,375,176);return S.i1*10+S.i2})()'), expect: 12, tol: 0 },
-  { name: 'さわる：直列の上のコンデンサが C1、下が C2', actual: w => w.eval('(()=>{const S=SIMS.chokuretsu.init(),P=SIMS.chokuretsu.ptr;P.down(S,270,118);const a=S.i1*10+S.i2;P.down(S,270,234);return a*100+S.i1*10+S.i2})()'), expect: 2122, tol: 0 },
-  { name: 'さわる：予備の電池をタップで2個、2個より増えない。つないだ電池をタップで1個、1個より減らない', actual: w => w.eval('(()=>{const S=SIMS.heiretsu.init(),P=SIMS.heiretsu.ptr;P.down(S,45,387);const a=S.n;P.down(S,45,387);const b=S.n;P.down(S,70,176);const c=S.n;P.down(S,70,176);return a*1000+b*100+c*10+S.n})()'), expect: 2211, tol: 0 },
-  { name: 'さわる：何もない所をタップしても変わらない', actual: w => w.eval('(()=>{const S=SIMS.kuraberu.init(),P=SIMS.kuraberu.ptr;P.down(S,645,160);P.down(S,300,400);return S.mode==="par"&&S.i1===1&&S.i2===2&&S.n===1?1:0})()'), expect: 1, tol: 0 },
-  // 静電エネルギー（W = QV/2 を、1個ずつ出して足す。合成の公式は使わない）
-  { name: 'エネルギー：全部の組み合わせで、W1＋W2 ＝ ½×合成×V²（教材の MODEL.W と合成）', actual: w => { let m = 0; for (const mode of ['par', 'ser']) for (const a of CSET) for (const b of CSET) for (const V of VSET) { const E = solve(mode, a, b, V), sum = E.Q1 * E.V1 / 2 + E.Q2 * E.V2 / 2; m = Math.max(m, Math.abs(sum - w.eval(`MODEL.W(MODEL.all("${mode}",${a},${b},${V}).C,${V})`))); } return m; }, expect: 0, tol: 1e-9 },
-  { name: 'メモ：くらべる 並列 162µJ・直列 36µJ（3µF 24µJ、6µF 12µJ）', actual: () => { const P = solve('par', 3, 6, 6), S = solve('ser', 3, 6, 6); return (P.Q1 * P.V1 + P.Q2 * P.V2) / 2 * 1e6 + (S.Q1 * S.V1 / 2) * 1e3 + S.Q2 * S.V2 / 2; }, expect: 162 * 1e6 + 24 * 1e3 + 12, tol: 1e-6 },
-  { name: 'R13：88.5pF × 3 × 10V ＝ 2655pC', actual: qa('R13'), expect: cap(3, 0.01, 0.001) * 10 * 1e12, tol: 1e-6 },
-  { name: 'R13：もとの 88.5pF は、空気・100cm²・1mm の値', actual: () => cap(1, 0.01, 0.001) * 1e12, expect: 88.5, tol: 1e-9 },
-  { name: 'R14：面積2倍・間隔半分・電圧半分 → 電荷 2倍', actual: qa('R14'), expect: (cap(1, 2, 0.5) * 0.5) / (cap(1, 1, 1) * 1), tol: 1e-9 },
-  { name: 'R15：½ × 100µF × 10² ＝ 5mJ', actual: qa('R15'), expect: 0.5 * 100e-6 * 100 * 1e3, tol: 1e-9 },
-  { name: 'R16：½ × 400µC × 20V ＝ 4mJ', actual: qa('R16'), expect: 0.5 * 400e-6 * 20 * 1e3, tol: 1e-9 },
-  { name: 'R17：電圧3倍でエネルギー 9倍', actual: qa('R17'), expect: (0.5 * 1 * 9) / (0.5 * 1 * 1), tol: 1e-9 },
-  { name: 'E1：並列 2µF・3µF・12V の全体 ＝ 360µJ（1個ずつ足す）', actual: qa('E1'), expect: (2 * 12 * 12 + 3 * 12 * 12) / 2, tol: 1e-9 },
-  { name: 'E2：直列 3µF・6µF・12V の全体 ＝ 144µJ（1個ずつ足す）', actual: qa('E2'), expect: (() => { const E = solve('ser', 3, 6, 12); return (E.Q1 * E.V1 + E.Q2 * E.V2) / 2; })(), tol: 1e-9 },
-  { name: 'E2：解説の「並列にすると 648µJ・4.5倍」', actual: () => { const P = solve('par', 3, 6, 12), S = solve('ser', 3, 6, 12); const wp = (P.Q1 * P.V1 + P.Q2 * P.V2) / 2, ws = (S.Q1 * S.V1 + S.Q2 * S.V2) / 2; return wp * 100 + wp / ws; }, expect: 64804.5, tol: 1e-9 },
-  // 発展：電荷を分け合う（電荷の合計はそのまま、電圧が同じ。q1/C1 = q2/C2, q1+q2 = Q0）
+  { name: 'さわる：「＋並列に足す」をタップで並列2個、「＋直列に足す」をタップで2段', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;let G=bGeo(S);P.down(S,G.par[0][0]+10,G.par[0][1]+10);const a=S.st[0].length;G=bGeo(S);P.down(S,G.ser[0]+10,G.ser[1]+10);return a*10+S.st.length})()'), expect: 22, tol: 0 },
+  { name: 'さわる：コンデンサを1回タップでえらぶ（大きさは変わらない）、えらんだ物をもう一度タップで 3→6→2 µF', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;bAddSer(S);S.sel=[0,0];const c=bGeo(S).caps[1];P.down(S,c.x,c.y);const a=MODEL.CS[S.st[1][0]],s=S.sel.join("");P.down(S,c.x,c.y);const b=MODEL.CS[S.st[1][0]];P.down(S,c.x,c.y);return s+a+b+MODEL.CS[S.st[1][0]]})()') === '10362' ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'さわる：電池をタップで 6V → 12V → 6V。何もない所は変わらない', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;P.down(S,60,182);const a=S.n;P.down(S,60,182);P.down(S,700,300);return a*10+S.n+(JSON.stringify(S.st)==="[[1]]"?0:100)})()'), expect: 21, tol: 0 },
+  // 発展：電荷を分け合う（電荷の合計はそのまま、電圧が同じ）
+  { name: '分け合う：A→切る→B の順に動かすと、8V・48µC・24µC になり、合格', actual: w => { const S = runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); return w.eval(mis('x1'))(S) ? S.q1 * 100 + S.q2 + S.q0 * 1e4 + S.w0 * 1e7 : -1; }, expect: 4800 + 24 + 72 * 1e4 + 432 * 1e7, tol: 1e-6 },
+  { name: '分け合う：どの組み合わせ（3×3）でも、つないだあと電荷の合計が変わらず、電圧が同じ', actual: w => { let m = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const S = runSim(w, 'wakeru', { i1: i, i2: j }, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); m = Math.max(m, Math.abs(S.q1 + S.q2 - CSET[i] * 12), Math.abs(S.q1 / CSET[i] - S.q2 / CSET[j])); } return m; }, expect: 0, tol: 1e-9 },
+  { name: 'x1：電池につないだまま B を入れる・2個とも電池でためてから A を切る・ためただけ、では不合格', actual: w => (w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 10, '(S,t)=>{S.a=true;S.b=t>=4}')) || w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<8;S.b=t>=4}')) || w.eval(mis('x1'))(runSim(w, 'wakeru', { a: true }, 5))) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'さわる（分け合う）：スイッチ A・B をタップで入り切り、C₁ をタップで大きさが変わる', actual: w => w.eval('(()=>{const S=SIMS.wakeru.init(),P=SIMS.wakeru.ptr;P.down(S,168,56);const a=S.a;P.down(S,368,56);const b=S.b;P.down(S,168,56);P.down(S,270,176);return (a&&b&&!S.a)?S.i1:-1})()'), expect: 0, tol: 0 },
+  // 練習の答え
+  { name: 'S1：並列 4µF＋6µF ＝ 10µF', actual: qa('S1'), expect: solve('par', 4, 6, 1).C, tol: 1e-9 },
+  { name: 'S4：並列 2µF・3µF・12V の全体の電荷 ＝ 60µC（24＋36）', actual: qa('S4'), expect: 2 * 12 + 3 * 12, tol: 1e-9 },
+  { name: 'E1：その全体のエネルギー ＝ 360µJ（1個ずつ足す）', actual: qa('E1'), expect: (2 * 12 * 12 + 3 * 12 * 12) / 2, tol: 1e-9 },
+  { name: 'S2：直列 4µF・12µF ＝ 3µF', actual: qa('S2'), expect: solve('ser', 4, 12, 1).C, tol: 1e-9 },
+  { name: 'S9：直列 2µF・2µF ＝ 1µF', actual: qa('S9'), expect: solve('ser', 2, 2, 1).C, tol: 1e-9 },
+  { name: 'S5：直列 3µF・6µF・12V の 3µF の電圧 ＝ 8V（合成 2µF・24µC・6µF は 4V）', actual: w => { const E = solve('ser', 3, 6, 12); return w.eval('QI.S5.a') * 1e6 + E.C * 10000 + E.Q * 10 + E.V2; }, expect: 8e6 + 20244, tol: 1e-9 },
+  { name: 'M1〜M3：6µF・(1µF∥2µF)・18V → 合成 2µF、C₁ 6V、C₂ 12µC（つり合い Q = C1·V1 = (C2+C3)(V−V1) から）', actual: w => { const V1 = (1 + 2) * 18 / (6 + 1 + 2), Qa = 6 * V1, Vp = 18 - V1; return Math.abs(w.eval('QI.M1.a') - Qa / 18) + Math.abs(w.eval('QI.M2.a') - V1) + Math.abs(w.eval('QI.M3.a') - 1 * Vp) + Math.abs(Qa - 36) + Math.abs(2 * Vp - 24); }, expect: 0, tol: 1e-9 },
+  { name: '直並列のページの例：3µF・(2µF∥4µF)・12V → 2µF、24µC、8V と 4V、8µC と 16µC', actual: w => { const V1 = (2 + 4) * 12 / (3 + 2 + 4), Vp = 12 - V1; return w.eval('MODEL.mix(3,2,4)') * 1e8 + 3 * V1 * 1e6 + V1 * 1e4 + Vp * 1e3 + 2 * Vp * 10 + 4 * Vp / 100; }, expect: 2e8 + 24e6 + 8e4 + 4e3 + 80 + 0.16, tol: 1e-6 },
   { name: 'X1：6µF・12V を空の 3µF につなぐ → 8V', actual: qa('X1'), expect: (6 * 12) / (6 + 3), tol: 1e-9 },
   { name: 'X2：つないだあと 288µJ（1個ずつ：½×48×8＋½×24×8）、つなぐ前 432µJ', actual: w => w.eval('QI.X2.a') * 1000 + 0.5 * 72 * 12, expect: (0.5 * 48 * 8 + 0.5 * 24 * 8) * 1000 + 432, tol: 1e-9 },
-  { name: '分け合う：シミュレーターで A→切る→B の順に動かすと、8V・48µC・24µC になり、合格', actual: w => { const S = runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); return w.eval(mis('x1'))(S) ? S.q1 * 100 + S.q2 + S.q0 * 1e4 + S.w0 * 1e7 : -1; }, expect: 4800 + 24 + 72 * 1e4 + 432 * 1e7, tol: 1e-6 },
-  { name: '分け合う：どの組み合わせ（3×3）でも、つないだあと電荷の合計が変わらず、電圧が同じ', actual: w => { let m = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const S = runSim(w, 'wakeru', { i1: i, i2: j }, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); m = Math.max(m, Math.abs(S.q1 + S.q2 - CSET[i] * 12), Math.abs(S.q1 / CSET[i] - S.q2 / CSET[j])); } return m; }, expect: 0, tol: 1e-9 },
-  { name: 'x1：電池につないだまま B を入れると不合格（はずしていない）', actual: w => w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 10, '(S,t)=>{S.a=true;S.b=t>=4}')) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'x1：2個とも電池でためてから A を切っても不合格（分け合っていない）', actual: w => w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<8;S.b=t>=4}')) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'x1：ためただけ・最初の状態では不合格', actual: w => (w.eval(mis('x1'))(runSim(w, 'wakeru', { a: true }, 5)) || w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 5))) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'さわる（分け合う）：スイッチ A・B をタップで入り切り、C₁ をタップで大きさが変わる', actual: w => w.eval('(()=>{const S=SIMS.wakeru.init(),P=SIMS.wakeru.ptr;P.down(S,168,56);const a=S.a;P.down(S,368,56);const b=S.b;P.down(S,168,56);P.down(S,270,176);return (a&&b&&!S.a)?S.i1:-1})()'), expect: 0, tol: 0 },
-  // 直並列（C1 と「C2∥C3」の直列）。まとめずに、電荷と電圧のつり合いから解く：Q = C1·V1 = (C2+C3)·(V−V1)
-  { name: 'M1〜M4：6µF・(1µF∥2µF)・18V → 合成 2µF、C₁ 6V、C₂ 12µC、全体 324µJ', actual: w => { const V1 = (1 + 2) * 18 / (6 + 1 + 2), Qa = 6 * V1, Vp = 18 - V1; const W = Qa * V1 / 2 + 1 * Vp * Vp / 2 + 2 * Vp * Vp / 2; return Math.abs(w.eval('QI.M1.a') - Qa / 18) + Math.abs(w.eval('QI.M2.a') - V1) + Math.abs(w.eval('QI.M3.a') - 1 * Vp) + Math.abs(w.eval('QI.M4.a') - W); }, expect: 0, tol: 1e-9 },
-  { name: 'M4：解説の「C₁ 108、C₂ 72、C₃ 144 µJ」', actual: () => 6 * 6 * 6 / 2 * 1e6 + 1 * 12 * 12 / 2 * 1e3 + 2 * 12 * 12 / 2, expect: 108e6 + 72e3 + 144, tol: 1e-6 },
-  { name: '直並列のページの例：3µF・(2µF∥4µF)・12V → 2µF、24µC、8V と 4V、8µC と 16µC', actual: w => { const V1 = (2 + 4) * 12 / (3 + 2 + 4), Vp = 12 - V1; return w.eval('MODEL.mix(3,2,4)') * 1e8 + 3 * V1 * 1e6 + V1 * 1e4 + Vp * 1e3 + 2 * Vp * 10 + 4 * Vp / 100; }, expect: 2e8 + 24e6 + 8e4 + 4e3 + 80 + 0.16, tol: 1e-6 },
-  { name: '復習③の例：½ × 10µF × 20² ＝ 2mJ（ページの文）', actual: w => /<b>2 mJ<\/b>/.test(w.eval('PAGES.find(P=>/復習③/.test(P.title)).html')) ? 0.5 * 10e-6 * 400 * 1e3 : -1, expect: 2, tol: 1e-9 },
-  { name: 'エネルギー（E）と直並列（M）の問題は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>(q.ch==="E"||q.ch==="M")&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 8, tol: 0 },
+  // 小テストの答え
+  { name: 'T1：4V で 20µC のコンデンサ（5µF）に 10V ＝ 50µC', actual: qa('T1'), expect: 20 / 4 * 10, tol: 1e-9 },
+  { name: 'T2：300µC ÷ 50µF ＝ 6V', actual: qa('T2'), expect: 300 / 50, tol: 1e-9 },
+  { name: 'T3：½ × 100µF × 10² ＝ 5mJ', actual: qa('T3'), expect: 0.5 * 100e-6 * 100 * 1e3, tol: 1e-9 },
+  { name: 'T4：½ × 400µC × 20V ＝ 4mJ', actual: qa('T4'), expect: 0.5 * 400e-6 * 20 * 1e3, tol: 1e-9 },
+  { name: 'T5：並列 10µF・15µF・6V の 10µF の電荷 ＝ 60µC（15µF は 90µC）', actual: w => w.eval('QI.T5.a') * 1000 + solve('par', 10, 15, 6).Q2, expect: 60090, tol: 1e-9 },
+  { name: 'T6：並列 2µF・4µF に全体 90µC → 15V（逆に 15V をかけると 90µC）', actual: w => solve('par', 2, 4, w.eval('QI.T6.a')).Q, expect: 90, tol: 1e-9 },
+  { name: 'T7：直列 6µF・12µF ＝ 4µF', actual: qa('T7'), expect: solve('ser', 6, 12, 1).C, tol: 1e-9 },
+  { name: 'T8：直列 20µF・30µF・100V の 20µF の電圧 ＝ 60V（合成 12µF・1200µC・30µF は 40V）', actual: w => { const E = solve('ser', 20, 30, 100); return w.eval('QI.T8.a') * 1e8 + E.C * 1e6 + E.Q * 100 + E.V2; }, expect: 60e8 + 12e6 + 120000 + 40, tol: 1e-6 },
+  { name: 'T9：直列 3µF・6µF・12V の全体 ＝ 144µJ（1個ずつ足す）', actual: qa('T9'), expect: (() => { const E = solve('ser', 3, 6, 12); return (E.Q1 * E.V1 + E.Q2 * E.V2) / 2; })(), tol: 1e-9 },
+  { name: 'T10：4µF と (4µF∥8µF) の直列 ＝ 3µF（つり合いから）', actual: qa('T10'), expect: (() => { const V1 = 12 * 1 / (4 + 12); return 4 * V1 / 1; })(), tol: 1e-9 },
+  { name: '復習の例：10µF・20V で 200µC・2mJ（ページの文）', actual: w => /<b>200 µC<\/b>.*<b>2 mJ<\/b>/.test(w.eval('PAGES[0].html')) ? 10 * 20 * 1000 + 0.5 * 10e-6 * 400 * 1e3 : -1, expect: 200002, tol: 1e-9 },
+  { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /<span>18<\/span><span>9<\/span><\/span><\/span> ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
+  { name: '小テストは T の計算10問を全部出す。練習（S・M・E）の11問は、全部どこかのページで出て、小テストの問題は練習に出ない', actual: w => w.eval('Q.filter(q=>q.ch==="T"&&q.t==="num").length*1000+TEST.plan.T*100+Q.filter(q=>q.ch!=="T"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="T"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 11011, tol: 0 },
   // 数式の表示（⟦ ⟧ → 分数・下つき）
   { name: '数式：a/b が上下に重ねた分数になる', actual: w => w.eval('fx("⟦C ＝ Q/V⟧")'), str: '<span class="m">C ＝ <span class="fr"><span>Q</span><span>V</span></span></span>' },
   { name: '数式：かっこつきの分数は、かっこを外して重ねる。C1 は下つき', actual: w => w.eval('fx("⟦(C1×C2)/(C1＋C2)⟧")'), str: '<span class="m"><span class="fr"><span>C<sub>1</sub>×C<sub>2</sub></span><span>C<sub>1</sub>＋C<sub>2</sub></span></span></span>' },
   { name: '数式：⟦ ⟧ の外の「F/m」は分数にしない', actual: w => w.eval('fx("単位は F/m です")'), str: '単位は F/m です' },
-  { name: '数式：画面に出る文（用語・問題・選択肢・解説・ページ）に、⟦ ⟧ が残っていない', actual: w => w.eval('[...Object.values(TERMS),...Q.flatMap(q=>[q.q,q.e,...(q.o||[])]),...PAGES.map(P=>P.html||"")].filter(t=>/[⟦⟧]/.test(t)).length'), expect: 0, tol: 0 },
+  { name: '数式：画面に出る文（用語・問題・選択肢・解説・ページ）に、⟦ ⟧ が残っていない', actual: w => w.eval('[...Object.values(TERMS),...Q.flatMap(q=>[q.q,q.e,...(q.o||[])]),...PAGES.map(P=>(P.html||"")+(P.goal||""))].filter(t=>/[⟦⟧]/.test(t)).length'), expect: 0, tol: 0 },
   { name: '数式：先生用メモと題には、タグも ⟦ ⟧ も入っていない（文字のまま出る所）', actual: w => w.eval('PAGES.filter(P=>/[⟦⟧<]/.test((P.note||"")+(P.title||""))).length'), expect: 0, tol: 0 },
-  // 問題の答え
-  { name: 'R12：4V で 20µC のコンデンサ（5µF）に 10V ＝ 50µC', actual: qa('R12'), expect: 20 / 4 * 10, tol: 1e-9 },
-  { name: 'S7：並列 10µF・15µF・6V の 10µF の電荷 ＝ 60µC（15µF は 90µC）', actual: w => w.eval('QI.S7.a') * 1000 + solve('par', 10, 15, 6).Q2, expect: 60090, tol: 1e-9 },
-  { name: 'S8：直列 6µF・12µF ＝ 4µF', actual: qa('S8'), expect: solve('ser', 6, 12, 1).C, tol: 1e-9 },
-  { name: 'S9：直列 2µF・2µF ＝ 1µF', actual: qa('S9'), expect: solve('ser', 2, 2, 1).C, tol: 1e-9 },
-  { name: 'S11：直列 20µF・30µF・100V の電荷 ＝ 1200µC（合成 12µF）', actual: w => w.eval('QI.S11.a') + solve('ser', 20, 30, 100).C / 100, expect: 1200.12, tol: 1e-9 },
-  { name: 'S12：その 20µF の電圧 ＝ 60V（30µF は 40V）', actual: w => w.eval('QI.S12.a') * 100 + solve('ser', 20, 30, 100).V2, expect: 6040, tol: 1e-9 },
-  { name: 'S13：並列 2µF・4µF に全体 90µC → 15V（逆に 15V をかけると 90µC）', actual: w => solve('par', 2, 4, w.eval('QI.S13.a')).Q, expect: 90, tol: 1e-9 },
-  { name: 'R5：300µC ÷ 50µF ＝ 6V', actual: qa('R5'), expect: 300 / 50, tol: 1e-9 },
-  { name: 'R10：8.85e-12 × 50e-4 ÷ 1e-3 ＝ 44.25pF', actual: qa('R10'), expect: 8.85 * 5, tol: 1e-6 },
-  { name: 'R10：解説の「44.3 pF」も、44.25 も正解の範囲', actual: w => Math.abs(44.3 - w.eval('QI.R10.a')) <= w.eval('QI.R10.tol') ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'S1：並列 4µF＋6µF ＝ 10µF', actual: qa('S1'), expect: solve('par', 4, 6, 1).C, tol: 1e-9 },
-  { name: 'S2：直列 4µF・12µF ＝ 3µF', actual: qa('S2'), expect: solve('ser', 4, 12, 1).C, tol: 1e-9 },
-  { name: 'S4：並列 2µF・3µF・12V の全体の電荷 ＝ 60µC（24＋36）', actual: qa('S4'), expect: 2 * 12 + 3 * 12, tol: 1e-9 },
-  { name: 'S5：直列 3µF・6µF・12V の 3µF の電圧 ＝ 8V', actual: qa('S5'), expect: solve('ser', 3, 6, 12).V1, tol: 1e-9 },
-  { name: 'S5：解説の数（合成 2µF・24µC・6µF は 4V）', actual: () => { const E = solve('ser', 3, 6, 12); return E.C * 10000 + E.Q * 10 + E.V2; }, expect: 20244, tol: 1e-9 },
-  { name: 'S6：6µF 2個、並列 12µF ÷ 直列 3µF ＝ 4倍', actual: qa('S6'), expect: solve('par', 6, 6, 1).C / solve('ser', 6, 6, 1).C, tol: 1e-9 },
-  { name: '復習①の例：30µF × 4V ＝ 120µC（ページの文）', actual: w => /120 µC/.test(w.eval('PAGES.find(P=>/復習①/.test(P.title)).html')) ? 30 * 4 : -1, expect: 120, tol: 0 },
-  { name: '復習②の例：空気・100cm²・1mm ＝ 88.5pF（ページの文）', actual: w => /88\.5 pF/.test(w.eval('PAGES.find(P=>/復習②/.test(P.title)).html')) ? w.eval('MODEL.C(1,100e-4,1e-3)*1e12') : -1, expect: cap(1, 100e-4, 1e-3) * 1e12, tol: 1e-9 },
-  { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /<span>18<\/span><span>9<\/span><\/span><\/span> ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
-  { name: '小テストは復習（R）の10問を全部出す。接続（S）の12問は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>q.ch==="R"&&TEST.types.includes(q.t)).length*100+TEST.plan.R*10+Q.filter(q=>q.ch==="S"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 1112, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 
