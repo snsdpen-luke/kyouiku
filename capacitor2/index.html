@@ -203,18 +203,18 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04b";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04c";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["復習", "並列", "直列", "直並列", "小テスト", "発展", "まとめ"];
+const SECS = ["復習", "エネルギー", "並列", "直列", "直並列", "小テスト", "発展", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
   "電荷": "コンデンサにたくわえられる電気の量。記号は Q。単位は C（クーロン）。⟦Q ＝ CV⟧ です。",
   "静電容量": "コンデンサの電気のためやすさ。記号は C。単位は F（ファラド）。⟦C ＝ ε0εr A/l⟧ で、面積 A に比例し、間隔 l に反比例します。",
-  "静電エネルギー": "コンデンサにたくわえられたエネルギー。記号は W。単位は J（ジュール）。⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ です。",
+  "静電エネルギー": "電気をためたコンデンサが持っているエネルギー。ためるときに電荷を運んだ仕事と同じ量です。記号は W。単位は J（ジュール）。⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ です。",
   "直並列接続": "直列と並列がまざったつなぎ方。並列の部分を先に1個にまとめ、そのあと直列でまとめます。",
   "並列接続": "コンデンサを横に並べ、両はしどうしをつなぐつなぎ方。どのコンデンサにも同じ電圧がかかります。",
   "直列接続": "コンデンサを1本の道にたてにつなぐつなぎ方。どのコンデンサにも同じ量の電荷がたまります。",
@@ -236,6 +236,9 @@ const MODEL = {
     const cs = st.map(a => a.reduce((x, y) => x + y, 0)), C = 1 / cs.reduce((x, c) => x + 1 / c, 0), Q = C * V, v = cs.map(c => Q / c);
     return { C, Q, W: MODEL.W(C, V), v, q: st.map((a, k) => a.map(c => c * v[k])) };
   },
+  EC: 3,                                            // 静電エネルギーのシミュレーターのコンデンサ [µF]
+  // 電荷を steps 回に分けて運ぶ。k 回運んだあとの 電荷 Q・電圧 v・たくわえたエネルギー W（1回ぶんの仕事 ＝ 運ぶ電荷 × その間のまん中の電圧 の合計）・次の1回のまん中の電圧 vNext
+  carry(C, V, steps, k) { const dq = C * V / steps; let W = 0; for (let m = 0; m < k; m++) W += dq * (m + 0.5) * V / steps; return { Q: dq * k, v: V * k / steps, W, vNext: (k + 0.5) * V / steps }; },
   mix: (C1, C2, C3) => MODEL.ser(C1, MODEL.par(C2, C3)),   // 直並列：C1 に「C2 と C3 の並列」を直列につなぐ
   VS: 12,                                           // 発展のシミュレーターの電池 [V]
   CS: [2, 3, 6],                                    // シミュレーターで選べる静電容量 [µF]（どの組み合わせも割り切れる数になる）
@@ -254,6 +257,9 @@ const CH = { S: "接続", M: "直並列", E: "発展", T: "小テスト" };
 
 // 問題。id は保存に使うので、一度配ったら変えない。R：復習の小テスト（10問。剛さんの依頼 2026-12-03「凝ったものを」で、1つの式で出る問題を、何段かで解く問題と静電エネルギーの問題に替えた）、S：接続の練習
 const Q = [
+  { id: "N1", ch: "S", t: "num", q: "20 µF のコンデンサに 10 V の電圧を加えました。たくわえられる静電エネルギー W は何 µJ ですか。",
+    a: MODEL.W(20, 10), unit: "µJ",
+    e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 20 × 10²⟧ ＝ 1000 µJ です（µF と V のまま計算すると、答えは µJ になります）。電荷は ⟦Q ＝ CV⟧ ＝ 200 µC なので、⟦1/2 QV ＝ 1/2 × 200 × 10⟧ でも同じ 1000 µJ です。", term: "静電エネルギー" },
   // ── 練習（S：接続、M：直並列、E：発展）──
   { id: "S1", ch: "S", t: "num", q: "4 µF と 6 µF のコンデンサを<b>並列</b>につなぎました。合成静電容量 C は何 µF ですか。",
     a: MODEL.par(4, 6), unit: "µF",
@@ -486,6 +492,65 @@ function builder(start) {
   };
 }
 
+// ── 静電エネルギー：電荷を少しずつ運んでためる（運ぶ仕事 ＝ 運ぶ電荷 × そのときの電圧。たまるほど大変になる） ──
+const EN_STEPS = 6;                                            // いっぱいになるまでに運ぶ回数
+const enV = S => MODEL.VB * S.n;                               // 電池の電圧 [V]
+const enNow = S => MODEL.carry(MODEL.EC, enV(S), EN_STEPS, S.k);
+function enCarry(S) { if (S.k < EN_STEPS && S.lamp <= 0) S.k++; }
+function enFlash(S) { if (S.k < 1 || S.lamp > 0) return; const T = enNow(S); S.lampW = T.W; S.lamp = 1; if (S.k === EN_STEPS) { if (S.n === 1) S.d1 = true; else S.d2 = true; } S.k = 0; }
+const energySim = {
+  w: 800, h: 450,
+  init: () => ({ k: 0, n: 1, lamp: 0, lampW: 0, d1: false, d2: false }),
+  step(S, dt) { if (S.lamp > 0) S.lamp = Math.max(0, S.lamp - dt / 1.6); },
+  ptr: {
+    down(S, x, y) {
+      if (inBox(x, y, 60, 110, 230, 130)) enCarry(S);                       // コンデンサをタップ：電荷を1回運ぶ
+      else if (inBox(x, y, 230, 262, 110, 96)) enFlash(S);                  // ランプをタップ：光らせる
+      return null;
+    },
+  },
+  draw(g, S, w, h) {
+    const T = enNow(S), V = enV(S), C = MODEL.EC, full = S.k === EN_STEPS, dq = C * V / EN_STEPS;
+    txt(g, S.lamp > 0 ? "ためたエネルギーが、光になりました" : full ? "いっぱいです。電池と同じ " + V + " V になりました" : S.k ? "たまるほど、次の電荷を運ぶのが大変になります" : "コンデンサをタップして、電荷を運びましょう", 400, 26, 19, INK, "center", true);
+    // 左：コンデンサ
+    tapBox(g, 60, 110, 230, 130);
+    box(g, 95, 150, 160, 9, INK); box(g, 95, 201, 160, 9, INK);
+    for (let m = 0; m < S.k * 2; m++) { const px = 95 + 160 * (m + 0.5) / (S.k * 2); txt(g, "+", px, 176, 16, INK, "center", true); txt(g, "−", px, 197, 16, INK, "center", true); }
+    txt(g, "コンデンサ " + C + " µF（電池 " + V + " V）", 175, 100, 16, INK, "center", true);
+    txt(g, "いまの電圧 " + num2(T.v) + " V", 175, 134, 16, BLUE, "center", true);
+    txt(g, "たまった電荷 " + num2(T.Q) + " µC", 175, 232, 16, INK, "center", true);
+    // 押し返す力（電圧）の棒
+    txt(g, "電圧", 30, 100, 14, SUBC, "center"); box(g, 20, 110, 20, 130, "#eef0f3"); box(g, 20, 110 + 130 * (1 - T.v / (MODEL.VB * MODEL.NB)), 20, 130 * T.v / (MODEL.VB * MODEL.NB), BLUE); box(g, 20, 110, 20, 130, null, INK, 2);
+    // ランプ
+    const b = S.lamp > 0 ? S.lamp * clamp(S.lampW / MODEL.W(C, MODEL.VB * MODEL.NB), 0.12, 1) : 0;
+    tapBox(g, 230, 262, 110, 96);
+    if (b > 0) disc(g, 285, 302, 30 + 90 * b, `rgba(242,194,0,${0.25 + 0.45 * b})`);
+    disc(g, 285, 302, 26, b > 0 ? YSOFT : "#fff", INK, 3); line(g, [[273, 310], [279, 293], [285, 310], [291, 293], [297, 310]], b > 0 ? YEL : INK, 3);
+    txt(g, "ランプ", 285, 350, 14, SUBC, "center");
+    txt(g, "次の1回で運ぶ電荷 " + num2(dq) + " µC", 20, 286, 15, INK); txt(g, full ? "もう運べません" : "その仕事 ＝ " + num2(dq) + " × " + num2(T.vNext) + " ＝ " + num2(dq * T.vNext) + " µJ", 20, 310, 15, INK, "left", true);
+    // 右：グラフ（横＝運んだ電荷、たて＝そのときの電圧。細長い四角1本＝1回ぶんの仕事）
+    const gx = 420, gy = 322, gw = 330, gh = 244, Qm = C * MODEL.VB * MODEL.NB, Vm = MODEL.VB * MODEL.NB, X = q => gx + gw * q / Qm, Y = v => gy - gh * v / Vm;
+    for (let m = 0; m < S.k; m++) { const vm = (m + 0.5) * V / EN_STEPS; box(g, X(m * dq), Y(vm), X(dq) - gx, gy - Y(vm), m === S.k - 1 ? YEL : YSOFT, INK, 1.5); }
+    g.save(); g.setLineDash([6, 6]); line(g, [[X(0), Y(0)], [X(C * V), Y(V)]], BLUE, 2.5); g.restore();
+    line(g, [[gx, gy - gh - 14], [gx, gy], [gx + gw + 14, gy]], INK, 3);
+    txt(g, "電圧 [V]", gx - 4, gy - gh - 22, 14, SUBC, "center"); txt(g, "運んだ電荷 [µC]", gx + gw + 14, gy + 38, 14, SUBC, "right");
+    txt(g, V + "", gx - 8, Y(V) + 5, 14, INK, "right"); line(g, [[gx - 4, Y(V)], [gx + 4, Y(V)]], INK, 2);
+    txt(g, num2(C * V) + "", X(C * V), gy + 20, 14, INK, "center"); line(g, [[X(C * V), gy - 4], [X(C * V), gy + 4]], INK, 2);
+    txt(g, "四角1本＝1回ぶんの仕事", gx + gw / 2 + 40, gy - gh - 2, 14, SUBC, "center");
+    // 下：合計
+    box(g, 20, 372, 760, 66, YSOFT);
+    txt(g, "たくわえたエネルギー W（四角の合計）", 36, 400, 17, INK); txt(g, num2(T.W) + " µJ", 420, 402, 26, BLUE, "left", true);
+    txt(g, "くらべる： ½ × 電荷 × 電圧 ＝ ½ × " + num2(T.Q) + " × " + num2(T.v) + " ＝ " + num2(0.5 * T.Q * T.v) + " µJ", 36, 428, 16, INK);
+  },
+  ctrls(box_, S, sim) {
+    const ca = button("電荷を運ぶ", () => enCarry(S), "pri"); ca.id = "enCarry";
+    const fl = button("ランプを光らせる", () => enFlash(S)); fl.id = "enFlash";
+    const sb = stepper("電池", () => enV(S) + " V", v => { const n = clamp(S.n + v, 1, MODEL.NB); if (n !== S.n) { S.n = n; S.k = 0; } }, 1);
+    box_.append(ca, fl, sb);
+    attachPtr(sim, S);
+  },
+};
+
 // ── 発展：ためたコンデンサを、空のコンデンサにつなぐ（電荷は変わらず、エネルギーはへる） ──
 const shareSim = {
   w: 800, h: 450,
@@ -563,6 +628,7 @@ const shareSim = {
   },
 };
 const SIMS = {
+  energy: energySim,           // 静電エネルギー：電荷を少しずつ運んでためる
   kairo1: builder([[1]]),      // 回路をつくる①（並列）。最初は 3 µF が1個
   kairo2: builder([[1]]),      // 回路をつくる②（直列）
   kairo3: builder([[1]]),      // 回路をつくる③（直並列）
@@ -601,17 +667,6 @@ ${svgFr(110, 240, "1", "C")}<text x="155" y="248" font-size="22" font-weight="70
 <text x="200" y="286" font-size="14">電荷が同じ。電圧は足し算</text>
 </g></svg>`;
 
-const FIG_ENERGY = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="電圧と電荷のグラフ。三角形の面積が静電エネルギー">
-<g ${FAM} fill="#26292e" text-anchor="middle">
-<path d="M60 250 L320 70 L320 250 Z" fill="#fff7d1"/>
-<path d="M60 260 V40 M50 250 H360" stroke="#26292e" stroke-width="3" fill="none"/>
-<path d="M60 250 L320 70" stroke="#1a5fd0" stroke-width="4"/>
-<path d="M320 70 V250 M60 70 H320" stroke="#6b7078" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
-<text x="250" y="205" font-size="22" font-weight="700">W ＝ ½QV</text>
-<text x="170" y="128" font-size="18" fill="#1a5fd0" font-weight="700">Q ＝ CV</text>
-<text x="44" y="76" font-size="18">Q</text><text x="320" y="276" font-size="18">V</text>
-<text x="90" y="30" font-size="15" fill="#6b7078">電荷 [C]</text><text x="390" y="276" font-size="15" fill="#6b7078" text-anchor="end">電圧 [V]</text>
-</g></svg>`;
 const FIG_MIX = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="直並列の回路。C1 に、C2 と C3 を並列にした部分を、直列につないでいる">
 <g ${FAM} fill="#26292e" text-anchor="middle">
 <path d="M60 121 V30 H250 V53 M250 87 V120 M190 120 H310 M190 120 V163 M310 120 V163 M190 197 V240 M310 197 V240 M190 240 H310 M250 240 V270 H60 V159" stroke="#26292e" stroke-width="3" fill="none"/>
@@ -633,15 +688,36 @@ ${capSvg(250, 70, 80, 20)}${capSvg(190, 180, 60, 20)}${capSvg(310, 180, 60, 20)}
 <text x="250" y="292" font-size="14" fill="#6b7078">黄色い点線＝並列の部分（先にまとめる）</text>
 </g></svg>`;
 
+const FIG_ENERGY2 = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="横が電荷、たてが電圧のグラフ。三角形の面積が静電エネルギー">
+<g ${FAM} fill="#26292e" text-anchor="middle">
+<path d="M60 250 L320 70 L320 250 Z" fill="#fff7d1"/>
+<path d="M60 260 V40 M50 250 H360" stroke="#26292e" stroke-width="3" fill="none"/>
+<path d="M60 250 L320 70" stroke="#1a5fd0" stroke-width="4"/>
+<path d="M320 70 V250 M60 70 H320" stroke="#6b7078" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+<text x="238" y="200" font-size="17" font-weight="700">三角形の面積</text><text x="238" y="226" font-size="19" font-weight="700">½ × Q × V</text>
+<text x="44" y="76" font-size="18">V</text><text x="320" y="276" font-size="18">Q</text>
+<text x="90" y="30" font-size="15" fill="#6b7078">電圧 [V]</text><text x="390" y="292" font-size="15" fill="#6b7078" text-anchor="end">運んだ電荷 [C]</text>
+<text x="150" y="150" font-size="15" fill="#1a5fd0" font-weight="700" transform="rotate(-35 150 150)">電圧は 0 から V へ</text>
+</g></svg>`;
+
 // ページ（上から順に進む）
 const PAGES = [
-  { sec: "復習", kind: "slide", title: "復習：前回の3つの式", terms: ["電荷", "静電容量", "静電エネルギー"], fig: FIG_ENERGY,
-    html: `<div class="fml">⟦Q ＝ CV⟧　　⟦C ＝ ε0εr A/l⟧　　⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧</div>
+  { sec: "復習", kind: "slide", title: "復習：前回の2つの式", terms: ["電荷", "静電容量"],
+    html: `<div class="fml">⟦Q ＝ CV⟧　　⟦C ＝ ε0εr A/l⟧</div>
 <table class="rv steps"><tr><td>電荷 Q ［C］</td><td>静電容量 C と電圧 V のかけ算。⟦C ＝ Q/V⟧、⟦V ＝ Q/C⟧ にもなる</td></tr>
-<tr><td>静電容量 C ［F］</td><td>面積 A に比例、間隔 l に反比例。電圧では変わらない</td></tr>
-<tr><td>静電エネルギー W ［J］</td><td>グラフの三角形の面積</td></tr></table>
-<div class="goal"><b>例</b>　10 µF に 20 V：⟦Q ＝ 10 × 20⟧ ＝ <b>200 µC</b>、⟦W ＝ 1/2 × 10×10⁻⁶ × 20²⟧ ＝ <b>2 mJ</b></div>`,
-    note: "（2分）式を生徒に言わせてから画面を見せる。µ は 10⁻⁶。µF と V をそのままかけると µC になる（今日はこの形で計算する）。エネルギーは ½CV² で、µF と V なら µJ。今日の最後に計算10問の小テストがある、と先に伝える。" },
+<tr><td>静電容量 C ［F］</td><td>面積 A に比例、間隔 l に反比例。電圧では変わらない</td></tr></table>
+<div class="goal"><b>例</b>　10 µF に 20 V：⟦Q ＝ CV ＝ 10 × 20⟧ ＝ <b>200 µC</b>（µF と V をそのままかけると、µC になります）</div>`,
+    note: "（2分）式を生徒に言わせてから画面を見せる。µ は 10⁻⁶。今日は µF と V をそのままかけて µC で出す。今日の流れ：ためたエネルギー → つなぎ方 → 最後に計算10問の小テスト、と先に伝える。" },
+  { sec: "エネルギー", kind: "sim", id: "e1", title: "コンデンサにためたエネルギー", sim: "energy", terms: ["静電エネルギー"],
+    html: `<p>電気をためたコンデンサは、ランプを光らせることができます。これが<b>静電エネルギー</b>です。図の<b>コンデンサをタップ</b>して、電荷を少しずつ運びましょう。</p>`,
+    goal: "電荷を6回運んでいっぱいにし、ランプを光らせる。次に電池を 12 V にして同じことをし、エネルギーが何倍になったかを見る。",
+    ok: S => S.d1 && S.d2,
+    note: "（4分）見るところ：①1回目は電圧がほぼ 0 なので楽。たまるほど電圧（押し返す力）が上がり、同じ量の電荷を運ぶ仕事が大きくなる（グラフの四角がだんだん高くなる）。②四角を全部足すと、三角形の面積になる。③「½ × 電荷 × 電圧」と同じ数になる。④6 V で 54 µJ、12 V で 216 µJ ＝ 4倍（電荷も電圧も2倍だから）。問い「なぜ、電荷 × 電圧 の半分になる？」→ 最初は 0 V、最後は V。平均すると V の半分の電圧で運んだことになるから。" },
+  { sec: "エネルギー", kind: "slide", title: "静電エネルギーの式", terms: ["静電エネルギー"], fig: FIG_ENERGY2, q: "N1",
+    html: `<p>電圧は 0 から V まで上がるので、<b>平均の電圧は V の半分</b>です。運んだ仕事（＝たくわえたエネルギー）は、電荷 × 平均の電圧です。</p>
+<div class="fml">⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ ［J］</div>
+<p>⟦Q ＝ CV⟧ を入れると、2つめの形になります。</p>`,
+    note: "（3分）教科書 p.73（式(3)、図5）。教科書の図は横が電圧・たてが電荷だが、三角形の面積は同じ ½QV。½ がつく理由は、三角形（四角の半分）だから。V を2倍にすると、W は4倍（V が2回かかる）。Q と V がわかるなら ½QV、C と V がわかるなら ½CV²。下の問題を1問。" },
   { sec: "並列", kind: "sim", id: "p1", title: "回路をつくる①　並列につなぐ", sim: "kairo1", terms: ["並列接続", "合成静電容量"],
     html: `<p>図の<b>「＋ 並列に足す」をタップ</b>すると、コンデンサがつながります。コンデンサは、タップでえらび、もう一度タップで大きさが変わります。</p>`,
     goal: "2個を並列につなぎ、合成静電容量を 9 µF にする。2個の電圧と電荷を見る。",
