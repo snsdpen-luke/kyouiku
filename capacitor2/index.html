@@ -203,12 +203,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03c";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03d";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["復習", "小テスト", "並列", "直列", "練習", "まとめ"];
+const SECS = ["復習", "小テスト", "並列", "直列", "直並列", "発展", "練習", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -216,6 +216,8 @@ const TERMS = {
   "静電容量": "コンデンサの電気のためやすさ。記号は C。単位は F（ファラド）。⟦C ＝ ε0εr A/l⟧ で、面積 A に比例し、間隔 l に反比例します。",
   "比誘電率": "金属板の間の物の誘電率が、真空の何倍かを表す数。記号は ⟦εr⟧。空気はほぼ 1 です。",
   "マイクロ・ピコ": "小さい数を表す言葉。µ（マイクロ）は100万分の1（10⁻⁶）、p（ピコ）は1兆分の1（10⁻¹²）です。",
+  "静電エネルギー": "コンデンサにたくわえられたエネルギー。記号は W。単位は J（ジュール）。⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ です。",
+  "直並列接続": "直列と並列がまざったつなぎ方。並列の部分を先に1個にまとめ、そのあと直列でまとめます。",
   "並列接続": "コンデンサを横に並べ、両はしどうしをつなぐつなぎ方。どのコンデンサにも同じ電圧がかかります。",
   "直列接続": "コンデンサを1本の道にたてにつなぐつなぎ方。どのコンデンサにも同じ量の電荷がたまります。",
   "合成静電容量": "いくつかのコンデンサを、同じはたらきをする1個のコンデンサにまとめたときの静電容量。並列は ⟦C ＝ C1 ＋ C2⟧、直列は ⟦1/C ＝ 1/C1 ＋ 1/C2⟧ です。",
@@ -229,6 +231,10 @@ const MODEL = {
   Q: (C, V) => C * V,                               // 電荷 Q ＝ CV
   par: (C1, C2) => C1 + C2,                         // 並列の合成静電容量
   ser: (C1, C2) => C1 * C2 / (C1 + C2),             // 直列の合成静電容量
+  W: (C, V) => 0.5 * C * V * V,                     // 静電エネルギー W ＝ ½CV²（C を µF で入れると µJ）
+  share: (C1, C2, Qsum) => ({ V: Qsum / (C1 + C2), Q1: C1 * Qsum / (C1 + C2), Q2: C2 * Qsum / (C1 + C2) }),   // 電池なしで2個をつなぐ：電荷の合計はそのまま、電圧が同じになる
+  mix: (C1, C2, C3) => MODEL.ser(C1, MODEL.par(C2, C3)),   // 直並列：C1 に「C2 と C3 の並列」を直列につなぐ
+  VS: 12,                                           // 発展のシミュレーターの電池 [V]
   CS: [2, 3, 6],                                    // シミュレーターで選べる静電容量 [µF]（どの組み合わせも割り切れる数になる）
   VB: 6, NB: 2,                                     // 電池1個の電圧 [V]、つなげる電池の数
   tau: 0.35,                                        // たまる速さ（見せるための時定数）[秒]
@@ -241,22 +247,19 @@ const MODEL = {
 };
 
 // 分野（採点の内訳）。問題の ch に書く
-const CH = { R: "復習", S: "接続" };
+const CH = { R: "復習", S: "接続", M: "直並列", E: "エネルギー" };
 
-// 問題。id は保存に使うので、一度配ったら変えない。R：復習の小テスト（10問。R1・R2 は用語の問題だったが、計算の R11・R12 に替えた）、S：接続の練習
+// 問題。id は保存に使うので、一度配ったら変えない。R：復習の小テスト（10問。剛さんの依頼 2026-12-03「凝ったものを」で、1つの式で出る問題を、何段かで解く問題と静電エネルギーの問題に替えた）、S：接続の練習
 const Q = [
-  { id: "R11", ch: "R", t: "num", q: "0.5 µF のコンデンサに 100 V の電圧を加えました。たくわえられる電荷 Q は何 µC ですか。",
-    a: MODEL.Q(0.5e-6, 100) * 1e6, unit: "µC",
-    e: "⟦Q ＝ CV ＝ 0.5×10⁻⁶ × 100 ＝ 50×10⁻⁶ C⟧ ＝ 50 µC です。", term: "電荷" },
   { id: "R12", ch: "R", t: "num", q: "あるコンデンサに 4 V の電圧を加えると、20 µC の電荷がたくわえられました。同じコンデンサに 10 V を加えると、電荷 Q は何 µC になりますか。",
     a: MODEL.Q(20e-6 / 4, 10) * 1e6, unit: "µC",
     e: "まず静電容量を求めます。⟦C ＝ Q/V ＝ (20×10⁻⁶)/4 ＝ 5×10⁻⁶ F⟧ ＝ 5 µF。次に ⟦Q ＝ CV ＝ 5×10⁻⁶ × 10⟧ ＝ 50 µC です。", term: "静電容量" },
-  { id: "R3", ch: "R", t: "num", q: "20 µF のコンデンサに 6 V の電圧を加えました。たくわえられる電荷 Q は何 µC ですか。",
-    a: MODEL.Q(20e-6, 6) * 1e6, unit: "µC",
-    e: "⟦Q ＝ CV ＝ 20×10⁻⁶ × 6 ＝ 120×10⁻⁶ C⟧ ＝ 120 µC です。", term: "電荷" },
-  { id: "R4", ch: "R", t: "num", q: "あるコンデンサに 8 V の電圧を加えると、40 µC の電荷がたくわえられました。静電容量 C は何 µF ですか。",
-    a: 40e-6 / 8 * 1e6, unit: "µF",
-    e: "⟦C ＝ Q/V ＝ (40×10⁻⁶)/8 ＝ 5×10⁻⁶ F⟧ ＝ 5 µF です。", term: "静電容量" },
+  { id: "R13", ch: "R", t: "num", q: "空気中で 88.5 pF の平行板コンデンサがあります。板の間を、比誘電率 3 のフィルムでうめてから、10 V の電圧を加えました。たくわえられる電荷 Q は何 pC ですか。",
+    a: MODEL.Q(3 * 88.5e-12, 10) * 1e12, tol: 0.5, unit: "pC",
+    e: "静電容量は比誘電率に比例するので、C ＝ 3 × 88.5 ＝ 265.5 pF。⟦Q ＝ CV ＝ 265.5×10⁻¹² × 10⟧ ＝ 2655 pC です。", term: "比誘電率" },
+  { id: "R14", ch: "R", t: "num", q: "平行板コンデンサの面積 A を2倍、間隔 l を半分にしました。加える電圧は、もとの半分にしました。たくわえられる電荷 Q は、もとの何倍になりますか。",
+    a: (MODEL.C(1, 2, 0.5) / MODEL.C(1, 1, 1)) * 0.5, unit: "倍",
+    e: "⟦C ＝ ε0εr A/l⟧ なので、C は 2 × 2 ＝ 4倍。⟦Q ＝ CV⟧ で、V が ⟦1/2⟧ 倍なので、Q は 4 × ⟦1/2⟧ ＝ 2倍です。", term: "静電容量" },
   { id: "R5", ch: "R", t: "num", q: "50 µF のコンデンサに 300 µC の電荷をたくわえるには、何 V の電圧を加えればよいですか。",
     a: 300e-6 / 50e-6, unit: "V",
     e: "⟦V ＝ Q/C ＝ (300×10⁻⁶)/(50×10⁻⁶)⟧ ＝ 6 V です。10⁻⁶ どうしは消し合います。", term: "電荷" },
@@ -266,12 +269,15 @@ const Q = [
   { id: "R7", ch: "R", t: "multi", q: "平行板コンデンサの静電容量 C を<b>大きく</b>する方法を、<b>全部</b>選びましょう。",
     o: ["金属板の面積 A を大きくする", "金属板の間隔 l をせまくする", "比誘電率 ⟦εr⟧ の大きい物をはさむ", "加える電圧 V を高くする", "たくわえる電荷 Q をふやす"], a: [0, 1, 2],
     e: "⟦C ＝ ε0εr A/l⟧ です。A を大きく、l を小さく、⟦εr⟧ を大きくすると、C は大きくなります。電圧や電荷では変わりません。", term: "静電容量" },
-  { id: "R8", ch: "R", t: "num", q: "金属板の面積 A を2倍にし、間隔 l を半分にしました。静電容量 C は何倍になりますか。",
-    a: MODEL.C(1, 2, 0.5) / MODEL.C(1, 1, 1), unit: "倍",
-    e: "⟦C ＝ ε0εr A/l⟧ です。A が2倍で2倍、l が半分でさらに2倍になります。2 × 2 ＝ 4倍です。", term: "静電容量" },
-  { id: "R9", ch: "R", t: "one", q: "金属板の間隔 l だけを、2倍に広げました。静電容量 C はどうなりますか。",
-    o: ["⟦1/2⟧ 倍になる", "2倍になる", "⟦1/4⟧ 倍になる", "4倍になる", "変わらない"],
-    e: "C は間隔 l に反比例します。l が2倍になると、C は ⟦1/2⟧ 倍です。", term: "静電容量" },
+  { id: "R15", ch: "R", t: "num", q: "100 µF のコンデンサに 10 V の電圧を加えました。たくわえられる静電エネルギー W は何 mJ ですか。",
+    a: MODEL.W(100e-6, 10) * 1e3, unit: "mJ",
+    e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 100×10⁻⁶ × 10² ＝ 5×10⁻³ J⟧ ＝ 5 mJ です。", term: "静電エネルギー" },
+  { id: "R16", ch: "R", t: "num", q: "あるコンデンサに 20 V の電圧を加えると、400 µC の電荷がたくわえられました。たくわえられた静電エネルギー W は何 mJ ですか。",
+    a: 0.5 * 400e-6 * 20 * 1e3, unit: "mJ",
+    e: "Q と V がわかっているので ⟦W ＝ 1/2 QV ＝ 1/2 × 400×10⁻⁶ × 20 ＝ 4×10⁻³ J⟧ ＝ 4 mJ です。", term: "静電エネルギー" },
+  { id: "R17", ch: "R", t: "num", q: "同じコンデンサで、加える電圧を3倍にしました。たくわえられる静電エネルギー W は何倍になりますか。",
+    a: MODEL.W(1, 3) / MODEL.W(1, 1), unit: "倍",
+    e: "⟦W ＝ 1/2 CV²⟧ で、V が2回かかっています。3 × 3 ＝ 9倍です。電荷 Q は3倍ですが、エネルギーは9倍になります。", term: "静電エネルギー" },
   { id: "R10", ch: "R", t: "num", q: "空気中（⟦εr ＝ 1⟧）で、面積 50 cm²、間隔 1 mm の2枚の金属板が向かい合っています。静電容量 C は何 pF ですか。⟦ε0 ＝ 8.85×10⁻¹²⟧ F/m とします。",
     a: MODEL.C(1, 50e-4, 1e-3) * 1e12, tol: 0.5, unit: "pF",
     e: "A ＝ 50×10⁻⁴ m²、l ＝ 1×10⁻³ m で、⟦A/l ＝ 5⟧。⟦C ＝ 8.85×10⁻¹² × 1 × 5 ＝ 44.25×10⁻¹² F⟧ ≒ 44.3 pF です。", term: "静電容量" },
@@ -313,6 +319,33 @@ const Q = [
   { id: "S13", ch: "S", t: "num", q: "2 µF と 4 µF のコンデンサを<b>並列</b>につなぐと、全体で 90 µC の電荷がたくわえられました。加えた電圧は何 V ですか。",
     a: 90 / MODEL.par(2, 4), unit: "V",
     e: "合成静電容量は ⟦C ＝ 2 ＋ 4⟧ ＝ 6 µF。⟦V ＝ Q/C ＝ (90×10⁻⁶)/(6×10⁻⁶)⟧ ＝ 15 V です。", term: "並列接続" },
+  // 静電エネルギー（接続とあわせて）
+  { id: "E1", ch: "E", t: "num", q: "2 µF と 3 µF のコンデンサを<b>並列</b>につなぎ、12 V の電池につなぎました。全体にたくわえられる静電エネルギー W は何 µJ ですか。",
+    a: MODEL.W(MODEL.par(2, 3), 12), unit: "µJ",
+    e: "合成静電容量は 2 ＋ 3 ＝ 5 µF。⟦W ＝ 1/2 CV² ＝ 1/2 × 5×10⁻⁶ × 12² ＝ 360×10⁻⁶ J⟧ ＝ 360 µJ です。", term: "静電エネルギー" },
+  { id: "E2", ch: "E", t: "num", q: "3 µF と 6 µF のコンデンサを<b>直列</b>につなぎ、12 V の電池につなぎました。全体にたくわえられる静電エネルギー W は何 µJ ですか。",
+    a: MODEL.W(MODEL.ser(3, 6), 12), unit: "µJ",
+    e: "合成静電容量は ⟦(3×6)/(3＋6)⟧ ＝ 2 µF。⟦W ＝ 1/2 CV² ＝ 1/2 × 2×10⁻⁶ × 12²⟧ ＝ 144 µJ です。同じ2個を並列にすると 648 µJ で、4.5倍です。", term: "静電エネルギー" },
+  // 発展：ためたコンデンサを、空のコンデンサにつなぐ
+  { id: "X1", ch: "E", t: "num", q: "6 µF のコンデンサを 12 V でためてから、電池をはずしました。これを、空の 3 µF のコンデンサにつなぎました。つないだあとの電圧は何 V ですか。",
+    a: MODEL.share(6, 3, 6 * 12).V, unit: "V",
+    e: "はじめの電荷は ⟦Q ＝ CV ＝ 6 × 12⟧ ＝ 72 µC。電池がないので、この 72 µC を2個で分け合います。2個は並列なので合成は 6 ＋ 3 ＝ 9 µF。⟦V ＝ Q/C ＝ 72/9⟧ ＝ 8 V です。", term: "並列接続" },
+  { id: "X2", ch: "E", t: "num", q: "前の問題で、つなぐ前の静電エネルギーは 432 µJ でした。つないだあと（合成 9 µF・8 V）の全体の静電エネルギーは何 µJ ですか。",
+    a: MODEL.W(MODEL.par(6, 3), MODEL.share(6, 3, 6 * 12).V), unit: "µJ",
+    e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 9×10⁻⁶ × 8²⟧ ＝ 288 µJ です。電荷は 72 µC のままですが、エネルギーは 432 → 288 µJ にへりました。へった 144 µJ は、電荷が移るときに導線の熱や火花になりました。", term: "静電エネルギー" },
+  // 直並列（教科書 p.76〜）。図：C1 に「C2 と C3 の並列」を直列につなぐ。C1 ＝ 6 µF、C2 ＝ 1 µF、C3 ＝ 2 µF、電池 18 V
+  { id: "M1", ch: "M", t: "num", q: "図の回路の、全体の合成静電容量 C は何 µF ですか。",
+    a: MODEL.mix(6, 1, 2), unit: "µF",
+    e: "まず並列の部分をまとめます。1 ＋ 2 ＝ 3 µF。次に、6 µF と 3 µF の直列で ⟦C ＝ (6×3)/(6＋3) ＝ 18/9⟧ ＝ 2 µF です。", term: "直並列接続" },
+  { id: "M2", ch: "M", t: "num", q: "図の回路で、C₁（6 µF）にかかる電圧は何 V ですか。全体の合成静電容量は 2 µF です。",
+    a: MODEL.mix(6, 1, 2) * 18 / 6, unit: "V",
+    e: "全体の電荷は ⟦Q ＝ CV ＝ 2 × 18⟧ ＝ 36 µC。直列なので、C₁ にも 36 µC がたまります。⟦V1 ＝ Q/C1 ＝ 36/6⟧ ＝ 6 V です。", term: "直並列接続" },
+  { id: "M3", ch: "M", t: "num", q: "図の回路で、C₂（1 µF）にたくわえられる電荷は何 µC ですか。C₁ にかかる電圧は 6 V です。",
+    a: 1 * (18 - MODEL.mix(6, 1, 2) * 18 / 6), unit: "µC",
+    e: "並列の部分にかかる電圧は 18 − 6 ＝ 12 V。C₂ と C₃ は並列なので、どちらも 12 V です。⟦Q2 ＝ C2V ＝ 1 × 12⟧ ＝ 12 µC です（C₃ は 24 µC。足すと 36 µC で、C₁ の電荷と同じです）。", term: "直並列接続" },
+  { id: "M4", ch: "M", t: "num", q: "図の回路の全体にたくわえられる静電エネルギー W は何 µJ ですか。全体の合成静電容量は 2 µF です。",
+    a: MODEL.W(MODEL.mix(6, 1, 2), 18), unit: "µJ",
+    e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 2×10⁻⁶ × 18²⟧ ＝ 324 µJ です。1個ずつ出して足しても同じです（C₁ 108、C₂ 72、C₃ 144 µJ）。", term: "静電エネルギー" },
 ];
 const EXTRA = [];        // 語群に足す、まちがいの言葉（このスライドでは語群を使わない）
 
@@ -380,6 +413,19 @@ function drawCap(g, x, yT, yB, C, q) {
   const n = Math.min(Math.round(q / 6), Math.floor(w / 9)), fs = n > 14 ? 12 : 16;
   for (let k = 0; k < n; k++) { const px = x - w / 2 + w * (k + 0.5) / n; txt(g, "+", px, yT + 15, fs, INK, "center", true); txt(g, "−", px, yB - 4, fs, INK, "center", true); }
 }
+const num2 = x => (Math.round(x * 100) / 100).toString();
+// 図の下の数の表。rows：[名前, 静電容量 µF, 電圧 V, 電荷 µC]（エネルギーは ½QV で出す。null は「—」）。blue：2個で同じになる列（1＝電圧、2＝電荷）
+function drawTable(g, head, rows, blue, x0) {
+  const cx = [x0 + 195, x0 + 305, x0 + 415, x0 + 525], ys = [372, 398, 432];
+  box(g, x0, 410, 790 - x0, 32, YSOFT); line(g, [[x0, 348], [790, 348]], LINE, 2);
+  head.forEach((t, k) => txt(g, t, cx[k], 340, 16, SUBC, "center"));
+  rows.forEach(([name, C, v, q], r) => {
+    const y = ys[r], last = r === rows.length - 1;
+    const cell = [C == null ? "—" : num1(C) + " µF", v == null ? "—" : num1(v) + " V", num1(q) + " µC", (v == null ? num2(rows.slice(0, -1).reduce((a, R) => a + 0.5 * R[3] * R[2], 0)) : num2(0.5 * q * v)) + " µJ"];
+    txt(g, name, x0 + 14, y, 20, INK, "left", last);
+    cell.forEach((t, k) => txt(g, t, cx[k], y, 20, k === blue && !last ? BLUE : INK, "center", last || k === blue));
+  });
+}
 function connSim(mode0, i1, i2, free) {
   const now = S => MODEL.all(S.mode, MODEL.CS[S.i1], MODEL.CS[S.i2], MODEL.VB * S.n);
   return {
@@ -424,7 +470,7 @@ function connSim(mode0, i1, i2, free) {
       }
       [[C1, S.q1, v1, "C₁"], [C2, S.q2, v2, "C₂"]].forEach(([C, q, v, name], k) => {
         const c = G.caps[k]; drawCap(g, c.x, c.yT, c.yB, C, q);
-        if (par) { txt(g, name + " ＝ " + C + " µF", c.x - 8, c.yT - 16, 16, INK, "right", true); txt(g, num1(v) + " V・" + num1(q) + " µC", c.x - 8, c.yB + 54, 16, BLUE, "right", true); }
+        if (par) { txt(g, name + " " + C + " µF", c.x - 8, c.yT - 16, 16, INK, "right", true); txt(g, num1(v) + " V・" + num1(q) + " µC", c.x - 8, c.yB + 54, 16, BLUE, "right", true); }
         else { txt(g, name + " ＝ " + C + " µF", c.x + 76, c.yT + 14, 16, INK, "left", true); txt(g, num1(v) + " V・" + num1(q) + " µC", c.x + 76, c.yT + 36, 15, BLUE, "left", true); }
       });
       // 右：1個にまとめると
@@ -434,18 +480,7 @@ function connSim(mode0, i1, i2, free) {
       drawCap(g, 645, 140, 180, T.C, qT);
       txt(g, "合成静電容量 C ＝ " + num1(T.C) + " µF", 645, 256, 19, BLUE, "center", true);
       txt(g, par ? "板の面積を足したのと同じです" : "1個のときより、ためにくくなります", 645, 288, 15, SUBC, "center");
-      // 下：数の表（青＝2個で同じになる量）
-      const cx = [455, 580, 705], ys = [372, 398, 432];
-      box(g, 200, 410, 590, 32, YSOFT);
-      txt(g, "静電容量", cx[0], 340, 16, SUBC, "center"); txt(g, "電圧" + (par ? "（同じ）" : "（足し算）"), cx[1], 340, 16, SUBC, "center"); txt(g, "電荷" + (par ? "（足し算）" : "（同じ）"), cx[2], 340, 16, SUBC, "center");
-      [["C₁", C1, v1, S.q1], ["C₂", C2, v2, S.q2], ["合成（全体）", T.C, vT, qT]].forEach(([name, C, v, q], k) => {
-        const y = ys[k], last = k === 2;
-        txt(g, name, 214, y, 20, INK, "left", last);
-        txt(g, num1(C) + " µF", cx[0], y, 20, INK, "center", last);
-        txt(g, num1(v) + " V", cx[1], y, 20, par && !last ? BLUE : INK, "center", last || par);
-        txt(g, num1(q) + " µC", cx[2], y, 20, !par && !last ? BLUE : INK, "center", last || !par);
-      });
-      line(g, [[200, 348], [790, 348]], LINE, 2);
+      drawTable(g, ["静電容量", "電圧" + (par ? "（同じ）" : "（足し算）"), "電荷" + (par ? "（足し算）" : "（同じ）"), "エネルギー"], [["C₁", C1, v1, S.q1], ["C₂", C2, v2, S.q2], ["合成（全体）", T.C, vT, qT]], par ? 1 : 2, 200);
       // 予備の電池
       tray(g, 22, 372, MODEL.NB - S.n); txt(g, "予備の電池", 22, 356, 14, SUBC);
     },
@@ -464,10 +499,87 @@ function connSim(mode0, i1, i2, free) {
 }
 
 // シミュレーター。init：最初の状態、step：0.05秒ずつ進める、draw：描く（w×h の座標で描く）、ctrls：操作部品
+// ── 発展：ためたコンデンサを、空のコンデンサにつなぐ（電荷は変わらず、エネルギーはへる） ──
+const shareSim = {
+  w: 800, h: 450,
+  init: () => ({ a: false, b: false, i1: 2, i2: 1, q1: 0, q2: 0, q0: 0, w0: 0, c1: false, c2: false }),
+  step(S, dt) {
+    const C1 = MODEL.CS[S.i1], C2 = MODEL.CS[S.i2], V = MODEL.VS, k = Math.min(1, dt / MODEL.tau);
+    let rest = 0;
+    if (S.a) {                                   // 電池につながっている板は、電池の電圧になるまでたまる
+      S.q1 += (C1 * V - S.q1) * k; rest = Math.abs(C1 * V - S.q1);
+      if (S.b) { S.q2 += (C2 * V - S.q2) * k; rest = Math.max(rest, Math.abs(C2 * V - S.q2)); S.c1 = false; }   // 2個とも電池でためたら、「C1 だけをためた」ではない
+      if (rest <= 0.1) { S.q1 = C1 * V; if (S.b) S.q2 = C2 * V; }
+    } else if (S.b) {                            // 電池なしで2個をつなぐ：合計の電荷はそのまま、電圧が同じになるまで移る
+      const t1 = MODEL.share(C1, C2, S.q1 + S.q2).Q1, dq = (t1 - S.q1) * k;
+      S.q1 += dq; S.q2 -= dq; rest = Math.abs(t1 - S.q1);
+      if (rest <= 0.1) { S.q2 -= t1 - S.q1; S.q1 = t1; }
+    }
+    if (rest > 0.1) return;
+    if (S.a && !S.b && S.q2 === 0) { S.c1 = true; S.q0 = S.q1; S.w0 = MODEL.W(C1, S.q1 / C1); }   // C1 だけをためた（つなぐ前の記録）
+    if (S.c1 && !S.a && S.b && S.q2 > 0) S.c2 = true;                                              // はずしてから、C2 につないだ
+  },
+  ptr: {
+    down(S, x, y) {
+      if (inBox(x, y, 118, 22, 100, 68)) S.a = !S.a;                                  // スイッチ A（電池）
+      else if (inBox(x, y, 318, 22, 100, 68)) S.b = !S.b;                             // スイッチ B（C2）
+      else if (inBox(x, y, 198, 122, 144, 108)) S.i1 = (S.i1 + 1) % MODEL.CS.length;  // C1 の大きさ
+      else if (inBox(x, y, 398, 122, 144, 108)) S.i2 = (S.i2 + 1) % MODEL.CS.length;  // C2 の大きさ
+      return null;
+    },
+  },
+  draw(g, S, w, h) {
+    const C1 = MODEL.CS[S.i1], C2 = MODEL.CS[S.i2], v1 = S.q1 / C1, v2 = S.q2 / C2, top = 56, bot = 296;
+    const qT = S.q1 + S.q2, wT = 0.5 * S.q1 * v1 + 0.5 * S.q2 * v2;
+    const msg = S.a ? (S.b ? "2個とも、電池につながっています" : "電池が C₁ に電気をためています") : S.b ? "C₁ の電荷が、C₂ へ分かれました" : (qT > 0.05 ? "はずしても、電荷は残っています" : "スイッチ A をタップして、C₁ をためましょう");
+    txt(g, msg, 270, 18, 18, INK, "center", true);
+    // 電池と導線
+    box(g, 42, 158, 56, 36, "#fff", INK, 3); txt(g, "＋", 70, 174, 13, INK, "center", true); txt(g, "−", 70, 190, 13, INK, "center", true);
+    txt(g, MODEL.VS + " V", 106, 182, 18, INK, "left", true);
+    line(g, [[70, 158], [70, top], [138, top]], INK, 3); line(g, [[198, top], [338, top]], INK, 3); line(g, [[398, top], [470, top], [470, 148]], INK, 3);
+    line(g, [[70, 194], [70, bot], [470, bot], [470, 204]], INK, 3);
+    line(g, [[270, top], [270, 148]], INK, 3); line(g, [[270, 204], [270, bot]], INK, 3); disc(g, 270, top, 5, INK); disc(g, 270, bot, 5, INK);
+    // スイッチ
+    [[138, 198, S.a, "A"], [338, 398, S.b, "B"]].forEach(([x0, x1, on, name]) => {
+      tapBox(g, x0 - 20, 22, 100, 68); disc(g, x0, top, 5, INK); disc(g, x1, top, 5, INK);
+      line(g, on ? [[x0, top], [x1, top]] : [[x0, top], [x1 - 6, top - 28]], on ? BLUE : INK, 5);
+      txt(g, "スイッチ " + name, x0 + 30, 84, 13, SUBC, "center");
+    });
+    // コンデンサ
+    [[270, C1, S.q1, v1, "C₁"], [470, C2, S.q2, v2, "C₂"]].forEach(([x, C, q, v, name]) => {
+      tapBox(g, x - 72, 122, 144, 108); drawCap(g, x, 156, 196, C, q);
+      txt(g, name + " " + C + " µF", x - 8, 140, 16, INK, "right", true);
+      txt(g, num1(v) + " V・" + num1(q) + " µC", x - 8, 250, 16, BLUE, "right", true);
+    });
+    // 右：つなぐ前とくらべる
+    box(g, 560, 44, 230, 264, "#f6f7f9", LINE, 2);
+    txt(g, "つなぐ前とくらべる", 675, 72, 18, INK, "center", true);
+    const full = MODEL.W(MODEL.CS[MODEL.CS.length - 1], MODEL.VS);
+    [["全体の電荷", qT, S.q0, " µC", MODEL.CS[MODEL.CS.length - 1] * MODEL.VS, 104], ["全体のエネルギー", wT, S.w0, " µJ", full, 204]].forEach(([name, now, was, unit, max, y]) => {
+      txt(g, name, 578, y, 15, INK, "left", true);
+      bar(g, 578, y + 10, 194, 18, now / max, BLUE);
+      if (S.c1) { const mx = 578 + 194 * clamp(was / max, 0, 1); line(g, [[mx, y + 4], [mx, y + 34]], YEL, 5); }
+      txt(g, (S.c1 ? num2(was) + " → " : "") + num2(now) + unit, 578, y + 54, 16, INK, "left", true);
+    });
+    txt(g, "黄色い線＝つなぐ前", 675, 296, 13, SUBC, "center");
+    drawTable(g, ["静電容量", "電圧", "電荷", "エネルギー"], [["C₁", C1, v1, S.q1], ["C₂", C2, v2, S.q2], ["全体", S.b ? C1 + C2 : null, S.b ? v1 : null, qT]], -1, 30);
+  },
+  ctrls(box_, S, sim) {
+    const a = button("", () => { S.a = !S.a; }), b = button("", () => { S.b = !S.b; }); a.id = "swA"; b.id = "swB";
+    const s1 = stepper("C₁", () => MODEL.CS[S.i1] + " µF", v => { S.i1 = clamp(S.i1 + v, 0, MODEL.CS.length - 1); }, 1);
+    const s2 = stepper("C₂", () => MODEL.CS[S.i2] + " µF", v => { S.i2 = clamp(S.i2 + v, 0, MODEL.CS.length - 1); }, 1);
+    const re = button("空にする", () => { Object.assign(S, { a: false, b: false, q1: 0, q2: 0, q0: 0, w0: 0, c1: false }); }); re.id = "swR";
+    box_.append(a, b, re, s1, s2);
+    attachPtr(sim, S, () => { s1.upd(); s2.upd(); });
+    let last = "";
+    sim.onDraw = () => { const k = S.a + "/" + S.b; if (k === last) return; last = k; a.textContent = S.a ? "A を切る" : "A を入れる"; b.textContent = S.b ? "B を切る" : "B を入れる"; a.classList.toggle("pri", S.a); b.classList.toggle("pri", S.b); };
+  },
+};
 const SIMS = {
   heiretsu: connSim("par", 1, 1, false),      // 並列だけ。最初は 3 µF と 3 µF
   chokuretsu: connSim("ser", 1, 1, false),    // 直列だけ。最初は 3 µF と 3 µF
   kuraberu: connSim("par", 1, 2, true),       // つなぎかえてくらべる。最初は 3 µF と 6 µF
+  wakeru: shareSim,                           // 発展：ためたコンデンサを、空のコンデンサにつなぐ。最初は 6 µF と 3 µF
 };
 
 // スライドの図（SVG）
@@ -502,6 +614,38 @@ ${svgFr(110, 240, "1", "C")}<text x="155" y="248" font-size="22" font-weight="70
 <text x="200" y="286" font-size="14">電荷が同じ。電圧は足し算</text>
 </g></svg>`;
 
+const FIG_ENERGY = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="電圧と電荷のグラフ。三角形の面積が静電エネルギー">
+<g ${FAM} fill="#26292e" text-anchor="middle">
+<path d="M60 250 L320 70 L320 250 Z" fill="#fff7d1"/>
+<path d="M60 260 V40 M50 250 H360" stroke="#26292e" stroke-width="3" fill="none"/>
+<path d="M60 250 L320 70" stroke="#1a5fd0" stroke-width="4"/>
+<path d="M320 70 V250 M60 70 H320" stroke="#6b7078" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+<text x="250" y="205" font-size="22" font-weight="700">W ＝ ½QV</text>
+<text x="170" y="128" font-size="18" fill="#1a5fd0" font-weight="700">Q ＝ CV</text>
+<text x="44" y="76" font-size="18">Q</text><text x="320" y="276" font-size="18">V</text>
+<text x="90" y="30" font-size="15" fill="#6b7078">電荷 [C]</text><text x="390" y="276" font-size="15" fill="#6b7078" text-anchor="end">電圧 [V]</text>
+</g></svg>`;
+const FIG_MIX = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="直並列の回路。C1 に、C2 と C3 を並列にした部分を、直列につないでいる">
+<g ${FAM} fill="#26292e" text-anchor="middle">
+<path d="M60 121 V30 H250 V53 M250 87 V120 M190 120 H310 M190 120 V163 M310 120 V163 M190 197 V240 M310 197 V240 M190 240 H310 M250 240 V270 H60 V159" stroke="#26292e" stroke-width="3" fill="none"/>
+<rect x="36" y="121" width="48" height="38" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="60" y="146" font-size="15" font-weight="700">12 V</text>
+${capSvg(250, 70, 80, 20)}${capSvg(190, 180, 60, 20)}${capSvg(310, 180, 60, 20)}
+<g font-size="16" font-weight="700" text-anchor="start"><text x="300" y="66">C₁</text><text x="300" y="86" fill="#1a5fd0">3 µF</text>
+<text x="104" y="176" >C₂</text><text x="104" y="196" fill="#1a5fd0">2 µF</text><text x="350" y="176">C₃</text><text x="350" y="196" fill="#1a5fd0">4 µF</text></g>
+<rect x="150" y="132" width="200" height="96" rx="10" fill="none" stroke="#f2c200" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="250" y="292" font-size="14" fill="#6b7078">黄色い点線＝並列の部分（先にまとめる）</text>
+</g></svg>`;
+const FIG_MIX2 = `<svg viewBox="0 0 400 300" width="100%" height="100%" role="img" aria-label="直並列の回路。C1 に、C2 と C3 を並列にした部分を、直列につないでいる">
+<g ${FAM} fill="#26292e" text-anchor="middle">
+<path d="M60 121 V30 H250 V53 M250 87 V120 M190 120 H310 M190 120 V163 M310 120 V163 M190 197 V240 M310 197 V240 M190 240 H310 M250 240 V270 H60 V159" stroke="#26292e" stroke-width="3" fill="none"/>
+<rect x="36" y="121" width="48" height="38" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="60" y="146" font-size="15" font-weight="700">18 V</text>
+${capSvg(250, 70, 80, 20)}${capSvg(190, 180, 60, 20)}${capSvg(310, 180, 60, 20)}
+<g font-size="16" font-weight="700" text-anchor="start"><text x="300" y="66">C₁</text><text x="300" y="86" fill="#1a5fd0">6 µF</text>
+<text x="104" y="176" >C₂</text><text x="104" y="196" fill="#1a5fd0">1 µF</text><text x="350" y="176">C₃</text><text x="350" y="196" fill="#1a5fd0">2 µF</text></g>
+<rect x="150" y="132" width="200" height="96" rx="10" fill="none" stroke="#f2c200" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="250" y="292" font-size="14" fill="#6b7078">黄色い点線＝並列の部分（先にまとめる）</text>
+</g></svg>`;
+
 // ページ（上から順に進む）
 const PAGES = [
   { sec: "復習", kind: "slide", title: "復習①　電荷の式 Q ＝ CV", terms: ["電荷", "静電容量", "マイクロ・ピコ"],
@@ -520,8 +664,13 @@ const PAGES = [
 <tr><td>電圧 V を変える</td><td>C は変わらない</td></tr></table>
 <div class="goal"><b>例</b>　空気中で、面積 100 cm²、間隔 1 mm<br>⟦A/l ＝ (100×10⁻⁴)/(1×10⁻³) ＝ 10⟧<br>⟦C ＝ 8.85×10⁻¹² × 1 × 10 ＝ 88.5×10⁻¹² F⟧ ＝ <b>88.5 pF</b></div>`,
     note: "（2分）単位を直す所を板書する：1 cm² ＝ 10⁻⁴ m²、1 mm ＝ 10⁻³ m、1 pF ＝ 10⁻¹² F。A/l を先に計算すると楽。次のページが小テスト。画面は見られなくなるので、ノートに式を書かせるかどうかは先生が決める。" },
+  { sec: "復習", kind: "slide", title: "復習③　静電エネルギー", terms: ["静電エネルギー"], fig: FIG_ENERGY,
+    html: `<div class="fml">⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ ［J］</div>
+<p>ためた電気は、仕事ができます。たくわえたエネルギーは、グラフの三角形の面積です。</p>
+<div class="goal"><b>例</b>　10 µF に 20 V<br>⟦W ＝ 1/2 × 10×10⁻⁶ × 20² ＝ 2×10⁻³ J⟧ ＝ <b>2 mJ</b></div>`,
+    note: "（2分）前回の最後に出た式。Q と V がわかるなら ½QV、C と V がわかるなら ½CV²。電圧を2倍にするとエネルギーは4倍（V が2回かかる）。今日は、つなぎ方でエネルギーがどう変わるかも見る。" },
   { sec: "小テスト", kind: "test", title: "復習の小テスト",
-    note: "（10分：解く8分＋答え合わせ2分）10問・制限時間8分・1回だけ。出席番号4けたを入れて始める。Q＝CV の計算5問、C と Q の関係1問、C を決めるもの3問、C＝ε0εr A/l の計算1問（式を使って数を出す問題は7問）。提出はダミーで、どこにも送らない。提出すると点数と解説が出る。まちがいの多い問題だけ、口で解説する。先生用（#sensei）では何度でも受けられる。" },
+    note: "（12分：解く10分＋答え合わせ2分）10問・制限時間10分・1回だけ。出席番号4けたを入れて始める。数を出す問題が8問：Q＝CV を2段で使う2問、フィルムを入れてから電荷を出す1問、面積・間隔・電圧を同時に変える1問、C＝ε0εr A/l の計算1問、静電エネルギー3問。選ぶ問題が2問。提出はダミーで、どこにも送らない。提出すると点数と解説が出る。まちがいの多い問題だけ、口で解説する。先生用（#sensei）では何度でも受けられる。" },
   { sec: "並列", kind: "sim", id: "p1", title: "並列につなぐと、どうなる？", sim: "heiretsu", terms: ["並列接続", "合成静電容量"],
     html: `<p>前回の問い「2個を横に並べると、C は何倍？」を確かめます。<b>コンデンサをタップ</b>すると大きさが変わります。予備の電池もタップで足せます。</p>`,
     goal: "合成静電容量を 9 µF にする。できたら電池を2個にして、表の数字がどう変わるかを見る。",
@@ -530,8 +679,8 @@ const PAGES = [
   { sec: "並列", kind: "slide", title: "並列の式：C ＝ C₁ ＋ C₂", terms: ["並列接続", "合成静電容量"], fig: FIG_PAR, q: "S1",
     html: `<p>並列では、どちらにも同じ電圧 V がかかります。全体の電荷は ⟦Q ＝ C1V ＋ C2V ＝ (C1＋C2)V⟧ なので、合成静電容量は<b>足し算</b>です。</p>`,
     note: "（2分）教科書 p.74〜。板書：Q ＝ Q1＋Q2 ＝ C1V＋C2V ＝ (C1＋C2)V。Q＝CV とくらべると C ＝ C1＋C2。抵抗の「直列」と同じ形の式になる（抵抗とは逆）ことにふれてもよい。下の問題を1問。" },
-  { sec: "並列", kind: "drill", title: "練習　並列の計算", pick: q => ["S4", "S7"].includes(q.id),
-    note: "（3分）2問。全体の電荷（合成 → Q＝CV）と、1個ぶんの電荷（電圧が同じ → Q1＝C1V）。" },
+  { sec: "並列", kind: "drill", title: "練習　並列の計算", pick: q => ["S4", "S7", "E1"].includes(q.id),
+    note: "（4分）3問。全体の電荷（合成 → Q＝CV）、1個ぶんの電荷（電圧が同じ → Q1＝C1V）、全体の静電エネルギー（合成 → ½CV²）。" },
   { sec: "直列", kind: "sim", id: "s1", title: "直列につなぐと、どうなる？", sim: "chokuretsu", terms: ["直列接続", "合成静電容量"],
     html: `<p>今度は、1本の道にたてにつなぎます。表の<b>青い数字</b>（2個で同じになる量）が、並列のときとちがいます。</p>`,
     goal: "合成静電容量を 2 µF にする。そのとき、電圧が大きいのはどちらのコンデンサかを見る。",
@@ -545,18 +694,36 @@ const PAGES = [
   { sec: "直列", kind: "drill", title: "練習　直列の計算", pick: q => ["S8", "S9", "S5"].includes(q.id),
     note: "（4分）3問。1問目は「合成 → 電荷 → 電圧」の3段。あとの2問は合成だけ（かけ算 ÷ 足し算）。" },
   { sec: "直列", kind: "sim", id: "k1", title: "つなぎかえて、くらべる", sim: "kuraberu", terms: ["並列接続", "直列接続"],
-    html: `<p>同じ 3 µF と 6 µF を、<b>並列</b>と<b>直列</b>につなぎかえます。合成静電容量と全体の電荷を、くらべましょう。</p>`,
-    goal: "並列と直列の両方をためす。全体の電荷が多いのは、どちらのつなぎ方かを見る。",
+    html: `<p>同じ 3 µF と 6 µF を、<b>並列</b>と<b>直列</b>につなぎかえます。表の右はしの<b>エネルギー</b>（静電エネルギー）も見ましょう。</p>`,
+    goal: "並列と直列の両方をためす。全体の電荷とエネルギーが多いのは、どちらのつなぎ方かを見る。",
     ok: S => S.sp && S.ss,
-    note: "（3分）3 µF と 6 µF・6 V で、並列は合成 9 µF・全体 54 µC、直列は合成 2 µF・全体 12 µC。同じ部品でも、つなぎ方で 4.5倍ちがう。まとめの言葉：並列＝電圧が同じ・電荷は足し算・C は足し算。直列＝電荷が同じ・電圧は足し算・C は小さくなる。" },
-  { sec: "練習", kind: "drill", title: "練習　コンデンサの接続", pick: q => ["S3", "S6", "S11", "S12", "S13"].includes(q.id),
-    note: "（7分）5問。同じになる量 → 並列と直列の比 → 直列の電荷 → 直列の電圧 → 並列の電圧（逆向きに解く）。時間が足りなければ、S11〜S13 は次回の頭か宿題に回す。" },
+    note: "（3分）3 µF と 6 µF・6 V で、並列は合成 9 µF・全体 54 µC・162 µJ、直列は合成 2 µF・全体 12 µC・36 µJ。同じ部品と同じ電池でも、つなぎ方で電荷もエネルギーも 4.5倍ちがう。直列では、小さい 3 µF のほうが大きいエネルギーを持つ（24 µJ と 12 µJ）ことにも気づかせる。まとめの言葉：並列＝電圧が同じ・電荷は足し算・C は足し算。直列＝電荷が同じ・電圧は足し算・C は小さくなる。" },
+  { sec: "直並列", kind: "slide", title: "直並列：内側から順にまとめる", terms: ["直並列接続", "合成静電容量"], fig: FIG_MIX,
+    html: `<p>直列と並列がまざった回路は、<b>並列の部分を先に</b>1個にまとめます。</p>
+<table class="rv steps"><tr><td>手順1</td><td>並列をまとめる：2 ＋ 4 ＝ 6 µF</td></tr>
+<tr><td>手順2</td><td>直列でまとめる：⟦(3×6)/(3＋6)⟧ ＝ 2 µF</td></tr>
+<tr><td>手順3</td><td>全体の電荷：⟦Q ＝ CV ＝ 2 × 12⟧ ＝ 24 µC</td></tr>
+<tr><td>手順4</td><td>C₁ の電圧：⟦24/3⟧ ＝ 8 V。並列の部分は 12 − 8 ＝ 4 V</td></tr></table>`,
+    note: "（3分）教科書 p.76〜。図の黄色い点線が並列の部分。まとめたあとは、ただの直列（3 µF と 6 µF）になる。電圧を出すときは逆にたどる：全体の電荷 → C₁ の電圧 → 残りが並列の部分の電圧 → C₂・C₃ の電荷（8 µC と 16 µC。足すと 24 µC）。このあと、別の数字で4問。" },
+  ...["M1", "M2", "M3", "M4"].map((id, k) => ({ sec: "直並列", kind: "slide", title: "直並列の練習 " + (k + 1) + " / 4", terms: ["直並列接続"], fig: FIG_MIX2, q: id,
+    html: `<p>${["並列の部分を先にまとめます。", "全体の電荷を出してから、電圧を求めます。", "電池の電圧から C₁ の電圧を引くと、並列の部分の電圧です。", "合成静電容量と電池の電圧から求めます。"][k]}</p>`,
+    note: "（4問で6分）図は4問とも同じ（C₁ 6 µF、C₂ 1 µF、C₃ 2 µF、電池 18 V）。答え：合成 2 µF → C₁ の電圧 6 V → C₂ の電荷 12 µC → 全体のエネルギー 324 µJ。前の問題の答えは、次の問題文に書いてあるので、まちがえても先へ進める。" })),
+  { sec: "発展", kind: "sim", id: "x1", title: "ためた電荷を、2個で分け合う", sim: "wakeru", terms: ["並列接続", "静電エネルギー"],
+    html: `<p>ためたコンデンサを、電池をはずしてから空のコンデンサにつなぎます。図の<b>スイッチをタップ</b>します。</p>`,
+    goal: "A を入れて C₁ をためる → A を切る → B を入れる。全体の電荷とエネルギーが、つなぐ前とどう変わったかを見る。",
+    ok: S => S.c2,
+    note: "（5分）最初は C₁ 6 µF・C₂ 3 µF・電池 12 V。ためると 72 µC・432 µJ。電池をはずして C₂ につなぐと、電圧が同じになるまで電荷が移り、8 V（C₁ 48 µC、C₂ 24 µC）。見るところ：①全体の電荷は 72 µC のまま（行き場がない）。②電圧は下がる。③エネルギーは 432 → 288 µJ にへる。問い「へったエネルギーは、どこへ行った？」→ 電荷が移るときの導線の熱や火花。先に予想させてから B を入れさせるとよい。" },
+  { sec: "発展", kind: "drill", title: "練習　電荷を分け合う", pick: q => ["X1", "X2"].includes(q.id),
+    note: "（3分）シミュレーターと同じ数。式で出せることを確かめる：電荷はそのまま → 合成（並列）→ 電圧 → エネルギー。" },
+  { sec: "練習", kind: "drill", title: "練習　コンデンサの接続", pick: q => ["S3", "S6", "S11", "S12", "S13", "E2"].includes(q.id),
+    note: "（8分）6問。同じになる量 → 並列と直列の比 → 直列の電荷 → 直列の電圧 → 並列の電圧（逆向きに解く）→ 直列の全体のエネルギー。時間が足りなければ、宿題か次回の頭に回す。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<table class="rv"><tr><td><b>並列</b></td><td>電圧が同じ。電荷は足し算。<b>⟦C ＝ C1 ＋ C2⟧</b>（大きくなる）</td></tr>
-<tr><td><b>直列</b></td><td>電荷が同じ。電圧は足し算。<b>⟦1/C ＝ 1/C1 ＋ 1/C2⟧</b>（小さくなる）</td></tr>
-<tr><td><b>2個の直列</b></td><td>⟦C ＝ (C1×C2)/(C1＋C2)⟧</td></tr>
+<tr><td><b>直列</b></td><td>電荷が同じ。電圧は足し算。<b>⟦1/C ＝ 1/C1 ＋ 1/C2⟧</b>（小さくなる）。2個なら ⟦C ＝ (C1×C2)/(C1＋C2)⟧</td></tr>
+<tr><td><b>直並列</b></td><td>並列の部分を先にまとめ、そのあと直列でまとめる</td></tr>
+<tr><td><b>静電エネルギー</b></td><td>⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧。全体は、合成静電容量で出せる</td></tr>
 </table>`,
-    note: "（1分）「並列で同じなのは？」「直列で同じなのは？」を生徒に言わせる。次回は、直列と並列がまざった回路（直並列。教科書 p.76〜）。" },
+    note: "（1分）「並列で同じなのは？」「直列で同じなのは？」を生徒に言わせる。" },
 ];
 
 // 数式の書き方：文の中で ⟦ ⟧ ではさんだ所を数式にする。a/b は上下に重ねた分数、C1・ε0・εr は下つきの小さい文字、字はゴシック体になる
@@ -564,16 +731,16 @@ function fx(s) {
   const T = "(\\([^()]*\\)|[A-Za-zεµ0-9.×⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)", bare = t => t.replace(/^\((.*)\)$/, "$1");
   return String(s).replace(/⟦([^⟧]*)⟧/g, (_, t) => {
     t = t.replace(new RegExp(T + "\\s*/\\s*" + T, "g"), (_, a, b) => `<span class="fr"><span>${bare(a)}</span><span>${bare(b)}</span></span>`);
-    t = t.replace(/([CQV])([12])/g, "$1<sub>$2</sub>").replace(/ε0/g, "ε<sub>0</sub>").replace(/εr/g, "ε<sub>r</sub>");
+    t = t.replace(/([CQV])([123])/g, "$1<sub>$2</sub>").replace(/ε0/g, "ε<sub>0</sub>").replace(/εr/g, "ε<sub>r</sub>");
     return `<span class="m">${t}</span>`;
-  });
+  }).replace(/C([₁₂₃])/g, (_, d) => `<span class="m">C<sub>${"₁₂₃".indexOf(d) + 1}</sub></span>`);   // 文の中の C₁ も、数式と同じ形にする
 }
 Object.keys(TERMS).forEach(k => { TERMS[k] = fx(TERMS[k]); });
 Q.forEach(q => { q.q = fx(q.q); q.e = fx(q.e); if (q.o) q.o = q.o.map(fx); });
-PAGES.forEach(P => { if (P.html) P.html = fx(P.html); });
+PAGES.forEach(P => { if (P.html) P.html = fx(P.html); if (P.goal) P.goal = fx(P.goal); });
 
-// 小テスト：復習（R）の10問を全部、順番を入れかえて出す。制限時間8分・出席番号あり・1回だけ
-const TEST = { plan: { R: 10 }, min: 8, types: ["one", "multi", "num"], no: true };
+// 小テスト：復習（R）の10問を全部、順番を入れかえて出す。制限時間10分・出席番号あり・1回だけ
+const TEST = { plan: { R: 10 }, min: 10, types: ["one", "multi", "num"], no: true };
 // まとめ画面に「この画面を先生に見せてください」を出すか
 const END_SHOW = true;
 

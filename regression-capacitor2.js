@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // コンデンサの接続（コンデンサの接続.html）。電気回路α・コンデンサ2回目
-const EXPECT = { questions: 22, missions: 3 };
+const EXPECT = { questions: 30, missions: 4 };
 // 独立の計算（教科書の式から書く。教材の MODEL は使わない）
 //   Q = CV、C = ε0 εr A / l（ε0 = 8.85×10^-12 F/m）
 //   並列：電圧が同じ → Q = Q1 + Q2。直列：電荷が同じ → V = V1 + V2
@@ -58,6 +58,33 @@ const CALC = [
   { name: 'さわる：直列の上のコンデンサが C1、下が C2', actual: w => w.eval('(()=>{const S=SIMS.chokuretsu.init(),P=SIMS.chokuretsu.ptr;P.down(S,270,118);const a=S.i1*10+S.i2;P.down(S,270,234);return a*100+S.i1*10+S.i2})()'), expect: 2122, tol: 0 },
   { name: 'さわる：予備の電池をタップで2個、2個より増えない。つないだ電池をタップで1個、1個より減らない', actual: w => w.eval('(()=>{const S=SIMS.heiretsu.init(),P=SIMS.heiretsu.ptr;P.down(S,45,387);const a=S.n;P.down(S,45,387);const b=S.n;P.down(S,70,176);const c=S.n;P.down(S,70,176);return a*1000+b*100+c*10+S.n})()'), expect: 2211, tol: 0 },
   { name: 'さわる：何もない所をタップしても変わらない', actual: w => w.eval('(()=>{const S=SIMS.kuraberu.init(),P=SIMS.kuraberu.ptr;P.down(S,645,160);P.down(S,300,400);return S.mode==="par"&&S.i1===1&&S.i2===2&&S.n===1?1:0})()'), expect: 1, tol: 0 },
+  // 静電エネルギー（W = QV/2 を、1個ずつ出して足す。合成の公式は使わない）
+  { name: 'エネルギー：全部の組み合わせで、W1＋W2 ＝ ½×合成×V²（教材の MODEL.W と合成）', actual: w => { let m = 0; for (const mode of ['par', 'ser']) for (const a of CSET) for (const b of CSET) for (const V of VSET) { const E = solve(mode, a, b, V), sum = E.Q1 * E.V1 / 2 + E.Q2 * E.V2 / 2; m = Math.max(m, Math.abs(sum - w.eval(`MODEL.W(MODEL.all("${mode}",${a},${b},${V}).C,${V})`))); } return m; }, expect: 0, tol: 1e-9 },
+  { name: 'メモ：くらべる 並列 162µJ・直列 36µJ（3µF 24µJ、6µF 12µJ）', actual: () => { const P = solve('par', 3, 6, 6), S = solve('ser', 3, 6, 6); return (P.Q1 * P.V1 + P.Q2 * P.V2) / 2 * 1e6 + (S.Q1 * S.V1 / 2) * 1e3 + S.Q2 * S.V2 / 2; }, expect: 162 * 1e6 + 24 * 1e3 + 12, tol: 1e-6 },
+  { name: 'R13：88.5pF × 3 × 10V ＝ 2655pC', actual: qa('R13'), expect: cap(3, 0.01, 0.001) * 10 * 1e12, tol: 1e-6 },
+  { name: 'R13：もとの 88.5pF は、空気・100cm²・1mm の値', actual: () => cap(1, 0.01, 0.001) * 1e12, expect: 88.5, tol: 1e-9 },
+  { name: 'R14：面積2倍・間隔半分・電圧半分 → 電荷 2倍', actual: qa('R14'), expect: (cap(1, 2, 0.5) * 0.5) / (cap(1, 1, 1) * 1), tol: 1e-9 },
+  { name: 'R15：½ × 100µF × 10² ＝ 5mJ', actual: qa('R15'), expect: 0.5 * 100e-6 * 100 * 1e3, tol: 1e-9 },
+  { name: 'R16：½ × 400µC × 20V ＝ 4mJ', actual: qa('R16'), expect: 0.5 * 400e-6 * 20 * 1e3, tol: 1e-9 },
+  { name: 'R17：電圧3倍でエネルギー 9倍', actual: qa('R17'), expect: (0.5 * 1 * 9) / (0.5 * 1 * 1), tol: 1e-9 },
+  { name: 'E1：並列 2µF・3µF・12V の全体 ＝ 360µJ（1個ずつ足す）', actual: qa('E1'), expect: (2 * 12 * 12 + 3 * 12 * 12) / 2, tol: 1e-9 },
+  { name: 'E2：直列 3µF・6µF・12V の全体 ＝ 144µJ（1個ずつ足す）', actual: qa('E2'), expect: (() => { const E = solve('ser', 3, 6, 12); return (E.Q1 * E.V1 + E.Q2 * E.V2) / 2; })(), tol: 1e-9 },
+  { name: 'E2：解説の「並列にすると 648µJ・4.5倍」', actual: () => { const P = solve('par', 3, 6, 12), S = solve('ser', 3, 6, 12); const wp = (P.Q1 * P.V1 + P.Q2 * P.V2) / 2, ws = (S.Q1 * S.V1 + S.Q2 * S.V2) / 2; return wp * 100 + wp / ws; }, expect: 64804.5, tol: 1e-9 },
+  // 発展：電荷を分け合う（電荷の合計はそのまま、電圧が同じ。q1/C1 = q2/C2, q1+q2 = Q0）
+  { name: 'X1：6µF・12V を空の 3µF につなぐ → 8V', actual: qa('X1'), expect: (6 * 12) / (6 + 3), tol: 1e-9 },
+  { name: 'X2：つないだあと 288µJ（1個ずつ：½×48×8＋½×24×8）、つなぐ前 432µJ', actual: w => w.eval('QI.X2.a') * 1000 + 0.5 * 72 * 12, expect: (0.5 * 48 * 8 + 0.5 * 24 * 8) * 1000 + 432, tol: 1e-9 },
+  { name: '分け合う：シミュレーターで A→切る→B の順に動かすと、8V・48µC・24µC になり、合格', actual: w => { const S = runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); return w.eval(mis('x1'))(S) ? S.q1 * 100 + S.q2 + S.q0 * 1e4 + S.w0 * 1e7 : -1; }, expect: 4800 + 24 + 72 * 1e4 + 432 * 1e7, tol: 1e-6 },
+  { name: '分け合う：どの組み合わせ（3×3）でも、つないだあと電荷の合計が変わらず、電圧が同じ', actual: w => { let m = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const S = runSim(w, 'wakeru', { i1: i, i2: j }, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); m = Math.max(m, Math.abs(S.q1 + S.q2 - CSET[i] * 12), Math.abs(S.q1 / CSET[i] - S.q2 / CSET[j])); } return m; }, expect: 0, tol: 1e-9 },
+  { name: 'x1：電池につないだまま B を入れると不合格（はずしていない）', actual: w => w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 10, '(S,t)=>{S.a=true;S.b=t>=4}')) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'x1：2個とも電池でためてから A を切っても不合格（分け合っていない）', actual: w => w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<8;S.b=t>=4}')) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'x1：ためただけ・最初の状態では不合格', actual: w => (w.eval(mis('x1'))(runSim(w, 'wakeru', { a: true }, 5)) || w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 5))) ? 1 : 0, expect: 0, tol: 0 },
+  { name: 'さわる（分け合う）：スイッチ A・B をタップで入り切り、C₁ をタップで大きさが変わる', actual: w => w.eval('(()=>{const S=SIMS.wakeru.init(),P=SIMS.wakeru.ptr;P.down(S,168,56);const a=S.a;P.down(S,368,56);const b=S.b;P.down(S,168,56);P.down(S,270,176);return (a&&b&&!S.a)?S.i1:-1})()'), expect: 0, tol: 0 },
+  // 直並列（C1 と「C2∥C3」の直列）。まとめずに、電荷と電圧のつり合いから解く：Q = C1·V1 = (C2+C3)·(V−V1)
+  { name: 'M1〜M4：6µF・(1µF∥2µF)・18V → 合成 2µF、C₁ 6V、C₂ 12µC、全体 324µJ', actual: w => { const V1 = (1 + 2) * 18 / (6 + 1 + 2), Qa = 6 * V1, Vp = 18 - V1; const W = Qa * V1 / 2 + 1 * Vp * Vp / 2 + 2 * Vp * Vp / 2; return Math.abs(w.eval('QI.M1.a') - Qa / 18) + Math.abs(w.eval('QI.M2.a') - V1) + Math.abs(w.eval('QI.M3.a') - 1 * Vp) + Math.abs(w.eval('QI.M4.a') - W); }, expect: 0, tol: 1e-9 },
+  { name: 'M4：解説の「C₁ 108、C₂ 72、C₃ 144 µJ」', actual: () => 6 * 6 * 6 / 2 * 1e6 + 1 * 12 * 12 / 2 * 1e3 + 2 * 12 * 12 / 2, expect: 108e6 + 72e3 + 144, tol: 1e-6 },
+  { name: '直並列のページの例：3µF・(2µF∥4µF)・12V → 2µF、24µC、8V と 4V、8µC と 16µC', actual: w => { const V1 = (2 + 4) * 12 / (3 + 2 + 4), Vp = 12 - V1; return w.eval('MODEL.mix(3,2,4)') * 1e8 + 3 * V1 * 1e6 + V1 * 1e4 + Vp * 1e3 + 2 * Vp * 10 + 4 * Vp / 100; }, expect: 2e8 + 24e6 + 8e4 + 4e3 + 80 + 0.16, tol: 1e-6 },
+  { name: '復習③の例：½ × 10µF × 20² ＝ 2mJ（ページの文）', actual: w => /<b>2 mJ<\/b>/.test(w.eval('PAGES.find(P=>/復習③/.test(P.title)).html')) ? 0.5 * 10e-6 * 400 * 1e3 : -1, expect: 2, tol: 1e-9 },
+  { name: 'エネルギー（E）と直並列（M）の問題は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>(q.ch==="E"||q.ch==="M")&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 8, tol: 0 },
   // 数式の表示（⟦ ⟧ → 分数・下つき）
   { name: '数式：a/b が上下に重ねた分数になる', actual: w => w.eval('fx("⟦C ＝ Q/V⟧")'), str: '<span class="m">C ＝ <span class="fr"><span>Q</span><span>V</span></span></span>' },
   { name: '数式：かっこつきの分数は、かっこを外して重ねる。C1 は下つき', actual: w => w.eval('fx("⟦(C1×C2)/(C1＋C2)⟧")'), str: '<span class="m"><span class="fr"><span>C<sub>1</sub>×C<sub>2</sub></span><span>C<sub>1</sub>＋C<sub>2</sub></span></span></span>' },
@@ -65,7 +92,6 @@ const CALC = [
   { name: '数式：画面に出る文（用語・問題・選択肢・解説・ページ）に、⟦ ⟧ が残っていない', actual: w => w.eval('[...Object.values(TERMS),...Q.flatMap(q=>[q.q,q.e,...(q.o||[])]),...PAGES.map(P=>P.html||"")].filter(t=>/[⟦⟧]/.test(t)).length'), expect: 0, tol: 0 },
   { name: '数式：先生用メモと題には、タグも ⟦ ⟧ も入っていない（文字のまま出る所）', actual: w => w.eval('PAGES.filter(P=>/[⟦⟧<]/.test((P.note||"")+(P.title||""))).length'), expect: 0, tol: 0 },
   // 問題の答え
-  { name: 'R11：0.5µF × 100V ＝ 50µC', actual: qa('R11'), expect: 0.5 * 100, tol: 1e-9 },
   { name: 'R12：4V で 20µC のコンデンサ（5µF）に 10V ＝ 50µC', actual: qa('R12'), expect: 20 / 4 * 10, tol: 1e-9 },
   { name: 'S7：並列 10µF・15µF・6V の 10µF の電荷 ＝ 60µC（15µF は 90µC）', actual: w => w.eval('QI.S7.a') * 1000 + solve('par', 10, 15, 6).Q2, expect: 60090, tol: 1e-9 },
   { name: 'S8：直列 6µF・12µF ＝ 4µF', actual: qa('S8'), expect: solve('ser', 6, 12, 1).C, tol: 1e-9 },
@@ -73,10 +99,7 @@ const CALC = [
   { name: 'S11：直列 20µF・30µF・100V の電荷 ＝ 1200µC（合成 12µF）', actual: w => w.eval('QI.S11.a') + solve('ser', 20, 30, 100).C / 100, expect: 1200.12, tol: 1e-9 },
   { name: 'S12：その 20µF の電圧 ＝ 60V（30µF は 40V）', actual: w => w.eval('QI.S12.a') * 100 + solve('ser', 20, 30, 100).V2, expect: 6040, tol: 1e-9 },
   { name: 'S13：並列 2µF・4µF に全体 90µC → 15V（逆に 15V をかけると 90µC）', actual: w => solve('par', 2, 4, w.eval('QI.S13.a')).Q, expect: 90, tol: 1e-9 },
-  { name: 'R3：20µF × 6V ＝ 120µC', actual: qa('R3'), expect: 20 * 6, tol: 1e-9 },
-  { name: 'R4：40µC ÷ 8V ＝ 5µF', actual: qa('R4'), expect: 40 / 8, tol: 1e-9 },
   { name: 'R5：300µC ÷ 50µF ＝ 6V', actual: qa('R5'), expect: 300 / 50, tol: 1e-9 },
-  { name: 'R8：面積2倍・間隔半分 ＝ 4倍', actual: qa('R8'), expect: cap(1, 2, 0.5) / cap(1, 1, 1), tol: 1e-9 },
   { name: 'R10：8.85e-12 × 50e-4 ÷ 1e-3 ＝ 44.25pF', actual: qa('R10'), expect: 8.85 * 5, tol: 1e-6 },
   { name: 'R10：解説の「44.3 pF」も、44.25 も正解の範囲', actual: w => Math.abs(44.3 - w.eval('QI.R10.a')) <= w.eval('QI.R10.tol') ? 1 : 0, expect: 1, tol: 0 },
   { name: 'S1：並列 4µF＋6µF ＝ 10µF', actual: qa('S1'), expect: solve('par', 4, 6, 1).C, tol: 1e-9 },
