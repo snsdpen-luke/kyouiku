@@ -77,6 +77,7 @@ b{font-weight:700}
 .lead{color:var(--sub)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.5vw,20px);height:100%;min-height:0}
 .split>.fig{min-height:0;position:relative}
+.split.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .split>.txt{min-height:0;overflow:auto}
 @container (max-width:640px){
   .split{grid-template-columns:minmax(0,1fr);height:auto}
@@ -199,7 +200,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03m";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03n";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -257,16 +258,19 @@ const MODEL = {
   kwh: (kw, h) => kw * h,                                    // 電気の量 [kWh] ＝ 電力 [kW] × 時間 [h]
   yenPerKwh: 20,                                             // 1kWh あたりの電気代 [円]（目安）
   homeKwh: 4000,
-  // Netflix の配信ゲーム（数は説明用につくったもの）。地域ごとの「よく見られる作品」の回数 [万回]
+  // Netflix の配信ゲーム（数はすべて説明用につくった目安）。世界の6地域。本部のサーバーは北アメリカ（AWS）
   NF: {
-    titles: ["人気アニメ", "海外ドラマ", "恋愛ドラマ", "関西のお笑い", "北海道のスポーツ", "九州のグルメ"],
-    regions: [["北海道", [30, 10, 15, 5, 30, 10]], ["東京", [40, 30, 20, 10, 5, 15]], ["大阪", [35, 10, 15, 35, 5, 10]], ["福岡", [30, 10, 20, 10, 5, 30]]],
-    cap: 3, near: 0.5, far: 4,             // 近くの箱は3作品まで。近くから 0.5秒、遠く（アメリカ）から 4秒（目安）
+    regions: [["北アメリカ", 190, 150, 80], ["南アメリカ", 270, 320, 40], ["ヨーロッパ", 420, 130, 70], ["アフリカ", 430, 270, 20], ["アジア", 610, 165, 90], ["オセアニア", 690, 335, 10]],  // 名前, x, y, 見る人 [百万人]
+    home: 0, boxes: 3, base: 0.2, perPx: 120,   // 待ち時間 ＝ 0.2秒 ＋ いちばん近いサーバーまでの距離 ÷ 120（秒、目安）
   },
-  nfStat(box) {                            // box[i] ＝ 地域 i の箱に入れた作品の番号
-    let near = 0, total = 0; const per = this.NF.regions.map(([, v], i) => { const t = v.reduce((a, b) => a + b, 0), n = (box[i] || []).reduce((a, k) => a + v[k], 0); near += n; total += t; return { near: n, total: t }; });
-    const wait = (near * this.NF.near + (total - near) * this.NF.far) / total;
-    return { near, total, rate: near / total, wait, per };
+  nfFrom(on, i) {                          // 地域 i の動画を送るサーバー（いちばん近いところ）
+    const R = this.NF.regions, srcs = R.map((r, k) => k).filter(k => k === this.NF.home || on[k]);
+    let best = srcs[0], bd = Infinity; for (const k of srcs) { const d = Math.hypot(R[k][1] - R[i][1], R[k][2] - R[i][2]); if (d < bd) { bd = d; best = k; } }
+    return { from: best, wait: this.NF.base + bd / this.NF.perPx };
+  },
+  nfStat(on) {
+    const R = this.NF.regions; let sum = 0, all = 0; const per = R.map((r, i) => { const f = this.nfFrom(on, i); sum += f.wait * r[3]; all += r[3]; return f; });
+    return { wait: sum / all, per };
   },                                             // 家1軒が1年に使う電気 [kWh]（目安）
 };
 
@@ -396,55 +400,52 @@ const SIMS = {
     },
   },
   haishin: {
-    w: 600, h: 620,
-    init: () => ({ box: [[], [], [], []], sel: 1 }),
-    step() { },
+    w: 800, h: 460,
+    init: () => ({ on: [false, false, false, false, false, false], t: 0 }),
+    step(S, dt) { S.t = (S.t || 0) + dt; },
     draw(g, S, w, h) {
-      const N = MODEL.NF, st = MODEL.nfStat(S.box);
-      g.fillStyle = "#F7F8F8"; g.fillRect(0, 0, w, h);
-      g.fillStyle = "#232F3E"; g.fillRect(8, 8, w - 16, 64);
-      g.fillStyle = "#fff"; g.font = "bold 24px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("アメリカの AWS（遠い）", w / 2, 30);
-      g.fillStyle = "#FFD8A0"; g.font = "20px sans-serif"; g.fillText("すべての作品がある・届くまで約" + N.far + "秒", w / 2, 56);
-      N.regions.forEach(([nm, v], i) => {
-        const x = 8 + (i % 2) * 296, y = 84 + Math.floor(i / 2) * 268, bw = 288, bh = 260, p = st.per[i], r = p.near / p.total;
-        g.fillStyle = "#fff"; g.fillRect(x, y, bw, bh);
-        g.strokeStyle = i === S.sel ? "#FF9900" : "#D5D9D9"; g.lineWidth = i === S.sel ? 6 : 2; g.strokeRect(x, y, bw, bh);
-        g.fillStyle = "#0F1111"; g.textAlign = "left"; g.font = "bold 28px sans-serif"; g.fillText(nm, x + 14, y + 26);
-        const wt = (p.near * N.near + (p.total - p.near) * N.far) / p.total;
-        g.textAlign = "right"; g.fillStyle = wt <= 1.5 ? "#1d7f55" : "#b8402b"; g.font = "bold 22px sans-serif"; g.fillText(wt <= 1.5 ? "サクサク" : "まだ遅い", x + bw - 14, y + 26);
-        g.textAlign = "center";
-        for (let k = 0; k < N.cap; k++) {
-          const t = (S.box[i] || [])[k], yy = y + 50 + k * 46;
-          g.fillStyle = t == null ? "#F7F8F8" : "#FEF3E2"; g.fillRect(x + 12, yy, bw - 24, 40);
-          g.strokeStyle = t == null ? "#D5D9D9" : "#FF9900"; g.lineWidth = 2; g.strokeRect(x + 12, yy, bw - 24, 40);
-          g.fillStyle = t == null ? "#767b7b" : "#0F1111"; g.font = (t == null ? "" : "bold ") + "22px sans-serif"; g.fillText(t == null ? "（空き）" : N.titles[t], x + bw / 2, yy + 21);
+      const N = MODEL.NF, R = N.regions, st = MODEL.nfStat(S.on || []);
+      g.fillStyle = "#141414"; g.fillRect(0, 0, w, h);
+      // 大陸（形はおおまか）
+      g.fillStyle = "#2f2f2f";
+      const blob = (pts) => { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+      blob([[90, 70], [300, 60], [320, 110], [260, 200], [220, 240], [170, 220], [110, 160]]);
+      blob([[230, 250], [310, 260], [320, 320], [280, 420], [250, 410], [235, 320]]);
+      blob([[370, 80], [480, 70], [480, 150], [420, 175], [370, 150]]);
+      blob([[370, 190], [480, 190], [500, 260], [450, 380], [410, 360], [380, 260]]);
+      blob([[490, 70], [740, 70], [760, 150], [700, 230], [620, 250], [540, 210], [490, 150]]);
+      blob([[630, 300], [740, 300], [750, 370], [650, 380]]);
+      // 動画が流れる線と、動く粒
+      R.forEach((r, i) => {
+        const f = st.per[i], src = R[f.from];
+        if (f.from !== i) {
+          g.strokeStyle = f.wait > 1.5 ? "rgba(229,9,20,.55)" : "rgba(255,255,255,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(src[1], src[2]); g.lineTo(r[1], r[2]); g.stroke();
+          const n = 3, sp = 1 / f.wait;
+          for (let k = 0; k < n; k++) { const q = ((S.t || 0) * sp * 0.6 + k / n) % 1; g.fillStyle = "#E50914"; g.beginPath(); g.arc(src[1] + (r[1] - src[1]) * q, src[2] + (r[2] - src[2]) * q, 5, 0, 7); g.fill(); }
         }
-        const by = y + 196;
-        g.fillStyle = "#E3E6E6"; g.fillRect(x + 12, by, bw - 24, 22);
-        g.fillStyle = r >= 0.75 ? "#1d7f55" : r >= 0.5 ? "#FF9900" : "#b8402b"; g.fillRect(x + 12, by, (bw - 24) * r, 22);
-        g.fillStyle = "#0F1111"; g.font = "20px sans-serif"; g.fillText("近くから " + Math.round(r * 100) + "%　平均 " + wt.toFixed(1) + "秒", x + bw / 2, by + 44);
       });
+      R.forEach((r, i) => {
+        const f = st.per[i], hasBox = i === N.home || (S.on || [])[i], x = r[1], y = r[2];
+        if (hasBox) { g.fillStyle = i === N.home ? "#FF9900" : "#E50914"; g.fillRect(x - 22, y - 16, 44, 32); g.fillStyle = "#fff"; g.font = "bold 16px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i === N.home ? "AWS" : "箱", x, y); }
+        else { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+        const ok = f.wait <= 1.0;
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.fillText(r[0], x, y - 38);
+        g.fillStyle = ok ? "#46d369" : "#ff3b45"; g.font = "bold 24px sans-serif"; g.fillText((ok ? "サクサク " : "遅い ") + f.wait.toFixed(1) + "秒", x, y + 38);
+        g.fillStyle = "#d0d0d0"; g.font = "18px sans-serif"; g.fillText(r[3] / 10 + "億人", x, y + 62);
+      });
+      g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("世界の平均 " + st.wait.toFixed(2) + "秒", 16, 26);
+      g.textAlign = "right"; g.fillStyle = "#d0d0d0"; g.font = "bold 22px sans-serif"; g.fillText("箱 " + (S.on || []).filter(Boolean).length + " / " + N.boxes, w - 16, 26); g.font = "15px sans-serif"; g.fillText("人数・秒は説明用の目安", w - 16, h - 14);
     },
     ctrls(box, S, sim) {
-      const N = MODEL.NF, out = el("div", "readout"), rrow = el("div", "ctrls"), trow = el("div"); trow.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%";
-      const rb = N.regions.map(([nm], i) => button(nm, () => { S.sel = i; upd(); }));
-      rrow.append(...rb);
-      const tb = N.titles.map((t, k) => button(t, () => {
-        const b = S.box[S.sel] || (S.box[S.sel] = []), at = b.indexOf(k);
-        if (at >= 0) b.splice(at, 1); else if (b.length >= N.cap) { tell("箱に入るのは" + N.cap + "作品までです。どれかを押して外してから入れましょう。"); return; } else b.push(k);
-        upd();
-      }));
-      trow.append(...tb);
-      function upd() {
-        const v = N.regions[S.sel][1], b = S.box[S.sel] || [];
-        rb.forEach((x, i) => x.classList.toggle("pri", i === S.sel));
-        tb.forEach((x, k) => { x.classList.toggle("pri", b.includes(k)); x.textContent = N.titles[k] + " " + v[k] + "万"; });
-        const st = MODEL.nfStat(S.box);
-        out.textContent = "全国：近くから " + Math.round(st.rate * 100) + "%　平均 " + st.wait.toFixed(1) + "秒";
-        if (sim.drawNow) sim.drawNow();
-      }
-      box.append(rrow, trow, out); upd();
+      const N = MODEL.NF, out = el("div", "readout"), grid = el("div"); grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%";
+      if (!S.on) S.on = [false, false, false, false, false, false];
+      const bs = N.regions.map((r, i) => { if (i === N.home) return null; const b = button(r[0] + "に箱を置く", () => {
+        if (S.on[i]) S.on[i] = false; else if (S.on.filter(Boolean).length >= N.boxes) { tell("箱は" + N.boxes + "つまでです。どれかを押して外してから置きましょう。"); return; } else S.on[i] = true; upd(); }); grid.append(b); return b; });
+      function upd() { bs.forEach((b, i) => { if (!b) return; b.classList.toggle("pri", !!S.on[i]); b.textContent = (S.on[i] ? "■ " : "") + N.regions[i][0]; });
+        out.textContent = "世界の平均 " + MODEL.nfStat(S.on).wait.toFixed(2) + "秒　箱 " + S.on.filter(Boolean).length + " / " + N.boxes; }
+      box.append(grid, out); upd();
     },
   },
   kariru: {
@@ -671,11 +672,11 @@ const PAGES = [
   { sec: "Netflix", kind: "slide", title: "再生を押したあとは？", think: { q: "動画の箱を、わざわざ通信会社の建物に置くのはなぜだろう？", a: "動画はデータの量がとても大きい。遠くから毎回送ると時間がかかり、途中のネットも混む。よく見られる作品を先に近くへ置いておけば、早く、混ませずに届けられる。" }, terms: ["クラウド"], fig: NEARFIG,
     html: `<p>動画は、通信会社の建物に置いた Netflix の箱から届きます。</p>`,
     note: "2分。画面とおすすめは遠くの AWS、動画は近くの箱。「なぜ全部 AWS から送らないの？」と聞いてから答えさせる。" },
-  { sec: "Netflix", kind: "sim", id: "m4", title: "SE になって、動画を置こう", sim: "haishin", terms: ["サーバー"],
-    html: `<p>地域を選び、そこでよく見られる作品（数は見られた回数）を押して、近くの箱へ。もう一度押すと外れます。</p>`,
-    goal: "全国で「近くから」を 75% 以上に（数は説明用）",
-    ok: S => MODEL.nfStat(S.box).rate >= 0.75,
-    note: "5分。まずは全部の地域に同じ3作品（人気アニメ・海外ドラマ・恋愛ドラマ）を入れさせると約61%で届かない。地域ごとの回数を見て、大阪はお笑い、北海道はスポーツ、福岡はグルメに入れかえると約76%でクリア。「Netflix は実際に、地域ごとによく見られる作品を近くの箱に先に入れている」とまとめる。待ち時間（近く0.5秒・遠く4秒）は目安。" },
+  { sec: "Netflix", kind: "sim", id: "m4", wide: true, title: "SE になって、世界に箱を置こう", sim: "haishin", terms: ["サーバー"],
+    html: `<p>本部は北アメリカの AWS。遠い国ほど読みこみが遅い。動画の「箱」を3つ、どこに置く？ 地域のボタンを押すと箱を置けます（もう一度押すと外れます）。</p>`,
+    goal: "世界の平均の待ち時間を 0.4秒 以下に（数は説明用の目安）",
+    ok: S => MODEL.nfStat(S.on || []).wait <= 0.4,
+    note: "5分。まず何も置かずに、アジアやオセアニアが「読みこみ中」になるのを見せる。見る人が多い地域から置くのがコツ：アジア・ヨーロッパ・南アメリカに置くと約0.33秒でクリア（ほかの組み合わせは0.45秒以上）。アフリカはヨーロッパの箱から、オセアニアはアジアの箱から近いので、置かなくても待ち時間が短くなる。「Netflix は実際に、世界中の通信会社の建物に動画の箱を置いている」とまとめる。人数・待ち時間は説明用の目安。配色は動画サービスふうの黒と赤（会社のロゴは使っていない）。" },
   { sec: "データセンター", kind: "slide", title: "データセンターの中", think: { q: "停電した瞬間、データセンターはどうやって止まらずにいるのだろう？", a: "停電した瞬間は電池の装置（UPS）が電気を送り、その間に非常用の発電機が動き出す。電池がもつ時間は、発電機が動き出すまでの時間より長くしておく。" }, terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG,
     html: `<p>サーバーを積んだ棚がずらりと並びます。電源も通信も2つ以上です。</p>`,
     note: "3分。1つの大きなデータセンターに、サーバーは何万台。AWS・Microsoft・Google の3社が世界の大きなクラウドの会社。日本では東京と大阪に AWS の地域（リージョン）がある。" },
@@ -1008,7 +1009,7 @@ function render() {
   chrome(); showTerm(P.terms);
   if (P.kind === "slide" || P.kind === "sim") {
     const hasFig = P.fig || P.sim;
-    const wrap = el("div", hasFig ? "split" : ""); const txt = el("div", "txt");
+    const wrap = el("div", hasFig ? "split" + (P.wide ? " wide" : "") : ""); const txt = el("div", "txt");
     txt.append(el("h2", "", esc(P.title || "")));
     if (P.html) txt.append(el("div", "", P.html));
     if (P.goal) txt.append(el("div", "goal", "<b>ミッション：</b>" + P.goal));

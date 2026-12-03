@@ -23,6 +23,10 @@ const avgOf = ws => Object.values(C).reduce((t, c) => t + c[2] * Math.min(...ws.
 const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
+  // Netflix の世界ゲーム：独立に計算（待ち時間 0.2 + 距離/120、見る人で重みづけ）
+  { name: '世界：何も置かないと平均約2.1秒', actual: w => w.eval('MODEL.nfStat([0,0,0,0,0,0]).wait'), expect: (()=>{const R=[[190,150,80],[270,320,40],[420,130,70],[430,270,20],[610,165,90],[690,335,10]];let s=0,a=0;for(const r of R){s+=(0.2+Math.hypot(r[0]-190,r[1]-150)/120)*r[2];a+=r[2];}return s/a;})(), tol: 1e-9 },
+  { name: '世界：合格する置き方は1通り（アジア・ヨーロッパ・南アメリカ）', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); let n = 0, hit = ''; for (let m = 0; m < 64; m++) { const on = [0,1,2,3,4,5].map(k => !!(m >> k & 1)); if (on[0] || on.filter(Boolean).length > 3) continue; if (ok({ on })) { n++; hit = on.map(Number).join(''); } } return n === 1 && hit === '011010' ? 1 : 0; }, expect: 1, tol: 0 },
+  { name: '世界：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok(SIMS.haishin.init())') ? 1 : 0, expect: 0, tol: 0 },
   // 買う・借りる（目安の金額）：独立に計算。1台1か月 = 150万/60 + 20万/20 + 0.5kW×24×30×1.5×20円 = 45,800円
   { name: '1台1か月の費用 45,800円', actual: w => w.eval('MODEL.ownMonth()'), expect: 1.5e6/60 + 2e5/20 + 0.5*24*30*1.5*20, tol: 1e-6 },
   { name: '借りる1週間 = 360台日 × 2,400円 = 86.4万円', actual: w => w.eval('MODEL.rentCost()'), expect: (20*5+200+60)*100*24, tol: 1e-6 },
@@ -33,12 +37,6 @@ const CALC = [
   { name: 'ミッション3：買うだけでは、どの台数でも合格できない', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m3").ok'); for (let n = 10; n <= 200; n += 10) if (ok({ n, rent: false })) return 1; return 0; }, expect: 0, tol: 0 },
   { name: 'ミッション3：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok(SIMS.kariru.init())') ? 1 : 0, expect: 0, tol: 0 },
   { name: '表：人の費用ぬきで200台 1か月 ≒ 916万円', actual: w => Math.round(w.eval('MODEL.ownMonth()') * 200 / 1e4), expect: Math.round(45800*200/1e4), tol: 0 },
-  // Netflix の配信ゲーム：独立に計算。全国の回数 435、地域ごとの上位3作品の合計 330 → 75.9%
-  { name: '配信：全部同じ3作品（アニメ・海外・恋愛）は不合格（約61%）', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok({box:[[0,1,2],[0,1,2],[0,1,2],[0,1,2]]})') ? 1 : 0, expect: 0, tol: 0 },
-  { name: '配信：同じ3作品の割合 265/435', actual: w => w.eval('MODEL.nfStat([[0,1,2],[0,1,2],[0,1,2],[0,1,2]]).rate'), expect: 265/435, tol: 1e-9 },
-  { name: '配信：地域ごとの上位3作品で合格（330/435）', actual: w => w.eval('MODEL.nfStat([[0,4,2],[0,1,2],[0,3,2],[0,5,2]]).rate'), expect: 330/435, tol: 1e-9 },
-  { name: '配信：合格する組み合わせは1通りだけ（総当たり）', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m4").ok'); const C = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let c = b + 1; c < 6; c++) C.push([a, b, c]); let n = 0; for (const x of C) for (const y of C) for (const z of C) for (const u of C) if (ok({ box: [x, y, z, u] })) n++; return n; }, expect: 1, tol: 0 },
-  { name: '配信：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok(SIMS.haishin.init())') ? 1 : 0, expect: 0, tol: 0 },
   { name: '売上（兆円）≒ 107.5', actual: w => w.eval('MODEL.cho(MODEL.sales)'), expect: salesCho, tol: 1e-9 },
   { name: 'A1：売上は国の予算の「ほぼ同じ」（0.8〜1.2倍）', actual: w => { const r = w.eval('MODEL.cho(MODEL.sales)/MODEL.budget'); return r > 0.8 && r < 1.2 ? 1 : 0; }, expect: 1, tol: 0 },
   { name: 'A1 の正解が「ほぼ同じくらい」', actual: w => w.eval('QI.A1.o[0]') === 'ほぼ同じくらい' ? 1 : 0, expect: 1, tol: 0 },
