@@ -165,6 +165,7 @@ b{font-weight:700}
 .btn.pri{background:#FFA41C;border-color:#FF8F00;color:#0F1111}
 .card h2{border-left:6px solid var(--orange);padding-left:10px}
 .gloss dt{color:#C45500}
+.cost{border-collapse:collapse;width:100%;margin-top:4px}.cost th,.cost td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}.cost td:last-child,.cost th:last-child{text-align:right;white-space:nowrap;font-weight:700}.cost .sum td{border-top:2px solid var(--navy);background:#FEF3E2}.cost .rent td{color:#0F1111;background:#F7F8F8}.src{font-size:.85em;color:var(--sub);margin:6px 0 0}
 .think{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FEF3E2;border:2px solid var(--orange);font-size:1.15em;font-weight:700;line-height:1.5}
 .think .h{display:block;font-size:.75em;color:#8a4b00;margin-bottom:4px}
 </style>
@@ -198,7 +199,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03l";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03m";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -240,11 +241,16 @@ const MODEL = {
   nearest(c, on) { let m = Infinity; this.REG.forEach((w, i) => { if (on[i]) m = Math.min(m, this.km(c, w)); }); return m; },
   avgKm(on) { const all = this.REG.reduce((t, c) => t + c[3], 0); return this.REG.reduce((t, c) => t + c[3] * this.nearest(c, on), 0) / all; },   // 人口で重みをつけた平均
   nearShare(on, lim) { const all = this.REG.reduce((t, c) => t + c[3], 0); return this.REG.reduce((t, c) => t + (this.nearest(c, on) <= lim ? c[3] : 0), 0) / all; },
-  // 借りる・買う（説明用につくった数。本物の値段ではない）：1週間に必要なコンピュータの台数。6日目に新作が出る
-  DEM: [20, 20, 20, 20, 20, 100, 30],
-  rentRate: 1.5,                                             // 借りると、1台1日あたり 1.5（買うと 1）
-  ownCost(n) { return n * this.DEM.length; },               // 買う：使わない日も、持っている台数ぶんかかる
-  rentCost() { return this.DEM.reduce((a, b) => a + b, 0) * this.rentRate; },   // 借りる：使ったぶんだけ
+  // 借りる・買う（すべて目安。2026年ごろの日本の相場を丸めた説明用の数で、実在の会社の費用ではない）
+  // 1週間に必要なサーバーの台数。6日目にゲームの新作が出て、アクセスがふだんの10倍になる
+  DEM: [20, 20, 20, 20, 20, 200, 60],
+  COST: { server: 150e4, life: 60, rack: 20e4, perRack: 20, kw: 0.5, pue: 1.5, yen: 20, staff: 250e4, rentHour: 100 },
+  ownMonth() { const c = this.COST; return c.server / c.life + c.rack / c.perRack + c.kw * 24 * 30 * c.pue * c.yen; },  // 1台1か月 [円]（人の費用は別）
+  ownDay() { return this.ownMonth() / 30; },                // 1台1日 [円]
+  rentDay() { return this.COST.rentHour * 24; },            // 借りる 1台1日 [円]
+  ownCost(n) { return n * this.ownDay() * this.DEM.length; },                    // 買う：使わない日も、持っている台数ぶんかかる [円]
+  rentCost() { return this.DEM.reduce((a, b) => a + b, 0) * this.rentDay(); },   // 借りる：使ったぶんだけ [円]
+  man: y => Math.round(y / 1e4),                             // 円 → 万円
   downDays(n) { return this.DEM.filter(d => d > n).length; },                    // 台数が足りなくて止まる日
   // データセンターの電気（2026-12-03 追加）。電気代の値段と家1軒の電気の量は「目安」（画面にも目安と書く）
   pue: (all, it) => all / it,                                // PUE ＝ 全体の電力 ÷ サーバーの電力
@@ -309,7 +315,7 @@ const Q = [
     m: "Amazon は通販のために、どのチームでもすぐ使える計算・保存・データベースの共通のしくみを社内につくった。これが便利だったので、2006年に外の会社にも貸し始めたのが AWS である。借りる会社は、自分でコンピュータを買わずに、必要なときに必要な分だけ使えるので、ゲームや動画など多くの会社が使うようになった。その結果、AWS は Amazon の売上では約2割しかないのに、営業利益では約6割を出している。売上の割に利益が大きい仕事なので、今では Amazon の利益の中心になっている。",
     k: ["始めた理由（社内の共通のしくみを外にも貸した）を書いている", "数字（売上約2割・利益約6割など）を使って、利益の中心であることを説明している"], term: "AWS" },
   { id: "R2", ch: "R", t: "w", q: "あなたがゲーム会社の社長なら、サーバーを自分で買うか、AWS から借りるか。「買う？借りる？」の結果と、2025年10月20日の出来事の両方にふれて、自分の考えを書きなさい（200〜300字）。",
-    m: "私は AWS から借りる。新作の日だけお客が急に増えるので、自分で買うと、その日に合わせて100台そろえる必要があり、ほかの日は余ってむだになる。シミュレーターでは、買うと費用は700、借りると345で、止まる日もなかった。ただし2025年10月20日には、AWS の1つの地域の不具合で、多くのアプリが同時に止まった。借りるだけでは、AWS が止まると自分のゲームも止まる。そこで、データを別の地域にも置くなど、1か所が止まっても続けられる準備をしたうえで借りる。",
+    m: "私は AWS から借りる。新作の日だけお客が急に増えるので、自分で買うと、その日に合わせて100台そろえる必要があり、ほかの日は余ってむだになる。シミュレーターでは、200台買うと1週間 約214万円、借りると約86万円で、止まる日もなかった（金額は目安）。ただし2025年10月20日には、AWS の1つの地域の不具合で、多くのアプリが同時に止まった。借りるだけでは、AWS が止まると自分のゲームも止まる。そこで、データを別の地域にも置くなど、1か所が止まっても続けられる準備をしたうえで借りる。",
     k: ["費用と止まらないことの両面から、買う・借りるを比べている", "AWS の不具合で止まる危険にふれ、その対策か考えを書いている"], term: "クラウド" },
   { id: "R3", ch: "R", t: "w", q: "Netflix のしくみを、再生ボタンを押す前と押した後に分けて説明し、なぜそのように分けているのかを書きなさい（200〜300字）。",
     m: "再生ボタンを押す前の、作品の一覧・おすすめ・会員の情報は、AWS のデータセンターのコンピュータで動いている。たくさんの人の記録を計算するので、大きなコンピュータを借りるほうが都合がよい。再生ボタンを押した後の動画は、通信会社の建物の中に置いた Netflix の箱から届く。動画はデータの量がとても大きいので、遠くのデータセンターから毎回送ると時間がかかり、途中のネットも混む。そこで、よく見られる作品を先に近くの箱へ入れておき、早く、ネットを混ませずに届けている。",
@@ -447,17 +453,17 @@ const SIMS = {
     step() { },
     draw(g, S, w, h) {
       g.fillStyle = "#f6f7f9"; g.fillRect(0, 0, w, h);
-      const D = MODEL.DEM, x0 = 90, bw = 70, gap = 26, y0 = 385, k = 3;   // 1台 = 3px
+      const D = MODEL.DEM, x0 = 90, bw = 70, gap = 26, y0 = 385, k = 1.5;   // 1台 = 1.5px
       g.strokeStyle = "#9aa3ad"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - 20, y0); g.lineTo(w - 30, y0); g.stroke();
       g.font = "18px sans-serif"; g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#6b7078";
-      [0, 50, 100].forEach(v => { g.fillText(v + "台", x0 - 26, y0 - v * k); });
+      [0, 100, 200].forEach(v => { g.fillText(v + "台", x0 - 26, y0 - v * k); });
       D.forEach((d, i) => {
         const x = x0 + i * (bw + gap), have = S.rent ? d : S.n;
         if (!S.rent && have > d) { g.fillStyle = "#dfe3e8"; g.fillRect(x, y0 - have * k, bw, (have - d) * k); }           // 使わずに余っている台
         g.fillStyle = "#232F3E"; g.fillRect(x, y0 - Math.min(d, have) * k, bw, Math.min(d, have) * k);                       // 動いている台
         if (d > have) { g.fillStyle = "#c0392b"; g.fillRect(x, y0 - d * k, bw, (d - have) * k); g.font = "bold 20px sans-serif"; g.textAlign = "center"; g.fillText("止まる", x + bw / 2, y0 - d * k - 16); }
         g.fillStyle = "#26292e"; g.font = "22px sans-serif"; g.textAlign = "center"; g.fillText((i + 1) + "日目", x + bw / 2, y0 + 24);
-        if (i === 5) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.fillText("新作の公開", x + bw / 2, y0 + 54); }
+        if (i === 5) { g.fillStyle = "#26292e"; g.font = "bold 20px sans-serif"; g.fillText("新作の公開（10倍）", x + bw / 2, y0 + 54); }
       });
       if (!S.rent) { g.strokeStyle = "#26292e"; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x0 - 10, y0 - S.n * k); g.lineTo(w - 30, y0 - S.n * k); g.stroke(); g.setLineDash([]); }
       g.font = "20px sans-serif"; g.textAlign = "left"; g.fillStyle = "#6b7078"; g.fillText("紺＝動いている　灰色＝余り　赤＝足りない　点線＝買った台数", 20, 28);
@@ -465,10 +471,10 @@ const SIMS = {
     ctrls(box, S, sim) {
       const out = el("div", "readout");
       const bOwn = button("買う", () => { S.rent = false; upd(); }), bRent = button("借りる", () => { S.rent = true; upd(); });
-      const stp = stepper("買う台数", () => S.n + " 台", v => { S.n = clamp(S.n + v, 10, 100); S.rent = false; upd(); }, 10);
+      const stp = stepper("買う台数", () => S.n + " 台", v => { S.n = clamp(S.n + v, 10, 200); S.rent = false; upd(); }, 10);
       function upd() { bOwn.classList.toggle("pri", !S.rent); bRent.classList.toggle("pri", S.rent); stp.upd();
         const cost = S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n), down = S.rent ? 0 : MODEL.downDays(S.n);
-        out.textContent = (S.rent ? "借りる（使ったぶんだけ払う）" : "買う（" + S.n + "台）") + "　1週間の費用 " + cost + "　止まる日 " + down + "日"; }
+        out.textContent = (S.rent ? "借りる（使ったぶんだけ）" : "買う（" + S.n + "台）") + "　1週間 約" + MODEL.man(cost) + "万円（目安）　止まる日 " + down + "日"; }
       box.append(bOwn, bRent, stp, out); upd();
     },
   },
@@ -568,7 +574,7 @@ ${[0, 1, 2].map(i => `<rect x="${298 + i * 36}" y="70" width="26" height="140" r
 <text x="210" y="292" font-size="13" text-anchor="middle" fill="#565959">サーバー＝求めに応えて、答えを返すコンピュータ</text></svg>`;
 // 基礎：自分で持つと大変なこと
 const HARDFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="サーバーとデータセンターを自分で持つと大変な5つのこと">
-${[["お金", "サーバーも建物も、とても高い"], ["場所", "何千台も置ける建物が要る"], ["電気", "1日中動かし、冷やし続ける"], ["人", "24時間、見守って直す人が要る"], ["足りないとき", "すぐには増やせない（届くまで時間がかかる）"]].map(([n, t], i) => { const y = 8 + i * 58; return `<rect x="8" y="${y}" width="404" height="50" rx="10" fill="#fff" stroke="${i === 4 ? "#FF9900" : "#D5D9D9"}" stroke-width="${i === 4 ? 3 : 2}"/><rect x="8" y="${y}" width="112" height="50" rx="10" fill="#232F3E"/><text x="64" y="${y + 31}" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${n}</text><text x="132" y="${y + 31}" font-size="14" fill="#0F1111">${t}</text>`; }).join("")}
+${[["お金", "サーバー1台 約150万円（目安）"], ["場所", "何千台も置ける建物が要る"], ["電気", "1日中動かし、冷やし続ける"], ["人", "24時間、見守って直す人が要る"], ["足りないとき", "すぐには増やせない（届くまで時間がかかる）"]].map(([n, t], i) => { const y = 8 + i * 58; return `<rect x="8" y="${y}" width="404" height="50" rx="10" fill="#fff" stroke="${i === 4 ? "#FF9900" : "#D5D9D9"}" stroke-width="${i === 4 ? 3 : 2}"/><rect x="8" y="${y}" width="112" height="50" rx="10" fill="#232F3E"/><text x="64" y="${y + 31}" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${n}</text><text x="132" y="${y + 31}" font-size="14" fill="#0F1111">${t}</text>`; }).join("")}
 </svg>`;
 
 const PROFITFIG = (() => {
@@ -631,6 +637,17 @@ const PAGES = [
     think: { q: "人気ゲームの新作の日、サーバーが足りなくなったら、どうなるだろう？", a: "求めに応えきれず、つながらない・おそい・止まる。すぐには買い足せない（届くまで時間がかかる）。でも、その日のために多く買うと、ふだんの日は余ってむだになる。" },
     html: `<p>ゲームや動画の会社が、自分でサーバーとデータセンターを持つとします。</p>`,
     note: "3分。5つを読み上げ、「いちばん困るのはどれ？」と聞く。最後の「足りないとき」につなげ、次の「だから借りたい」へ。" },
+  { sec: "大変", kind: "slide", title: "自分で持つと、いくら？（目安）", terms: ["サーバー"],
+    think: { q: "新作の公開日だけアクセスが10倍。それに合わせて200台買ったら、ふだんの日はどうなる？", a: "ふだんは20台で足りるので、180台（9割）が余る。余っていても、場所代・電気代・入れかえの費用・人の費用はかかり続ける。1か月で約1,170万円、最初に約3億円が必要（目安）。" },
+    html: `<table class="cost"><tr><th>サーバー1台・1か月</th><th>目安</th></tr>
+<tr><td>買う（約150万円・5年で入れかえ）</td><td>${MODEL.man(MODEL.COST.server / MODEL.COST.life * 10) / 10}万円</td></tr>
+<tr><td>置く場所（棚1本 月20万円に20台）</td><td>${MODEL.man(MODEL.COST.rack / MODEL.COST.perRack)}万円</td></tr>
+<tr><td>電気と冷やす（0.5kW・PUE 1.5・1kWh 20円）</td><td>約${(MODEL.COST.kw * 24 * 30 * MODEL.COST.pue * MODEL.COST.yen / 1e4).toFixed(1)}万円</td></tr>
+<tr class="sum"><td>合計（1日にすると 約${(Math.round(MODEL.ownDay() / 100) * 100).toLocaleString()}円）</td><td>約${(MODEL.ownMonth() / 1e4).toFixed(1)}万円</td></tr>
+<tr><td>見守る人（24時間・5人交代）</td><td>月 約${MODEL.man(MODEL.COST.staff)}万円</td></tr>
+<tr class="rent"><td>AWS から借りる（1時間 約${MODEL.COST.rentHour}円）</td><td>1日 約${MODEL.rentDay().toLocaleString()}円</td></tr></table>
+<p class="src">金額はすべて目安（2026年ごろの相場を丸めた説明用の数）。実在の会社の費用ではありません。ゲームの新作の公開日は、アクセスがふだんの数倍〜数十倍になることがあります（ここでは10倍）。</p>`,
+    note: "4分。表を上から読む。200台持つと、1か月 約920万円＋人 250万円＝約1,170万円、最初に買うお金 約3億円（すべて目安）。借りるは1台あたりなら高いが、使った分だけ。次の「買う？借りる？」で1週間の費用をくらべる。" },
   { sec: "なぜ貸す", kind: "slide", title: "だから、Amazon が貸し始めた", think: { q: "通販の会社が、なぜコンピュータを貸し始めたのだろう？", a: "社内のどのチームでも使える共通のしくみ（計算・保存・データベース）をつくったら便利だったので、2006年に外の会社にも売り始めた。「余ったコンピュータを貸した」はよくある誤解で、Amazon の技術の責任者が否定している。" }, terms: ["AWS", "クラウド"], fig: KASUFIG,
     html: `<p>持つのは大変。だから「借りたい」会社がたくさんある。Amazon は、通販のために社内でつくったサーバーのしくみを、2006年に <b>AWS</b> として貸し始めました。</p>`,
     note: "3分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },
@@ -645,9 +662,9 @@ const PAGES = [
     note: "3分。「この中で使ったことがあるもの・知っている会社は？」と手を挙げさせる。分野がばらばら（ゲーム・銀行・車・飛行機まで）なのがポイント。会社名は AWS の公開事例と各社・Amazon の公式発表で確かめたものだけ。サービスの全部が AWS とは限らないので「一部や全部」と言う。" },
   { sec: "借りる", kind: "sim", id: "m3", title: "買う？ 借りる？", think: { q: "自分で買うより AWS から借りるほうが得をするのは、どんな会社だろう？", a: "使う量が大きく上下する会社。例：新作の日だけお客が急に増えるゲームの会社、セールの日だけアクセスが増える通販の会社。毎日同じ量を使い続けるなら、自分で買うほうが安いこともある。" }, sim: "kariru", terms: ["クラウド"],
     html: `<p>新作の日だけお客が急に増える会社。サーバーを自分で買うか、AWS から借りるか、ためしてみましょう。</p>`,
-    goal: "あなたは動画の会社の社長です。1日も止めずに、1週間の費用を 400 以下にする（数は説明用につくったもの）",
-    ok: S => (S.rent ? 0 : MODEL.downDays(S.n)) === 0 && (S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n)) <= 400,
-    note: "5分。まず「買う」で台数を変えさせる。少ないと新作の日に止まる。100台買えば止まらないが、ほかの日は余る（費用700）。「借りる」は1台あたりは高い（1.5倍）のに合計は安い（315）。これが世界中の会社が AWS を使う理由。" },
+    goal: "1日も止めずに、1週間の費用を 100万円以下にする（金額は目安）",
+    ok: S => (S.rent ? 0 : MODEL.downDays(S.n)) === 0 && (S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n)) <= 100e4,
+    note: "5分。まず「買う」で台数を変えさせる。20台だと公開日とその次の日に止まる。200台買えば止まらないが、ふだんの日は180台（9割）が余り、1週間 約214万円。「借りる」は1台1日 約2,400円で、買う（約1,500円）より高いのに、使った分だけなので合計 約86万円。金額はすべて目安（前のページの内訳から計算）。" },
   { sec: "Netflix", kind: "slide", title: "Netflix は AWS をどう使う？", think: { q: "Netflix は、何を AWS で動かしているのだろう？ 何は AWS から送らないのだろう？", a: "会員の記録・作品の一覧・おすすめの計算などは AWS で動かす。再生した動画そのものは AWS からは送らず、通信会社の建物に置いた Netflix の箱から送る。" }, terms: ["クラウド", "AWS"],
     html: `<p>Netflix は Amazon のライバル。それでも、会員の記録・作品の一覧・おすすめの計算などを AWS で動かしています（2016年〜）。</p>`,
     note: "3分。いちばんの見せ場。先に「Netflix と Amazon は仲間？ライバル？」と聞いてから。Netflix は2016年に AWS への引っこしを終えた（Netflix の公式の説明）。" },

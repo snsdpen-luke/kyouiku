@@ -23,6 +23,16 @@ const avgOf = ws => Object.values(C).reduce((t, c) => t + c[2] * Math.min(...ws.
 const names = Object.keys(C); let passCount = 0;
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) for (let c = b + 1; c < 8; c++) if (avgOf([names[a], names[b], names[c]]) <= 100) passCount++;
 const CALC = [
+  // 買う・借りる（目安の金額）：独立に計算。1台1か月 = 150万/60 + 20万/20 + 0.5kW×24×30×1.5×20円 = 45,800円
+  { name: '1台1か月の費用 45,800円', actual: w => w.eval('MODEL.ownMonth()'), expect: 1.5e6/60 + 2e5/20 + 0.5*24*30*1.5*20, tol: 1e-6 },
+  { name: '借りる1週間 = 360台日 × 2,400円 = 86.4万円', actual: w => w.eval('MODEL.rentCost()'), expect: (20*5+200+60)*100*24, tol: 1e-6 },
+  { name: '200台買う1週間 ≒ 213.7万円', actual: w => w.eval('MODEL.ownCost(200)'), expect: 200*7*(1.5e6/60 + 2e5/20 + 0.5*24*30*1.5*20)/30, tol: 1e-6 },
+  { name: '20台だと止まる日は2日', actual: w => w.eval('MODEL.downDays(20)'), expect: 2, tol: 0 },
+  { name: '190台でも止まる日は1日', actual: w => w.eval('MODEL.downDays(190)'), expect: 1, tol: 0 },
+  { name: 'ミッション3：借りると合格', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok({n:20,rent:true})') ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'ミッション3：買うだけでは、どの台数でも合格できない', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m3").ok'); for (let n = 10; n <= 200; n += 10) if (ok({ n, rent: false })) return 1; return 0; }, expect: 0, tol: 0 },
+  { name: 'ミッション3：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok(SIMS.kariru.init())') ? 1 : 0, expect: 0, tol: 0 },
+  { name: '表：人の費用ぬきで200台 1か月 ≒ 916万円', actual: w => Math.round(w.eval('MODEL.ownMonth()') * 200 / 1e4), expect: Math.round(45800*200/1e4), tol: 0 },
   // Netflix の配信ゲーム：独立に計算。全国の回数 435、地域ごとの上位3作品の合計 330 → 75.9%
   { name: '配信：全部同じ3作品（アニメ・海外・恋愛）は不合格（約61%）', actual: w => w.eval('FLOW.find(P=>P.id==="m4").ok({box:[[0,1,2],[0,1,2],[0,1,2],[0,1,2]]})') ? 1 : 0, expect: 0, tol: 0 },
   { name: '配信：同じ3作品の割合 265/435', actual: w => w.eval('MODEL.nfStat([[0,1,2],[0,1,2],[0,1,2],[0,1,2]]).rate'), expect: 265/435, tol: 1e-9 },
@@ -46,15 +56,6 @@ const CALC = [
   { name: '東京だけの平均距離（最初の画面）', actual: w => w.eval('MODEL.avgKm([0,0,1,0,0,0,0,0])'), expect: avgOf(['東京']), tol: 0.5 },
   { name: '東京・大阪・福岡の平均距離', actual: w => w.eval('MODEL.avgKm([0,0,1,0,1,0,0,1])'), expect: avgOf(['東京', '大阪', '福岡']), tol: 0.5 },
   // 買う・借りる：手で数える。必要な台数 20,20,20,20,20,100,30 → 合計230
-  { name: '借りる費用 = 230×1.5 = 345', actual: w => w.eval('MODEL.rentCost()'), expect: 345, tol: 1e-9 },
-  { name: '100台買う費用 = 700', actual: w => w.eval('MODEL.ownCost(100)'), expect: 700, tol: 0 },
-  { name: '20台だと止まる日は2日', actual: w => w.eval('MODEL.downDays(20)'), expect: 2, tol: 0 },
-  { name: '90台でも止まる日は1日', actual: w => w.eval('MODEL.downDays(90)'), expect: 1, tol: 0 },
-  { name: 'ミッション3：借りると合格', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok({n:20,rent:true})') ? 1 : 0, expect: 1, tol: 0 },
-  { name: 'ミッション3：100台買うと不合格（止まらないが高い）', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok({n:100,rent:false})') ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'ミッション3：50台買うと不合格（安いが止まる）', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok({n:50,rent:false})') ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'ミッション3：買うだけでは、どの台数でも合格できない', actual: w => { const ok = w.eval('FLOW.find(P=>P.id==="m3").ok'); for (let n = 10; n <= 100; n += 10) if (ok({ n, rent: false })) return 1; return 0; }, expect: 0, tol: 0 },
-  { name: 'ミッション3：最初の状態は不合格', actual: w => w.eval('FLOW.find(P=>P.id==="m3").ok(SIMS.kariru.init())') ? 1 : 0, expect: 0, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 
