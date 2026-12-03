@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // コンデンサの接続（コンデンサの接続.html）。電気回路α・コンデンサ2回目
-const EXPECT = { questions: 16, missions: 3 };
+const EXPECT = { questions: 22, missions: 3 };
 // 独立の計算（教科書の式から書く。教材の MODEL は使わない）
 //   Q = CV、C = ε0 εr A / l（ε0 = 8.85×10^-12 F/m）
 //   並列：電圧が同じ → Q = Q1 + Q2。直列：電荷が同じ → V = V1 + V2
@@ -65,6 +65,14 @@ const CALC = [
   { name: '数式：画面に出る文（用語・問題・選択肢・解説・ページ）に、⟦ ⟧ が残っていない', actual: w => w.eval('[...Object.values(TERMS),...Q.flatMap(q=>[q.q,q.e,...(q.o||[])]),...PAGES.map(P=>P.html||"")].filter(t=>/[⟦⟧]/.test(t)).length'), expect: 0, tol: 0 },
   { name: '数式：先生用メモと題には、タグも ⟦ ⟧ も入っていない（文字のまま出る所）', actual: w => w.eval('PAGES.filter(P=>/[⟦⟧<]/.test((P.note||"")+(P.title||""))).length'), expect: 0, tol: 0 },
   // 問題の答え
+  { name: 'R11：0.5µF × 100V ＝ 50µC', actual: qa('R11'), expect: 0.5 * 100, tol: 1e-9 },
+  { name: 'R12：4V で 20µC のコンデンサ（5µF）に 10V ＝ 50µC', actual: qa('R12'), expect: 20 / 4 * 10, tol: 1e-9 },
+  { name: 'S7：並列 10µF・15µF・6V の 10µF の電荷 ＝ 60µC（15µF は 90µC）', actual: w => w.eval('QI.S7.a') * 1000 + solve('par', 10, 15, 6).Q2, expect: 60090, tol: 1e-9 },
+  { name: 'S8：直列 6µF・12µF ＝ 4µF', actual: qa('S8'), expect: solve('ser', 6, 12, 1).C, tol: 1e-9 },
+  { name: 'S9：直列 2µF・2µF ＝ 1µF', actual: qa('S9'), expect: solve('ser', 2, 2, 1).C, tol: 1e-9 },
+  { name: 'S11：直列 20µF・30µF・100V の電荷 ＝ 1200µC（合成 12µF）', actual: w => w.eval('QI.S11.a') + solve('ser', 20, 30, 100).C / 100, expect: 1200.12, tol: 1e-9 },
+  { name: 'S12：その 20µF の電圧 ＝ 60V（30µF は 40V）', actual: w => w.eval('QI.S12.a') * 100 + solve('ser', 20, 30, 100).V2, expect: 6040, tol: 1e-9 },
+  { name: 'S13：並列 2µF・4µF に全体 90µC → 15V（逆に 15V をかけると 90µC）', actual: w => solve('par', 2, 4, w.eval('QI.S13.a')).Q, expect: 90, tol: 1e-9 },
   { name: 'R3：20µF × 6V ＝ 120µC', actual: qa('R3'), expect: 20 * 6, tol: 1e-9 },
   { name: 'R4：40µC ÷ 8V ＝ 5µF', actual: qa('R4'), expect: 40 / 8, tol: 1e-9 },
   { name: 'R5：300µC ÷ 50µF ＝ 6V', actual: qa('R5'), expect: 300 / 50, tol: 1e-9 },
@@ -80,7 +88,7 @@ const CALC = [
   { name: '復習①の例：30µF × 4V ＝ 120µC（ページの文）', actual: w => /120 µC/.test(w.eval('PAGES.find(P=>/復習①/.test(P.title)).html')) ? 30 * 4 : -1, expect: 120, tol: 0 },
   { name: '復習②の例：空気・100cm²・1mm ＝ 88.5pF（ページの文）', actual: w => /88\.5 pF/.test(w.eval('PAGES.find(P=>/復習②/.test(P.title)).html')) ? w.eval('MODEL.C(1,100e-4,1e-3)*1e12') : -1, expect: cap(1, 100e-4, 1e-3) * 1e12, tol: 1e-9 },
   { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /<span>18<\/span><span>9<\/span><\/span><\/span> ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
-  { name: '小テストは復習（R）の10問を全部出す。接続（S）の6問は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>q.ch==="R"&&TEST.types.includes(q.t)).length*100+TEST.plan.R*10+Q.filter(q=>q.ch==="S"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 1106, tol: 0 },
+  { name: '小テストは復習（R）の10問を全部出す。接続（S）の12問は、全部どこかのページで出る', actual: w => w.eval('Q.filter(q=>q.ch==="R"&&TEST.types.includes(q.t)).length*100+TEST.plan.R*10+Q.filter(q=>q.ch==="S"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 1112, tol: 0 },
 ];
 /* ============ ★ここまで ============ */
 
