@@ -198,12 +198,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03i";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03k";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["利益", "お客さん", "なぜ貸す", "借りる", "Netflix", "データセンター", "電気", "記述", "小テスト", "レポート", "まとめ"];
+const SECS = ["サーバー", "大変", "なぜ貸す", "利益", "お客さん", "借りる", "Netflix", "データセンター", "電気", "記述", "小テスト", "レポート", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -490,6 +490,24 @@ const NEARFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img
 <text x="210" y="290" font-size="13" text-anchor="middle" fill="#5d636b">よく見られる作品は、先に近くの箱へ入れておく</text></svg>`;
 
 // 2025年の Amazon の売上と営業利益を、AWS とそれ以外に分けた横棒（1ドル＝150円で円にする。為替は目安）
+// 基礎：スマホ → ネット → データセンターのサーバー（求めに応えて返す）
+const SERVERFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="スマホでアプリを開くと、ネットの向こうのサーバーにつながり、サーバーが画面や動画を返す図">
+<rect x="14" y="70" width="70" height="130" rx="12" fill="#232F3E"/><rect x="22" y="84" width="54" height="94" rx="4" fill="#FEF3E2"/><text x="49" y="136" font-size="13" text-anchor="middle" fill="#0F1111">アプリ</text>
+<text x="49" y="222" font-size="14" font-weight="700" text-anchor="middle" fill="#0F1111">あなたのスマホ</text>
+<path d="M92 112 H270" stroke="#232F3E" stroke-width="4"/><path d="M262 104 L276 112 L262 120" fill="#232F3E"/>
+<text x="181" y="100" font-size="14" font-weight="700" text-anchor="middle" fill="#0F1111">①「見せて」（求め）</text>
+<path d="M276 160 H98" stroke="#FF9900" stroke-width="6"/><path d="M106 151 L90 160 L106 169" fill="#FF9900"/>
+<text x="181" y="190" font-size="14" font-weight="700" text-anchor="middle" fill="#0F1111">②ページ・動画・写真を返す</text>
+<rect x="282" y="40" width="128" height="200" rx="8" fill="#F7F8F8" stroke="#565959" stroke-width="2"/>
+${[0, 1, 2].map(i => `<rect x="${298 + i * 36}" y="70" width="26" height="140" rx="3" fill="#232F3E"/>${[0, 1, 2, 3, 4, 5].map(j => `<rect x="${301 + i * 36}" y="${76 + j * 22}" width="20" height="14" rx="2" fill="#37475A"/><circle cx="${317 + i * 36}" cy="${83 + j * 22}" r="2" fill="#FF9900"/>`).join("")}`).join("")}
+<text x="346" y="60" font-size="13" font-weight="700" text-anchor="middle" fill="#0F1111">サーバー</text>
+<text x="346" y="262" font-size="14" font-weight="700" text-anchor="middle" fill="#0F1111">データセンター</text>
+<text x="210" y="292" font-size="13" text-anchor="middle" fill="#565959">サーバー＝求めに応えて、答えを返すコンピュータ</text></svg>`;
+// 基礎：自分で持つと大変なこと
+const HARDFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="サーバーとデータセンターを自分で持つと大変な5つのこと">
+${[["お金", "サーバーも建物も、とても高い"], ["場所", "何千台も置ける建物が要る"], ["電気", "1日中動かし、冷やし続ける"], ["人", "24時間、見守って直す人が要る"], ["足りないとき", "すぐには増やせない（届くまで時間がかかる）"]].map(([n, t], i) => { const y = 8 + i * 58; return `<rect x="8" y="${y}" width="404" height="50" rx="10" fill="#fff" stroke="${i === 4 ? "#FF9900" : "#D5D9D9"}" stroke-width="${i === 4 ? 3 : 2}"/><rect x="8" y="${y}" width="112" height="50" rx="10" fill="#232F3E"/><text x="64" y="${y + 31}" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${n}</text><text x="132" y="${y + 31}" font-size="14" fill="#0F1111">${t}</text>`; }).join("")}
+</svg>`;
+
 const PROFITFIG = (() => {
   const M = MODEL, y = v => Math.round(M.cho(v) * 10) / 10;
   const rows = [["売上", M.sales, M.awsSales], ["営業利益", M.op, M.awsOp]];
@@ -542,23 +560,31 @@ ${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物�
 
 const PAGES = [
   // ── Amazonの本当の主役は？（2026-12-03b：物流の話を外し、AWS とデータセンターだけにした）
+  { sec: "サーバー", kind: "slide", title: "アプリを開くと、どこにつながる？", terms: ["サーバー", "データセンター"], fig: SERVERFIG,
+    think: { q: "LINE でメッセージを送ったとき、相手のスマホに直接届いているのだろうか？", a: "直接は届かない。いったんネットの向こうのサーバーに届き、サーバーが記録して、相手のスマホに送っている。だから相手の電源が切れていても、あとで届く。" },
+    html: `<p>アプリの画面・動画・写真は、スマホの中ではなく、ネットの向こうの<b>サーバー</b>から届きます。サーバーは「見せて」という求めに応えて、答えを返すコンピュータです。サーバーをたくさん集めて置く建物が<b>データセンター</b>です。</p>`,
+    note: "4分（始まり）。「今朝スマホで開いたアプリは？」と聞き、そのアプリの画面はどこから来たかを考えさせる。サーバーにはモニターもキーボードもない。データセンターには、サーバーを積んだ棚がずらりと並ぶ（くわしい中身は後半の「データセンターの中」で）。" },
+  { sec: "大変", kind: "slide", title: "自分でサーバーを持つと、何が大変？", terms: ["サーバー", "データセンター"], fig: HARDFIG,
+    think: { q: "人気ゲームの新作の日、サーバーが足りなくなったら、どうなるだろう？", a: "求めに応えきれず、つながらない・おそい・止まる。すぐには買い足せない（届くまで時間がかかる）。でも、その日のために多く買うと、ふだんの日は余ってむだになる。" },
+    html: `<p>ゲームや動画の会社が、自分でサーバーとデータセンターを持つとします。</p>`,
+    note: "3分。5つを読み上げ、「いちばん困るのはどれ？」と聞く。最後の「足りないとき」につなげ、次の「だから借りたい」へ。" },
+  { sec: "なぜ貸す", kind: "slide", title: "だから、Amazon が貸し始めた", think: { q: "通販の会社が、なぜコンピュータを貸し始めたのだろう？", a: "社内のどのチームでも使える共通のしくみ（計算・保存・データベース）をつくったら便利だったので、2006年に外の会社にも売り始めた。「余ったコンピュータを貸した」はよくある誤解で、Amazon の技術の責任者が否定している。" }, terms: ["AWS", "クラウド"], fig: KASUFIG,
+    html: `<p>持つのは大変。だから「借りたい」会社がたくさんある。Amazon は、通販のために社内でつくったサーバーのしくみを、2006年に <b>AWS</b> として貸し始めました。</p>`,
+    note: "3分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },
   { sec: "利益", kind: "slide", title: "Amazon の利益、どこから？", think: { q: "AWS は売上では約2割なのに、営業利益では約6割。なぜだろう？", a: "一度つくったデータセンターを、たくさんの会社に何度も貸せる。お客さんが増えても費用はあまり増えないので、売上の多くが利益に残る。" }, terms: ["営業利益", "AWS"], fig: PROFITFIG,
-    html: `<p>売上は通販がほとんど。でも営業利益の半分以上は AWS です。</p>`,
-    note: "4分（始まり）。前回の「利益の約6割は AWS」の復習。グラフで、売上の黄色は細いのに、利益の黄色は太いことを見せる。そのあとのテストは「なぜ売上2割で利益6割なのか」。数字は Amazon の2025年の決算（十億ドル）を1ドル＝150円で円にした目安。" },
+    html: `<p>貸す仕事（AWS）は、今では Amazon の大きな柱です。売上は通販がほとんど。でも営業利益の半分以上は AWS です。</p>`,
+    note: "3分。前回の「利益の約6割は AWS」の復習。グラフで、売上の黄色は細いのに、利益の黄色は太いことを見せる。そのあとのテストは「なぜ売上2割で利益6割なのか」。数字は Amazon の2025年の決算（十億ドル）を1ドル＝150円で円にした目安。" },
+  { sec: "お客さん", kind: "slide", title: "世界中のアプリが止まった日", think: { q: "1つの地域の不具合で、なぜ世界中のアプリが同じ日に止まったのだろう？ 防ぐにはどうする？", a: "多くの会社が、同じ AWS の同じ地域のコンピュータを借りていたから。防ぐには、データや仕事を別の地域にも置き、1か所が止まっても続けられるようにしておく。" }, terms: ["AWS"], fig: OUTFIG,
+    html: `<p>つくっている会社は、全部ちがいます。</p>`,
+    note: "3分（お客さんの導入）。まず「この中で使っているアプリは？」と手を挙げさせる。そのあと「つくっている会社は全部ちがうのに、なぜ同じ日に止まった？」と考えさせる。答えは「みんな AWS を借りていた」。それを受けて次のページの15社へ。原因はアメリカ東部（バージニア北部）の AWS の1つの地域の不具合（AWS の報告）。止まったアプリの名前は当日の報道から。" },
   { sec: "お客さん", kind: "slide", title: "そんな AWS を使っている会社", terms: ["AWS"],
     html: `<p>どれも Amazon とは別の会社です。サービスの一部や全部を、AWS のコンピュータを借りて動かしています。</p><table style="border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">ゲーム</th><td style="padding:5px 4px;font-weight:700">Fortnite（Epic Games）・任天堂・PlayStation（ソニー・インタラクティブエンタテインメント）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">動画・SNS</th><td style="padding:5px 4px;font-weight:700">Netflix・Pinterest</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">会議・旅行</th><td style="padding:5px 4px;font-weight:700">Zoom・Airbnb</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">通信</th><td style="padding:5px 4px;font-weight:700">NTTドコモ</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">銀行</th><td style="padding:5px 4px;font-weight:700">三菱UFJ銀行</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">自動車</th><td style="padding:5px 4px;font-weight:700">トヨタ（Toyota Connected）・フォルクスワーゲン</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">飛行機</th><td style="padding:5px 4px;font-weight:700">ANA（全日本空輸）・JAL（日本航空）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">スポーツ</th><td style="padding:5px 4px;font-weight:700">F1・NFL（アメリカンフットボール）</td></tr></table><p style="font-size:.85em;color:#5d636b;margin-top:8px">出典：AWS の公開事例（各社）、Netflix の発表（2016年に AWS へ引っこし完了）、Amazon の発表（Zoom 2020年、フォルクスワーゲン 2019年）、F1 の発表（2018年〜）。</p>`,
     note: "3分。「この中で使ったことがあるもの・知っている会社は？」と手を挙げさせる。分野がばらばら（ゲーム・銀行・車・飛行機まで）なのがポイント。会社名は AWS の公開事例と各社・Amazon の公式発表で確かめたものだけ。サービスの全部が AWS とは限らないので「一部や全部」と言う。" },
-  { sec: "なぜ貸す", kind: "slide", title: "通販の会社が、なぜ貸す？", think: { q: "通販の会社が、なぜコンピュータを貸し始めたのだろう？", a: "社内のどのチームでも使える共通のしくみ（計算・保存・データベース）をつくったら便利だったので、2006年に外の会社にも売り始めた。「余ったコンピュータを貸した」はよくある誤解で、Amazon の技術の責任者が否定している。" }, terms: ["AWS", "クラウド"], fig: KASUFIG,
-    html: `<p>2006年、AWS 開始。</p>`,
-    note: "3分。「余ったから貸した」に手が挙がりやすい。それはよくある誤解で、AWS の技術の責任者（CTO）も否定している。社内のどのチームでもすぐ使える共通のしくみ（計算・保存・データベース）をつくったら便利だった→外にも売った、が正しい。" },
   { sec: "借りる", kind: "sim", id: "m3", title: "買う？ 借りる？", think: { q: "自分で買うより AWS から借りるほうが得をするのは、どんな会社だろう？", a: "使う量が大きく上下する会社。例：新作の日だけお客が急に増えるゲームの会社、セールの日だけアクセスが増える通販の会社。毎日同じ量を使い続けるなら、自分で買うほうが安いこともある。" }, sim: "kariru", terms: ["クラウド"],
-    html: `<p>ゲームや動画の会社は、新作の日だけお客が急に増えます。自分でコンピュータを買うか、AWS から借りるか。</p>`,
+    html: `<p>新作の日だけお客が急に増える会社。サーバーを自分で買うか、AWS から借りるか、ためしてみましょう。</p>`,
     goal: "あなたは動画の会社の社長です。1日も止めずに、1週間の費用を 400 以下にする（数は説明用につくったもの）",
     ok: S => (S.rent ? 0 : MODEL.downDays(S.n)) === 0 && (S.rent ? MODEL.rentCost() : MODEL.ownCost(S.n)) <= 400,
     note: "5分。まず「買う」で台数を変えさせる。少ないと新作の日に止まる。100台買えば止まらないが、ほかの日は余る（費用700）。「借りる」は1台あたりは高い（1.5倍）のに合計は安い（315）。これが世界中の会社が AWS を使う理由。" },
-  { sec: "借りる", kind: "slide", title: "世界中のアプリが止まった日", think: { q: "1つの地域の不具合で、なぜ世界中のアプリが同じ日に止まったのだろう？ 防ぐにはどうする？", a: "多くの会社が、同じ AWS の同じ地域のコンピュータを借りていたから。防ぐには、データや仕事を別の地域にも置き、1か所が止まっても続けられるようにしておく。" }, terms: ["AWS"], fig: OUTFIG,
-    html: `<p>つくっている会社は、全部ちがいます。</p>`,
-    note: "3分。「この中で使ったことがあるものは？」と聞いてから予想させる。原因はアメリカ東部（バージニア北部）の AWS の1つの地域の不具合（AWS の報告）。止まったアプリの名前は当日の報道から。" },
   { sec: "Netflix", kind: "slide", title: "Netflix は AWS をどう使う？", think: { q: "Netflix は、何を AWS で動かしているのだろう？ 何は AWS から送らないのだろう？", a: "会員の記録・作品の一覧・おすすめの計算などは AWS で動かす。再生した動画そのものは AWS からは送らず、通信会社の建物に置いた Netflix の箱から送る。" }, terms: ["クラウド", "AWS"],
     html: `<p>Netflix は Amazon のライバル。それでも、会員の記録・作品の一覧・おすすめの計算などを AWS で動かしています（2016年〜）。</p>`,
     note: "3分。いちばんの見せ場。先に「Netflix と Amazon は仲間？ライバル？」と聞いてから。Netflix は2016年に AWS への引っこしを終えた（Netflix の公式の説明）。" },
@@ -578,7 +604,7 @@ const PAGES = [
     html: `<p>データセンターが使う電気は、世界の電気の約1.5%（2024年、IEA）。AI の計算が増えて、2030年には約2倍になると見こまれています。</p><p>例：大きなデータセンター（10万 kW）が1年動くと、電気代は1kWh 20円（目安）で約175億円。家 約22万軒分の電気です（家1軒 年4000kWh、目安）。</p>`,
     note: "4分。例の数字は見せるだけ（計算はさせない）。10万 kW は大きなデータセンター1つぶんの目安。1kWh 20円と家1軒4000kWh は目安（画面にも書いてある）。答えは約175億円、約22万軒分。" },
   { sec: "記述", kind: "drill", title: "記述の練習", pick: q => ["W2x", "WB", "W3"].includes(q.id), terms: ["AWS", "アベイラビリティゾーン", "PUE"],
-    note: "8分（3問）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で評価させる。学年末考査の記述はこの形（指定の2語を必ず使う）で出す。" },
+    note: "6〜8分（3問。時間がなければ1・2問目だけ）。書いてから「模範解答を見る」。観点の2つと見くらべて、自分で評価させる。学年末考査の記述はこの形（指定の2語を必ず使う）で出す。" },
   { sec: "小テスト", kind: "test", title: "小テスト",
     note: "8分（8問・5択。授業の「考えよう」と同じ考え方を、選ぶ形で確かめる）。受けられるのは1回だけ。出席番号は4けた。先生用（#sensei）では何度でも受け直せる。提出はどこにも送らない。" },
   { sec: "レポート", kind: "report", title: "レポート（持ち帰り）", pick: q => q.ch === "R", terms: ["AWS", "PUE"],
