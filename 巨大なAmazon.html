@@ -200,7 +200,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-03o";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-03p";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "amazon";                 // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "Amazonの本当の主役は？～AWS～";             // 画面の題
 
@@ -219,6 +219,8 @@ const TERMS = {
   "UPS": "停電したとき、発電機が動き出すまでの間、電池から電気を送り続ける装置。無停電電源装置ともいう。",
   "アベイラビリティゾーン": "1つの地域（リージョン）の中に、数km〜数十km（100km以内）はなして置いたデータセンターの集まり。電源・冷やす装置・通信がそれぞれ別。AZ とも書く。",
   "PUE": "データセンター全体の電力 ÷ サーバーの電力。1に近いほど、冷やすことなどに使うむだな電力が少ない。",
+  "外気冷却": "外の冷たい空気をデータセンターに取りこんで、サーバーを冷やすこと。寒い土地や冬に使える。",
+  "液冷": "空気ではなく、水などの液体をパイプで流してサーバーを冷やすこと。空気より多くの熱を運べる。",
   "kWh": "電気の量の単位。1kW の電気を1時間使うと 1kWh。電気代は「kWh × 1kWhあたりの値段」で決まる。",
   "物流": "商品を、つくった所から使う人の所まで運ぶ仕事。倉庫にしまう・箱につめる・配達する、の全部。",
 };
@@ -291,9 +293,9 @@ const Q = [
     o: ["約6割", "約1割", "約3割", "約9割"],
     e: `2025年の営業利益は約${Math.round(MODEL.op * 10)}億ドル。そのうち AWS は約${Math.round(MODEL.awsOp * 10)}億ドルで、約${Math.round(MODEL.share(MODEL.awsOp, MODEL.op) * 10)}割です。売上では AWS は約${Math.round(MODEL.share(MODEL.awsSales, MODEL.sales) * 10)}割しかありません。`, term: "営業利益" },
   // ── 記述の練習（学年末考査の記述と同じ形：指定の2語を必ず使う。模範解答を見て自分で評価する）
-  { id: "W2x", ch: "W", t: "w", q: "2025年10月20日、ゲームや動画など多くのアプリが同じ日に止まった。その理由を「AWS」「借りる」の2つの言葉を必ず使って説明しなさい。",
-    m: "多くのアプリが、Amazon の AWS からデータセンターのコンピュータを借りて動いていたので、AWS の不具合で一斉に止まったから。",
-    k: ["多くのアプリが同じ AWS のコンピュータを借りていることを書いている", "AWS の不具合が、借りているアプリ全部に広がったことを書いている"], term: "AWS" },
+  { id: "W2x", ch: "W", t: "w", q: "AWS はデータセンターを何十kmもはなして分けて置いているのに、2025年10月20日、多くのアプリがまとめて止まった。分けて置くことで「防げる止まり方」と「防げない止まり方」のちがいにふれて、理由を説明しなさい。",
+    m: "分けて置けば、1か所の停電や災害のように1つの建物だけの故障なら、ほかの場所が代わりに動くので止まらない。しかし今回は、地域全体で共通に使うしくみ（データの置き場所を調べるしくみ）に不具合が起きたので、どの場所も同時に影響を受け、分けて置いていても止まった。",
+    k: ["分けて置くと、1か所だけの故障（停電・災害など）は別の場所が代わりに動いて防げることを書いている", "今回は全部の場所が共通で使うしくみの不具合だったので、まとめて止まり防げなかったことを書いている"], term: "AWS" },
   // ── 小テスト用（5択。正解を先頭に書く。画面で位置を配り直す）
   // ── 2回目（2026-12-03 作り直し）：なぜ貸す・Netflix・データセンター・電気
   { id: "K1", ch: "B", t: "one", q: "AWS を始めた理由として、Amazon 自身が説明しているのはどれでしょうか。",
@@ -308,13 +310,13 @@ const Q = [
   { id: "D2", ch: "E", t: "one", q: "何十kmもはなして分けるのはなぜでしょうか。",
     o: ["1か所が停電や洪水で止まっても、ほかが動くため", "はなすほど、利用者への通信が速くなるため", "はなすほど、土地の値段が安くなるため", "1つの町に建ててよい数が、決まっているため"],
     e: "近いと、同じ災害でまとめて止まります。", term: "アベイラビリティゾーン" },
-  { id: "WB", ch: "W", t: "w", q: "AWS は、1つの地域の中でもデータセンターを何十kmもはなした数か所に分けて置いている。その理由を「停電」「止まらない」の2つの言葉を必ず使って説明しなさい。",
-    m: "1か所のデータセンターが停電や災害で止まっても、はなれた別の場所のデータセンターが同じ仕事を続けるので、サービス全体が止まらないようにするため。",
-    k: ["1か所が停電や災害で止まることを書いている", "別の場所が代わりに動き、全体が止まらないことを書いている"], term: "アベイラビリティゾーン" },
+  { id: "WB", ch: "W", t: "w", q: "ある会社が、サーバーを同じビルの2つの部屋に分けて置き、「2か所あるから絶対に止まらない」と言っている。この考えの問題点を指摘しなさい。さらに、2か所目をどこに置けばよいかを、「近すぎる場合」と「遠すぎる場合」の両方の困ることにふれて説明しなさい。",
+    m: "同じビルだと、停電・火事・地震・洪水などで2つの部屋がまとめて止まるので、2か所に分けた意味がない。2か所目は同じ災害を受けない数十kmはなれた場所に置く。ただし遠すぎるとデータを写し合うのに時間がかかり、両方を同じ内容に保てないので、100km 以内くらいにする。",
+    k: ["同じ建物（近すぎ）だと、同じ停電や災害でまとめて止まることを指摘している", "遠すぎるとデータの写し合いが遅れることにふれ、ほどよくはなした場所（数十km・100km以内）を答えている"], term: "アベイラビリティゾーン" },
   // ── 記述（授業内）の3問目
-  { id: "W3", ch: "W", t: "w", q: "データセンターの会社が、PUE を1に近づけようと工夫する理由を「PUE」「電気代」の2つの言葉を必ず使って説明しなさい。",
-    m: "PUE が1に近いほど、冷やすことなどサーバー以外に使う電気が少ないので、同じ仕事をしても電気代を安くできるから。",
-    k: ["PUE が1に近いほど、サーバー以外に使う電気が少ないことを書いている", "その分、電気代が安くなることを書いている"], term: "PUE" },
+  { id: "W3", ch: "W", t: "w", q: "北海道や北ヨーロッパなどの寒い土地に、データセンターを建てる会社がある。寒い土地を選ぶ理由を、冷やし方と PUE を使って説明しなさい。さらに、寒い土地に建てるときの弱点を1つ、Netflix の箱の話（近くに置くと早い）をヒントに、理由とともに挙げなさい。",
+    m: "寒い土地では外の冷たい空気でサーバーを冷やせるので、冷やす装置に使う電気が減り、PUE が1に近づいて電気代が下がる。弱点は、使う人の多い大きな都市から遠くなることで、データが届くまでに時間がかかる（遅くなる）。そのため、すぐに返事が必要なサービスには向かない。",
+    k: ["外の空気で冷やせるので冷やす電気が減り、PUE が1に近づく（電気代が下がる）ことを書いている", "都市から遠く、データが届くのに時間がかかるなど、弱点を理由とともに挙げている"], term: "外気冷却" },
   // ── レポート（持ち帰り。200〜300字。模範解答と観点は先生用の画面だけに出る）
   { id: "R1", ch: "R", t: "w", q: "Amazon はなぜ AWS を始め、なぜ今では利益の中心になったのか。授業で出た数字を1つ以上使って説明しなさい（200〜300字）。",
     m: "Amazon は通販のために、どのチームでもすぐ使える計算・保存・データベースの共通のしくみを社内につくった。これが便利だったので、2006年に外の会社にも貸し始めたのが AWS である。借りる会社は、自分でコンピュータを買わずに、必要なときに必要な分だけ使えるので、ゲームや動画など多くの会社が使うようになった。その結果、AWS は Amazon の売上では約2割しかないのに、営業利益では約6割を出している。売上の割に利益が大きい仕事なので、今では Amazon の利益の中心になっている。",
@@ -402,10 +404,10 @@ const SIMS = {
   },
   haishin: {
     w: 800, h: 460,
-    init: () => ({ box: [[], [], [], [], []], sel: 4, t: 0 }),
+    init: () => ({ box: [[], [], [], [], []], sel: null, t: 0 }),
     step(S, dt) { S.t = (S.t || 0) + dt; },
     draw(g, S, w, h) {
-      const N = MODEL.NF, R = N.regions, box = S.box || [[], [], [], [], []], sel = S.sel ?? 4, HQ = [112, 62];
+      const N = MODEL.NF, R = N.regions, box = S.box || [[], [], [], [], []], sel = S.sel, HQ = [112, 62];
       g.fillStyle = "#141414"; g.fillRect(0, 0, w, h);
       g.fillStyle = "#2b2b2b";
       const blob = (pts) => { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
@@ -440,19 +442,24 @@ const SIMS = {
       g.fillStyle = "#fff"; g.font = "bold 26px sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";
       g.fillText("世界の平均 サクサク " + Math.round(MODEL.nfAvg(box) * 100) + "%", w - 16, 30);
       g.fillStyle = "#d0d0d0"; g.font = "15px sans-serif"; g.fillText("人気の割合は説明用の目安", w - 16, h - 14);
+      if (sel == null) { g.fillStyle = "#FF9900"; g.font = "bold 24px sans-serif"; g.textAlign = "center"; g.fillText("地域を押して選ぼう（地図かボタン）", w / 2, h - 40); }
     },
     ctrls(box, S, sim) {
       const N = MODEL.NF, out = el("div", "readout");
-      if (!S.box) S.box = [[], [], [], [], []]; if (S.sel == null) S.sel = 4;
+      if (!S.box) S.box = [[], [], [], [], []];
+      const pick = i => { S.sel = i; upd(); };
+      if (sim && sim.cv) sim.cv.addEventListener("click", e => { const r = sim.cv.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 800, y = (e.clientY - r.top) / r.height * 460; let b = -1, m = 130; N.regions.forEach((g, i) => { const d = Math.hypot(g[1] - x, g[2] - y); if (d < m) { m = d; b = i; } }); if (b >= 0) pick(b); });
       const head = el("div"); head.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%";
       const list = el("div"); list.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%";
-      const rb = N.regions.map((r, i) => { const b = button(r[0], () => { S.sel = i; upd(); }); head.append(b); return b; });
+      const rb = N.regions.map((r, i) => { const b = button(r[0], () => pick(i)); head.append(b); return b; });
       const wb = N.works.map((wk, k) => { const b = button(wk[0], () => {
+        if (S.sel == null) { tell("先に、上のボタンか地図で地域を選びましょう。"); return; }
         const a = S.box[S.sel], at = a.indexOf(k);
-        if (at >= 0) a.splice(at, 1); else if (a.length >= N.cap) { tell("1つの箱に入るのは" + N.cap + "作品までです。入れた作品を押して出してから入れましょう。"); return; } else a.push(k);
+        if (at >= 0) a.splice(at, 1); else if (a.length >= N.cap) { tell(N.regions[S.sel][0] + "の箱は、もういっぱいです（" + a.map(x => N.works[x][0]).join("・") + "）。入れた作品（■のついたボタン）を押すと箱から出せます。"); return; } else a.push(k);
         upd(); }); list.append(b); return b; });
       function upd() {
         rb.forEach((b, i) => b.classList.toggle("pri", i === S.sel));
+        if (S.sel == null) { wb.forEach((b, k) => { b.classList.remove("pri"); b.textContent = N.works[k][0]; }); return; }
         const a = S.box[S.sel], L = N.like[S.sel];
         wb.forEach((b, k) => { const on = a.includes(k); b.classList.toggle("pri", on); b.textContent = (on ? "■ " : "") + N.works[k][0] + "  " + L[k] + "%"; });
         out.textContent = N.regions[S.sel][0] + "の箱 " + a.length + " / " + N.cap + "　サクサク " + Math.round(MODEL.nfHit(S.box, S.sel) * 100) + "%";
@@ -641,6 +648,15 @@ ${[["PUE 1.5（よくある建物）", 1.5, 40], ["PUE 1.1（工夫した建物�
 <text x="10" y="270" font-size="14" fill="#26292e"><tspan fill="#232F3E" font-weight="700">紺</tspan>＝サーバー　<tspan font-weight="700">オレンジ</tspan>＝冷やす装置など（kW）</text>
 <text x="10" y="292" font-size="14" fill="#5d636b">PUE ＝ 全体 ÷ サーバー</text></svg>`;
 
+const COOLFIG = `<svg viewBox="0 0 420 300" width="100%" height="100%" role="img" aria-label="データセンターの4つの冷やし方：通路を分ける、外の空気、水をまく、水で直接冷やす">
+${[[0, 0, "① 通路を分ける", "冷たい空気と熱い空気を", "混ぜない"], [212, 0, "② 外の空気で冷やす", "寒い土地や冬に使う", "例：北海道の石狩"], [0, 152, "③ 水をまいて冷やす", "水が蒸発すると熱をうばう", "（打ち水と同じ）暑い日に"], [212, 152, "④ 水で直接冷やす（液冷）", "熱い AI のサーバー用", "AWS も2025年から"]].map(([x, y, t, a, b]) => `<rect x="${x + 2}" y="${y + 2}" width="204" height="144" rx="10" fill="#fff" stroke="#c3c9d2" stroke-width="2"/><text x="${x + 12}" y="${y + 24}" font-size="15" font-weight="700" fill="#232F3E">${t}</text><text x="${x + 12}" y="${y + 116}" font-size="13" fill="#26292e">${a}</text><text x="${x + 12}" y="${y + 136}" font-size="13" fill="#26292e">${b}</text>`).join("")}
+<rect x="40" y="40" width="22" height="50" fill="#26292e"/><rect x="130" y="40" width="22" height="50" fill="#26292e"/>
+<path d="M14 65h22M96 65h-30M96 65h30" stroke="#232F3E" stroke-width="4" fill="none"/><path d="M66 58l-6 7 6 7M126 58l6 7-6 7" stroke="#232F3E" stroke-width="3" fill="none"/>
+<path d="M156 65h40" stroke="#FF9900" stroke-width="4"/><path d="M190 58l6 7-6 7" stroke="#FF9900" stroke-width="3" fill="none"/><text x="96" y="100" font-size="12" text-anchor="middle" fill="#232F3E">冷</text><text x="178" y="100" font-size="12" text-anchor="middle" fill="#C45500">熱</text>
+<path d="M232 40l14 10-14 10M232 62l14 10-14 10" stroke="#232F3E" stroke-width="3" fill="none"/><rect x="262" y="36" width="70" height="56" fill="#f5f6f8" stroke="#26292e" stroke-width="2"/><rect x="276" y="46" width="16" height="38" fill="#26292e"/><rect x="302" y="46" width="16" height="38" fill="#26292e"/><path d="M350 40l14 10-14 10M350 62l14 10-14 10" stroke="#FF9900" stroke-width="3" fill="none"/><text x="390" y="56" font-size="12" text-anchor="middle" fill="#5d636b">外へ</text>
+${[0, 1, 2, 3].map(i => `<path d="M${40 + i * 40} 192c-6 10-6 18 0 18s6-8 0-18z" fill="#232F3E"/>`).join("")}<path d="M24 222h170" stroke="#9aa3ad" stroke-width="3"/><path d="M60 236c6-8 14-8 20 0M120 236c6-8 14-8 20 0" stroke="#5d636b" stroke-width="2" fill="none"/>
+<rect x="240" y="184" width="40" height="64" fill="#26292e"/><rect x="290" y="184" width="40" height="64" fill="#26292e"/><path d="M226 196h134v40h-134" stroke="#232F3E" stroke-width="5" fill="none"/><path d="M360 196h28" stroke="#FF9900" stroke-width="5"/><path d="M360 236h28" stroke="#232F3E" stroke-width="5"/></svg>`;
+
 const PAGES = [
   // ── Amazonの本当の主役は？（2026-12-03b：物流の話を外し、AWS とデータセンターだけにした）
   { sec: "サーバー", kind: "slide", title: "アプリを開くと、どこにつながる？", terms: ["サーバー", "データセンター"], fig: SERVERFIG,
@@ -669,7 +685,7 @@ const PAGES = [
     html: `<p>貸す仕事（AWS）は、今では Amazon の大きな柱です。売上は通販がほとんど。でも営業利益の半分以上は AWS です。</p>`,
     note: "3分。前回の「利益の約6割は AWS」の復習。グラフで、売上の黄色は細いのに、利益の黄色は太いことを見せる。そのあとのテストは「なぜ売上2割で利益6割なのか」。数字は Amazon の2025年の決算（十億ドル）を1ドル＝150円で円にした目安。" },
   { sec: "お客さん", kind: "slide", title: "世界中のアプリが止まった日", think: { q: "1つの地域の不具合で、なぜ世界中のアプリが同じ日に止まったのだろう？ 防ぐにはどうする？", a: "多くの会社が、同じ AWS の同じ地域のコンピュータを借りていたから。防ぐには、データや仕事を別の地域にも置き、1か所が止まっても続けられるようにしておく。" }, terms: ["AWS"], fig: OUTFIG,
-    html: `<p>つくっている会社は、全部ちがいます。</p>`,
+    html: `<p>つくっている会社は、全部ちがいます。原因は、アメリカ東部の地域全体で共通に使う「データの置き場所を調べるしくみ」の不具合でした（Amazon の発表）。</p>`,
     note: "3分（お客さんの導入）。まず「この中で使っているアプリは？」と手を挙げさせる。そのあと「つくっている会社は全部ちがうのに、なぜ同じ日に止まった？」と考えさせる。答えは「みんな AWS を借りていた」。それを受けて次のページの15社へ。原因はアメリカ東部（バージニア北部）の AWS の1つの地域の不具合（AWS の報告）。止まったアプリの名前は当日の報道から。" },
   { sec: "お客さん", kind: "slide", title: "そんな AWS を使っている会社", terms: ["AWS"],
     html: `<p>どれも Amazon とは別の会社です。サービスの一部や全部を、AWS のコンピュータを借りて動かしています。</p><table style="border-collapse:collapse;margin-top:6px"><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">ゲーム</th><td style="padding:5px 4px;font-weight:700">Fortnite（Epic Games）・任天堂・PlayStation（ソニー・インタラクティブエンタテインメント）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">動画・SNS</th><td style="padding:5px 4px;font-weight:700">Netflix・Pinterest</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">会議・旅行</th><td style="padding:5px 4px;font-weight:700">Zoom・Airbnb</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">通信</th><td style="padding:5px 4px;font-weight:700">NTTドコモ</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">銀行</th><td style="padding:5px 4px;font-weight:700">三菱UFJ銀行</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">自動車</th><td style="padding:5px 4px;font-weight:700">トヨタ（Toyota Connected）・フォルクスワーゲン</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">飛行機</th><td style="padding:5px 4px;font-weight:700">ANA（全日本空輸）・JAL（日本航空）</td></tr><tr><th style="text-align:left;padding:5px 10px;white-space:nowrap;color:#232F3E">スポーツ</th><td style="padding:5px 4px;font-weight:700">F1・NFL（アメリカンフットボール）</td></tr></table><p style="font-size:.85em;color:#5d636b;margin-top:8px">出典：AWS の公開事例（各社）、Netflix の発表（2016年に AWS へ引っこし完了）、Amazon の発表（Zoom 2020年、フォルクスワーゲン 2019年）、F1 の発表（2018年〜）。</p>`,
@@ -689,7 +705,7 @@ const PAGES = [
     html: `<p>各地域の箱に3作品まで。箱にない作品は遠い本部から届き、遅くなります。% はその地域で見られている割合。</p>`,
     goal: "世界の平均 サクサク 70% 以上（数は目安）",
     ok: S => MODEL.nfAvg(S.box || []) >= 0.7,
-    note: "5分。最初は日本を選んだ状態。まず「どの地域でも見られているアメリカ映画・日本のアニメ・韓国ドラマを全部の箱に入れる」とどうなるか試させると、平均 約51%で足りない。地域ごとに見られている割合（ボタンの%）を見て、上から3つ入れると約72%でクリア。同じ作品をいくつもの箱に入れてよい。「Netflix は実際に、地域で人気の作品を、見られる前（夜中など空いている時間）に近くの箱へ入れておく」とまとめる。作品はジャンル名で、実在の作品名は使っていない。割合は説明用の目安。" },
+    note: "5分。最初は地域が選ばれていない。地域のボタンか地図の地域を押して選び、作品を押して箱に入れる（もう一度押すと出せる）。まず「どの地域でも見られているアメリカ映画・日本のアニメ・韓国ドラマを全部の箱に入れる」とどうなるか試させると、平均 約51%で足りない。地域ごとに見られている割合（ボタンの%）を見て、上から3つ入れると約72%でクリア。同じ作品をいくつもの箱に入れてよい。「Netflix は実際に、地域で人気の作品を、見られる前（夜中など空いている時間）に近くの箱へ入れておく」とまとめる。作品はジャンル名で、実在の作品名は使っていない。割合は説明用の目安。" },
   { sec: "データセンター", kind: "slide", title: "データセンターの中", think: { q: "停電した瞬間、データセンターはどうやって止まらずにいるのだろう？", a: "停電した瞬間は電池の装置（UPS）が電気を送り、その間に非常用の発電機が動き出す。電池がもつ時間は、発電機が動き出すまでの時間より長くしておく。" }, terms: ["サーバー", "UPS", "データセンター"], fig: RACKFIG,
     html: `<p>サーバーを積んだ棚がずらりと並びます。電源も通信も2つ以上です。</p>`,
     note: "3分。1つの大きなデータセンターに、サーバーは何万台。AWS・Microsoft・Google の3社が世界の大きなクラウドの会社。日本では東京と大阪に AWS の地域（リージョン）がある。" },
@@ -699,6 +715,9 @@ const PAGES = [
   { sec: "電気", kind: "slide", title: "冷やすのにも、電気がいる", think: { q: "PUE を1に近づけるには、何の電気を減らせばよいだろう？ どんな工夫がある？", a: "サーバー以外（冷やす装置・照明など）の電気を減らす。例：寒い土地に建てて外の冷たい空気で冷やす。サーバーと冷やす装置を同じ割合で増やしても PUE は変わらない。" }, terms: ["PUE"], fig: PUEFIG,
     html: `<p>サーバーはずっと熱を出します。冷やす装置などに使う電気の割合を表す数が <b>PUE</b> です。AWS 全体では 1.15（2023年）。</p>`,
     note: "3分。PUE＝全体÷サーバー。わり算の向きを逆にする生徒が多いので、1より小さくならないことを確かめる。" },
+  { sec: "電気", kind: "slide", title: "どうやって冷やす？", think: { q: "AI のサーバーは、なぜ空気ではなく水で冷やすようになってきたのだろう？", a: "AI の計算をするサーバーは、1台が出す熱がとても多い。空気だけでは熱を運びきれないので、空気より多くの熱を運べる水をパイプで流して冷やす。" }, terms: ["外気冷却", "液冷", "データセンター"], fig: COOLFIG,
+    html: `<p>冷やす電気を減らす工夫です。AWS は1年の多くを外の空気で冷やし、暑い日だけ水をまいて冷やします。AI のサーバーは熱がとても多いので、水で直接冷やす方法も使い始めました。</p><p class="src">出典：Amazon の発表（水の使い方、液冷 2025年）、さくらインターネットの発表（石狩 2011年）。</p>`,
+    note: "3分。①〜④を順に指さす。①は家のエアコンでも同じ（冷たい空気と熱い空気を混ぜるとむだ）。②は前のページの PUE とつなげる：外の空気なら冷やす装置の電気が少ない→PUE が1に近づく。③は打ち水。④は「空気より水のほうが熱を運べる」（お風呂と同じ温度の空気は熱くないが、お湯は熱い）。記述の3問目（寒い土地）につながる。" },
   { sec: "電気", kind: "slide", title: "電気代は、いくら？", think: { q: "あなたなら、新しいデータセンターをどこに建てる？ 条件を3つ挙げよう。", a: "すずしい（冷やす電気が少なくてすむ）、電気が安定して安く手に入る、太い通信の線を2本以上引ける、洪水や地震などの災害が少ない。" }, terms: ["kWh"],
     html: `<p>データセンターが使う電気は、世界の電気の約1.5%（2024年、IEA）。AI の計算が増えて、2030年には約2倍になると見こまれています。</p><p>例：大きなデータセンター（10万 kW）が1年動くと、電気代は1kWh 20円（目安）で約175億円。家 約22万軒分の電気です（家1軒 年4000kWh、目安）。</p>`,
     note: "4分。例の数字は見せるだけ（計算はさせない）。10万 kW は大きなデータセンター1つぶんの目安。1kWh 20円と家1軒4000kWh は目安（画面にも書いてある）。答えは約175億円、約22万軒分。" },
@@ -886,7 +905,7 @@ function mountSim(fig, ctrlBox, name, keep) {
   fig.style.setProperty("--fig-ar", def.w + "/" + def.h);
   const stage = el("div", "stage"), cv = el("canvas"); stage.append(cv); fig.append(stage);
   const g = cv.getContext("2d");
-  const sim = { S, def, onDraw: null, acc: 0, last: 0, alive: true };
+  const sim = { S, def, cv, onDraw: null, acc: 0, last: 0, alive: true };
   const fit = () => {
     const r = fig.getBoundingClientRect(); if (!r.width || !r.height) return;
     const k = Math.min(r.width / def.w, r.height / def.h), dpr = Math.min(2, window.devicePixelRatio || 1);
