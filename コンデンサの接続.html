@@ -203,7 +203,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04f";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04g";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -242,7 +242,7 @@ const MODEL = {
   mix: (C1, C2, C3) => MODEL.ser(C1, MODEL.par(C2, C3)),   // 直並列：C1 に「C2 と C3 の並列」を直列につなぐ
   VS: 12,                                           // 発展のシミュレーターの電池 [V]
   CS: [2, 3, 6],                                    // シミュレーターで選べる静電容量 [µF]（どの組み合わせも割り切れる数になる）
-  VB: 6, NB: 2,                                     // 電池1個の電圧 [V]、つなげる電池の数
+  VB: 6, NB: 1,                                     // 電池の電圧 [V]。電池は 6 V に固定（剛さんの判断 2026-12-04「電圧を変えると、よけいな変数が生徒を混乱させる」）
   tau: 0.35,                                        // たまる速さ（見せるための時定数）[秒]
   // つなぎ方 mode（"par" 並列／"ser" 直列）と C1・C2 [µF]、電圧 V [V] から、全部の数を出す（電荷は µC）
   all(mode, C1, C2, V) {
@@ -466,7 +466,6 @@ function builder(start) {
         if (c) { if (S.sel[0] === c.k && S.sel[1] === c.j) { const a = S.st[c.k]; a[c.j] = (a[c.j] + 1) % MODEL.CS.length; bTouch(S); } else S.sel = [c.k, c.j]; }   // えらぶ。もう一度タップで大きさを変える
         else if (p) bAddPar(S, p[4]);
         else if (G.ser && inBox(x, y, ...G.ser)) bAddSer(S);
-        else if (inBox(x, y, 26, 150, 68, 66)) { S.n = S.n % MODEL.NB + 1; bTouch(S); }                                 // 電池：6 V ↔ 12 V
         return null;
       },
     },
@@ -476,7 +475,7 @@ function builder(start) {
       txt(g, !multi && !anyPar ? "コンデンサ1個の回路です。「＋」をタップして、つなぎましょう" : multi && anyPar ? "直並列：直列と並列がまざっています" : multi ? "直列：1本の道に、たてにつないでいます" : "並列：2個の両はしどうしを、つないでいます", 400, 18, 17, INK, "center", true);
       // 電池と外まわりの導線
       line(g, [[60, 160], [60, yM], [G.xs(0), yM]], INK, 3); line(g, [[G.xs(G.N - 1) + 150, yM], [G.xEnd, yM], [G.xEnd, yB], [60, yB], [60, 204]], INK, 3);
-      tapBox(g, 26, 150, 68, 66); box(g, 36, 160, 48, 44, "#fff", INK, 3); txt(g, V + " V", 60, 188, 16, INK, "center", true);
+      box(g, 36, 160, 48, 44, "#fff", INK, 3); txt(g, V + " V", 60, 188, 16, INK, "center", true);
       // 段
       let no = 0;
       S.st.forEach((a, k) => {
@@ -523,9 +522,8 @@ function builder(start) {
       const rm = button("はずす", () => bRemove(S)); rm.id = "bRm";
       const as = button("直列に足す", () => bAddSer(S)); as.id = "bSer";
       const ap = button("並列に足す", () => { const k = S.st[S.sel[0]].length < B_MAXPAR ? S.sel[0] : S.st.findIndex(a => a.length < B_MAXPAR); if (k >= 0) bAddPar(S, k); }); ap.id = "bPar";
-      const sb = stepper("電池", () => MODEL.VB * S.n + " V", v => { S.n = clamp(S.n + v, 1, MODEL.NB); bTouch(S); }, 1);
-      box_.append(as, ap, rm, sz, sb);
-      attachPtr(sim, S, () => { sz.upd(); sb.upd(); });
+      box_.append(as, ap, rm, sz);
+      attachPtr(sim, S, () => sz.upd());
       [as, ap, rm].forEach(b => b.addEventListener("click", () => sz.upd()));
     },
   };
@@ -536,7 +534,7 @@ const EN_STEPS = 6;                                            // いっぱい�
 const enV = S => MODEL.VB * S.n;                               // 電池の電圧 [V]
 const enNow = S => MODEL.carry(MODEL.EC, enV(S), EN_STEPS, S.k);
 function enCarry(S) { if (S.k < EN_STEPS && S.lamp <= 0) S.k++; }
-function enFlash(S) { if (S.k < 1 || S.lamp > 0) return; const T = enNow(S); S.lampW = T.W; S.lamp = 1; if (S.k === EN_STEPS) { if (S.n === 1) S.d1 = true; else S.d2 = true; } S.k = 0; }
+function enFlash(S) { if (S.k < 1 || S.lamp > 0) return; const T = enNow(S); S.lampW = T.W; S.lamp = 1; if (S.k === EN_STEPS) S.d1 = true; S.k = 0; }
 const energySim = {
   w: 800, h: 450,
   init: () => ({ k: 0, n: 1, lamp: 0, lampW: 0, d1: false, d2: false }),
@@ -575,7 +573,7 @@ const energySim = {
     txt(g, "電圧 [V]", gx - 4, gy - gh - 22, 14, SUBC, "center"); txt(g, "運んだ電荷 [µC]", gx + gw + 14, gy + 38, 14, SUBC, "right");
     txt(g, V + "", gx - 8, Y(V) + 5, 14, INK, "right"); line(g, [[gx - 4, Y(V)], [gx + 4, Y(V)]], INK, 2);
     txt(g, num2(C * V) + "", X(C * V), gy + 20, 14, INK, "center"); line(g, [[X(C * V), gy - 4], [X(C * V), gy + 4]], INK, 2);
-    txt(g, "四角1本＝1回ぶんの仕事", gx + gw / 2 + 40, gy - gh - 2, 14, SUBC, "center");
+    txt(g, "四角の幅＝1回に運ぶ電荷（" + num2(dq) + " µC）", gx + gw / 2 + 40, gy - gh - 22, 14, INK, "center", true); txt(g, "四角の高さ＝そのときの電圧", gx + gw / 2 + 40, gy - gh - 3, 14, INK, "center", true);
     // 下：合計
     box(g, 20, 372, 760, 66, YSOFT);
     txt(g, "たくわえたエネルギー W（四角の合計）", 36, 400, 17, INK); txt(g, num2(T.W) + " µJ", 420, 402, 26, BLUE, "left", true);
@@ -584,8 +582,7 @@ const energySim = {
   ctrls(box_, S, sim) {
     const ca = button("電荷を運ぶ", () => enCarry(S), "pri"); ca.id = "enCarry";
     const fl = button("ランプを光らせる", () => enFlash(S)); fl.id = "enFlash";
-    const sb = stepper("電池", () => enV(S) + " V", v => { const n = clamp(S.n + v, 1, MODEL.NB); if (n !== S.n) { S.n = n; S.k = 0; } }, 1);
-    box_.append(ca, fl, sb);
+    box_.append(ca, fl);
     attachPtr(sim, S);
   },
 };
@@ -751,10 +748,11 @@ const PAGES = [
   { sec: "復習テスト", kind: "test", title: "復習の小テスト",
     note: "（10分：解く8分＋答え合わせ2分）10問・制限時間8分・1回だけ。出席番号4けたを入れて始める。Q＝CV の計算5問、C と Q の関係1問、C を決めるもの3問、C＝ε0εr A/l の計算1問。ε0 の値は画面の上にいつも出る。順番は生徒ごとに入れかわる。提出すると点数と解説が出て、出席番号・点数・各問の答えが、提出のスプレッドシート（シート名 capacitor2）に入る。送れなかった生徒は、画面に「送れませんでした」と出るので、結果の画面を見せてもらう。" },
   { sec: "エネルギー", kind: "sim", id: "e1", title: "コンデンサにためたエネルギー", sim: "energy", terms: ["静電エネルギー"],
-    html: `<p>電気をためたコンデンサは、ランプを光らせることができます。これが<b>静電エネルギー</b>です。図の<b>コンデンサをタップ</b>して、電荷を少しずつ運びましょう。</p>`,
-    goal: "電荷を6回運んでいっぱいにし、ランプを光らせる。次に電池を 12 V にして同じことをし、エネルギーが何倍になったかを見る。",
-    ok: S => S.d1 && S.d2,
-    note: "（4分）見るところ：①1回目は電圧がほぼ 0 なので楽。たまるほど電圧（押し返す力）が上がり、同じ量の電荷を運ぶ仕事が大きくなる（グラフの四角がだんだん高くなる）。②四角を全部足すと、三角形の面積になる。③「½ × 電荷 × 電圧」と同じ数になる。④6 V で 54 µJ、12 V で 216 µJ ＝ 4倍（電荷も電圧も2倍だから）。問い「なぜ、電荷 × 電圧 の半分になる？」→ 最初は 0 V、最後は V。平均すると V の半分の電圧で運んだことになるから。" },
+    html: `<p>電気をためたコンデンサは、ランプを光らせることができます。これが<b>静電エネルギー</b>です。図の<b>コンデンサをタップ</b>して、電荷を少しずつ運びましょう。</p>
+<p><b>四角がすき間なく並ぶわけ</b>：グラフの横は「運んだ電荷の合計」です。1回ごとに ⟦3⟧ µC ずつ右へ進むので、次の四角は前の四角のすぐ右から始まります。</p>`,
+    goal: "6回運んでいっぱいにし、ランプを光らせる。四角がだんだん高くなるわけを考える。",
+    ok: S => S.d1,
+    note: "（4分）見るところ：①1回目は電圧がほぼ 0 なので楽。たまるほど電圧（押し返す力）が上がり、同じ量の電荷を運ぶ仕事が大きくなる（グラフの四角がだんだん高くなる）。②四角を全部足すと、三角形の面積になる。③「½ × 電荷 × 電圧」と同じ数になる。④電池は 6 V に固定（3 µF・18 µC・54 µJ）。⑤四角が横にすき間なく並ぶのは、横の軸が「運んだ電荷の合計」だから。1回運ぶたびに 3 µC ずつ右へ進む。四角の幅＝その1回で運ぶ電荷、高さ＝そのときの電圧、面積＝その1回の仕事（電荷×電圧）。面積を全部足す＝仕事の合計＝たくわえたエネルギー。問い「なぜ、電荷 × 電圧 の半分になる？」→ 最初は 0 V、最後は V。平均すると V の半分の電圧で運んだことになるから。" },
   { sec: "エネルギー", kind: "slide", title: "静電エネルギーの式", terms: ["静電エネルギー"], fig: FIG_ENERGY2, q: "N1",
     html: `<p>電圧は 0 から V まで上がるので、<b>平均の電圧は V の半分</b>です。運んだ仕事（＝たくわえたエネルギー）は、電荷 × 平均の電圧です。</p>
 <div class="fml">⟦W ＝ 1/2 QV ＝ 1/2 CV²⟧ ［J］</div>
@@ -793,7 +791,7 @@ const PAGES = [
     html: `<p>直列と並列を、自分でまぜてつなぎます。「はずす」で、えらんだ1個を外せます。</p>`,
     goal: "コンデンサを3個使い、直列と並列をまぜて、合成静電容量が 2 µF の回路をつくる。",
     ok: S => S.fM,
-    note: "（4分）答えの例：3 µF に「3 µF と 3 µF の並列（6 µF）」を直列 → 3×6÷9 ＝ 2 µF。ほかに、6 µF に「2 µF＋…」は作れないので、まず前のページの例の形をまねさせる。できた生徒には「合成 4 µF」（6 µF に、6 µF と 6 µF の並列）や、電池を 12 V にして各コンデンサの電圧を先に計算で予想させる。" },
+    note: "（4分）答えの例：3 µF に「3 µF と 3 µF の並列（6 µF）」を直列 → 3×6÷9 ＝ 2 µF。ほかに、6 µF に「2 µF＋…」は作れないので、まず前のページの例の形をまねさせる。できた生徒には「合成 4 µF」（6 µF に、6 µF と 6 µF の並列）や、各コンデンサの電圧を先に計算で予想させる。" },
   ...["M1", "M2", "M3"].map((id, k) => ({ sec: "直並列", kind: "slide", title: "直並列の練習 " + (k + 1) + " / 3", terms: ["直並列接続"], fig: FIG_MIX2, q: id,
     html: `<p>${["並列の部分を先にまとめます。", "全体の電荷を出してから、電圧を求めます。", "電池の電圧から C₁ の電圧を引くと、並列の部分の電圧です。"][k]}</p>`,
     note: "（3問で5分）図は3問とも同じ（C₁ 6 µF、C₂ 1 µF、C₃ 2 µF、電池 18 V）。答え：合成 2 µF → C₁ の電圧 6 V → C₂ の電荷 12 µC。前の問題の答えは、次の問題文に書いてあるので、まちがえても先へ進める。" })),
