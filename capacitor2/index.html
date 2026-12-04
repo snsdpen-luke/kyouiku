@@ -215,7 +215,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04n";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04o";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -864,10 +864,10 @@ const PAGES = [
   { sec: "しあげ", kind: "drill", title: "しあげの計算", pick: q => q.ch === "T",
     note: "（10分）計算8問。1問ごとに答え合わせと解説が出る。前回の式2問（静電エネルギー）と、接続6問（並列の電荷、並列の電圧、直列の合成、直列の電圧、直列のエネルギー、直並列の合成）。時間が足りなければ、ここは宿題にできる。" },
   { sec: "ゲーム", kind: "sim", id: "g1", title: "コンデンサ砲（ミニゲーム）", sim: "game", terms: ["直列接続", "並列接続", "静電エネルギー"],
-    big: true,
+    big: true, gate: true,
     html: `<p>充電が満タンになったら<b>タップで発射</b>。<b>直列</b>はすぐたまるが弱い、<b>並列</b>は強いがおそい。下の<b>つなぎ方をタップ</b>で切りかえます。</p>`,
-    goal: "第3面までクリアする（全部で5面）。",
-    ok: S => S.best >= 3,
+    goal: "5面を全部クリアする（クリアすると、次へ進めます）。",
+    ok: S => S.wins >= 1,
     note: "（残りの時間。5分〜）電池は 6 V。1発のエネルギーは ½CV² ＝ 18 × C［µJ］、ためる時間は C に比例（0.3 × C 秒）。敵：ふつう（体力 50）、ちび（体力 20・速い・たくさん）、よろい（体力 150。80 µJ より弱い1発ははね返す）、ボス（体力 600。150 µJ より弱い1発ははね返す）。第2面（ちび14体）は直列で速射、第3面（よろい）は並列で 80 µJ 以上、第4面は切りかえ、第5面は5個並列（いちばん小さくても 11 µF ＝ 198 µJ）でボスをけずりつつ、ちびは直列で。面をクリアするたびに 2・3・6 µF から1個えらぶ（第5面で5個）。直並列は「最初の 3 µF」に「のこり全部の並列」を直列にした形。負けたら同じ面をやり直せる。問い「なぜ直列は速い？」→ 合成の C が小さく、少しの電荷で 6 V になるから。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<table class="rv"><tr><td><b>並列</b></td><td>電圧が同じ。電荷は足し算。<b>⟦C ＝ C1 ＋ C2⟧</b>（大きくなる）</td></tr>
@@ -1210,6 +1210,7 @@ function canNext() {
   const qid = P.kind === "drill" ? P.qid : P.q;
   if (qid) { const a = st.ans[qid]; if (a === undefined) return false; if (QI[qid].t === "w" && (a == null || a.self == null)) return false; }
   if (P.kind === "test") return !!(st.test && st.test.sent);
+  if (P.gate && !st.missions[P.id]) return false;      // gate のあるページは、ミッションをクリアするまで進めない
   return true;
 }
 function render() {
@@ -1227,7 +1228,7 @@ function render() {
     const ctrl = el("div", "ctrls"); txt.append(ctrl);
     const clr = el("div", "clear", "🎉 クリア！ 次へ進みましょう。"); clr.id = "clear"; clr.hidden = !st.missions[P.id]; txt.append(clr);
     if (P.q && QI[P.q]) { const qb = el("div"); qb.id = "qbox"; txt.append(qb); drawPracticeQ(qb, QI[P.q], "問題"); }
-    if (hasFig) { const fig = el("div", "fig"); wrap.append(fig, txt); card.append(wrap); if (P.fig) fig.innerHTML = P.fig; else { const sim = mountSim(fig, ctrl, P.sim, true); if (P.kind === "sim") sim.tick = () => { if (!st.missions[P.id] && P.ok(sim.S)) { st.missions[P.id] = true; save(); clr.hidden = false; showTerm(P.terms); } }; } }
+    if (hasFig) { const fig = el("div", "fig"); wrap.append(fig, txt); card.append(wrap); if (P.fig) fig.innerHTML = P.fig; else { const sim = mountSim(fig, ctrl, P.sim, true); if (P.kind === "sim") sim.tick = () => { if (!st.missions[P.id] && P.ok(sim.S)) { st.missions[P.id] = true; save(); clr.hidden = false; showTerm(P.terms); $("next").disabled = st.p === FLOW.length - 1 || !canNext(); } }; } }
     else { card.append(txt); }
     if (P.q && QI[P.q] && st.ans[P.q] !== undefined) showTerm([].concat(P.terms || [], QI[P.q].term || []));
   } else if (P.kind === "drill") {
