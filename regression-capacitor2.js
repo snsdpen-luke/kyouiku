@@ -9,7 +9,7 @@ const html = fs.readFileSync(file, 'utf8');
 
 /* ============ ★授業ごと ============ */
 // コンデンサの接続（コンデンサの接続.html）。電気回路α・コンデンサ2回目（1コマ45分）
-const EXPECT = { questions: 30, missions: 5 };
+const EXPECT = { questions: 28, missions: 5 };
 // 独立の計算（教科書の式と、電気のきまりから書く。教材の MODEL は使わない）
 //   Q = CV、W = QV/2。並列：電圧が同じ → Q = Q1 + Q2。直列：電荷が同じ → V = V1 + V2
 const solve = (mode, C1, C2, V) => {
@@ -48,15 +48,16 @@ const CALC = [
   { name: 'つくる：形を変えると、ためなおす（f が 0 にもどり、3秒以内に 1）', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init();for(let k=0;k<60;k++)SIMS.kairo1.step(S,0.05);const a=S.f;bAddPar(S,0);const b=S.f;for(let k=0;k<60;k++)SIMS.kairo1.step(S,0.05);return a*100+b*10+S.f})()'), expect: 101, tol: 0 },
   { name: '動き：たまり切るまでの時間は、並列（3µF＋3µF）＞ 1個（3µF）＞ 直列（3µF・3µF）。どれも 0.7〜2.5秒', actual: w => { const d = st => w.eval(`bDur({st:${JSON.stringify(st)},n:1})`); const a = d([[1, 1]]), b = d([[1]]), c = d([[1], [1]]); return (a > b && b > c && c >= 0.7 && a <= 2.5) ? 1 : 0; }, expect: 1, tol: 0 },
   { name: '動き：全体の電荷は、並列 36µC ＞ 1個 18µC ＞ 直列 9µC（棒が黒い線より長い・短い）', actual: () => { const P = solve('par', 3, 3, 6), S = solve('ser', 3, 3, 6); return P.Q * 1e4 + 3 * 6 * 100 + S.Q; }, expect: 36e4 + 1800 + 9, tol: 1e-9 },
+  // ゲーム：コンデンサ砲（独立計算：満タンのエネルギー ½×C×6²、充電 6(1−e^(−t/τ)) は 6 V をこえない）
+  { name: 'ゲーム：満タンのエネルギーは 2µF 36・3µF 54・6µF 108 µJ。60µJ をこえる的は 6µF しか届かない', actual: w => w.eval('MODEL.CS.map(c=>gmW(c,6)).join()') === [2, 3, 6].map(c => 0.5 * c * 36).join() ? 1 : 0, expect: 1, tol: 0 },
+  { name: 'ゲーム：的は5つ、12〜100 µJ。どの回も、6µF なら満タンで届く。遠い的（60以上）が1つ以上', actual: w => { let m = 1; for (let k = 0; k < 30; k++) { const t = w.eval('gmTargets()'); if (t.length !== 5 || t.some(e => e < 12 || e > 100 || e > 108 - 4) || !t.some(e => e >= 60)) m = 0; } return m; }, expect: 1, tol: 0 },
+  { name: 'ゲーム：充電すると電圧は 6V に近づき、こえない。大きいコンデンサほど、ゆっくり上がる', actual: w => w.eval('(()=>{const v=ci=>{const S=gmNew();S.ci=ci;gmAct(S);for(let k=0;k<10;k++)SIMS.game.step(S,0.05);return S.v};const L=()=>{const S=gmNew();S.ci=2;gmAct(S);for(let k=0;k<400;k++)SIMS.game.step(S,0.05);return S.v};return (v(0)>v(1)&&v(1)>v(2)&&L()<=6&&L()>5.99)?1:0})()'), expect: 1, tol: 0 },
+  { name: 'ゲーム：赤い線のエネルギーで発射すると命中、手前・とびすぎは外れ（独立計算で電圧を出す）', actual: w => w.eval('(()=>{const shot=(dW)=>{const S=gmNew();S.ci=2;const goal=S.tg[0];gmAct(S);S.v=Math.sqrt(2*(goal+dW)/6);gmAct(S);for(let k=0;k<40;k++)SIMS.game.step(S,0.05);return S.res};return [shot(0),shot(3),shot(-10),shot(10)].join()})()'), str: 'hit,hit,short,long' },
+  { name: 'ゲーム：5球で終わり、3球当てると合格。2球では不合格。充電中はコンデンサを変えられない', actual: w => w.eval('(()=>{const ok=FLOW.find(P=>P.id==="g1").ok;const play=hits=>{const S=gmNew();S.ci=2;for(let r=0;r<5;r++){const goal=S.tg[r];gmAct(S);gmPick(S,1);if(S.ci!==2)return -1;S.v=Math.sqrt(2*(goal+(r<hits?0:20))/6);gmAct(S);for(let k=0;k<40;k++)SIMS.game.step(S,0.05);gmAct(S)}return S};const A=play(3),B=play(2);return (A.mode==="over"&&ok(A)&&!ok(B)&&A.hits===3)?1:0})()'), expect: 1, tol: 0 },
   // 図を指で直接さわる（ptr）。座標は図の中の位置（800×450）
   { name: 'さわる：「＋並列に足す」をタップで並列2個、「＋直列に足す」をタップで2段', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;let G=bGeo(S);P.down(S,G.par[0][0]+10,G.par[0][1]+10);const a=S.st[0].length;G=bGeo(S);P.down(S,G.ser[0]+10,G.ser[1]+10);return a*10+S.st.length})()'), expect: 22, tol: 0 },
   { name: 'さわる：コンデンサを1回タップでえらぶ（大きさは変わらない）、えらんだ物をもう一度タップで 3→6→2 µF', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;bAddSer(S);S.sel=[0,0];const c=bGeo(S).caps[1];P.down(S,c.x,c.y);const a=MODEL.CS[S.st[1][0]],s=S.sel.join("");P.down(S,c.x,c.y);const b=MODEL.CS[S.st[1][0]];P.down(S,c.x,c.y);return s+a+b+MODEL.CS[S.st[1][0]]})()') === '10362' ? 1 : 0, expect: 1, tol: 0 },
   { name: 'さわる：電池は 6V に固定（タップしても変わらない）。何もない所は変わらない', actual: w => w.eval('(()=>{const S=SIMS.kairo1.init(),P=SIMS.kairo1.ptr;P.down(S,60,182);const a=S.n;P.down(S,60,182);P.down(S,700,300);return a*10+S.n+(JSON.stringify(S.st)==="[[1]]"?0:100)})()'), expect: 11, tol: 0 },
-  // 発展：電荷を分け合う（電荷の合計はそのまま、電圧が同じ）
-  { name: '分け合う：A→切る→B の順に動かすと、8V・48µC・24µC になり、合格', actual: w => { const S = runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); return w.eval(mis('x1'))(S) ? S.q1 * 100 + S.q2 + S.q0 * 1e4 + S.w0 * 1e7 : -1; }, expect: 4800 + 24 + 72 * 1e4 + 432 * 1e7, tol: 1e-6 },
-  { name: '分け合う：どの組み合わせ（3×3）でも、つないだあと電荷の合計が変わらず、電圧が同じ', actual: w => { let m = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const S = runSim(w, 'wakeru', { i1: i, i2: j }, 12, '(S,t)=>{S.a=t<4;S.b=t>=6}'); m = Math.max(m, Math.abs(S.q1 + S.q2 - CSET[i] * 12), Math.abs(S.q1 / CSET[i] - S.q2 / CSET[j])); } return m; }, expect: 0, tol: 1e-9 },
-  { name: 'x1：電池につないだまま B を入れる・2個とも電池でためてから A を切る・ためただけ、では不合格', actual: w => (w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 10, '(S,t)=>{S.a=true;S.b=t>=4}')) || w.eval(mis('x1'))(runSim(w, 'wakeru', {}, 12, '(S,t)=>{S.a=t<8;S.b=t>=4}')) || w.eval(mis('x1'))(runSim(w, 'wakeru', { a: true }, 5))) ? 1 : 0, expect: 0, tol: 0 },
-  { name: 'さわる（分け合う）：スイッチ A・B をタップで入り切り、C₁ をタップで大きさが変わる', actual: w => w.eval('(()=>{const S=SIMS.wakeru.init(),P=SIMS.wakeru.ptr;P.down(S,168,56);const a=S.a;P.down(S,368,56);const b=S.b;P.down(S,168,56);P.down(S,270,176);return (a&&b&&!S.a)?S.i1:-1})()'), expect: 0, tol: 0 },
   // 練習の答え
   { name: 'S1：並列 4µF＋6µF ＝ 10µF', actual: qa('S1'), expect: solve('par', 4, 6, 1).C, tol: 1e-9 },
   { name: 'S4：並列 2µF・3µF・12V の全体の電荷 ＝ 60µC（24＋36）', actual: qa('S4'), expect: 2 * 12 + 3 * 12, tol: 1e-9 },
@@ -66,8 +67,6 @@ const CALC = [
   { name: 'S5：直列 3µF・6µF・12V の 3µF の電圧 ＝ 8V（合成 2µF・24µC・6µF は 4V）', actual: w => { const E = solve('ser', 3, 6, 12); return w.eval('QI.S5.a') * 1e6 + E.C * 10000 + E.Q * 10 + E.V2; }, expect: 8e6 + 20244, tol: 1e-9 },
   { name: 'M1〜M3：6µF・(1µF∥2µF)・18V → 合成 2µF、C₁ 6V、C₂ 12µC（つり合い Q = C1·V1 = (C2+C3)(V−V1) から）', actual: w => { const V1 = (1 + 2) * 18 / (6 + 1 + 2), Qa = 6 * V1, Vp = 18 - V1; return Math.abs(w.eval('QI.M1.a') - Qa / 18) + Math.abs(w.eval('QI.M2.a') - V1) + Math.abs(w.eval('QI.M3.a') - 1 * Vp) + Math.abs(Qa - 36) + Math.abs(2 * Vp - 24); }, expect: 0, tol: 1e-9 },
   { name: '直並列のページの例：3µF・(2µF∥4µF)・12V → 2µF、24µC、8V と 4V、8µC と 16µC', actual: w => { const V1 = (2 + 4) * 12 / (3 + 2 + 4), Vp = 12 - V1; return w.eval('MODEL.mix(3,2,4)') * 1e8 + 3 * V1 * 1e6 + V1 * 1e4 + Vp * 1e3 + 2 * Vp * 10 + 4 * Vp / 100; }, expect: 2e8 + 24e6 + 8e4 + 4e3 + 80 + 0.16, tol: 1e-6 },
-  { name: 'X1：6µF・12V を空の 3µF につなぐ → 8V', actual: qa('X1'), expect: (6 * 12) / (6 + 3), tol: 1e-9 },
-  { name: 'X2：つないだあと 288µJ（1個ずつ：½×48×8＋½×24×8）、つなぐ前 432µJ', actual: w => w.eval('QI.X2.a') * 1000 + 0.5 * 72 * 12, expect: (0.5 * 48 * 8 + 0.5 * 24 * 8) * 1000 + 432, tol: 1e-9 },
   // 小テストの答え
   { name: 'R12：4V で 20µC のコンデンサ（5µF）に 10V ＝ 50µC', actual: qa('R12'), expect: 20 / 4 * 10, tol: 1e-9 },
   { name: 'R11：0.5µF × 100V ＝ 50µC', actual: qa('R11'), expect: 0.5 * 100, tol: 1e-9 },
@@ -95,7 +94,7 @@ const CALC = [
   { name: 'さわる（エネルギー）：コンデンサをタップで1回運ぶ、ランプをタップで光る', actual: w => w.eval('(()=>{const S=SIMS.energy.init(),P=SIMS.energy.ptr;P.down(S,175,175);P.down(S,175,175);const a=S.k;P.down(S,285,302);return a*10+(S.lamp>0&&S.k===0?1:0)})()'), expect: 21, tol: 0 },
   { name: 'N1：½ × 20µF × 10² ＝ 1000µJ（½QV でも同じ：Q＝200µC）', actual: w => w.eval('QI.N1.a') + (0.5 * (20 * 10) * 10) / 1e6, expect: 0.5 * 20 * 100 + 0.001, tol: 1e-9 },
   { name: '直列の式のページの例：3µF・6µF → 2µF', actual: w => /<span>18<\/span><span>9<\/span><\/span><\/span> ＝ 2 µF/.test(w.eval('PAGES.find(P=>/直列の式/.test(P.title)).html')) ? 3 * 6 / (3 + 6) : -1, expect: 2, tol: 0 },
-  { name: '小テストは R の復習10問を全部出す。復習のページのすぐあとにある。練習（S・M・E・T）は全部どこかのページで出て、小テストの問題は練習に出ない', actual: w => w.eval('Q.filter(q=>q.ch==="R").length*1000+TEST.plan.R*100+(PAGES[1].kind==="test"?50:0)+Q.filter(q=>q.ch!=="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 11070, tol: 0 },
+  { name: '小テストは R の復習10問を全部出す。復習のページのすぐあとにある。練習（S・M・T）は全部どこかのページで出て、小テストの問題は練習に出ない', actual: w => w.eval('Q.filter(q=>q.ch==="R").length*1000+TEST.plan.R*100+(PAGES[1].kind==="test"?50:0)+Q.filter(q=>q.ch!=="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length-Q.filter(q=>q.ch==="R"&&FLOW.some(P=>P.qid===q.id||P.q===q.id)).length'), expect: 11068, tol: 0 },
   { name: 'ε0 の値が、復習のページと小テストの案内に出ている', actual: w => (/8\.85×10⁻¹²/.test(w.eval('PAGES[0].html')) ? 1 : 0) + (/8\.85×10⁻¹²/.test(w.eval('TEST.info')) ? 1 : 0), expect: 2, tol: 0 },
   // 数式の表示（⟦ ⟧ → 分数・下つき）
   { name: '数式：a/b が上下に重ねた分数になる', actual: w => w.eval('fx("⟦C ＝ Q/V⟧")'), str: '<span class="m">C ＝ <span class="fr"><span>Q</span><span>V</span></span></span>' },

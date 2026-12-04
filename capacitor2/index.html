@@ -203,12 +203,12 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04h";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04i";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
 // 章（画面上の丸い札）。ページの sec に書く
-const SECS = ["復習", "復習テスト", "エネルギー", "並列", "直列", "直並列", "しあげ", "発展", "まとめ"];
+const SECS = ["復習", "復習テスト", "エネルギー", "並列", "直列", "直並列", "しあげ", "ゲーム", "まとめ"];
 
 // 用語。ページの terms・問題の term に、ここの見出しと同じ文字を書く
 const TERMS = {
@@ -240,7 +240,6 @@ const MODEL = {
   // 電荷を steps 回に分けて運ぶ。k 回運んだあとの 電荷 Q・電圧 v・たくわえたエネルギー W（1回ぶんの仕事 ＝ 運ぶ電荷 × その間のまん中の電圧 の合計）・次の1回のまん中の電圧 vNext
   carry(C, V, steps, k) { const dq = C * V / steps; let W = 0; for (let m = 0; m < k; m++) W += dq * (m + 0.5) * V / steps; return { Q: dq * k, v: V * k / steps, W, vNext: (k + 0.5) * V / steps }; },
   mix: (C1, C2, C3) => MODEL.ser(C1, MODEL.par(C2, C3)),   // 直並列：C1 に「C2 と C3 の並列」を直列につなぐ
-  VS: 12,                                           // 発展のシミュレーターの電池 [V]
   CS: [2, 3, 6],                                    // シミュレーターで選べる静電容量 [µF]（どの組み合わせも割り切れる数になる）
   VB: 6, NB: 1,                                     // 電池の電圧 [V]。電池は 6 V に固定（剛さんの判断 2026-12-04「電圧を変えると、よけいな変数が生徒を混乱させる」）
   tau: 0.35,                                        // たまる速さ（見せるための時定数）[秒]
@@ -253,7 +252,7 @@ const MODEL = {
 };
 
 // 分野（採点の内訳）。問題の ch に書く
-const CH = { R: "復習", S: "接続", M: "直並列", E: "発展", T: "しあげ" };
+const CH = { R: "復習", S: "接続", M: "直並列", T: "しあげ" };
 
 // 問題。id は保存に使うので、一度配ったら変えない。R：復習の小テスト（10問。剛さんの依頼 2026-12-03「凝ったものを」で、1つの式で出る問題を、何段かで解く問題と静電エネルギーの問題に替えた）、S：接続の練習
 const Q = [
@@ -291,7 +290,7 @@ const Q = [
   { id: "N1", ch: "S", t: "num", q: "20 µF のコンデンサに 10 V の電圧を加えました。たくわえられる静電エネルギー W は何 µJ ですか。",
     a: MODEL.W(20, 10), unit: "µJ",
     e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 20 × 10²⟧ ＝ 1000 µJ です（µF と V のまま計算すると、答えは µJ になります）。電荷は ⟦Q ＝ CV⟧ ＝ 200 µC なので、⟦1/2 QV ＝ 1/2 × 200 × 10⟧ でも同じ 1000 µJ です。", term: "静電エネルギー" },
-  // ── 練習（S：接続、M：直並列、E：発展）──
+  // ── 練習（S：接続、M：直並列）──
   { id: "S1", ch: "S", t: "num", q: "4 µF と 6 µF のコンデンサを<b>並列</b>につなぎました。合成静電容量 C は何 µF ですか。",
     a: MODEL.par(4, 6), unit: "µF",
     e: "並列は足し算です。⟦C ＝ C1 ＋ C2 ＝ 4 ＋ 6⟧ ＝ 10 µF です。", term: "合成静電容量" },
@@ -320,12 +319,6 @@ const Q = [
   { id: "M3", ch: "M", t: "num", q: "図の回路で、C₂（1 µF）にたくわえられる電荷は何 µC ですか。C₁ にかかる電圧は 6 V です。",
     a: 1 * (18 - MODEL.mix(6, 1, 2) * 18 / 6), unit: "µC",
     e: "並列の部分にかかる電圧は 18 − 6 ＝ 12 V。C₂ と C₃ は並列なので、どちらも 12 V です。⟦Q2 ＝ C2V ＝ 1 × 12⟧ ＝ 12 µC です（C₃ は 24 µC。足すと 36 µC で、C₁ の電荷と同じです）。", term: "直並列接続" },
-  { id: "X1", ch: "E", t: "num", q: "6 µF のコンデンサを 12 V でためてから、電池をはずしました。これを、空の 3 µF のコンデンサにつなぎました。つないだあとの電圧は何 V ですか。",
-    a: MODEL.share(6, 3, 6 * 12).V, unit: "V",
-    e: "はじめの電荷は ⟦Q ＝ CV ＝ 6 × 12⟧ ＝ 72 µC。電池がないので、この 72 µC を2個で分け合います。2個は並列なので合成は 6 ＋ 3 ＝ 9 µF。⟦V ＝ Q/C ＝ 72/9⟧ ＝ 8 V です。", term: "並列接続" },
-  { id: "X2", ch: "E", t: "num", q: "前の問題で、つなぐ前の静電エネルギーは 432 µJ でした。つないだあと（合成 9 µF・8 V）の全体の静電エネルギーは何 µJ ですか。",
-    a: MODEL.W(MODEL.par(6, 3), MODEL.share(6, 3, 6 * 12).V), unit: "µJ",
-    e: "⟦W ＝ 1/2 CV² ＝ 1/2 × 9×10⁻⁶ × 8²⟧ ＝ 288 µJ です。電荷は 72 µC のままですが、エネルギーは 432 → 288 µJ にへりました。へった 144 µJ は、電荷が移るときに導線の熱や火花になりました。", term: "静電エネルギー" },
   // ── しあげの計算（T：8問。前回の式2問＋接続6問。もとは小テストだったが、小テストは復習のすぐあと（R）に移した。T1・T2 は R12・R5 と同じ問題なので外した）──
   { id: "T3", ch: "T", t: "num", q: "100 µF のコンデンサに 10 V の電圧を加えました。たくわえられる静電エネルギー W は何 mJ ですか。",
     a: MODEL.W(100e-6, 10) * 1e3, unit: "mJ",
@@ -587,88 +580,105 @@ const energySim = {
   },
 };
 
-// ── 発展：ためたコンデンサを、空のコンデンサにつなぐ（電荷は変わらず、エネルギーはへる） ──
-const shareSim = {
+// ── ゲーム：コンデンサ砲（ためたエネルギー ½CV² で玉を飛ばし、的に当てる）──
+// 電池は 6 V。充電の電圧は v ＝ 6(1 − e^(−t/τ))、τ は C に比例（大きいコンデンサほど、ゆっくりたまる）
+// 飛ぶきょり ＝ エネルギーに比例。地面の目もりは µJ。的のまん中から ±GM_TOL µJ なら命中
+const GM_ROUNDS = 5, GM_TOL = 4, GM_X0 = 110, GM_PX = 6, GM_GROUND = 372;
+const gmTau = C => 0.3 * C;                                     // [秒]（見せるための長さ）
+const gmW = (C, v) => MODEL.W(C, v);                            // [µJ]
+const gmX = W => GM_X0 + GM_PX * W;                             // エネルギー → 地面の位置
+function gmTargets() {                                          // 5つの的：近い・ふつう・遠い（6 µF でないと届かない）をまぜる
+  const r = (a, b) => Math.round(a + Math.random() * (b - a));
+  return shuffle([r(12, 30), r(25, 45), r(38, 52), r(60, 80), r(80, 100)]);
+}
+function gmNew() { return { ci: 1, v: 0, t: 0, mode: "ready", round: 0, score: 0, hits: 0, streak: 0, tg: gmTargets(), ft: 0, W: 0, res: "", games: 0, best: 0, hitsAll: 0 }; }
+function gmAct(S) {                                             // 1つのボタン（または図のタップ）で進める
+  if (S.mode === "ready") { S.mode = "charge"; S.t = 0; S.v = 0; }
+  else if (S.mode === "charge") { S.W = gmW(MODEL.CS[S.ci], S.v); S.mode = "fly"; S.ft = 0; }
+  else if (S.mode === "result") { S.round++; S.v = 0; S.mode = S.round >= GM_ROUNDS ? "over" : "ready"; if (S.mode === "over") { S.games++; S.best = Math.max(S.best, S.score); } }
+  else if (S.mode === "over") { const keep = { games: S.games, best: S.best, hitsAll: S.hitsAll, ci: S.ci }; Object.assign(S, gmNew(), keep); }
+}
+function gmPick(S, d) { if (S.mode === "ready") S.ci = (S.ci + d + MODEL.CS.length) % MODEL.CS.length; }
+function gmLand(S) {                                            // 玉が落ちた：命中か
+  const goal = S.tg[S.round], diff = S.W - goal;
+  if (Math.abs(diff) <= GM_TOL) { S.streak++; S.hits++; S.hitsAll++; S.score += 100 + 50 * (S.streak - 1); S.res = "hit"; }
+  else { S.streak = 0; if (Math.abs(diff) <= 12) S.score += 30; S.res = diff < 0 ? "short" : "long"; }
+  S.mode = "result"; S.v = 0;
+}
+const gameSim = {
   w: 800, h: 450,
-  init: () => ({ a: false, b: false, i1: 2, i2: 1, q1: 0, q2: 0, q0: 0, w0: 0, c1: false, c2: false }),
+  init: gmNew,
   step(S, dt) {
-    const C1 = MODEL.CS[S.i1], C2 = MODEL.CS[S.i2], V = MODEL.VS, k = Math.min(1, dt / MODEL.tau);
-    let rest = 0;
-    if (S.a) {                                   // 電池につながっている板は、電池の電圧になるまでたまる
-      S.q1 += (C1 * V - S.q1) * k; rest = Math.abs(C1 * V - S.q1);
-      if (S.b) { S.q2 += (C2 * V - S.q2) * k; rest = Math.max(rest, Math.abs(C2 * V - S.q2)); S.c1 = false; }   // 2個とも電池でためたら、「C1 だけをためた」ではない
-      if (rest <= 0.1) { S.q1 = C1 * V; if (S.b) S.q2 = C2 * V; }
-    } else if (S.b) {                            // 電池なしで2個をつなぐ：合計の電荷はそのまま、電圧が同じになるまで移る
-      const t1 = MODEL.share(C1, C2, S.q1 + S.q2).Q1, dq = (t1 - S.q1) * k;
-      S.q1 += dq; S.q2 -= dq; rest = Math.abs(t1 - S.q1);
-      if (rest <= 0.1) { S.q2 -= t1 - S.q1; S.q1 = t1; }
-    }
-    if (rest > 0.1) return;
-    if (S.a && !S.b && S.q2 === 0) { S.c1 = true; S.q0 = S.q1; S.w0 = MODEL.W(C1, S.q1 / C1); }   // C1 だけをためた（つなぐ前の記録）
-    if (S.c1 && !S.a && S.b && S.q2 > 0) S.c2 = true;                                              // はずしてから、C2 につないだ
+    if (S.mode === "charge") { S.t += dt; S.v = MODEL.VB * (1 - Math.exp(-S.t / gmTau(MODEL.CS[S.ci]))); }
+    else if (S.mode === "fly") { S.ft = Math.min(1, S.ft + dt / 1.1); if (S.ft >= 1) gmLand(S); }
   },
   ptr: {
     down(S, x, y) {
-      if (inBox(x, y, 118, 22, 100, 68)) S.a = !S.a;                                  // スイッチ A（電池）
-      else if (inBox(x, y, 318, 22, 100, 68)) S.b = !S.b;                             // スイッチ B（C2）
-      else if (inBox(x, y, 198, 122, 144, 108)) S.i1 = (S.i1 + 1) % MODEL.CS.length;  // C1 の大きさ
-      else if (inBox(x, y, 398, 122, 144, 108)) S.i2 = (S.i2 + 1) % MODEL.CS.length;  // C2 の大きさ
+      if (inBox(x, y, 20, 96, 170, 140)) gmPick(S, 1);                         // コンデンサをタップ：2 → 3 → 6 µF
+      else gmAct(S);                                                             // ほかの所をタップ：充電 → 発射 → 次へ
       return null;
     },
   },
-  draw(g, S, w, h) {
-    const C1 = MODEL.CS[S.i1], C2 = MODEL.CS[S.i2], v1 = S.q1 / C1, v2 = S.q2 / C2, top = 56, bot = 296;
-    const qT = S.q1 + S.q2, wT = 0.5 * S.q1 * v1 + 0.5 * S.q2 * v2;
-    const msg = S.a ? (S.b ? "2個とも、電池につながっています" : "電池が C₁ に電気をためています") : S.b ? "C₁ の電荷が、C₂ へ分かれました" : (qT > 0.05 ? "はずしても、電荷は残っています" : "スイッチ A をタップして、C₁ をためましょう");
-    txt(g, msg, 270, 18, 18, INK, "center", true);
-    // 電池と導線
-    box(g, 42, 158, 56, 36, "#fff", INK, 3); txt(g, "＋", 70, 174, 13, INK, "center", true); txt(g, "−", 70, 190, 13, INK, "center", true);
-    txt(g, MODEL.VS + " V", 106, 182, 18, INK, "left", true);
-    line(g, [[70, 158], [70, top], [138, top]], INK, 3); line(g, [[198, top], [338, top]], INK, 3); line(g, [[398, top], [470, top], [470, 148]], INK, 3);
-    line(g, [[70, 194], [70, bot], [470, bot], [470, 204]], INK, 3);
-    line(g, [[270, top], [270, 148]], INK, 3); line(g, [[270, 204], [270, bot]], INK, 3); disc(g, 270, top, 5, INK); disc(g, 270, bot, 5, INK);
-    // スイッチ
-    [[138, 198, S.a, "A"], [338, 398, S.b, "B"]].forEach(([x0, x1, on, name]) => {
-      tapBox(g, x0 - 20, 22, 100, 68); disc(g, x0, top, 5, INK); disc(g, x1, top, 5, INK);
-      line(g, on ? [[x0, top], [x1, top]] : [[x0, top], [x1 - 6, top - 28]], on ? BLUE : INK, 5);
-      txt(g, "スイッチ " + name, x0 + 30, 84, 13, SUBC, "center");
-    });
-    // コンデンサ
-    [[270, C1, S.q1, v1, "C₁"], [470, C2, S.q2, v2, "C₂"]].forEach(([x, C, q, v, name]) => {
-      tapBox(g, x - 72, 122, 144, 108); drawCap(g, x, 156, 196, C, q);
-      txt(g, name + " " + C + " µF", x - 8, 140, 16, INK, "right", true);
-      txt(g, num1(v) + " V・" + num1(q) + " µC", x - 8, 250, 16, BLUE, "right", true);
-    });
-    // 右：つなぐ前とくらべる
-    box(g, 560, 44, 230, 264, "#f6f7f9", LINE, 2);
-    txt(g, "つなぐ前とくらべる", 675, 72, 18, INK, "center", true);
-    const full = MODEL.W(MODEL.CS[MODEL.CS.length - 1], MODEL.VS);
-    [["全体の電荷", qT, S.q0, " µC", MODEL.CS[MODEL.CS.length - 1] * MODEL.VS, 104], ["全体のエネルギー", wT, S.w0, " µJ", full, 204]].forEach(([name, now, was, unit, max, y]) => {
-      txt(g, name, 578, y, 15, INK, "left", true);
-      bar(g, 578, y + 10, 194, 18, now / max, BLUE);
-      if (S.c1) { const mx = 578 + 194 * clamp(was / max, 0, 1); line(g, [[mx, y + 4], [mx, y + 34]], YEL, 5); }
-      txt(g, (S.c1 ? num2(was) + " → " : "") + num2(now) + unit, 578, y + 54, 16, INK, "left", true);
-    });
-    txt(g, "黄色い線＝つなぐ前", 675, 296, 13, SUBC, "center");
-    drawTable(g, ["静電容量", "電圧", "電荷", "エネルギー"], [["C₁", C1, v1, S.q1], ["C₂", C2, v2, S.q2], ["全体", S.b ? C1 + C2 : null, S.b ? v1 : null, qT]], -1, 30);
+  draw(g, S) {
+    const C = MODEL.CS[S.ci], W = S.mode === "fly" || S.mode === "result" ? S.W : gmW(C, S.v), goal = S.tg[Math.min(S.round, GM_ROUNDS - 1)];
+    // 上：得点
+    txt(g, S.mode === "over" ? "ゲーム終了" : "第 " + (S.round + 1) + " 球 / " + GM_ROUNDS, 20, 30, 18, INK, "left", true);
+    txt(g, "スコア " + S.score + "　命中 " + S.hits, 780, 30, 18, BLUE, "right", true);
+    if (S.streak > 1 && S.mode !== "over") txt(g, S.streak + " 連続命中！", 400, 30, 18, "#c0392b", "center", true);
+    // 地面と目もり（µJ）
+    box(g, 0, GM_GROUND, 800, 78, "#eef0f3"); line(g, [[0, GM_GROUND], [800, GM_GROUND]], INK, 3);
+    for (let e = 0; e <= 110; e += 10) { const x = gmX(e); if (x > 790) break; line(g, [[x, GM_GROUND], [x, GM_GROUND + (e % 20 ? 6 : 12)]], INK, 2); if (e % 20 === 0) txt(g, e + "", x, GM_GROUND + 30, 14, INK, "center"); }
+    txt(g, "µJ（とどくエネルギー）", 790, GM_GROUND + 54, 13, SUBC, "right");
+    // 的
+    if (S.mode !== "over") {
+      const x1 = gmX(goal - GM_TOL), x2 = gmX(goal + GM_TOL), xm = gmX(goal);
+      box(g, x1, GM_GROUND - 14, x2 - x1, 14, S.mode === "result" && S.res === "hit" ? "#2e9e4f" : "#e74c3c");
+      line(g, [[xm, GM_GROUND - 14], [xm, GM_GROUND - 70]], INK, 3); g.fillStyle = "#e74c3c"; g.beginPath(); g.moveTo(xm, GM_GROUND - 70); g.lineTo(xm + 30, GM_GROUND - 60); g.lineTo(xm, GM_GROUND - 50); g.fill();
+      txt(g, "的 " + goal + " µJ", xm, GM_GROUND - 78, 15, INK, "center", true);
+    }
+    // 発射台
+    box(g, GM_X0 - 26, GM_GROUND - 36, 52, 36, "#fff", INK, 3); line(g, [[GM_X0, GM_GROUND - 36], [GM_X0 + 24, GM_GROUND - 60]], INK, 7);
+    // 玉
+    if (S.mode === "fly" || S.mode === "result") {
+      const xe = gmX(S.W), f = S.ft, H = Math.max(40, (xe - GM_X0) * 0.45), bx = GM_X0 + (xe - GM_X0) * f, by = GM_GROUND - 8 - 4 * H * f * (1 - f);
+      disc(g, bx, Math.min(by, GM_GROUND - 8), 9, BLUE, INK, 2);
+    } else disc(g, GM_X0 + 24, GM_GROUND - 68, 9, BLUE, INK, 2);
+    // 左：コンデンサ（タップで大きさを変える）と電圧・エネルギーの棒
+    if (S.mode === "ready") tapBox(g, 20, 96, 170, 140);
+    const pw = 40 + 14 * C;
+    box(g, 105 - pw / 2, 146, pw, 8, INK); box(g, 105 - pw / 2, 182, pw, 8, INK);
+    const n = Math.round(C * S.v / 3);
+    for (let m = 0; m < n; m++) { const px = 105 - pw / 2 + pw * (m + 0.5) / n; txt(g, "+", px, 172, 13, INK, "center", true); txt(g, "−", px, 206, 13, INK, "center", true); }
+    txt(g, C + " µF", 105, 134, 20, INK, "center", true);
+    txt(g, S.mode === "ready" ? "タップで大きさを変える" : "", 105, 228, 13, SUBC, "center");
+    const BX = 230, BW = 360, Wm = gmW(6, 6);
+    txt(g, "電圧 " + num2(S.v) + " V", BX, 112, 17, INK, "left", true); bar(g, BX, 120, BW, 20, S.v / MODEL.VB, BLUE); box(g, BX, 120, BW, 20, null, LINE, 1);
+    txt(g, "エネルギー ½CV² ＝ " + num2(W) + " µJ", BX, 170, 17, INK, "left", true); bar(g, BX, 178, BW, 20, W / Wm, YEL); box(g, BX, 178, BW, 20, null, LINE, 1);
+    if (S.mode !== "over") { const gx = BX + BW * goal / Wm; line(g, [[gx, 172], [gx, 204]], "#e74c3c", 4); }
+    const fx_ = BX + BW * gmW(C, MODEL.VB) / Wm; line(g, [[fx_, 178], [fx_, 198]], INK, 2); txt(g, "満タン " + num2(gmW(C, MODEL.VB)) + " µJ", Math.min(fx_, BX + BW - 60), 222, 13, SUBC, "center");
+    // 真ん中：説明
+    const msg = S.mode === "ready" ? (gmW(C, MODEL.VB) < goal - GM_TOL ? "この大きさでは、満タンでも的にとどきません" : "タップで充電スタート")
+      : S.mode === "charge" ? "もう一度タップで発射！（赤い線でとめる）"
+      : S.mode === "fly" ? "" : S.mode === "result" ? (S.res === "hit" ? "命中！ タップで次へ" : S.res === "short" ? "手前に落ちました（エネルギー不足）。タップで次へ" : "とびすぎました（エネルギーが多すぎ）。タップで次へ")
+      : "スコア " + S.score + "（命中 " + S.hits + " / " + GM_ROUNDS + "）。タップでもう一度";
+    txt(g, msg, 400, 70, 19, S.res === "hit" && S.mode === "result" ? "#2e9e4f" : INK, "center", true);
+    if (S.mode === "over" && S.best) txt(g, "これまでの最高 " + S.best, 660, 112, 15, SUBC, "center");
+    const bt = document.getElementById("gmBtn"); if (bt) { const l = { ready: "充電する", charge: "発射！", fly: "…", result: "次へ", over: "もう一度" }[S.mode]; if (bt.textContent !== l) bt.textContent = l; }
   },
   ctrls(box_, S, sim) {
-    const a = button("", () => { S.a = !S.a; }), b = button("", () => { S.b = !S.b; }); a.id = "swA"; b.id = "swB";
-    const s1 = stepper("C₁", () => MODEL.CS[S.i1] + " µF", v => { S.i1 = clamp(S.i1 + v, 0, MODEL.CS.length - 1); }, 1);
-    const s2 = stepper("C₂", () => MODEL.CS[S.i2] + " µF", v => { S.i2 = clamp(S.i2 + v, 0, MODEL.CS.length - 1); }, 1);
-    const re = button("空にする", () => { Object.assign(S, { a: false, b: false, q1: 0, q2: 0, q0: 0, w0: 0, c1: false }); }); re.id = "swR";
-    box_.append(a, b, re, s1, s2);
-    attachPtr(sim, S, () => { s1.upd(); s2.upd(); });
-    let last = "";
-    sim.onDraw = () => { const k = S.a + "/" + S.b; if (k === last) return; last = k; a.textContent = S.a ? "A を切る" : "A を入れる"; b.textContent = S.b ? "B を切る" : "B を入れる"; a.classList.toggle("pri", S.a); b.classList.toggle("pri", S.b); };
+    const b = button("充電する", () => gmAct(S), "pri"); b.id = "gmBtn";
+    const p = button("コンデンサを変える", () => gmPick(S, 1)); p.id = "gmPick";
+    box_.append(b, p);
+    attachPtr(sim, S);
   },
 };
+
 const SIMS = {
   energy: energySim,           // 静電エネルギー：電荷を少しずつ運んでためる
   kairo1: builder([[1]]),      // 回路をつくる①（並列）。最初は 3 µF が1個
   kairo2: builder([[1]]),      // 回路をつくる②（直列）
   kairo3: builder([[1]]),      // 回路をつくる③（直並列）
-  wakeru: shareSim,            // 発展：ためたコンデンサを、空のコンデンサにつなぐ。最初は 6 µF と 3 µF
+  game: gameSim,               // ゲーム：コンデンサ砲（½CV² で玉を飛ばす）
 };
 
 // スライドの図（SVG）
@@ -802,13 +812,12 @@ const PAGES = [
     note: "（3問で5分）図は3問とも同じ（C₁ 6 µF、C₂ 1 µF、C₃ 2 µF、電池 18 V）。答え：合成 2 µF → C₁ の電圧 6 V → C₂ の電荷 12 µC。前の問題の答えは、次の問題文に書いてあるので、まちがえても先へ進める。" })),
   { sec: "しあげ", kind: "drill", title: "しあげの計算", pick: q => q.ch === "T",
     note: "（10分）計算8問。1問ごとに答え合わせと解説が出る。前回の式2問（静電エネルギー）と、接続6問（並列の電荷、並列の電圧、直列の合成、直列の電圧、直列のエネルギー、直並列の合成）。時間が足りなければ、ここは宿題にできる。" },
-  { sec: "発展", kind: "sim", id: "x1", title: "発展：ためた電荷を、2個で分け合う", sim: "wakeru", terms: ["並列接続", "静電エネルギー"],
-    html: `<p>しあげの計算が終わった人は、ここへ進みます。ためたコンデンサを、電池をはずしてから空のコンデンサにつなぎます。図の<b>スイッチをタップ</b>します。</p>`,
-    goal: "A を入れて C₁ をためる → A を切る → B を入れる。全体の電荷とエネルギーが、つなぐ前とどう変わったかを見る。",
-    ok: S => S.c2,
-    note: "（時間があれば。5分）最初は C₁ 6 µF・C₂ 3 µF・電池 12 V。ためると 72 µC・432 µJ。電池をはずして C₂ につなぐと、電圧が同じになるまで電荷が移り、8 V（C₁ 48 µC、C₂ 24 µC）。全体の電荷は 72 µC のまま。エネルギーは 432 → 288 µJ にへる。問い「へったエネルギーは、どこへ行った？」→ 電荷が移るときの導線の熱や火花。" },
-  { sec: "発展", kind: "drill", title: "発展の練習　電荷を分け合う", pick: q => ["X1", "X2"].includes(q.id),
-    note: "（時間があれば。3分）シミュレーターと同じ数。電荷はそのまま → 合成（並列）→ 電圧 → エネルギー。" },
+  { sec: "ゲーム", kind: "sim", id: "g1", title: "コンデンサ砲（ミニゲーム）", sim: "game", terms: ["静電エネルギー"],
+    html: `<p>コンデンサにためたエネルギー ⟦1/2 CV²⟧ で、玉を飛ばします。<b>タップで充電</b>、<b>もう一度タップで発射</b>。エネルギーの棒が<b>赤い線</b>に来たら発射すると、的に当たります。</p>
+<p>遠い的は、小さいコンデンサでは満タンでも届きません。左の<b>コンデンサをタップ</b>して、大きさを選びましょう。</p>`,
+    goal: "5球のうち3球以上、的に当てる。",
+    ok: S => S.hitsAll >= 3,
+    note: "（残りの時間。5分〜）電池は 6 V。満タンのエネルギーは 2 µF で 36 µJ、3 µF で 54 µJ、6 µF で 108 µJ（½CV²）。だから 60 µJ より遠い的は 6 µF しか届かない。見るところ：①電圧の棒は最初に速く、あとはゆっくり上がる。②エネルギーは V² なので、電圧が半分（3 V）のときは満タンの ¼ しかない。③大きいコンデンサほど、ゆっくりたまる（ねらいやすい）。命中 100 点、連続命中でボーナス、おしい（12 µJ 以内）は 30 点。最高点をクラスでくらべると盛り上がる。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<table class="rv"><tr><td><b>並列</b></td><td>電圧が同じ。電荷は足し算。<b>⟦C ＝ C1 ＋ C2⟧</b>（大きくなる）</td></tr>
 <tr><td><b>直列</b></td><td>電荷が同じ。電圧は足し算。<b>⟦1/C ＝ 1/C1 ＋ 1/C2⟧</b>（小さくなる）。2個なら ⟦C ＝ (C1×C2)/(C1＋C2)⟧</td></tr>
