@@ -203,7 +203,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04e";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04f";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -749,7 +749,7 @@ const PAGES = [
 <div class="goal"><b>例</b>　10 µF に 20 V：⟦Q ＝ CV ＝ 10 × 20⟧ ＝ <b>200 µC</b>（µF と V をそのままかけると、µC になります）</div>`,
     note: "（2分）式を生徒に言わせてから画面を見せる。µ は 10⁻⁶。今日は µF と V をそのままかけて µC で出す。ε0 ＝ 8.85×10⁻¹² F/m は、定期考査では覚えさせる。今日は画面に出してある（小テストの画面にも出る）。今日の流れ：復習の小テスト → ためたエネルギー → つなぎ方 → しあげの計算、と先に伝える。" },
   { sec: "復習テスト", kind: "test", title: "復習の小テスト",
-    note: "（10分：解く8分＋答え合わせ2分）10問・制限時間8分・1回だけ。出席番号4けたを入れて始める。Q＝CV の計算5問、C と Q の関係1問、C を決めるもの3問、C＝ε0εr A/l の計算1問。ε0 の値は画面の上にいつも出る。順番は生徒ごとに入れかわる。提出すると点数と解説が出る。提出はこの画面の中だけで、どこにも送らない。点数は、結果の画面を見せてもらって確かめる。" },
+    note: "（10分：解く8分＋答え合わせ2分）10問・制限時間8分・1回だけ。出席番号4けたを入れて始める。Q＝CV の計算5問、C と Q の関係1問、C を決めるもの3問、C＝ε0εr A/l の計算1問。ε0 の値は画面の上にいつも出る。順番は生徒ごとに入れかわる。提出すると点数と解説が出て、出席番号・点数・各問の答えが、提出のスプレッドシート（シート名 capacitor2）に入る。送れなかった生徒は、画面に「送れませんでした」と出るので、結果の画面を見せてもらう。" },
   { sec: "エネルギー", kind: "sim", id: "e1", title: "コンデンサにためたエネルギー", sim: "energy", terms: ["静電エネルギー"],
     html: `<p>電気をためたコンデンサは、ランプを光らせることができます。これが<b>静電エネルギー</b>です。図の<b>コンデンサをタップ</b>して、電荷を少しずつ運びましょう。</p>`,
     goal: "電荷を6回運んでいっぱいにし、ランプを光らせる。次に電池を 12 V にして同じことをし、エネルギーが何倍になったかを見る。",
@@ -1036,9 +1036,23 @@ function testBuild() {
 }
 const tAnswered = ts => ts.set.filter(id => ts.ans[id] != null && !(Array.isArray(ts.ans[id]) && !ts.ans[id].length)).length;
 const tScore = ts => ts.set.filter(id => judge(QI[id], ts.ans[id])).length;
+// 提出：共通の受け口（apps-script/提出の受け口.gs）でスプレッドシートに入れる（剛さんの判断 2026-12-04）。SUBMIT_URL が空なら、どこにも送らない
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K = FOLDER;
+async function tSend(ts) {
+  if (!SUBMIT_URL) return "";
+  try { if (!st.sid) { st.sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); } } catch (e) {}
+  const data = { "小テスト": "復習の小テスト", "出席番号": ts.no, "点数": ts.score + " / " + ts.set.length, "時間切れ": ts.timeUp ? "はい" : "" };
+  [...ts.set].sort((a, b) => Q.indexOf(QI[a]) - Q.indexOf(QI[b])).forEach(id => { const q = QI[id], a = ts.ans[id]; data[id] = (judge(q, a) ? "○ " : "× ") + (a == null ? "未回答" : q.t === "num" ? String(a) : [].concat(a).map(k => q.o[k]).join("／").replace(/<\/span><span>/g, "/").replace(/<[^>]+>|[⟦⟧]/g, "")); });
+  try {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15000);
+    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify({ k: SUBMIT_K, t: TITLE, v: VER, id: st.sid + "-" + ts.no, who: ts.no, data }), redirect: "follow", signal: ctl ? ctl.signal : undefined }); clearTimeout(tm);
+    const j = await r.json(); return j && j.ok ? "ok" : "ng";
+  } catch (e) { return "ng"; }
+}
 function tFinish(timeUp) {
-  const ts = st.test; ts.sending = true; ts.timeUp = !!timeUp; save(); render();
-  setTimeout(() => { ts.sending = false; ts.sent = new Date().toLocaleString("ja-JP"); ts.score = tScore(ts); save(); render(); }, timeUp ? 0 : 1500);
+  const ts = st.test; ts.sending = true; ts.timeUp = !!timeUp; ts.score = tScore(ts); save(); render();
+  const t0 = Date.now();
+  tSend(ts).then(net => setTimeout(() => { ts.sending = false; ts.net = net; ts.sent = new Date().toLocaleString("ja-JP"); save(); render(); }, Math.max(0, (timeUp ? 0 : 1500) - (Date.now() - t0))));
 }
 function drawTest(card) {
   const ts = st.test;
@@ -1060,6 +1074,10 @@ function drawTest(card) {
   if (ts.sent) {
     const rows = ts.set.map((id, k) => { const q = QI[id], a = ts.ans[id], ok = judge(q, a); return `<tr><td>第${k + 1}問</td><td class="mark ${ok ? "o" : "x"}">${ok ? "○" : "×"}</td><td>${q.q}${a == null ? '<br><span class="lead">未回答</span>' : ""}<br><span class="lead">${q.e || ""}</span></td></tr>`; }).join("");
     card.innerHTML = `<h2>小テストの結果</h2><div class="cert">${TEST.no !== false ? `<div class="box"><h3>出席番号</h3><div class="big">${esc(ts.no)}</div></div>` : ""}<div class="box"><h3>点数</h3><div class="big">${ts.score} / ${ts.set.length}</div></div><div class="box"><h3>提出</h3><div>${esc(ts.sent)}${ts.timeUp ? "（時間切れ）" : ""}</div></div></div><table class="rv">${rows}</table>`;
+    if (ts.net) {
+      const m = el("div", ts.net === "ok" ? "goal" : "warn", ts.net === "ok" ? "先生に送信しました。" : "送れませんでした。ネットにつながっているか確かめて「もう一度送る」を押してください。だめなときは、この画面を先生に見せてください。"); m.id = "netmsg"; card.prepend(m); card.prepend(card.querySelector("h2"));
+      if (ts.net !== "ok") { const b = button("もう一度送る", () => { b.disabled = true; tSend(ts).then(net => { ts.net = net; save(); render(); }); }); b.id = "resend"; m.append(" ", b); }
+    }
     if (SENSEI) card.append(button("もう一度受ける（先生用）", () => { st.test = null; save(); render(); }));
     return;
   }

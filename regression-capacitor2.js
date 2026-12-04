@@ -163,7 +163,7 @@ async function takeTest(w, right, no = '0101') {
     const code = html.replace(/<!--[\s\S]*?-->/g, '');
     ok('外からファイルを読まない（http の src / href / @import / url()）', !/(src|href)\s*=\s*["']?https?:|@import|url\(\s*["']?https?:/i.test(code), (code.match(/(src|href)\s*=\s*["']?https?:[^"' >]*/gi) || []).slice(0, 5));
     ok('Google Fonts を使わない', !/fonts\.(googleapis|gstatic)\.com/.test(code));
-    ok('外への通信がない（fetch / XMLHttpRequest / sendBeacon / WebSocket）', !/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(code));
+    ok('外への通信は、小テストの提出（共通の受け口 SUBMIT_URL への fetch 1か所）だけ', (code.match(/\bfetch\(/g) || []).length === 1 && /fetch\(SUBMIT_URL,/.test(code) && !/XMLHttpRequest|sendBeacon|WebSocket/.test(code));
     ok('confirm / alert / prompt を使わない', !/\b(confirm|alert|prompt)\(/.test(code.replace(/\.(confirm|alert|prompt)\b/g, '')));
     ok('ライトモード固定（meta と CSS の両方、ダークの切りかえなし）', /<meta name="color-scheme" content="light">/.test(code) && /color-scheme:\s*light/.test(code) && !/prefers-color-scheme:\s*dark/.test(code));
     ok('版の表示 VER が YYYY-MM-DD＋英小文字', /const VER = "\d{4}-\d{2}-\d{2}[a-z]+"/.test(code));
@@ -297,7 +297,7 @@ async function takeTest(w, right, no = '0101') {
       w.eval('st.test.i=st.test.set.length;st.test.warn=true;render()'); click(w, '#send'); await sleep(1700);
       ok('2回目の「提出する」で提出', !!w.eval('st.test.sent'));
       const key = w.eval('KEY'); const w2 = open({ store: { [key]: w.localStorage.getItem(key) } }); toTest(w2);
-      ok('提出後に開き直しても、結果のまま（受け直せない）', !!$(w2, '.rv') && !$(w2, '#tgo') && ![...w2.document.querySelectorAll('#card .btn')].some(b => /もう一度/.test(b.textContent)));
+      ok('提出後に開き直しても、結果のまま（受け直せない）', !!$(w2, '.rv') && !$(w2, '#tgo') && ![...w2.document.querySelectorAll('#card .btn')].some(b => /もう一度受ける/.test(b.textContent)));
     }
     {
       const w = open(); toTest(w); if ($(w, '#no')) $(w, '#no').value = '0103'; click(w, '#tgo');
