@@ -79,7 +79,8 @@ b{font-weight:700}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.5vw,20px);height:100%;min-height:0}
 .split>.fig{min-height:0;position:relative}
 .split>.txt{min-height:0;overflow:auto}
-.split.big{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto;height:100%!important;gap:6px}
+.split.big{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto;height:auto!important;gap:4px;position:fixed;inset:0 0 64px 0;z-index:40;background:#fff;padding:6px 8px 0}
+.split.big>.fig{display:flex;justify-content:center;align-items:center}.split.big>.txt{justify-content:center}.split.big>.txt h2,.split.big>.txt>div:not([class]){display:none}
 .split.big>.fig{aspect-ratio:auto!important;max-height:none!important}
 .split.big>.txt{overflow:visible;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.split.big>.txt h2{margin:0;font-size:1.1em}.split.big>.txt p,.split.big>.txt .goal,.split.big>.txt .ctrls{margin:0}
 @container (max-width:640px){
@@ -214,7 +215,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04k";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04m";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -592,10 +593,10 @@ const energySim = {
 };
 
 // ── ゲーム：コンデンサ砲（せまってくる敵を、ためたエネルギー ½CV² でたおす。5面）──
-// 電池は 6 V。満タン（95%）にならないと撃てない。ためる時間は合成静電容量 C に比例する：
+// 電池は 6 V。途中でも撃てる（1 V から）が、1発は ½CV² なので弱い（電圧が半分なら ¼）。ためる時間は合成静電容量 C に比例する：
 //   直列＝C が小さい → すぐたまる（速射）が、1発が弱い ／ 並列＝C が大きい → 1発が強いが、たまるのがおそい
 // 面をクリアするたびに、コンデンサを1個えらんで足す（第5面で5個）。つなぎ方は、たたかいの途中でも切りかえられる
-const GD = { TAU: 0.1, READY: 0.95, BASE: 120, LIVES: 3, GROUND: 300, WAVES: 5 };
+const GD = { TAU: 0.1, READY: 0.95, MINV: 1, BASE: 120, LIVES: 3, GROUND: 300, WAVES: 5 };
 const GD_E = {                                                   // 敵：体力 hp [µJ]、よろい ar [µJ]（これより弱い1発は、はね返す）、速さ sp [px/秒]
   c: { hp: 20, ar: 0, sp: 62, r: 13, col: "#e67e22", name: "ちび" },
   n: { hp: 50, ar: 0, sp: 34, r: 18, col: "#c0392b", name: "ふつう" },
@@ -623,7 +624,7 @@ function gdStart(S) { S.ph = "play"; S.t = 0; S.qi = 0; S.es = []; S.v = 0; S.tc
 const gdReady = S => S.v >= MODEL.VB * GD.READY;
 function gdMode(S, m) { if (S.ph !== "play" && S.ph !== "intro" && S.ph !== "reward") return; if (!gdModes(S.caps).includes(m) || m === S.mode) return; S.mode = m; S.v = 0; S.tc = 0; }
 function gdFire(S) {
-  if (S.ph !== "play" || !gdReady(S) || !S.es.length) return false;
+  if (S.ph !== "play" || S.v < GD.MINV || !S.es.length) return false;
   const e = S.es.reduce((a, b) => b.x < a.x ? b : a), E = GD_E[e.k], W = MODEL.W(gdC(S.caps, S.mode), S.v);
   if (W < E.ar) S.fx.push({ s: "はね返された！（よろい " + E.ar + " µJ）", x: e.x, y: GD.GROUND - 2 * E.r - 26, t: 1.2, c: "#7f8c8d" });
   else { e.hp -= W; S.fx.push({ s: "−" + num1(W), x: e.x, y: GD.GROUND - 2 * E.r - 26, t: 0.8, c: "#c0392b" }); if (e.hp <= 0) { S.es.splice(S.es.indexOf(e), 1); S.score++; } }
@@ -668,7 +669,8 @@ const gameSim = {
     txt(g, "基地 " + "♥".repeat(Math.max(0, S.lives)) + "♡".repeat(GD.LIVES - Math.max(0, S.lives)), 400, 28, 18, "#c0392b", "center", true);
     txt(g, "たおした数 " + S.score, 780, 28, 18, BLUE, "right", true);
     // 地面・基地・砲
-    box(g, 0, G, 800, 40, "#eef0f3"); line(g, [[0, G], [800, G]], INK, 3);
+    { const sky = g.createLinearGradient(0, 40, 0, G); sky.addColorStop(0, "#eaf3ff"); sky.addColorStop(1, "#ffffff"); g.fillStyle = sky; g.fillRect(0, 40, 800, G - 40); }
+    box(g, 0, G, 800, 40, "#dfe7d6"); line(g, [[0, G], [800, G]], INK, 3);
     box(g, 20, G - 70, 70, 70, "#fff", INK, 3); txt(g, "基地", 55, G - 30, 15, INK, "center", true);
     line(g, [[GD.BASE, G - 90], [GD.BASE, G]], "#c0392b", 2);
     line(g, [[90, G - 46], [128, G - 46]], rdy ? YEL : INK, 9); disc(g, 132, G - 46, 7, rdy ? YEL : "#fff", INK, 2);
@@ -688,8 +690,8 @@ const gameSim = {
     // 充電の棒（電圧）と、いまの1発
     txt(g, "充電 " + num1(S.v) + " V", 150, 62, 15, INK, "left", true); bar(g, 150, 70, 240, 18, S.v / MODEL.VB, rdy ? YEL : BLUE); box(g, 150, 70, 240, 18, null, LINE, 1);
     line(g, [[150 + 240 * GD.READY, 64], [150 + 240 * GD.READY, 94]], INK, 2);
-    txt(g, rdy ? "発射できます！ タップ" : S.ph === "play" ? "ためています…" : "", 400, 85, 15, rdy ? "#c0392b" : SUBC, "left", true);
-    txt(g, "C ＝ " + num2(C) + " µF　1発 ½CV² ＝ " + num1(MODEL.W(C, MODEL.VB * GD.READY)) + "〜" + num1(MODEL.W(C, MODEL.VB)) + " µJ", 150, 116, 14, INK);
+    txt(g, rdy ? "満タン！ タップで発射" : S.ph === "play" ? "いま撃つと " + num1(MODEL.W(C, S.v)) + " µJ" : "", 400, 85, 15, rdy ? "#c0392b" : INK, "left", true);
+    txt(g, "C ＝ " + num2(C) + " µF　1発 ½CV²（満タンで " + num1(MODEL.W(C, MODEL.VB)) + " µJ。途中で撃つと弱い）", 150, 116, 14, INK);
     // 下：つなぎ方（タップで切りかえ）
     txt(g, "もっているコンデンサ：" + S.caps.map((c, k) => c).join("・") + " µF　　下のつなぎ方をタップで切りかえ（充電は 0 にもどります）", 20, 348, 13, SUBC);
     for (const b of gdBoxes(S)) {
@@ -702,7 +704,7 @@ const gameSim = {
     }
     // まん中の画面：はじめ・ごほうび・負け・勝ち
     const veil = (t1, t2) => { box(g, 100, 124, 600, 170, "rgba(255,255,255,.94)", INK, 3); txt(g, t1, 400, 156, 20, INK, "center", true); if (t2) txt(g, t2, 400, 182, 15, SUBC, "center"); };
-    if (S.ph === "intro") { veil("第 " + (S.wave + 1) + " 面", GD_HINT[S.wave]); txt(g, "タップでスタート。充電が満タンになったら、タップで発射", 400, 236, 16, INK, "center", true); }
+    if (S.ph === "intro") { veil("第 " + (S.wave + 1) + " 面", GD_HINT[S.wave]); txt(g, "タップでスタート。タップで発射（ためるほど強い）", 400, 236, 16, INK, "center", true); }
     else if (S.ph === "reward") {
       box(g, 100, 100, 600, 200, "rgba(255,255,255,.96)", INK, 3); txt(g, "第 " + (S.wave + 1) + " 面クリア！ コンデンサを1個えらんで足します", 400, 124, 17, INK, "center", true);
       txt(g, "次：" + GD_HINT[S.wave + 1], 400, 144, 14, "#c0392b", "center", true);
@@ -713,7 +715,7 @@ const gameSim = {
     }
     else if (S.ph === "lose") { veil("基地をまもれませんでした", "ヒント：" + GD_HINT[S.wave]); txt(g, "タップで、この面をもう一度（つなぎ方を変えてみましょう）", 400, 236, 16, INK, "center", true); }
     else if (S.ph === "win") { veil("全 " + GD.WAVES + " 面クリア！ おめでとう", "たおした数 " + S.score); txt(g, "タップで、最初からもう一度", 400, 236, 16, INK, "center", true); }
-    const bt = document.getElementById("gdBtn"); if (bt) { const l = { intro: "スタート", play: "発射！", reward: "コンデンサをえらぶ", lose: "もう一度", win: "最初から" }[S.ph]; if (bt.textContent !== l) bt.textContent = l; bt.disabled = S.ph === "reward" || (S.ph === "play" && !rdy); }
+    const bt = document.getElementById("gdBtn"); if (bt) { const l = { intro: "スタート", play: "発射！", reward: "コンデンサをえらぶ", lose: "もう一度", win: "最初から" }[S.ph]; if (bt.textContent !== l) bt.textContent = l; bt.disabled = S.ph === "reward" || (S.ph === "play" && S.v < GD.MINV); }
   },
   ctrls(box_, S, sim) {
     const b = button("スタート", () => gdTap(S), "pri"); b.id = "gdBtn";
@@ -863,10 +865,10 @@ const PAGES = [
     note: "（10分）計算8問。1問ごとに答え合わせと解説が出る。前回の式2問（静電エネルギー）と、接続6問（並列の電荷、並列の電圧、直列の合成、直列の電圧、直列のエネルギー、直並列の合成）。時間が足りなければ、ここは宿題にできる。" },
   { sec: "ゲーム", kind: "sim", id: "g1", title: "コンデンサ砲（ミニゲーム）", sim: "game", terms: ["直列接続", "並列接続", "静電エネルギー"],
     big: true,
-    html: `<p>充電が満タンになったら<b>タップで発射</b>。<b>直列</b>はすぐたまるが弱い、<b>並列</b>は強いがおそい。下の<b>つなぎ方をタップ</b>で切りかえます。</p>`,
+    html: `<p><b>タップで発射</b>（ためるほど強い）。<b>直列</b>はすぐたまるが弱い、<b>並列</b>は強いがおそい。下の<b>つなぎ方をタップ</b>で切りかえます。</p>`,
     goal: "第3面までクリアする（全部で5面）。",
     ok: S => S.best >= 3,
-    note: "（残りの時間。5分〜）電池は 6 V。1発のエネルギーは ½CV² ＝ 18 × C［µJ］、ためる時間は C に比例（0.3 × C 秒）。敵：ふつう（体力 50）、ちび（体力 20・速い・たくさん）、よろい（体力 150。80 µJ より弱い1発ははね返す）、ボス（体力 600。150 µJ より弱い1発ははね返す）。第2面（ちび14体）は直列で速射、第3面（よろい）は並列で 80 µJ 以上、第4面は切りかえ、第5面は5個並列（いちばん小さくても 11 µF ＝ 198 µJ）でボスをけずりつつ、ちびは直列で。面をクリアするたびに 2・3・6 µF から1個えらぶ（第5面で5個）。直並列は「最初の 3 µF」に「のこり全部の並列」を直列にした形。負けたら同じ面をやり直せる。問い「なぜ直列は速い？」→ 合成の C が小さく、少しの電荷で 6 V になるから。" },
+    note: "（残りの時間。5分〜）電池は 6 V。途中でも撃てるが、1発は ½CV² なので弱い（3 V で撃つと満タンの ¼）。満タンの1発は 18 × C［µJ］、ためる時間は C に比例（0.3 × C 秒）。敵：ふつう（体力 50）、ちび（体力 20・速い・たくさん）、よろい（体力 150。80 µJ より弱い1発ははね返す）、ボス（体力 600。150 µJ より弱い1発ははね返す）。第2面（ちび14体）は直列で速射、第3面（よろい）は並列で 80 µJ 以上、第4面は切りかえ、第5面は5個並列（いちばん小さくても 11 µF ＝ 198 µJ）でボスをけずりつつ、ちびは直列で。面をクリアするたびに 2・3・6 µF から1個えらぶ（第5面で5個）。直並列は「最初の 3 µF」に「のこり全部の並列」を直列にした形。負けたら同じ面をやり直せる。問い「なぜ直列は速い？」→ 合成の C が小さく、少しの電荷で 6 V になるから。" },
   { sec: "まとめ", kind: "end", title: "まとめ",
     html: `<table class="rv"><tr><td><b>並列</b></td><td>電圧が同じ。電荷は足し算。<b>⟦C ＝ C1 ＋ C2⟧</b>（大きくなる）</td></tr>
 <tr><td><b>直列</b></td><td>電荷が同じ。電圧は足し算。<b>⟦1/C ＝ 1/C1 ＋ 1/C2⟧</b>（小さくなる）。2個なら ⟦C ＝ (C1×C2)/(C1＋C2)⟧</td></tr>
