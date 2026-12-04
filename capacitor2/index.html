@@ -145,6 +145,13 @@ b{font-weight:700}
 .timer.hot{background:var(--ng-soft);color:var(--ng)}
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}
 .jump .btn{min-width:var(--tap);padding:4px 10px}
+#tp{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:16px 20px 40px;font-family:var(--f-body)}
+#tp h2{margin:0 0 4px}#tp h3{margin:1em 0 .3em;font-size:1.05em}.tphead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+#tp input[type=password]{min-height:var(--tap);font-size:1.1em;padding:0 8px;border:2px solid var(--line);border-radius:10px;width:12em}
+.tpdist{display:flex;gap:6px;align-items:flex-end}.tpdist>div{display:flex;flex-direction:column;align-items:center;min-width:40px}
+.tpbar{display:block;width:30px;background:var(--accent);border-radius:4px 4px 0 0}.tpbar2{display:inline-block;width:160px;height:14px;background:#eef0f3;border-radius:7px;vertical-align:middle;overflow:hidden}
+.tpbar2 i{display:block;height:100%;background:var(--accent)}.tplow .tpbar2 i{background:#d23c2a}.tplow td:first-child{color:#d23c2a;font-weight:700}
+.tpr{white-space:nowrap}.tpwrap{overflow-x:auto}.tpone td,.tpone th{text-align:center;padding:4px 8px}.tpone td.o{color:#1f8a43}.tpone td.x{color:#d23c2a}
 .warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;margin:.5em 0}
 .rv{width:100%;border-collapse:collapse;font-size:max(14px,.9em)}
 .rv td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
@@ -177,6 +184,7 @@ b{font-weight:700}
 <body>
 <div class="app">
   <div class="sbar" id="sbar" hidden></div>
+  <div id="tp" hidden></div>
   <header class="top">
     <h1 id="ttl"></h1>
     <nav class="chips" id="chips"></nav>
@@ -203,7 +211,7 @@ b{font-weight:700}
 /* ============================================================
    ★授業ごと：ここから下の「データ」だけを書きかえる
    ============================================================ */
-const VER = "2026-12-04i";               // 直したら必ず上げる（画面右上に出る）
+const VER = "2026-12-04j";               // 直したら必ず上げる（画面右上に出る）
 const FOLDER = "capacitor2";             // 配る場所のフォルダ名。保存の名前にも使う
 const TITLE = "コンデンサの接続";          // 画面の題
 
@@ -1049,6 +1057,8 @@ function testBuild() {
 const tAnswered = ts => ts.set.filter(id => ts.ans[id] != null && !(Array.isArray(ts.ans[id]) && !ts.ans[id].length)).length;
 const tScore = ts => ts.set.filter(id => judge(QI[id], ts.ans[id])).length;
 // 提出：共通の受け口（apps-script/提出の受け口.gs）でスプレッドシートに入れる（剛さんの判断 2026-12-04）。SUBMIT_URL が空なら、どこにも送らない
+// 受け口との通信は、この1か所だけ。body があれば提出（POST）、なければ先生の読み出し（GET、合言葉つき）
+const subFetch = (q, body, ctl) => fetch(SUBMIT_URL + q, body ? { method: "POST", body, redirect: "follow", signal: ctl ? ctl.signal : undefined } : { redirect: "follow" });
 const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K = FOLDER;
 async function tSend(ts) {
   if (!SUBMIT_URL) return "";
@@ -1057,7 +1067,7 @@ async function tSend(ts) {
   [...ts.set].sort((a, b) => Q.indexOf(QI[a]) - Q.indexOf(QI[b])).forEach(id => { const q = QI[id], a = ts.ans[id]; data[id] = (judge(q, a) ? "○ " : "× ") + (a == null ? "未回答" : q.t === "num" ? String(a) : [].concat(a).map(k => q.o[k]).join("／").replace(/<\/span><span>/g, "/").replace(/<[^>]+>|[⟦⟧]/g, "")); });
   try {
     const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15000);
-    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify({ k: SUBMIT_K, t: TITLE, v: VER, id: st.sid + "-" + ts.no, who: ts.no, data }), redirect: "follow", signal: ctl ? ctl.signal : undefined }); clearTimeout(tm);
+    const r = await subFetch("", JSON.stringify({ k: SUBMIT_K, t: TITLE, v: VER, id: st.sid + "-" + ts.no, who: ts.no, data }), ctl); clearTimeout(tm);
     const j = await r.json(); return j && j.ok ? "ok" : "ng";
   } catch (e) { return "ng"; }
 }
@@ -1223,11 +1233,60 @@ document.addEventListener("keydown", e => {
   c.addEventListener("pointerdown", e => { x0 = e.target.closest("canvas,input,textarea,.stepper") ? null : e.clientX; y0 = e.clientY; });
   c.addEventListener("pointerup", e => { if (x0 == null || $("foot").hidden) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1); });
 })();
+// ── 先生用：復習の小テストの提出を、クラスでまとめて見る（#sensei のときだけ）──
+// 読み出しには合言葉が要る（受け口の KEY）。合言葉はこの端末の localStorage にだけ置き、読み込んだ答えは保存しない
+const TP_KEY = FOLDER + "-sensei-key";
+let TP = { rows: [], show: false, auto: false, msg: "", at: "" }, tpTimer = null;
+const tpR = () => Q.filter(q => q.ch === "R");
+function tpRows(raw) {                   // 同じ出席番号が何回も来たら、あとの提出だけ残す
+  const m = new Map();
+  raw.filter(r => String(r["小テスト"] || "") === "復習の小テスト").forEach(r => m.set(String(r["出席番号"]), r));
+  return [...m.values()].sort((a, b) => String(a["出席番号"]).localeCompare(String(b["出席番号"])));
+}
+const tpScore = r => parseInt(String(r["点数"] || "0"), 10) || 0;
+async function tpLoad() {
+  const key = ($("tpKey") && $("tpKey").value.trim()) || "";
+  if (!key) { TP.msg = "合言葉を入れてください。"; tpDraw(); return; }
+  try { localStorage.setItem(TP_KEY, key); } catch (e) {}
+  TP.msg = "読み込んでいます…"; tpDraw();
+  try {
+    const j = await (await subFetch("?k=" + encodeURIComponent(SUBMIT_K) + "&key=" + encodeURIComponent(key))).json();
+    if (!j.ok) { TP.msg = "読み込めませんでした：" + (j.error || ""); tpDraw(); return; }
+    TP.rows = tpRows(j.rows || []); TP.at = new Date().toLocaleTimeString("ja-JP"); TP.msg = TP.rows.length ? "" : "まだ1人も提出していません。";
+  } catch (e) { TP.msg = "読み込めませんでした。ネットにつながっているか確かめてください。"; }
+  tpDraw();
+}
+function tpOpen() { $("tp").hidden = false; tpDraw(); if (!TP.rows.length && $("tpKey").value) tpLoad(); }
+function tpClose() { $("tp").hidden = true; TP.auto = false; clearInterval(tpTimer); }
+function tpDraw() {
+  const P = $("tp"); let key = ""; try { key = $("tpKey") ? $("tpKey").value : (localStorage.getItem(TP_KEY) || ""); } catch (e) {}
+  const R = tpR(), rows = TP.rows, n = rows.length;
+  let h = `<div class="tphead"><h2>復習の小テスト　提出のまとめ</h2><span class="lead">${TP.at ? TP.at + " に読み込み" : ""}</span></div>
+<div class="ctrls"><label class="lead" for="tpKey">合言葉</label><input id="tpKey" type="password" autocomplete="off" value="${esc(key)}">
+<button class="btn pri" id="tpLoad">読み込む</button><label class="lead"><input type="checkbox" id="tpAuto"${TP.auto ? " checked" : ""}> 20秒ごとに読み直す</label>
+<label class="lead"><input type="checkbox" id="tpShow"${TP.show ? " checked" : ""}> 一人ずつの表を出す（大画面に映すときは外す）</label><button class="btn" id="tpClose">とじる</button></div>`;
+  if (TP.msg) h += `<p class="lead" id="tpMsg">${esc(TP.msg)}</p>`;
+  if (n) {
+    const sc = rows.map(tpScore), avg = sc.reduce((a, b) => a + b, 0) / n, dist = Array.from({ length: R.length + 1 }, (_, k) => sc.filter(v => v === k).length), dm = Math.max(...dist);
+    h += `<div class="cert"><div class="box"><h3>提出</h3><div class="big">${n} 人</div></div><div class="box"><h3>平均点</h3><div class="big">${avg.toFixed(1)} / ${R.length}</div></div><div class="box"><h3>満点</h3><div class="big">${dist[R.length]} 人</div></div></div>`;
+    h += `<h3>点数の分かれ方</h3><div class="tpdist">${dist.map((c, k) => `<div><span class="tpbar" style="height:${dm ? Math.round(80 * c / dm) : 0}px"></span><b>${c}</b><span>${k}点</span></div>`).join("")}</div>`;
+    const rate = R.map(q => { const ok = rows.filter(r => /^○/.test(String(r[q.id] || ""))).length; return { q, ok, p: ok / n }; });
+    const low = [...rate].sort((a, b) => a.p - b.p).slice(0, 3).map(x => x.q.id);
+    h += `<h3>問題ごとの正答率（番号は問題の一覧の順。赤＝低い3問。解説はここから）</h3><table class="rv tprate">${rate.map((x, k) => `<tr${low.includes(x.q.id) ? ' class="tplow"' : ""}><td>${k + 1}</td><td>${fx(x.q.q)}</td><td class="tpr"><span class="tpbar2"><i style="width:${Math.round(100 * x.p)}%"></i></span> ${Math.round(100 * x.p)}%（${x.ok}人）</td></tr>`).join("")}</table>`;
+    if (TP.show) h += `<h3>一人ずつ</h3><div class="tpwrap"><table class="rv tpone"><tr><th>出席番号</th><th>点数</th>${R.map((q, k) => `<th>${k + 1}</th>`).join("")}<th>時間切れ</th></tr>${rows.map(r => `<tr><td>${esc(r["出席番号"])}</td><td>${tpScore(r)}</td>${R.map(q => { const v = String(r[q.id] || ""); return `<td class="${/^○/.test(v) ? "o" : "x"}" title="${esc(v)}">${/^○/.test(v) ? "○" : /未回答/.test(v) ? "−" : "×"}</td>`; }).join("")}<td>${esc(r["時間切れ"] || "")}</td></tr>`).join("")}</table></div>`;
+  }
+  P.innerHTML = h;
+  $("tpLoad").onclick = tpLoad; $("tpClose").onclick = tpClose;
+  $("tpKey").onkeydown = e => { if (e.key === "Enter") tpLoad(); };
+  $("tpShow").onchange = e => { TP.show = e.target.checked; tpDraw(); };
+  $("tpAuto").onchange = e => { TP.auto = e.target.checked; clearInterval(tpTimer); if (TP.auto) tpTimer = setInterval(() => { if (!$("tp").hidden) tpLoad(); }, 20000); };
+}
 if (SENSEI) {
   const b = $("sbar"); b.hidden = false;
   b.innerHTML = `<span>先生用（記録は別の箱）</span><select id="sJump" aria-label="ページへ">${FLOW.map((P, k) => `<option value="${k}">${k + 1}. ${esc(P.sec)}：${esc(P.title || "")}${P.sub ? " " + P.sub : ""}</option>`).join("")}</select>`;
   b.append(button("最初から", () => ask("先生用の記録を消します。生徒の記録は消えません。", () => { st = blank(); save(); render(); }, "消す")));
   $("sJump").onchange = e => { st.p = +e.target.value; save(); render(); };
+  if (SUBMIT_URL) { const t = button("提出を見る", () => tpOpen(), "pri"); t.id = "tpOpen"; b.append(t); }
   const _chrome = chrome; chrome = function () { _chrome(); $("sJump").value = st.p; };
 }
 render();
