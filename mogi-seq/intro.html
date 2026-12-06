@@ -30,7 +30,7 @@ h2{margin:4px 0 18px;font-size:40px;line-height:1.3}
 .card p{font-size:26px;margin:0;line-height:1.45}
 .step{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
 .step div{display:flex;gap:18px;align-items:baseline;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:12px 18px}
-.step div b{font-size:34px;flex:0 0 170px;white-space:nowrap}
+.step div b{font-size:34px;flex:0 0 215px;white-space:nowrap}
 .step div span{font-size:28px;line-height:1.4}
 .url{font-size:30px;font-weight:700;color:var(--blue);word-break:break-all}
 nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
@@ -64,7 +64,7 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<section class="slide" data-note="今日は学年末考査の模擬テストです。選択18問のうち最後の5問は総合編で、内部リレー・タイマ・起動優先・順序制御を出します。選択は、ラダー図の黄色い空欄に入る接点を選びます。記述は、まちがった回路と「実際の動き」を見て、まちがいを見つけて直します。コンベア練習盤とインターロック練習盤で組んだ回路ばかりです。">
+<section class="slide" data-note="今日は学年末考査の模擬テストです。選択18問のうち最後の5問は総合編で、内部リレー・タイマ・起動優先・順序制御を出します。選択は、ラダー図の黄色い空欄に入る接点を選びます。記述は、正しい動き（こう動けばOK）と、まちがいが1つある回路だけが出ます。どこがまちがいか、実際にはどう動いてしまうか、どう直すかを自分で考えて書きます。コンベア練習盤とインターロック練習盤で組んだ回路ばかりです。">
   <span class="no">02</span><h2>今日は模擬テスト（40分）</h2>
   <div class="two">
     <div class="card"><b class="t">選択 18問</b>
@@ -73,16 +73,16 @@ nav button:disabled{opacity:.4;cursor:default}
         <line x1="190" y1="55" x2="290" y2="55" stroke="#1f2328" stroke-width="3"/><path d="M300 37 A 22 22 0 0 0 300 73" fill="none" stroke="#1f2328" stroke-width="3"/><path d="M318 37 A 22 22 0 0 1 318 73" fill="none" stroke="#1f2328" stroke-width="3"/><line x1="328" y1="55" x2="380" y2="55" stroke="#1f2328" stroke-width="3"/></svg>
       <p>空欄に入る接点を選ぶ<br><span style="font-size:22px;color:#5d636b">最後の5問は総合編（タイマ・順序制御など）</span></p></div>
     <div class="card"><b class="t">記述 4問</b>
-      <div class="bad" style="font-size:26px;padding:22px 18px">実際の動き（おかしい）</div>
-      <p>まちがいを見つけて、直す</p></div>
+      <div class="box" style="font-size:24px;border:3px solid #f5b301;background:#fff6d6;border-radius:12px;padding:14px 18px;font-weight:700">こう動けばOK（正しい動き）</div>
+      <p>まちがいを見つけ、どう動いてしまうか・どう直すかを書く</p></div>
   </div>
 </section>
 
-<section class="slide" data-note="記述は3つの欄に分けて書きます。1枚目の回路で言うと、①1行目のスタート X0 が b接点。②b接点は押していないときに通るので、押していないのに回る。③X0 を a接点にかえる。各欄2点、1問6点のつもりで採点します。「a接点」「b接点」「通る」「切れる」を使って書くと伝わります。">
+<section class="slide" data-note="記述は3つの欄に分けて書きます。1枚目の回路で言うと、①1行目のスタート X0 が b接点。②押していないのに回ってしまう（b接点は押していないときに通るから）。③X0 を a接点にかえる。テストでは「実際の動き」は出ません。回路を読んで、自分で動きを考えます。各欄2点、1問6点のつもりで採点します。「a接点」「b接点」「通る」「切れる」を使って書くと伝わります。">
   <span class="no">03</span><h2>記述は3つに分けて書く</h2>
   <div class="step">
     <div><b>① どこ</b><span>1行目の、スタート X0 が b接点</span></div>
-    <div><b>② なぜ</b><span>b接点は押していないときに通るから、押していないのに回る</span></div>
+    <div><b>② どう動く</b><span>押していないのに、モーターが回ってしまう（b接点は押していないときに通るから）</span></div>
     <div><b>③ 直す</b><span>X0 を a接点にかえる</span></div>
   </div>
 </section>
@@ -102,7 +102,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-07a";
+const VER="2026-12-07c";
 const $=id=>document.getElementById(id);
 const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
 const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
