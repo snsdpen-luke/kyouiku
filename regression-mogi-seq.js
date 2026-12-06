@@ -67,7 +67,11 @@ const SCEN = {
   conv: [
     { press: [{ d: 'X0', a: 5, n: 20 }, { d: 'X1', a: 40 }, { d: 'X0', a: 60, n: 3 }, { d: 'X1', a: 100 }, { d: 'X0', a: 120, n: 3 }, { d: 'X1', a: 420 }, { d: 'X0', a: 440, n: 3 }], len: 520 },
     { press: [{ d: 'X1', a: 10, n: 50 }, { d: 'X0', a: 20 }, { d: 'X0', a: 80 }], len: 140 },
+    { press: [{ d: 'X0', a: 5 }, { d: 'X1', a: 30 }, { d: 'X0', a: 50, n: 20 }, { d: 'X1', a: 50, n: 20 }, { d: 'X1', a: 90 }], len: 120 },
   ],
+  lineT: [{ press: [{ d: 'X0', a: 5 }, { d: 'X2', a: 120 }, { d: 'X0', a: 140 }], len: 220 }],
+  ovenT: [{ press: [{ d: 'X0', a: 5 }, { d: 'X0', a: 100 }, { d: 'X2', a: 130 }, { d: 'X0', a: 160 }], len: 240 }],
+  press: [{ press: [{ d: 'X0', a: 5, n: 20 }, { d: 'X1', a: 35, n: 20 }, { d: 'X0', a: 65, n: 40 }, { d: 'X1', a: 65, n: 40 }, { d: 'X0', a: 120, n: 50 }, { d: 'X1', a: 120, n: 50 }, { d: 'X2', a: 135, n: 25 }], len: 200 }],
   motor: [{ press: [{ d: 'X0', a: 5 }, { d: 'X1', a: 30 }, { d: 'X2', a: 50 }, { d: 'X1', a: 60 }, { d: 'X0', a: 80 }, { d: 'X2', a: 100 },
     { d: 'X0', a: 120, n: 6 }, { d: 'X1', a: 120, n: 6 }, { d: 'X2', a: 140 }, { d: 'X0', a: 160 }, { d: 'X1', a: 180 }, { d: 'X0', a: 200 }, { d: 'X2', a: 220 }], len: 240 }],
   line: [{ press: [{ d: 'X1', a: 5 }, { d: 'X0', a: 25 }, { d: 'X1', a: 45 }, { d: 'X2', a: 70 }, { d: 'X1', a: 90 }, { d: 'X0', a: 100 }, { d: 'X2', a: 120 }], len: 140 }],
@@ -87,9 +91,18 @@ const REF = {
   S8: '(X0|Y0) X2/ > Y0; (X1|Y1) X2/ Y0 > Y1',
   S9: '(X0|Y0) X2/ X3/ > Y0; (X1|Y1) X2/ Y0 X3/ > Y1',
   S10: '(X0|Y0) X2/ X1/ > Y0; (X1|Y0) > Y1',
+  S11: '(X0|Y0) X2/ Y1/ > Y0; (X1|Y1) X2/ Y0/ > Y1',
+  S12: '(X0|Y0) X2/ X1/ > Y0; (X1|Y0) > Y1',
+  S13: 'X0 X1 X2/ > Y0',
+  G1: '(X0|M0) X1/ > M0; M0 X2/ > Y0; X2 > Y1',
+  G2: '(X0|Y0) X2/ > Y0; Y0 > T0:20; T0 > Y1',
+  G3: '(X0|Y0) X2/ T0/ > Y0; Y0 > T0:30',
+  G4: '(X0|Y0 X1/) > Y0',
+  G5: '(X0|M0) X2/ > M0; M0 > T0:20; M0 T0/ > Y0; T0 > Y1',
   W1: '(X0|Y0) X1/ > Y0',
   W2: '(X0|Y0) X2/ > Y0; (X1|Y1) X2/ Y0 > Y1',
   W3: '(X0|Y0) X2/ Y1/ > Y0; (X1|Y1) X2/ Y0/ > Y1',
+  W4: '(X0|Y0) X1/ X2/ > Y0; X2 > Y1; X2 > T0:10; T0 > Y2',
 };
 
 (async () => {
@@ -111,13 +124,14 @@ const REF = {
   const SQ = w.eval('SQ'), WQ = w.eval('WQ');
 
   console.log('■1 データ');
-  ok('選択10問・記述3問', SQ.length === 10 && WQ.length === 3, [SQ.length, WQ.length]);
+  ok('選択18問（うち総合5問）・記述4問', SQ.length === 18 && SQ.filter(q => q.sec === '総合').length === 5 && WQ.length === 4, [SQ.length, WQ.length]);
+  ok('id が重複しない', new Set([...SQ, ...WQ].map(q => q.id)).size === 22);
   ok('選択はどれも5つ・同じ問題の中で重複なし', SQ.every(q => q.o.length === 5 && new Set(q.o).size === 5));
   ok('空欄の数と選択肢の形が合う', SQ.every(q => { const ks = [...new Set(w.eval(`collectQ(SQ.find(q=>q.id==="${q.id}").prog)`))]; return q.o.every(s => s.split(',').length === ks.length && s.split(',').every(x => /^[XYTM]\d[ab]$/.test(x))); }));
   ok('選択肢に出る部品は、その機械の入出力表にある', SQ.every(q => q.o.every(s => s.split(',').every(x => w.eval(`!!ioOf("${q.mac}","${x.slice(0, 2)}")`)))));
   ok('解説がある・です・ます調', SQ.every(q => q.e && /(す|ません)(（[^）]*）)?。$/.test(q.e)));
   ok('記述：模範解答3つ・観点3つ・実際の動きがある・まちがいの接点が1つだけ', WQ.every(q => q.m.length === 3 && q.k.length === 3 && q.saw && JSON.stringify(q.prog).split('"bad":true').length === 2));
-  ok('範囲：タイマ以外の応用命令（カウンタ・SET/RST など）を出していない', !/カウンタ|SET|RST|PLS|MOV/.test(JSON.stringify(SQ) + JSON.stringify(WQ)));
+  ok('範囲：練習盤で扱っていない命令（カウンタ・SET/RST など）を出していない', !/カウンタ|SET|RST|PLS|MOV/.test(JSON.stringify(SQ) + JSON.stringify(WQ)));
 
   console.log('■2 選択：正解で動きが正しくなり、ほかの4つでは正しくならない（回路を動かして確かめる）');
   for (const q of SQ) {
@@ -136,6 +150,11 @@ const REF = {
   { const tr = T('S9', 'lineE').tr; ok('S9 の正しい回路：非常停止で両方止まり、戻しても動かない（120〜149）、押し直すと動く', tr.slice(51, 149).every(t => t.startsWith('00')) && tr[180].startsWith('11'), [tr[60], tr[130], tr[180]]); }
   { const tr = T('S10', 'oven').tr; ok('S10 の正しい回路：ドアを開けると加熱が止まり、閉めても再開しない', tr[20][0] === '1' && tr.slice(31, 80).every(t => t[0] === '0') && tr[90][0] === '1', [tr[20], tr[50], tr[70], tr[90]]); }
 
+  { const tr = T('G2', 'lineT').tr; ok('G2 の正しい回路：コンベア2はコンベア1の2秒あと（40スキャン目より前は止まっている）', tr[20] === '100' && tr[50] === '110', [tr[20], tr[50]]); }
+  { const tr = T('G3', 'ovenT').tr; ok('G3 の正しい回路：3秒で自動で止まる・とりけしで止まる', tr[30][0] === '1' && tr[70][0] === '0' && tr[120][0] === '1' && tr[135][0] === '0', [tr[30], tr[70], tr[120], tr[135]]); }
+  { const tr = T('G4', 'conv', 2).tr; ok('G4 の正しい回路：同時押しの間は回る（起動優先）', tr[60][0] === '1' && tr[95][0] === '0'); const st = run(parseLad(REF.S2), 'conv', SCEN.conv[2].press, SCEN.conv[2].len).tr; ok('G4：いつもの形（停止優先）とは、同時押しで動きがちがう', st[60][0] === '0'); }
+  { const tr = T('G5', 'lineT').tr; ok('G5 の正しい回路：最初はコンベア1だけ、2秒後にコンベア2だけ', tr[20] === '100' && tr[60] === '010' && tr[125] === '000', [tr[20], tr[60], tr[125]]); }
+  { const tr = T('S13', 'press').tr; ok('S13 の正しい回路：片手では下りず、両手で下り、光線で止まる', tr[10][0] === '0' && tr[40][0] === '0' && tr[80][0] === '1' && tr[140][0] === '0'); }
   console.log('■3 記述：「実際の動き」の文が、まちがった回路の本当の動きと合う／模範の直し方で正しくなる');
   const WI = id => WQ.find(q => q.id === id);
   const wrong = (id, k) => { const q = WI(id); const sc = SCEN[q.mac][k || 0]; return run(fillProg(q.prog, {}), q.mac, sc.press, sc.len).tr; };
@@ -152,15 +171,18 @@ const REF = {
     const k = tr.findIndex((t, i) => i >= 30 && t.startsWith('11'));
     ok('W3：正転中に逆転ボタンで、一瞬（1スキャン）だけ両方入り、そのあと両方止まる', k >= 30 && k < 35 && tr.slice(k + 1, k + 10).every(t => t.startsWith('00')) && tr.filter((t, i) => i < 60 && t.startsWith('11')).length === 1, [k, tr.slice(28, 36), tr.filter(t => t.startsWith('11')).length]); }
 
+  { const tr = wrong('W4');
+    ok('W4：運転ボタンを押す前から、1秒たつと赤いランプがつく', tr[3][2] === '0' && tr[24][2] === '1', [tr[3], tr[24]]);
+    const k = tr.findIndex(t => t[3] === 'S'); ok('W4：運んでいる間もついたままで、箱が着くと消える', k > 30 && tr[k - 1][2] === '1' && tr[k + 1][2] === '0', [k, tr[k - 1], tr[k + 1]]); }
   console.log('■4 通しで解く（生徒）');
   const $ = id => w.document.getElementById(id), click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   const fin = () => new Promise(r => setTimeout(r, 30));
-  ok('最初は表紙・時計は動いていない', w.eval('st.p') === 0 && /時間 30分/.test($('clock').textContent));
+  ok('最初は表紙・時計は動いていない', w.eval('st.p') === 0 && /時間 40分/.test($('clock').textContent));
   $('noIn').value = '12'; click($('next'));
   ok('出席番号が4けたでないと始まらない', w.eval('st.start') === 0 && $('veil').classList.contains('on'));
   click($('mNo'));
   $('noIn').value = '０３１５'; click($('next'));
-  ok('全角の4けたでも始まり、選択1へ', w.eval('st.no') === '0315' && w.eval('st.p') === 1 && w.eval('st.end - st.start') === 30 * 60000);
+  ok('全角の4けたでも始まり、選択1へ・時間は40分', w.eval('st.no') === '0315' && w.eval('st.p') === 1 && w.eval('st.end - st.start') === 40 * 60000);
   ok('ラダー図が描かれ、空欄「ア」がある', /<svg/.test($('main').innerHTML) && />ア</.test($('main').innerHTML));
   ok('選択肢が5つ', $('main').querySelectorAll('#ch button').length === 5);
   // 選択はわざと S2 だけまちがえる。記述は書く
@@ -178,12 +200,12 @@ const REF = {
   ok('見直しのページ：答えていない問題はなし', w.eval('FLOW[st.p].k') === 'check' && !$('main').querySelector('.yet'));
   click($('subBtn')); ok('提出の前に確かめる（自前のダイアログ）', $('veil').classList.contains('on'));
   click($('mYes')); await fin();
-  ok('提出後：選択 9 / 10 問正解', /選択 9 \/ 10 問正解/.test($('main').textContent), $('main').textContent.slice(0, 120));
-  ok('提出後：答え合わせに正解と解説・ラダー図', $('main').querySelectorAll('.rq svg').length === 10 && /自己保持です/.test($('main').textContent));
+  ok('提出後：選択 17 / 18 問正解', /選択 17 \/ 18 問正解/.test($('main').textContent), $('main').textContent.slice(0, 120));
+  ok('提出後：答え合わせに正解と解説・ラダー図', $('main').querySelectorAll('.rq svg').length === 18 && /自己保持です/.test($('main').textContent));
   ok('提出後：記述の模範解答は生徒には出さない', !/模範解答|採点の観点/.test($('main').textContent));
   ok('送る先がまだないので「答えをコピー」で出す', !!$('cpBtn') && /Classroom/.test($('main').textContent));
   const rec = w.eval('recText()');
-  ok('コピーの文：出席番号・正解数・記述が入る', /出席番号 0315/.test(rec) && /選択 9 \/ 10/.test(rec) && /記述1① 2行目のY0/.test(rec));
+  ok('コピーの文：出席番号・正解数・記述が入る', /出席番号 0315/.test(rec) && /選択 17 \/ 18/.test(rec) && /記述1① 2行目のY0/.test(rec));
   ok('エラーなし（生徒）', errs.length === 0, errs);
 
   console.log('■5 1回だけ・時間切れ');
@@ -192,7 +214,7 @@ const REF = {
   ok('開き直しても提出後の画面のまま（受け直せない）', /提出しました/.test(w.document.getElementById('main').textContent) && w.document.getElementById('next').hidden);
   ({ w, errs } = open(x => x.localStorage.setItem('mogi-seq-v1', JSON.stringify({ p: 3, no: '0101', start: Date.now() - 31 * 60000, end: Date.now() - 60000, ans: { S1: 0 }, ord: {}, w: {}, sub: null, sid: 'sx' }))));
   await fin();
-  ok('締め切りをすぎて開くと、自動で提出される', w.eval('!!st.sub && st.sub.auto') && /選択 1 \/ 10/.test(w.document.getElementById('main').textContent));
+  ok('締め切りをすぎて開くと、自動で提出される', w.eval('!!st.sub && st.sub.auto') && /選択 1 \/ 18/.test(w.document.getElementById('main').textContent));
 
   console.log('■6 先生用（隠しモード）');
   ({ w, errs } = open(x => { x.sessionStorage.setItem('mogi-seq-sensei-on', '1'); x.localStorage.setItem('mogi-seq-v1', saved); }));
