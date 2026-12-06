@@ -130,7 +130,7 @@ const REF = {
   ok('空欄の数と選択肢の形が合う', SQ.every(q => { const ks = [...new Set(w.eval(`collectQ(SQ.find(q=>q.id==="${q.id}").prog)`))]; return q.o.every(s => s.split(',').length === ks.length && s.split(',').every(x => /^[XYTM]\d[ab]$/.test(x))); }));
   ok('選択肢に出る部品は、その機械の入出力表にある', SQ.every(q => q.o.every(s => s.split(',').every(x => w.eval(`!!ioOf("${q.mac}","${x.slice(0, 2)}")`)))));
   ok('解説がある・です・ます調', SQ.every(q => q.e && /(す|ません)(（[^）]*）)?。$/.test(q.e)));
-  ok('記述：模範解答3つ・観点3つ・（確かめ用の）実際の動きがある・まちがいの接点が1つだけ', WQ.every(q => q.m.length === 3 && q.k.length === 3 && q.saw && JSON.stringify(q.prog).split('"bad":true').length === 2));
+  ok('記述：模範解答2つ・観点3つ・（確かめ用の）実際の動きがある・まちがいの接点が1つだけ', WQ.every(q => q.m.length === 2 && q.k.length === 3 && q.saw && JSON.stringify(q.prog).split('"bad":true').length === 2));
   ok('範囲：練習盤で扱っていない命令（カウンタ・SET/RST など）を出していない', !/カウンタ|SET|RST|PLS|MOV/.test(JSON.stringify(SQ) + JSON.stringify(WQ)));
 
   console.log('■2 選択：正解で動きが正しくなり、ほかの4つでは正しくならない（回路を動かして確かめる）');
@@ -193,7 +193,7 @@ const REF = {
   }
   ok('選んだ答えは保存される', w.eval('st.ans.S1') === 0 && w.eval('st.ans.S2') === 1);
   for (let i = 0; i < WQ.length; i++) {
-    const ta = $('main').querySelectorAll('textarea'); ok(`記述${i + 1}：書く欄が3つ・「実際の動き」は生徒に見せない`, ta.length === 3 && !$('main').textContent.includes(WQ[i].saw) && !/実際の動き（おかしい）/.test($('main').textContent));
+    const ta = $('main').querySelectorAll('textarea'); ok(`記述${i + 1}：書く欄が2つ・「理想の動き」を見せ、「実際の動き」は生徒に見せない`, ta.length === 2 && /理想の動き/.test($('main').textContent) && !$('main').textContent.includes(WQ[i].saw) && !/実際の動き（おかしい）/.test($('main').textContent));
     ta[0].value = '2行目のY0'; ta[0].dispatchEvent(new w.Event('input', { bubbles: true }));
     click($('next'));
   }
