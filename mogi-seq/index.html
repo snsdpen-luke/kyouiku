@@ -109,7 +109,9 @@ h2{font-size:21px;margin:0 0 6px;line-height:1.4}
 @media (min-width:901px){ .lad svg{max-height:calc(100dvh - 420px)} .sensei .lad svg{max-height:calc(100dvh - 470px)} .wq .lad svg{max-height:calc(100dvh - 470px)} .sensei .wq .lad svg{max-height:calc(100dvh - 540px)} }
 @media (max-height:820px) and (min-width:901px){ .ch button{min-height:52px} h2{font-size:19px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media print{header,footer,#sbar{display:none}.app{height:auto}main{overflow:visible}}
+@media print{header,footer,#sbar{display:none}.app{height:auto}main{overflow:visible}.rq{break-inside:avoid}}
+.ichiran .app{height:auto}.ichiran main{overflow:visible}
+@media (max-width:900px){ .ichiran header .ttl{white-space:normal} }
 </style>
 </head>
 <body>
@@ -133,7 +135,7 @@ h2{font-size:21px;margin:0 0 6px;line-height:1.4}
 
 <script>
 "use strict";
-const VER = "2026-12-07a";
+const VER = "2026-12-07b";
 const FOLDER = "mogi-seq";
 const TITLE = "学年末考査 模擬テスト シーケンス制御編";
 const MIN = 40;                       // 制限時間（分）
@@ -315,6 +317,7 @@ const SUBMIT_URL = "", SUBMIT_K = FOLDER;
 
 /* ===== ここから下は動かす部分 ===== */
 const $ = id => document.getElementById(id);
+const LIST_EARLY = () => /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LET = "アイウエオ";
 const fixNo = v => String(v).normalize("NFKC").replace(/\s/g, "");
@@ -608,7 +611,7 @@ function clock() {
   c.className = s <= 300 ? "low" : "";
   if (ms <= 0 && !SENSEI) submit(true);
 }
-setInterval(clock, 1000);
+if (!LIST_EARLY()) setInterval(clock, 1000);
 
 /* ----- 採点と提出 ----- */
 const scoreS = () => SQ.filter(q => st.ans[q.id] === 0).length;
@@ -709,8 +712,43 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight" && !$("next").hidden) $("next").click();
   if (e.key === "ArrowLeft" && !$("prev").disabled) $("prev").click();
 });
-if (!st.start && !SENSEI) st.p = 0;
-render();
+/* ----- 先生用の確認ページ（sensei.html）：全問の答え・解説・記述の採点の目安を1ページに並べる。同じ本体を build.py が sensei.html にも写す -----
+   ★答えはこのファイルの中にもともとあるので、鍵ではない（つよしさんの希望 2026-12-07：確認用の先生ページを最初から付ける） */
+const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+function renderList() {
+  document.body.classList.add("ichiran");
+  const head = document.querySelector("header");
+  head.innerHTML = `<span class="ttl" style="display:inline">先生用の確認ページ　${esc(TITLE)}</span><span style="flex:1"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">生徒用を開く</a><button class="btn" onclick="print()">印刷</button><span id="ver2" style="font-size:14px;color:var(--mute)">版 ${VER}</span>`;
+  document.querySelector("footer").remove(); $("sbar").remove();
+  const key = SQ.map((q, i) => `<tr><td>${q.sec ? "総合" : "選択"} ${i + 1}</td><td>${esc(q.title)}</td><td><b>${esc(optText(q, q.o[0]))}</b></td></tr>`).join("");
+  $("main").innerHTML = `<div class="res">
+    <h1>先生用の確認ページ</h1>
+    <p>選択 ${SQ.length}問（うち総合編 ${SQ.filter(q => q.sec).length}問）・記述 ${WQ.length}問・${MIN}分。生徒の画面では、選択肢の並びは1人ずつ入れかわります（ここでは正解を先頭に書いています）。</p>
+    <h2>選択の正解の一覧</h2>
+    <table class="io" style="max-width:900px;font-size:15px"><tr><th style="width:5em">問題</th><th>内容</th><th>正解</th></tr>${key}</table>
+    <h2 style="margin-top:16px">選択問題（正解を緑で入れた図）</h2>
+    ${SQ.map((q, i) => `<div class="rq"><div>
+      <p><b>${q.sec ? "総合" : "選択"} ${i + 1}　${esc(q.title)}</b>（${esc(IO[q.mac].name)}）</p>
+      <p style="font-size:15px">ゴール：${q.goal.join("／")}</p>
+      <p>正解：<b style="color:var(--grn)">${esc(optText(q, q.o[0]))}</b></p>
+      <p style="font-size:15px">ほかの選択肢：${q.o.slice(1).map(s => esc(optText(q, s))).join("／")}</p>
+      <p>${q.e}</p></div>
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, fill: fillOf(q, q.o[0], "#1a7f37", "#e6f4ea") })}</div></div>`).join("")}
+    <h2 style="margin-top:16px">記述問題（まちがいの接点を赤でかこんだ図）</h2>
+    ${WQ.map((q, i) => `<div class="rq"><div>
+      <p><b>記述 ${i + 1}　${esc(q.title)}</b>（${esc(IO[q.mac].name)}）</p>
+      <p style="font-size:15px">ゴール：${q.goal.join("／")}</p>
+      <p style="font-size:15px">実際の動き：${esc(q.saw)}</p>
+      <div class="ans"><h3>模範解答</h3>${q.m.map((t, j) => `<b>${WLAB[j].slice(0, 1)}</b> ${esc(t)}`).join("<br>")}
+      <h3 style="margin-top:6px">採点の観点（各2点・1問6点の例）</h3>${q.k.map(t => "・" + esc(t)).join("<br>")}</div></div>
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, bad: true })}</div></div>`).join("")}
+  </div>`;
+}
+if (LIST) renderList();
+else {
+  if (!st.start && !SENSEI) st.p = 0;
+  render();
+}
 </script>
 </body>
 </html>

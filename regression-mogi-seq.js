@@ -229,6 +229,16 @@ const REF = {
   ok('先生用は出席番号なしで始められる', (() => { w.eval('go(0)'); d.getElementById('next').dispatchEvent(new w.MouseEvent('click')); return w.eval('st.p') === 1; })());
   ok('エラーなし（先生用）', errs.length === 0, errs);
 
+  console.log('■7 先生用の確認ページ（sensei.html）');
+  { const vc = new VirtualConsole(); const e2 = []; vc.on('jsdomError', e => e2.push(e.message));
+    const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.org/mogi-seq/sensei.html', virtualConsole: vc });
+    const x = dom.window, m = x.document.getElementById('main');
+    ok('一覧になる：正解の表に全問・選択の図（正解を緑）と記述の図（赤わく）', m.querySelectorAll('table.io tr').length === SQ.length + 1 && m.querySelectorAll('.rq svg').length === SQ.length + WQ.length && (m.innerHTML.match(/stroke="#c62828"/g) || []).length === WQ.length, [m.querySelectorAll('table.io tr').length, m.querySelectorAll('.rq svg').length]);
+    ok('記述の模範解答と採点の観点が全問ぶん', (m.textContent.match(/模範解答/g) || []).length === WQ.length && (m.textContent.match(/採点の観点/g) || []).length === WQ.length);
+    ok('正解の文が、データの先頭の選択肢と同じ', SQ.every(q => m.textContent.includes(x.eval(`optText(SQ.find(q=>q.id==="${q.id}"),SQ.find(q=>q.id==="${q.id}").o[0])`))));
+    ok('生徒の記録を作らない・時計がない', x.localStorage.length === 0 && !x.document.getElementById('clock'));
+    ok('エラーなし（確認ページ）', e2.length === 0, e2); }
+
   console.log(`\n合格 ${pass} / 不合格 ${fail}`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('  NG  途中で止まった: ' + e.stack); process.exit(1); });

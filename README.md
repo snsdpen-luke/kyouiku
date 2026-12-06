@@ -75,7 +75,7 @@
 | 温室制御ボード | <https://snsdpen-luke.github.io/kyouiku/seigyoban/> （電子計測制御。6時間かけて同じページで組み上げる） |
 | コンベア練習盤 | <https://snsdpen-luke.github.io/kyouiku/conveyor/> （電子計測制御。ラダー工房より先に、または毎日の練習に） |
 | インターロック練習盤 | <https://snsdpen-luke.github.io/kyouiku/interlock/> （電子計測制御。コンベア練習盤のあとに使う） |
-| 模擬テスト シーケンス制御編 | <https://snsdpen-luke.github.io/kyouiku/mogi-seq/> （電子計測制御。導入スライドは <https://snsdpen-luke.github.io/kyouiku/mogi-seq/intro.html>） |
+| 模擬テスト シーケンス制御編 | <https://snsdpen-luke.github.io/kyouiku/mogi-seq/> （電子計測制御。導入スライドは <https://snsdpen-luke.github.io/kyouiku/mogi-seq/intro.html>、先生用の確認ページは <https://snsdpen-luke.github.io/kyouiku/mogi-seq/sensei.html>） |
 | コイルとコンデンサ ― RLC回路から | <https://snsdpen-luke.github.io/kyouiku/rlc/> |
 | コンデンサのしくみと公式 | <https://snsdpen-luke.github.io/kyouiku/capacitor/> （電気回路α。コンデンサの1回目。2回目は「コンデンサの接続」） |
 | コンデンサの接続 | <https://snsdpen-luke.github.io/kyouiku/capacitor2/> （電気回路α。コンデンサの2回目。先生用は末尾に `#sensei`） |

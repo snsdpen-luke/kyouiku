@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>学年末考査 模擬テスト シーケンス制御編</title>
+<!--
+  学年末考査 模擬テスト シーケンス制御編（電子計測制御・3年）
+  コンベア練習盤・インターロック練習盤で組んだ回路から出す。
+  選択10問＝ラダー図の空欄をうめる／記述3問＝まちがった回路の、どこがなぜまちがいかを書いて直す。
+  先生用は隠しモード（右上の版の表示を5回続けて押して番号）。番号は巨大なAmazonと同じ。
+  ★ページの中に答えがあるので本当の鍵ではない（コードを読める人には分かる）。本番の考査の問題そのものは入れない。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --mute:#5d636b; --line:#d0d7de; --bg:#ffffff; --soft:#f6f8fa;
+  --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6;
+  --red:#c62828; --red-soft:#fdecea; --org:#d9730d; --grn:#1a7f37; --grn-soft:#e6f4ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100dvh;min-height:100%}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
+header .ttl{font-weight:700;font-size:16px;white-space:nowrap}
+#dots{display:flex;gap:3px;flex-wrap:wrap;flex:1 1 auto;justify-content:center}
+#dots button{min-width:36px;height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px;cursor:pointer;padding:0 6px}
+#dots button.done{background:var(--blue-soft);border-color:var(--blue)}
+#dots button.cur{outline:3px solid var(--yel);outline-offset:1px;font-weight:700}
+#dots .sep{width:6px}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:17px}
+#clock.low{color:var(--red)}
+#ver{font-size:14px;color:var(--mute);cursor:pointer;user-select:none;padding:10px 4px;min-height:44px;display:flex;align-items:center}
+main{flex:1 1 auto;overflow:auto;padding:10px 16px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex:0 0 auto}
+footer .pos{color:var(--mute);font-size:15px}
+.btn{min-height:44px;min-width:44px;padding:6px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+h1{font-size:28px;margin:6px 0 10px}
+h2{font-size:21px;margin:0 0 6px;line-height:1.4}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:1px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:6px;vertical-align:2px}
+.tag.w{background:var(--yel-soft);color:#7a5a00}
+.q{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:14px;align-items:start;max-width:1400px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:6px}
+.io{border-collapse:collapse;width:100%;font-size:14px}
+.io th,.io td{border:1px solid var(--line);padding:1px 6px;text-align:left;line-height:1.35}
+.io th{background:var(--soft);font-weight:700;width:3.2em}
+.box{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:15px}
+.box h3{margin:0 0 2px;font-size:15px}
+.box ul{margin:0;padding-left:1.2em}
+.box li{margin:1px 0}
+.goal{border:2px solid var(--yel);background:var(--yel-soft)}
+.bad{border:2px solid var(--red);background:var(--red-soft)}
+.bad h3{color:var(--red)}
+.mainc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lad{border:1px solid var(--line);border-radius:10px;padding:4px;background:#fff}
+.lad svg{display:block;width:100%;height:auto}
+.ask{font-weight:700;font-size:17px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ch .top{display:flex;align-items:center;gap:6px}
+@media (min-width:901px){ .ch{grid-template-columns:repeat(5,minmax(0,1fr))} .ch button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:4px 8px 6px} }
+@media (max-width:1500px){ header .ttl{display:none} }
+@media (max-width:1100px){ #dots button{min-width:28px;padding:0 2px;font-size:14px} #dots{gap:2px} #dots .sep{width:3px} header{gap:6px;padding:6px 8px} #ver{font-size:12px} #clock{font-size:15px} }
+.ch button{min-height:58px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 8px;text-align:left;font-size:16px;line-height:1.3}
+.ch button .k{font-weight:700;color:var(--mute);flex:0 0 auto}
+.ch button svg{flex:0 0 auto}
+.ch button small{display:block;color:var(--mute);font-size:14px}
+.ch button.on{border-color:var(--blue);background:var(--blue-soft)}
+.ch button.ok{border-color:var(--grn);background:var(--grn-soft)}
+.ch button.ng{border-color:var(--red);background:var(--red-soft)}
+.wa label{display:block;font-weight:700;font-size:15px;margin-top:0}
+.wa textarea{width:100%;min-height:44px;height:46px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:16px;line-height:1.5}
+.ans{border:2px solid var(--grn);background:var(--grn-soft);border-radius:10px;padding:6px 10px;font-size:15px}
+.ans h3{margin:0 0 2px;font-size:15px;color:var(--grn)}
+.cover{max-width:760px;margin:0 auto}
+.cover p{margin:6px 0}
+.cover .rule{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cover .rule div{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.cover .rule b{display:block;font-size:18px}
+.noin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.noin input{font-size:22px;width:6.5em;padding:6px 10px;border:2px solid var(--blue);border-radius:10px;letter-spacing:.1em}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.list button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;padding:6px 10px;cursor:pointer;font-size:15px}
+.list button.yet{border:2px solid var(--org);background:#fff4e5}
+.res{max-width:1100px;margin:0 auto}
+.score{font-size:26px;font-weight:700;margin:4px 0}
+.rq{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;display:grid;grid-template-columns:1fr minmax(260px,46%);gap:12px;align-items:start}
+.rq .mk{font-size:22px;font-weight:700}
+.rq .mk.o{color:var(--grn)} .rq .mk.x{color:var(--red)}
+.rq p{margin:3px 0}
+.mine{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:4px 8px;margin:2px 0 6px}
+#sbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 12px;background:var(--yel-soft);border-bottom:1px solid var(--yel);font-size:14px}
+#sbar select{min-height:44px;max-width:280px}
+.sensei #sbar{display:flex}
+#veil{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#veil.on{display:flex}
+#modal{background:#fff;border-radius:14px;padding:18px 20px;max-width:520px;width:100%;box-shadow:0 10px 40px #0004}
+#modal .row{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.sendst{font-weight:700;margin:6px 0}
+@media (max-width:900px){
+  .q{grid-template-columns:1fr}
+  .rq{grid-template-columns:1fr}
+  #dots{display:none}
+  .lad svg{max-height:none}
+}
+@media (min-width:901px){ .lad svg{max-height:calc(100dvh - 420px)} .sensei .lad svg{max-height:calc(100dvh - 470px)} .wq .lad svg{max-height:calc(100dvh - 470px)} .sensei .wq .lad svg{max-height:calc(100dvh - 540px)} }
+@media (max-height:820px) and (min-width:901px){ .ch button{min-height:52px} h2{font-size:19px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,footer,#sbar{display:none}.app{height:auto}main{overflow:visible}.rq{break-inside:avoid}}
+.ichiran .app{height:auto}.ichiran main{overflow:visible}
+@media (max-width:900px){ .ichiran header .ttl{white-space:normal} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="ttl">模擬テスト シーケンス制御編</span>
+    <nav id="dots" aria-label="問題へ"></nav>
+    <span id="clock"></span>
+    <span id="ver" title="版"></span>
+  </header>
+  <div id="sbar"></div>
+  <main id="main"></main>
+  <footer>
+    <button class="btn" id="prev">← 前へ</button>
+    <span class="pos" id="pos"></span>
+    <button class="btn pri" id="next">次へ →</button>
+  </footer>
+</div>
+<div id="veil"><div id="modal" role="dialog" aria-modal="true"><div id="mMsg"></div>
+  <div class="row"><button class="btn" id="mNo">やめる</button><button class="btn pri" id="mYes">はい</button></div></div></div>
+
+<script>
+"use strict";
+const VER = "2026-12-07b";
+const FOLDER = "mogi-seq";
+const TITLE = "学年末考査 模擬テスト シーケンス制御編";
+const MIN = 40;                       // 制限時間（分）
+
+/* ===== 機械ごとの入出力（コンベア練習盤・インターロック練習盤と同じ割り当て） ===== */
+const IO = {
+  conv: { name: "ベルトコンベア", io: [
+    ["X0", "運転ボタン", "運転"], ["X1", "停止ボタン", "停止"], ["X2", "到着センサ（箱が右はしに着くと入る）", "センサ"],
+    ["Y0", "ベルトのモータ", "モータ"], ["Y1", "到着ランプ（緑）", "緑ランプ"], ["Y2", "警告ランプ（赤）", "赤ランプ"], ["M0", "内部リレー（運転中を覚える）", "運転中"], ["T0", "タイマ", "タイマ"]] },
+  motor: { name: "モーターの正転・逆転", io: [
+    ["X0", "正転ボタン", "正転"], ["X1", "逆転ボタン", "逆転"], ["X2", "停止ボタン", "停止"],
+    ["Y0", "モーター正転", "正転"], ["Y1", "モーター逆転", "逆転"]] },
+  line: { name: "2台のコンベア（箱はコンベア2 → コンベア1 へ流れる）", io: [
+    ["X0", "コンベア1 運転", "1運転"], ["X1", "コンベア2 運転", "2運転"], ["X2", "停止ボタン", "停止"],
+    ["Y0", "コンベア1 のモータ", "1モータ"], ["Y1", "コンベア2 のモータ", "2モータ"]] },
+  lineE: { name: "2台のコンベア＋非常停止", io: [
+    ["X0", "コンベア1 運転", "1運転"], ["X1", "コンベア2 運転", "2運転"], ["X2", "停止ボタン", "停止"], ["X3", "非常停止（押すと押されたままになる）", "非常停止"],
+    ["Y0", "コンベア1 のモータ", "1モータ"], ["Y1", "コンベア2 のモータ", "2モータ"]] },
+  lineT: { name: "2台のコンベア（箱はコンベア2 → コンベア1 へ流れる）", io: [
+    ["X0", "運転ボタン", "運転"], ["X2", "停止ボタン", "停止"],
+    ["Y0", "コンベア1 のモータ", "1モータ"], ["Y1", "コンベア2 のモータ", "2モータ"], ["M0", "内部リレー（運転中を覚える）", "運転中"], ["T0", "タイマ", "タイマ"]] },
+  ovenT: { name: "電子レンジ（タイマつき）", io: [
+    ["X0", "スタート", "スタート"], ["X1", "ドア（開いている間は入る）", "ドア"], ["X2", "とりけし", "とりけし"],
+    ["Y0", "加熱（マイクロ波）", "加熱"], ["T0", "タイマ", "タイマ"]] },
+  press: { name: "プレス機", io: [
+    ["X0", "左手ボタン", "左手"], ["X1", "右手ボタン", "右手"], ["X2", "光線センサ（手が入ると入る）", "光線"],
+    ["Y0", "プレスを下ろす", "下ろす"]] },
+  oven: { name: "電子レンジ", io: [
+    ["X0", "スタート", "スタート"], ["X1", "ドア（開いている間は入る）", "ドア"], ["X2", "とりけし", "とりけし"],
+    ["Y0", "加熱（マイクロ波）", "加熱"], ["Y1", "庫内ランプ", "ランプ"]] },
+};
+
+/* ===== ラダー図の書き方 ===== */
+// C("X0")=a接点 B("X1")=b接点 P([..],[..])=並列 Q("ア")=空欄 R(要素の列, "Y0" か {T:"T0",k:10})=1行
+const C = (d, bad) => ({ t: "c", d, n: false, bad: !!bad });
+const B = (d, bad) => ({ t: "c", d, n: true, bad: !!bad });
+const P = (...br) => ({ t: "p", br });
+const Q = k => ({ t: "q", k });
+const R = (els, out) => ({ els, out });
+
+/* ===== 選択問題（ラダー図の空欄をうめる）。o の先頭が正解。画面では並びを配り直す =====
+   o の1つは "X1b" のように「デバイス＋a/b」。空欄が2つの問題は "X2b,X2a"（ア,イ の順） */
+const SQ = [
+  { id: "S1", mac: "conv", title: "押している間だけベルトを回す",
+    goal: ["<b>運転ボタン</b>を押している間だけ、ベルトが回る", "指をはなすと止まる"],
+    prog: [R([Q("ア")], "Y0")],
+    o: ["X0a", "X0b", "X1a", "X2a", "Y0a"],
+    e: "押している間だけ通るのは、運転ボタン X0 の a接点です。X0 の b接点だと、押していないときに回ってしまいます。" },
+  { id: "S2", mac: "conv", title: "1回押したら回り続ける（自己保持）",
+    goal: ["運転ボタンを<b>1回押す</b>と、指をはなしても回り続ける", "<b>停止ボタン</b>を押すと止まる"],
+    prog: [R([P([C("X0")], [Q("ア")]), B("X1")], "Y0")],
+    o: ["Y0a", "Y0b", "X1a", "X2a", "Y1a"],
+    e: "自分の出力 Y0 の a接点を運転ボタンと並列に入れると、Y0 が入っている間は電気が流れ続けます。これが自己保持です。" },
+  { id: "S3", mac: "conv", title: "停止ボタンで止める",
+    goal: ["運転ボタンを1回押すと、回り続ける", "<b>停止ボタン</b>を押すと止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), Q("ア")], "Y0")],
+    o: ["X1b", "X1a", "X0b", "X2b", "Y0b"],
+    e: "停止ボタン X1 は、押すと切れる b接点で入れます。a接点だと、停止ボタンを押していないときは電気が通らないので、そもそも回りません。" },
+  { id: "S4", mac: "conv", title: "箱が着いたら止めて、ランプをつける",
+    goal: ["運転ボタンを1回押すと、回り続ける", "箱が右はしに着いたら<b>止まる</b>（箱を落とさない）", "着いている間、<b>緑の到着ランプ</b>がつく", "停止ボタンでも止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X1"), Q("ア")], "Y0"), R([Q("イ")], "Y1")],
+    o: ["X2b,X2a", "X2a,X2b", "X2b,Y0a", "X1b,X2a", "X2a,X2a"],
+    e: "止める条件には到着センサ X2 の b接点（着くと切れる）、ランプには X2 の a接点（着くと通る）を使います。同じセンサでも、a接点と b接点で役目が反対になります。" },
+  { id: "S5", mac: "conv", title: "箱を取り忘れたら警告ランプ",
+    goal: ["箱が右はしに着いて<b>1秒たっても</b>取られないと、<b>赤い警告ランプ</b>がつく", "箱が取られると、警告ランプは消える", "着いたとたんには、警告ランプはつかない"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X1"), B("X2")], "Y0"), R([C("X2")], "Y1"), R([C("X2")], { T: "T0", k: 10 }), R([Q("ア")], "Y2")],
+    o: ["T0a", "T0b", "X2a", "X2b", "Y0b"],
+    e: "タイマ T0 は、到着センサ X2 が入ってから 1.0秒（K10）たつと入ります。T0 の a接点で警告ランプ Y2 をつけます。X2 の a接点だと、着いたとたんにつきます。" },
+  { id: "S6", mac: "motor", title: "正転と逆転が同時に入らないようにする",
+    goal: ["正転ボタンで正転、逆転ボタンで逆転し、停止ボタンで止まる", "回っている間に反対のボタンを押しても<b>受けつけない</b>", "正転と逆転が<b>同時に入らない</b>（ショートしない）"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), Q("ア")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), B("Y0")], "Y1")],
+    o: ["Y1b", "Y1a", "Y0b", "X1a", "X2a"],
+    e: "相手の出力（逆転 Y1）の b接点を自分の行に入れると、逆転が入っている間は正転が入れません。2行目の Y0 の b接点と合わせて、おたがいに止め合います。これがインターロックです。" },
+  { id: "S7", mac: "motor", title: "2つ同時に押したら、どちらも回さない",
+    goal: ["正転と逆転を<b>同時に押す</b>と、<b>どちらも回らない</b>", "正転中に逆転ボタンを押すと、<b>逆転に切りかわる</b>（逆も同じ）", "停止ボタンで止まり、一度も同時に入らない"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), B("Y1"), Q("ア")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), B("Y0"), B("X0")], "Y1")],
+    o: ["X1b", "X1a", "X0b", "Y1b", "X2b"],
+    e: "正転の行に逆転ボタン X1 の b接点を入れると、逆転ボタンを押したとたんに正転が切れます。2行目の X0 の b接点と合わせて、ボタンどうしでも止め合います（二重のインターロック）。" },
+  { id: "S8", mac: "line", title: "コンベアを順番に動かす（順序起動）",
+    goal: ["コンベア1が止まっているときは、コンベア2の運転ボタンを押しても<b>回らない</b>", "<b>コンベア1 → コンベア2</b> の順に押すと、両方回る", "停止ボタンで両方止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), Q("ア")], "Y1")],
+    o: ["Y0a", "Y0b", "Y1a", "X0a", "X0b"],
+    e: "コンベア1のモータ Y0 の a接点を2行目に入れると、コンベア1が回っているときだけコンベア2が回れます。出口の側から順に動かすので、つなぎ目で箱がつまりません。" },
+  { id: "S9", mac: "lineE", title: "非常停止で全部止める",
+    goal: ["<b>非常停止</b>を押すと、両方のコンベアがすぐ止まる", "非常停止が押されている間は、運転ボタンを押しても回らない", "非常停止を戻しても、<b>勝手には動き出さない</b>"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), Q("ア")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), C("Y0"), Q("ア")], "Y1")],
+    o: ["X3b", "X3a", "X2a", "Y1b", "X0b"],
+    note: "2つの「ア」には、同じものが入ります。",
+    e: "非常停止 X3 の b接点を、両方の行に直列に入れます。押すと切れて、自己保持も切れます。だから、戻しても勝手には動き出しません。" },
+  { id: "S10", mac: "oven", title: "電子レンジ：ドアを開けたら加熱しない",
+    goal: ["スタートで加熱が始まり、とりけしで止まる", "<b>ドアを開ける</b>と加熱が止まる。開けたままスタートを押しても加熱しない", "ドアを閉めても、勝手には再開しない"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), Q("ア")], "Y0"), R([P([C("X1")], [C("Y0")])], "Y1")],
+    o: ["X1b", "X1a", "X2a", "Y1b", "Y0b"],
+    e: "ドア X1 は開いている間に入ります。その b接点を加熱の行に入れると、ドアが開いたとたんに加熱が切れ、自己保持も切れます。" },
+  { id: "S11", mac: "motor", title: "停止ボタンで、正転も逆転も止める",
+    goal: ["正転ボタンで正転、逆転ボタンで逆転し、どちらも回り続ける", "<b>停止ボタン</b>を押すと、正転していても逆転していても止まる", "回っている間に反対のボタンを押しても受けつけない"],
+    prog: [R([P([C("X0")], [C("Y0")]), Q("ア"), B("Y1")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), B("Y0")], "Y1")],
+    o: ["X2b", "X2a", "X0b", "Y0b", "X1b"],
+    e: "停止ボタン X2 の b接点は、正転の行にも逆転の行にも入れます。片方の行にしか入っていないと、その向きだけ止まらなくなります。" },
+  { id: "S12", mac: "oven", title: "電子レンジ：庫内ランプ",
+    goal: ["庫内ランプは、<b>ドアが開いている間</b>につく", "庫内ランプは、<b>加熱している間</b>もつく", "ドアが閉まっていて加熱していないときは消えている"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), B("X1")], "Y0"), R([P([C("X1")], [Q("ア")])], "Y1")],
+    o: ["Y0a", "Y0b", "X0a", "X1b", "X2a"],
+    e: "「ドアが開いている」または「加熱している」なので、ドア X1 と加熱 Y0 の a接点を<b>並列</b>にします。並列は「または」、直列は「かつ」です。" },
+  { id: "S13", mac: "press", title: "プレス機：両手で押さないと下りない",
+    goal: ["<b>左手と右手のボタンを両方</b>押している間だけ、プレスが下りる", "片手だけでは下りない", "光線センサに手が入ったら、両手で押していても止まる"],
+    prog: [R([C("X0"), Q("ア"), B("X2")], "Y0")],
+    o: ["X1a", "X1b", "X0a", "X2a", "Y0a"],
+    e: "左手 X0 と右手 X1 の a接点を<b>直列</b>にすると、両方押したときだけ電気が通ります。直列は「かつ」です。両手がボタンにあれば、手を型の中に入れられません。" },
+  { sec: "総合", id: "G1", mac: "conv", title: "次の箱が来たら自動で運ぶ（内部リレー）",
+    goal: ["運転ボタンを1回押すと、箱を右はしまで運んで止まる", "次の箱が置かれたら、<b>ボタンを押さなくても</b>ベルトが回る", "停止ボタンを押すと止まり、次の箱が来ても動かない"],
+    prog: [R([P([C("X0")], [C("M0")]), B("X1")], "M0"), R([C("M0"), Q("ア")], "Y0"), R([C("X2")], "Y1")],
+    o: ["X2b", "X2a", "M0b", "X1a", "X0a"],
+    e: "内部リレー M0 が「運転中」を覚えています。ベルト Y0 は「運転中」かつ「箱が右はしにない（X2 の b接点）」ときに回ります。箱が取られると X2 が切れて、また自動で回り出します。" },
+  { sec: "総合", id: "G2", mac: "lineT", title: "2秒おくれてコンベア2を動かす（タイマ）",
+    goal: ["運転ボタンを1回押すと、コンベア1が回り続ける", "コンベア1が回り始めて<b>2秒たったら</b>、コンベア2が回る", "停止ボタンで両方止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2")], "Y0"), R([C("Y0")], { T: "T0", k: 20 }), R([Q("ア")], "Y1")],
+    o: ["T0a", "T0b", "Y0a", "X0a", "Y1a"],
+    e: "タイマ T0 は、Y0 が入ってから 2.0秒（K20）たつと入ります。T0 の a接点でコンベア2を動かすと、2秒おくれて動きます。Y0 の a接点だと、同時に動き出します。" },
+  { sec: "総合", id: "G3", mac: "ovenT", title: "決まった時間だけ加熱する（タイマ）",
+    goal: ["スタートを押すと加熱が始まる", "<b>3秒たつと自動で止まる</b>", "とりけしを押すと、3秒たつ前でも止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), Q("ア")], "Y0"), R([C("Y0")], { T: "T0", k: 30 })],
+    o: ["T0b", "T0a", "X1a", "Y0b", "X0b"],
+    e: "加熱 Y0 が入るとタイマ T0 が動き、3.0秒（K30）で T0 が入ります。T0 の b接点を加熱の行に入れておくと、そこで切れて自己保持も切れます。Y0 が切れるとタイマも戻ります。" },
+  { sec: "総合", id: "G4", mac: "conv", title: "運転と停止を同時に押したら？（起動優先）",
+    goal: ["運転ボタンを1回押すと回り続け、停止ボタンで止まる", "<b>運転と停止を同時に押している間</b>は、回る（運転が優先）"],
+    prog: [R([P([C("X0")], [C("Y0"), Q("ア")])], "Y0")],
+    o: ["X1b", "X1a", "X0b", "X2a", "Y0b"],
+    e: "停止ボタン X1 の b接点を、自己保持の枝（Y0 の側）にだけ入れると、運転ボタンを押している間は停止ボタンを押しても回ります（起動優先）。いつもの形のように並列の外に入れると、停止が優先します。安全のため、ふつうは停止優先にします。" },
+  { sec: "総合", id: "G5", mac: "lineT", title: "工程を順に切りかえる（順序制御）",
+    goal: ["運転ボタンを押すと、まず<b>コンベア1だけ</b>が2秒回る", "2秒たつとコンベア1が止まり、<b>コンベア2</b>が回る", "停止ボタンで全部止まる"],
+    prog: [R([P([C("X0")], [C("M0")]), B("X2")], "M0"), R([C("M0")], { T: "T0", k: 20 }), R([C("M0"), Q("ア")], "Y0"), R([C("T0")], "Y1")],
+    o: ["T0b", "T0a", "M0b", "Y1a", "X0a"],
+    e: "M0 で「運転中」を覚え、タイマ T0 で時間を区切ります。2秒たつ前（T0 が切れている間）はコンベア1、2秒たったら（T0 が入ったら）コンベア2。T0 の b接点と a接点で、工程を順に切りかえます。" },
+];
+
+/* ===== 記述問題（まちがいを見つけて直す）。bad:true の接点がまちがい（先生用の表示で赤くかこむ） ===== */
+const WQ = [
+  { id: "W1", mac: "conv", title: "ベルトが回らない",
+    goal: ["運転ボタンを1回押すと、指をはなしても回り続ける", "停止ボタンを押すと止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), C("X1", true)], "Y0")],
+    saw: "運転ボタンを押しても、ベルトが回りません。停止ボタンを押したまま運転ボタンを押すと回り出し、停止ボタンから指をはなすと止まりました。",
+    m: ["1行目の、停止ボタン X1 が a接点になっている。",
+        "a接点は押していないと切れているので、停止ボタンを押していない間はモータ Y0 に電気が届かない。停止ボタンを押している間だけ電気が通るので、押したままなら回る。",
+        "停止ボタン X1 を b接点（押すと切れる）にかえる。"],
+    k: ["場所：1行目の停止ボタン X1（の接点）と書けている", "理由：a接点は押していないと切れている（停止ボタンを押していないと電気が通らない）ことを書けている", "直し方：X1 を b接点にかえる、と書けている"] },
+  { id: "W2", mac: "line", title: "つなぎ目で箱がつまる",
+    goal: ["コンベア1が止まっているときは、コンベア2は回らない", "コンベア1 → コンベア2 の順に押すと、両方回る", "停止ボタンで両方止まる"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), B("Y0", true)], "Y1")],
+    saw: "コンベア1が止まっているのに、コンベア2の運転ボタンでコンベア2だけが回り、つなぎ目で箱がつまりました。また、コンベア2が回っているときにコンベア1の運転ボタンを押すと、コンベア2が止まりました。",
+    m: ["2行目の、コンベア1のモータ Y0 の接点が b接点になっている。",
+        "b接点はコンベア1が止まっているときに通り、コンベア1が回ると切れる。だから、コンベア1が止まっているときだけコンベア2が回れて、コンベア1を動かすとコンベア2が止まる。",
+        "2行目の Y0 を a接点にかえる（コンベア1が回っているときだけ通るようにする）。"],
+    k: ["場所：2行目のコンベア1のモータ Y0（の接点）と書けている", "理由：b接点なので、コンベア1が止まっているときに通り、回ると切れることを書けている", "直し方：Y0 を a接点にかえる、と書けている"] },
+  { id: "W3", mac: "motor", title: "一瞬だけ両方が入る",
+    goal: ["正転ボタンで正転、逆転ボタンで逆転し、停止ボタンで止まる", "回っている間に反対のボタンを押しても受けつけない", "正転と逆転が同時に入らない"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X2"), B("Y1")], "Y0"), R([P([C("X1")], [C("Y1")]), B("X2"), C("Y0", true)], "Y1")],
+    saw: "止まっているときに逆転ボタンを押しても、逆転しません。正転しているときに逆転ボタンを押すと、一瞬だけ正転と逆転が同時に入り、そのあと両方とも止まりました。実際の機械なら、この一瞬でショート（短絡）します。",
+    m: ["2行目の、モーター正転 Y0 の接点が a接点になっている。",
+        "a接点なので、正転しているときだけ逆転の行に電気が通る。止まっているときは逆転できず、正転中に逆転ボタンを押すと逆転が入ってしまい、一瞬だけ両方が入る。",
+        "2行目の Y0 を b接点にかえる（正転しているときは逆転が入らないようにする＝インターロック）。"],
+    k: ["場所：2行目のモーター正転 Y0（の接点）と書けている", "理由：a接点なので、正転しているときだけ逆転が入れる（インターロックが反対になっている）ことを書けている", "直し方：Y0 を b接点にかえる、と書けている"] },
+];
+WQ.push({ id: "W4", mac: "conv", title: "赤いランプがつきっぱなし",
+    goal: ["箱が右はしに着いて<b>1秒たっても</b>取られないと、赤い警告ランプがつく", "箱が取られると、警告ランプは消える"],
+    prog: [R([P([C("X0")], [C("Y0")]), B("X1"), B("X2")], "Y0"), R([C("X2")], "Y1"), R([B("X2", true)], { T: "T0", k: 10 }), R([C("T0")], "Y2")],
+    saw: "運転ボタンを押す前から、1秒たつと赤い警告ランプがつきました。箱を運んでいる間もついたままで、箱が右はしに着くと消えました。",
+    m: ["3行目の、タイマ T0 を動かす到着センサ X2 が b接点になっている。",
+        "b接点なので、箱が右はしに着いていない間にタイマが動き、1秒で警告ランプがつく。箱が着くと切れるので、タイマが戻ってランプが消える。",
+        "3行目の X2 を a接点にかえる（箱が着いている間だけタイマが動くようにする）。"],
+    k: ["場所：3行目（タイマの行）の到着センサ X2（の接点）と書けている", "理由：b接点なので、箱が着いていない間にタイマが動くことを書けている", "直し方：X2 を a接点にかえる、と書けている"] });
+const WLAB = ["① どこがまちがっていますか（何行目の、どの部品か）", "② そのせいで、なぜこの動きになるのですか", "③ どう直せばよいですか"];
+
+// ページの並び：表紙 → 選択 → 記述 → 見直し（→ 提出後は結果）
+const FLOW = [{ k: "cover" }, ...SQ.map(q => ({ k: "s", q })), ...WQ.map(q => ({ k: "w", q })), { k: "check" }];
+
+/* ===== 提出（共通の受け口）。SUBMIT_URL が空のあいだは送らず、「答えをコピー」で Classroom に貼る ===== */
+const SUBMIT_URL = "", SUBMIT_K = FOLDER;
+
+/* ===== ここから下は動かす部分 ===== */
+const $ = id => document.getElementById(id);
+const LIST_EARLY = () => /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LET = "アイウエオ";
+const fixNo = v => String(v).normalize("NFKC").replace(/\s/g, "");
+
+// 先生用（隠しモード）：右上の版の表示を5回続けて押し、番号を入れる。番号は巨大なAmazonと同じ（ハッシュだけを置く）
+const SENSEI_ON = FOLDER + "-sensei-on";
+const SENSEI_HASH = "3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
+const SENSEI = (() => { try { if (sessionStorage.getItem(SENSEI_ON) === "1") return true; } catch (e) { } return window.name === SENSEI_ON; })();
+function senseiSet(on) {
+  try { if (on) sessionStorage.setItem(SENSEI_ON, "1"); else sessionStorage.removeItem(SENSEI_ON); } catch (e) { }
+  window.name = on ? SENSEI_ON : "";
+  location.reload();
+}
+async function senseiCheck(pin) {
+  try {
+    const enc = new TextEncoder(), k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode("kyouiku-amazon-sensei"), iterations: 200000, hash: "SHA-256" }, k, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("") === SENSEI_HASH;
+  } catch (e) { return null; }
+}
+
+// 保存：失敗しても動く
+const KEY = FOLDER + (SENSEI ? "-sensei" : "") + "-v1";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+};
+const blank = () => ({ p: 0, no: "", start: 0, end: 0, ans: {}, ord: {}, w: {}, sub: null, sid: "", sent: 0 });
+let st = Object.assign(blank(), store.get(KEY) || {});
+const save = () => store.set(KEY, st);
+let showAns = SENSEI;               // 先生用：答えを出すか
+
+// ダイアログ（confirm / alert は使わない）
+let onYes = null;
+function ask(msg, fn, label) { $("mMsg").innerHTML = msg; $("mYes").textContent = label || "はい"; $("mYes").hidden = false; $("mNo").textContent = "やめる"; onYes = fn; $("veil").classList.add("on"); }
+function tell(msg) { $("mMsg").innerHTML = msg; $("mYes").hidden = true; $("mNo").textContent = "とじる"; onYes = null; $("veil").classList.add("on"); }
+$("mYes").onclick = () => { $("veil").classList.remove("on"); const f = onYes; onYes = null; if (f) f(); };
+$("mNo").onclick = () => { $("veil").classList.remove("on"); onYes = null; };
+
+/* ----- 接点の名前 ----- */
+const ioOf = (mac, d) => IO[mac].io.find(r => r[0] === d);
+const parseC = s => ({ d: s.slice(0, 2), n: s[2] === "b" });
+const cName = s => { const c = parseC(s); return `${c.d} の ${c.n ? "b接点" : "a接点"}`; };
+const optText = (q, s) => s.split(",").map((x, i) => (q.blanks > 1 ? LET[i] + "：" : "") + cName(x)).join("　");
+SQ.forEach(q => { q.blanks = q.o[0].split(",").length; });
+
+/* ----- ラダー図（SVG） ----- */
+const CW = 100, RH = 88, MID = 44;   // 接点1つの幅・1段の高さ・線の高さ
+function lay(els) {                  // 直列の並びの大きさ
+  let w = 0, h = RH;
+  for (const e of els) { const s = e.t === "p" ? layP(e) : { w: CW, h: RH }; w += s.w; h = Math.max(h, s.h); }
+  return { w, h };
+}
+function layP(p) { const bs = p.br.map(lay); return { w: Math.max(...bs.map(b => b.w)), h: bs.reduce((a, b) => a + b.h, 0), bs }; }
+function symC(x, y, neg, col) {      // a接点・b接点の記号（x は左はし、y は線の高さ）
+  return `<line x1="${x}" y1="${y}" x2="${x + 36}" y2="${y}" stroke="${col}" stroke-width="2.5"/>
+    <line x1="${x + 36}" y1="${y - 17}" x2="${x + 36}" y2="${y + 17}" stroke="${col}" stroke-width="3"/>
+    <line x1="${x + 64}" y1="${y - 17}" x2="${x + 64}" y2="${y + 17}" stroke="${col}" stroke-width="3"/>
+    <line x1="${x + 64}" y1="${y}" x2="${x + CW}" y2="${y}" stroke="${col}" stroke-width="2.5"/>
+    ${neg ? `<line x1="${x + 28}" y1="${y + 17}" x2="${x + 72}" y2="${y - 17}" stroke="${col}" stroke-width="3"/>` : ""}`;
+}
+function drawEl(e, x, y, ctx) {
+  const cx = x + CW / 2;
+  if (e.t === "q") {
+    const f = ctx.fill && ctx.fill[e.k];
+    if (f) {
+      const c = parseC(f.s), r = ioOf(ctx.mac, c.d);
+      return `<rect x="${x + 6}" y="${y - 34}" width="${CW - 12}" height="70" rx="8" fill="${f.bg}" stroke="${f.col}" stroke-width="2.5" stroke-dasharray="${f.dash ? "6 4" : ""}"/>
+        ${symC(x, y, c.n, "#1f2328")}
+        <text x="${cx}" y="${y - 21}" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">${c.d}</text>
+        <text x="${cx}" y="${y + 33}" text-anchor="middle" font-size="13" fill="#5d636b">${r ? esc(r[2]) : ""}</text>
+        <text x="${x + 12}" y="${y + 30}" font-size="14" font-weight="700" fill="${f.col}">${e.k}</text>`;
+    }
+    return `<line x1="${x}" y1="${y}" x2="${x + 14}" y2="${y}" stroke="#1f2328" stroke-width="2.5"/><line x1="${x + CW - 14}" y1="${y}" x2="${x + CW}" y2="${y}" stroke="#1f2328" stroke-width="2.5"/>
+      <rect x="${x + 14}" y="${y - 28}" width="${CW - 28}" height="56" rx="8" fill="#fff6d6" stroke="#f5b301" stroke-width="3" stroke-dasharray="7 5"/>
+      <text x="${cx}" y="${y + 10}" text-anchor="middle" font-size="28" font-weight="700" fill="#1f2328">${e.k}</text>`;
+  }
+  const r = ioOf(ctx.mac, e.d), mark = e.bad && ctx.bad;
+  return `${mark ? `<rect x="${x + 4}" y="${y - 36}" width="${CW - 8}" height="74" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="3"/>` : ""}
+    ${symC(x, y, e.n, "#1f2328")}
+    <text x="${cx}" y="${y - 22}" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">${e.d}</text>
+    <text x="${cx}" y="${y + 34}" text-anchor="middle" font-size="13" fill="#5d636b">${r ? esc(r[2]) : ""}</text>`;
+}
+function ladderSVG(prog, ctx) {
+  const L0 = 46, sizes = prog.map(r => lay(r.els)), sw = Math.max(...sizes.map(s => s.w)) + 40;
+  const coilX = L0 + sw, R0 = coilX + 120, W = R0 + 14;
+  let y = 8, g = "";
+  prog.forEach((r, i) => {
+    const h = sizes[i].h;
+    g += `<text x="14" y="${y + MID + 6}" font-size="16" fill="#5d636b">${i + 1}</text>`;
+    g += serAt(r.els, L0, y, sw, ctx);
+    // コイル
+    const cy = y + MID, cx = coilX + 56;
+    const lab = typeof r.out === "string" ? r.out : `${r.out.T}  K${r.out.k}`;
+    const nm = typeof r.out === "string" ? ((ioOf(ctx.mac, r.out) || [])[2] || "") : `${(r.out.k / 10).toFixed(1)}秒タイマ`;
+    g += `<line x1="${coilX}" y1="${cy}" x2="${cx - 18}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>
+      <path d="M${cx - 8} ${cy - 18} A 22 22 0 0 0 ${cx - 8} ${cy + 18}" fill="none" stroke="#1f2328" stroke-width="3"/>
+      <path d="M${cx + 8} ${cy - 18} A 22 22 0 0 1 ${cx + 8} ${cy + 18}" fill="none" stroke="#1f2328" stroke-width="3"/>
+      <line x1="${cx + 18}" y1="${cy}" x2="${R0}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>
+      <text x="${cx}" y="${cy - 24}" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2328">${esc(lab)}</text>
+      <text x="${cx}" y="${cy + 36}" text-anchor="middle" font-size="13" fill="#5d636b">${esc(nm)}</text>`;
+    y += h;
+  });
+  const H = y + 6;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ラダー図" style="max-width:${Math.round(W * 1.05)}px;margin:0 auto">
+    <line x1="${L0}" y1="4" x2="${L0}" y2="${H - 4}" stroke="#1f2328" stroke-width="4"/>
+    <line x1="${R0}" y1="4" x2="${R0}" y2="${H - 4}" stroke="#1f2328" stroke-width="4"/>${g}</svg>`;
+}
+// 直列を描く（y は段の上はし）。並列は枝ごとに段を下げる
+function serAt(els, x, y, wFill, ctx) {
+  let g = "", xx = x;
+  for (const e of els) {
+    if (e.t === "p") {
+      const L = layP(e); let yy = y;
+      L.bs.forEach((b, i) => { g += serAt(e.br[i], xx, yy, L.w, ctx); yy += b.h; });
+      const yLast = y + L.bs.slice(0, -1).reduce((a, b) => a + b.h, 0) + MID;
+      g += `<line x1="${xx}" y1="${y + MID}" x2="${xx}" y2="${yLast}" stroke="#1f2328" stroke-width="2.5"/><line x1="${xx + L.w}" y1="${y + MID}" x2="${xx + L.w}" y2="${yLast}" stroke="#1f2328" stroke-width="2.5"/>`;
+      xx += L.w;
+    } else { g += drawEl(e, xx, y + MID, ctx); xx += CW; }
+  }
+  if (xx < x + wFill) g += `<line x1="${xx}" y1="${y + MID}" x2="${x + wFill}" y2="${y + MID}" stroke="#1f2328" stroke-width="2.5"/>`;
+  return g;
+}
+const miniSym = neg => `<svg width="46" height="30" viewBox="0 0 100 40" aria-hidden="true">${symC(0, 20, neg, "#1f2328")}</svg>`;
+
+/* ----- 表示の部品 ----- */
+function ioTable(mac) {
+  return `<table class="io" aria-label="入力と出力"><caption style="text-align:left;font-weight:700;font-size:15px">${esc(IO[mac].name)}</caption>
+    ${IO[mac].io.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>`;
+}
+const goalBox = q => `<div class="box goal"><h3>こう動けばOK</h3><ul>${q.goal.map(g => `<li>${g}</li>`).join("")}</ul></div>`;
+function order(q) {                  // 選択肢の並び（生徒ごとに配り直し、保存する）
+  let o = st.ord[q.id];
+  if (!o || o.length !== q.o.length) {
+    o = q.o.map((_, i) => i);
+    for (let n = o.length - 1; n > 0; n--) { const r = Math.floor(Math.random() * (n + 1)); [o[n], o[r]] = [o[r], o[n]]; }
+    st.ord[q.id] = o; save();
+  }
+  return o;
+}
+function fillOf(q, s, col, bg, dash) {
+  if (s == null) return null;
+  const parts = s.split(","), f = {};
+  const ks = [...new Set(collectQ(q.prog))];
+  ks.forEach((k, i) => { f[k] = { s: parts[i], col, bg, dash }; });
+  return f;
+}
+function collectQ(prog) { const out = []; const walk = els => els.forEach(e => e.t === "q" ? out.push(e.k) : e.t === "p" ? e.br.forEach(walk) : 0); prog.forEach(r => walk(r.els)); return out; }
+
+const locked = () => !!st.sub && !SENSEI;
+const answered = q => SQ.includes(q) ? st.ans[q.id] != null : (st.w[q.id] || []).some(t => (t || "").trim());
+const timeLeft = () => st.end ? st.end - Date.now() : MIN * 60000;
+
+/* ----- ページ ----- */
+function render() {
+  if (st.sub && !SENSEI) return renderResult();
+  const F = FLOW[st.p] || FLOW[0], m = $("main");
+  if (F.k === "cover") m.innerHTML = coverHTML();
+  else if (F.k === "s") m.innerHTML = sHTML(F.q);
+  else if (F.k === "w") m.innerHTML = wHTML(F.q);
+  else m.innerHTML = checkHTML();
+  m.scrollTop = 0;
+  wire(F);
+  chrome();
+}
+function coverHTML() {
+  return `<div class="cover">
+    <h1>学年末考査 模擬テスト<br>シーケンス制御編</h1>
+    <p>コンベア練習盤とインターロック練習盤で組んだ回路から出します。</p>
+    <div class="rule">
+      <div><b>選択 ${SQ.length}問</b>ラダー図の空欄（ア）に入るものを選びます。最後の${SQ.filter(q => q.sec).length}問は総合編（内部リレー・タイマ・起動優先・順序制御）です。</div>
+      <div><b>記述 ${WQ.length}問</b>まちがった回路の、どこがなぜまちがいかを書き、直し方を書きます。</div>
+    </div>
+    <p>時間は <b>${MIN}分</b> です。はじめると時計が動き、時間になると自動で提出します。<b>提出は1回だけ</b>です。</p>
+    ${st.start ? `<p>出席番号 <b>${esc(st.no)}</b> ではじめています。「次へ」で問題に進みます。</p>` :
+    `<div class="noin"><label for="noIn"><b>出席番号（4けた）</b></label><input id="noIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" value="${esc(st.no)}"></div>`}
+  </div>`;
+}
+function sHTML(q) {
+  const i = SQ.indexOf(q), o = order(q), mine = st.ans[q.id];
+  const fill = showAns ? fillOf(q, q.o[0], "#1a7f37", "#e6f4ea") : mine != null ? fillOf(q, q.o[mine], "#2a5fc4", "#e3ebfa", true) : null;
+  const ks = [...new Set(collectQ(q.prog))];
+  return `<div class="q">
+    <div class="side">
+      <h2><span class="tag">${q.sec ? "総合" : "選択"} ${i + 1}</span>${esc(q.title)}</h2>
+      ${goalBox(q)}
+      ${ioTable(q.mac)}
+    </div>
+    <div class="mainc">
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, fill })}</div>
+      <div class="ask">${ks.length > 1 ? ks.join("・") + " に入る組み合わせ" : "ア に入るもの"}を1つ選びなさい。${q.note ? `<span style="font-weight:400">${esc(q.note)}</span>` : ""}</div>
+      <div class="ch" id="ch">${o.map((k, j) => {
+        const s = q.o[k], cls = showAns ? (k === 0 ? "ok" : (mine === k ? "ng" : "")) : (mine === k ? "on" : "");
+        const one = q.blanks === 1 ? parseC(s) : null;
+        return `<button data-k="${k}" class="${cls}" aria-pressed="${mine === k}"><span class="top"><span class="k">${LET[j]}</span>${one ? miniSym(one.n) : ""}</span><span>${q.blanks > 1 ? s.split(",").map((x, i) => `<span style="white-space:nowrap">${LET[i]}：${esc(cName(x))}</span>`).join("<br>") : esc(optText(q, s))}${one ? `<small>${esc(((ioOf(q.mac, one.d) || [])[1] || "").replace(/（.*）/, ""))}</small>` : ""}</span></button>`;
+      }).join("")}</div>
+      ${showAns ? `<div class="ans"><h3>正解：${esc(optText(q, q.o[0]))}</h3>${q.e}</div>` : ""}
+    </div>
+  </div>`;
+}
+function wHTML(q) {
+  const i = WQ.indexOf(q), a = st.w[q.id] || ["", "", ""];
+  return `<div class="q wq">
+    <div class="side">
+      <h2><span class="tag w">記述 ${i + 1}</span>${esc(q.title)}</h2>
+      ${goalBox(q)}
+      <div class="box bad"><h3>実際の動き（おかしい）</h3>${esc(q.saw)}</div>
+      ${ioTable(q.mac)}
+    </div>
+    <div class="mainc">
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, bad: showAns })}</div>
+      <div class="ask">この回路には、まちがいが1つあります。</div>
+      ${showAns ? "" : `<div class="wa">${WLAB.map((l, j) => `<label for="w${j}">${l}</label><textarea id="w${j}" data-j="${j}" ${locked() ? "readonly" : ""}>${esc(a[j] || "")}</textarea>`).join("")}</div>`}
+      ${showAns ? `<div class="ans"><h3>模範解答</h3>${q.m.map((t, j) => `<b>${WLAB[j].slice(0, 1)}</b> ${esc(t)}`).join("<br>")}
+        <h3 style="margin-top:6px">採点の観点（各2点・1問6点の例）</h3>${q.k.map(t => "・" + esc(t)).join("<br>")}</div>` : ""}
+    </div>
+  </div>`;
+}
+function checkHTML() {
+  const all = [...SQ, ...WQ], yet = all.filter(q => !answered(q));
+  return `<div class="cover" style="max-width:980px">
+    <h1>見直し</h1>
+    <p>${yet.length ? `まだ答えていない問題が <b>${yet.length}問</b> あります（オレンジのわく）。押すとその問題へ行きます。` : "全部の問題に答えました。押すとその問題へ行けます。"}</p>
+    <div class="list">${all.map(q => {
+      const p = FLOW.findIndex(F => F.q === q), lab = SQ.includes(q) ? "選択 " + (SQ.indexOf(q) + 1) : "記述 " + (WQ.indexOf(q) + 1);
+      return `<button data-go="${p}" class="${answered(q) ? "" : "yet"}"><b>${lab}</b>　${esc(q.title)}</button>`;
+    }).join("")}</div>
+    <p><button class="btn pri" id="subBtn">提出する</button>　提出すると、答えはもう直せません。</p>
+  </div>`;
+}
+function wire(F) {
+  const m = $("main");
+  if (F.k === "s") m.querySelectorAll("#ch button").forEach(b => b.onclick = () => {
+    if (locked()) return;
+    st.ans[F.q.id] = +b.dataset.k; save(); render();
+  });
+  if (F.k === "w") m.querySelectorAll("textarea").forEach(t => t.oninput = () => {
+    const a = st.w[F.q.id] || ["", "", ""]; a[+t.dataset.j] = t.value; st.w[F.q.id] = a; save(); dots();
+  });
+  if (F.k === "check") {
+    m.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+    $("subBtn").onclick = () => {
+      const yet = [...SQ, ...WQ].filter(q => !answered(q)).length;
+      ask((yet ? `まだ答えていない問題が ${yet}問 あります。<br>` : "") + "提出すると、答えはもう直せません。提出しますか。", () => submit(false), "提出する");
+    };
+  }
+  if (F.k === "cover" && $("noIn")) $("noIn").onkeydown = e => { if (e.key === "Enter") $("next").click(); };
+}
+function dots() {
+  const d = $("dots");
+  d.innerHTML = FLOW.map((F, k) => {
+    if (F.k === "cover") return "";
+    const lab = F.k === "s" ? SQ.indexOf(F.q) + 1 : F.k === "w" ? "記" + (WQ.indexOf(F.q) + 1) : "見直し";
+    const sep = (F.k === "w" && WQ.indexOf(F.q) === 0) || (F.k === "s" && F.q.sec && !SQ[SQ.indexOf(F.q) - 1].sec) ? `<span class="sep"></span>` : "";
+    return `${sep}<button data-p="${k}" class="${F.q && answered(F.q) ? "done" : ""} ${st.p === k ? "cur" : ""}" aria-label="${F.k === "s" ? "選択" : F.k === "w" ? "記述" : ""}${lab}">${lab}</button>`;
+  }).join("");
+  d.querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.p));
+  d.style.visibility = st.start ? "" : "hidden";
+}
+function chrome() {
+  $("ver").textContent = "版 " + VER;
+  dots();
+  const F = FLOW[st.p];
+  $("prev").disabled = st.p === 0;
+  $("next").hidden = F.k === "check";
+  $("next").textContent = F.k === "cover" && !st.start ? "はじめる →" : "次へ →";
+  const n = FLOW.length - 1;
+  $("pos").textContent = F.k === "cover" ? "" : F.k === "check" ? "見直し" : `${st.p} / ${n - 1}`;
+  clock();
+  if (SENSEI && $("sJump")) $("sJump").value = st.p;
+}
+function go(p) { st.p = Math.max(0, Math.min(FLOW.length - 1, p)); save(); render(); }
+$("prev").onclick = () => go(st.p - 1);
+$("next").onclick = () => {
+  if (FLOW[st.p].k === "cover" && !st.start) {
+    const v = fixNo(($("noIn") || {}).value || "");
+    if (!/^\d{4}$/.test(v) && !SENSEI) { tell("出席番号を<b>4けたの数字</b>で入れてください。"); return; }
+    st.no = v || "0000"; st.start = Date.now(); st.end = st.start + MIN * 60000;
+    if (!st.sid) st.sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    save();
+  }
+  go(st.p + 1);
+};
+
+/* ----- 時計（締め切り時刻で持つ。開き直しても戻らない） ----- */
+function clock() {
+  const c = $("clock");
+  if (!st.start || st.sub) { c.textContent = st.sub ? "提出ずみ" : `時間 ${MIN}分`; c.className = ""; return; }
+  const ms = Math.max(0, timeLeft()), s = Math.ceil(ms / 1000);
+  c.textContent = `のこり ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  c.className = s <= 300 ? "low" : "";
+  if (ms <= 0 && !SENSEI) submit(true);
+}
+if (!LIST_EARLY()) setInterval(clock, 1000);
+
+/* ----- 採点と提出 ----- */
+const scoreS = () => SQ.filter(q => st.ans[q.id] === 0).length;
+function recText() {
+  const lines = [`${TITLE}（版 ${VER}）`, `出席番号 ${st.no}`, `選択 ${scoreS()} / ${SQ.length} 問正解`];
+  SQ.forEach((q, i) => { const a = st.ans[q.id]; lines.push(`選択${i + 1} ${a == null ? "（答えなし）" : optText(q, q.o[a]) + (a === 0 ? " ○" : " ×")}`); });
+  WQ.forEach((q, i) => { const a = st.w[q.id] || []; WLAB.forEach((l, j) => lines.push(`記述${i + 1}${"①②③"[j]} ${(a[j] || "").trim() || "（答えなし）"}`)); });
+  return lines.join("\n");
+}
+function sendData() {
+  const d = { "出席番号": st.no, "選択の正解数": `${scoreS()} / ${SQ.length}` };
+  SQ.forEach((q, i) => { const a = st.ans[q.id]; d["選択" + (i + 1)] = a == null ? "" : optText(q, q.o[a]) + (a === 0 ? " ○" : " ×"); });
+  WQ.forEach((q, i) => { const a = st.w[q.id] || []; WLAB.forEach((l, j) => { d[`記述${i + 1}${"①②③"[j]}`] = (a[j] || "").trim(); }); });
+  return d;
+}
+async function send() {
+  if (!SUBMIT_URL || SENSEI) return;
+  const out = $("sendst"); if (out) out.textContent = "先生に送信しています…";
+  try {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15000);
+    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify({ k: SUBMIT_K, t: TITLE, v: VER, id: st.sid, who: st.no, data: sendData() }), redirect: "follow", signal: ctl ? ctl.signal : undefined });
+    clearTimeout(tm);
+    const j = await r.json(); if (!j.ok) throw new Error(j.msg || "ng");
+    st.sent = Date.now(); save();
+    if ($("sendst")) $("sendst").textContent = "先生に送信しました（" + new Date(st.sent).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + "）。";
+  } catch (e) {
+    if ($("sendst")) $("sendst").innerHTML = "送信できませんでした。「答えをコピー」を押して、Classroom に貼って提出してください。";
+  }
+}
+function submit(auto) {
+  if (st.sub) return;
+  st.sub = { at: Date.now(), auto: !!auto }; save();
+  if (SENSEI) { showAns = true; render(); tell("先生用なので、どこにも送っていません。答えを表示しています。上の「最初から」で何度でも受けられます。"); return; }
+  render();
+  if (auto) tell("時間になったので、自動で提出しました。");
+  send();
+}
+function renderResult() {
+  const m = $("main"), sc = scoreS();
+  m.innerHTML = `<div class="res">
+    <h1>提出しました</h1>
+    <p>出席番号 <b>${esc(st.no)}</b>　受付 ${new Date(st.sub.at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}</p>
+    <p class="score">選択 ${sc} / ${SQ.length} 問正解</p>
+    <p class="sendst" id="sendst">${SUBMIT_URL ? (st.sent ? "先生に送信しました。" : "") : "下の「答えをコピー」を押して、Classroom の課題に貼って提出してください。"}</p>
+    <p><button class="btn pri" id="cpBtn">答えをコピー</button> ${SUBMIT_URL && !st.sent ? `<button class="btn" id="reSend">もう一度送信する</button>` : ""}</p>
+    <h2 style="margin-top:14px">選択問題の答え合わせ</h2>
+    ${SQ.map((q, i) => {
+      const a = st.ans[q.id], ok = a === 0;
+      return `<div class="rq"><div><p><span class="mk ${ok ? "o" : "x"}">${ok ? "○" : "×"}</span>　<b>選択 ${i + 1}　${esc(q.title)}</b></p>
+        <p>あなたの答え：${a == null ? "（答えなし）" : esc(optText(q, q.o[a]))}</p>
+        <p>正解：<b>${esc(optText(q, q.o[0]))}</b></p><p>${q.e}</p></div>
+        <div class="lad">${ladderSVG(q.prog, { mac: q.mac, fill: fillOf(q, q.o[0], "#1a7f37", "#e6f4ea") })}</div></div>`;
+    }).join("")}
+    <h2 style="margin-top:14px">記述問題（先生が採点します）</h2>
+    ${WQ.map((q, i) => { const a = st.w[q.id] || [];
+      return `<div class="rq" style="grid-template-columns:1fr"><div><p><b>記述 ${i + 1}　${esc(q.title)}</b></p>
+        ${WLAB.map((l, j) => `<p style="margin:2px 0;font-size:14px;color:var(--mute)">${l}</p><div class="mine">${esc((a[j] || "").trim() || "（答えなし）")}</div>`).join("")}</div></div>`; }).join("")}
+  </div>`;
+  $("cpBtn").onclick = copyRec;
+  if ($("reSend")) $("reSend").onclick = send;
+  $("prev").disabled = true; $("next").hidden = true; $("pos").textContent = "";
+  $("ver").textContent = "版 " + VER; $("dots").innerHTML = ""; clock();
+}
+function copyRec() {
+  const t = recText();
+  const done = () => tell("答えをコピーしました。Classroom の課題に貼りつけて提出してください。");
+  const fallback = () => {
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) { }
+    ta.remove();
+    if (ok) done(); else tell(`コピーできませんでした。下の文を全部選んでコピーしてください。<textarea style="width:100%;height:12em;margin-top:8px">${esc(t)}</textarea>`);
+  };
+  try { navigator.clipboard.writeText(t).then(done, fallback); } catch (e) { fallback(); }
+}
+
+/* ----- 先生用 ----- */
+if (SENSEI) {
+  document.body.classList.add("sensei");
+  const b = $("sbar");
+  b.innerHTML = `<b>先生用（記録は生徒と別）</b><select id="sJump" aria-label="ページへ">${FLOW.map((F, k) => `<option value="${k}">${F.k === "cover" ? "表紙" : F.k === "check" ? "見直し・提出" : (F.k === "s" ? "選択 " + (SQ.indexOf(F.q) + 1) : "記述 " + (WQ.indexOf(F.q) + 1)) + "　" + F.q.title}</option>`).join("")}</select>`;
+  const mk = (t, f) => { const x = document.createElement("button"); x.className = "btn"; x.textContent = t; x.onclick = f; b.append(x); return x; };
+  const tg = mk("答えをかくす", () => { showAns = !showAns; tg.textContent = showAns ? "答えをかくす" : "答えを出す"; render(); });
+  mk("最初から", () => ask("先生用の記録を消します。生徒の記録は消えません。", () => { st = blank(); save(); showAns = true; tg.textContent = "答えをかくす"; render(); }, "消す"));
+  mk("生徒用にもどる", () => senseiSet(false));
+  $("sJump").onchange = e => go(+e.target.value);
+}
+// 隠しの入口：版の表示を5回続けて押す
+if (!SENSEI) { let n = 0, t0 = 0; $("ver").addEventListener("click", () => {
+  const t = Date.now(); n = t - t0 < 1500 ? n + 1 : 1; t0 = t; if (n < 5) return; n = 0;
+  ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" style="font:inherit;font-size:1.3em;width:10em;margin-top:8px;padding:6px 8px">', async () => {
+    const v = ($("pinIn") || {}).value || "", r = await senseiCheck(v.trim());
+    if (r === true) senseiSet(true); else tell(r === null ? "この画面では入れません。" : "番号がちがいます。");
+  }, "入る");
+  setTimeout(() => { const i = $("pinIn"); if (i) { i.focus(); i.onkeydown = e => { if (e.key === "Enter") $("mYes").click(); }; } }, 50);
+}); }
+document.addEventListener("keydown", e => {
+  if ($("veil").classList.contains("on") || /TEXTAREA|INPUT|SELECT/.test((e.target || {}).tagName || "")) return;
+  if (e.key === "ArrowRight" && !$("next").hidden) $("next").click();
+  if (e.key === "ArrowLeft" && !$("prev").disabled) $("prev").click();
+});
+/* ----- 先生用の確認ページ（sensei.html）：全問の答え・解説・記述の採点の目安を1ページに並べる。同じ本体を build.py が sensei.html にも写す -----
+   ★答えはこのファイルの中にもともとあるので、鍵ではない（つよしさんの希望 2026-12-07：確認用の先生ページを最初から付ける） */
+const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+function renderList() {
+  document.body.classList.add("ichiran");
+  const head = document.querySelector("header");
+  head.innerHTML = `<span class="ttl" style="display:inline">先生用の確認ページ　${esc(TITLE)}</span><span style="flex:1"></span><a class="btn" href="./" style="display:inline-flex;align-items:center;text-decoration:none">生徒用を開く</a><button class="btn" onclick="print()">印刷</button><span id="ver2" style="font-size:14px;color:var(--mute)">版 ${VER}</span>`;
+  document.querySelector("footer").remove(); $("sbar").remove();
+  const key = SQ.map((q, i) => `<tr><td>${q.sec ? "総合" : "選択"} ${i + 1}</td><td>${esc(q.title)}</td><td><b>${esc(optText(q, q.o[0]))}</b></td></tr>`).join("");
+  $("main").innerHTML = `<div class="res">
+    <h1>先生用の確認ページ</h1>
+    <p>選択 ${SQ.length}問（うち総合編 ${SQ.filter(q => q.sec).length}問）・記述 ${WQ.length}問・${MIN}分。生徒の画面では、選択肢の並びは1人ずつ入れかわります（ここでは正解を先頭に書いています）。</p>
+    <h2>選択の正解の一覧</h2>
+    <table class="io" style="max-width:900px;font-size:15px"><tr><th style="width:5em">問題</th><th>内容</th><th>正解</th></tr>${key}</table>
+    <h2 style="margin-top:16px">選択問題（正解を緑で入れた図）</h2>
+    ${SQ.map((q, i) => `<div class="rq"><div>
+      <p><b>${q.sec ? "総合" : "選択"} ${i + 1}　${esc(q.title)}</b>（${esc(IO[q.mac].name)}）</p>
+      <p style="font-size:15px">ゴール：${q.goal.join("／")}</p>
+      <p>正解：<b style="color:var(--grn)">${esc(optText(q, q.o[0]))}</b></p>
+      <p style="font-size:15px">ほかの選択肢：${q.o.slice(1).map(s => esc(optText(q, s))).join("／")}</p>
+      <p>${q.e}</p></div>
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, fill: fillOf(q, q.o[0], "#1a7f37", "#e6f4ea") })}</div></div>`).join("")}
+    <h2 style="margin-top:16px">記述問題（まちがいの接点を赤でかこんだ図）</h2>
+    ${WQ.map((q, i) => `<div class="rq"><div>
+      <p><b>記述 ${i + 1}　${esc(q.title)}</b>（${esc(IO[q.mac].name)}）</p>
+      <p style="font-size:15px">ゴール：${q.goal.join("／")}</p>
+      <p style="font-size:15px">実際の動き：${esc(q.saw)}</p>
+      <div class="ans"><h3>模範解答</h3>${q.m.map((t, j) => `<b>${WLAB[j].slice(0, 1)}</b> ${esc(t)}`).join("<br>")}
+      <h3 style="margin-top:6px">採点の観点（各2点・1問6点の例）</h3>${q.k.map(t => "・" + esc(t)).join("<br>")}</div></div>
+      <div class="lad">${ladderSVG(q.prog, { mac: q.mac, bad: true })}</div></div>`).join("")}
+  </div>`;
+}
+if (LIST) renderList();
+else {
+  if (!st.start && !SENSEI) st.p = 0;
+  render();
+}
+</script>
+</body>
+</html>
