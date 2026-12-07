@@ -295,7 +295,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 電磁力 -->
-<section class="slide" data-note="モーターの出発点。磁石（N が上、S が下）のあいだに電線を通して電流を流すと、電線が横に動く。予想させてからボタンを押す。⊙（手前へ）なら右、⊗（奥へ）なら左。磁界の中の電流が受ける力を「電磁力」という。電流を逆にしても、磁石を逆にしても、力は逆になる。">
+<section class="slide" data-note="なぜ動くか：電流のまわりの磁界（⊙なら反時計回り）が、左では磁石の磁界（下向き）と同じ向きで強め合い、右では逆向きで弱め合う。磁力線はゴムひものようにこんだ側からすいた側へおすので、電線は右へ動く。モーターの出発点。磁石（N が上、S が下）のあいだに電線を通して電流を流すと、電線が横に動く。予想させてからボタンを押す。⊙（手前へ）なら右、⊗（奥へ）なら左。磁界の中の電流が受ける力を「電磁力」という。電流を逆にしても、磁石を逆にしても、力は逆になる。">
   <span class="no">10</span>
   <h2>磁石のあいだの電線に、電流を流すと？</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -306,7 +306,7 @@ nav button:disabled{opacity:.4;cursor:default}
         <button data-f="1">⊙ 手前に出てくる</button>
         <button data-f="-1">⊗ 奥へ入っていく</button>
       </div>
-      <p class="pt" id="forceTxt" style="min-height:3em"></p>
+      <p class="pt" id="forceTxt" style="min-height:3em;font-size:24px"></p>
     </div>
   </div>
 </section>
@@ -416,7 +416,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08h";
+const VER="2026-12-08i";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -583,7 +583,7 @@ drawCoil($('wrapA'),{x0:100,x1:460,cy:170,r:60,turns:8,dir:0,label:false,arrowsO
   el('rect',{x:60,y:360,width:340,height:60,fill:YEL},s);
   el('text',{x:c,y:402,'font-size':32,'font-weight':700,'text-anchor':'middle',fill:INK},s).textContent='S';
   for(const x of [100,165,295,360]){el('line',{x1:x,y1:90,x2:x,y2:345,stroke:BLUE,'stroke-width':2.5,opacity:.5},s);arrowHead(s,x,230,90,9,BLUE)}
-  el('text',{x:410,y:236,'font-size':20,fill:BLUE},s).textContent='磁界';
+  el('text',{x:408,y:110,'font-size':20,fill:BLUE},s).textContent='磁界↓';
   const wire=el('g',{style:'transition:transform .7s ease-out'},s);
   el('circle',{cx:c,cy:cy,r:30,fill:'#fff',stroke:INK,'stroke-width':5},wire);
   const sym=el('g',{},wire), arr=el('g',{},wire);
@@ -592,10 +592,17 @@ drawCoil($('wrapA'),{x0:100,x1:460,cy:170,r:60,turns:8,dir:0,label:false,arrowsO
     sym.innerHTML='';arr.innerHTML='';
     if(f===1)el('circle',{cx:c,cy:cy,r:9,fill:RED},sym);
     if(f===-1)el('path',{d:`M${c-16} ${cy-16}l32 32M${c+16} ${cy-16}l-32 32`,stroke:RED,'stroke-width':5},sym);
+    if(f){ // 電線のまわりの磁界（⊙は反時計回り）。左右で磁石の磁界と強め合う・弱め合う
+      for(const rr of [48,72]){el('circle',{cx:c,cy:cy,r:rr,fill:'none',stroke:BLUE,'stroke-width':2.5,'stroke-dasharray':'7 6'},arr);
+        arrowHead(arr,c,cy-rr,f===1?180:0,8,BLUE);arrowHead(arr,c,cy+rr,f===1?0:180,8,BLUE)}
+      const strong=-f; // ⊙ なら左（−）が強め合う
+      el('text',{x:c+strong*100,y:cy+120,'font-size':20,'font-weight':700,'text-anchor':'middle',fill:BLUE},arr).textContent='こむ（強め合う）';
+      el('text',{x:c-strong*100,y:cy+120,'font-size':20,'font-weight':700,'text-anchor':'middle',fill:'#5d636b'},arr).textContent='すく（弱め合う）';
+    }
     if(f){const x2=c+f*95;el('line',{x1:c+f*34,y1:cy,x2:x2,y2:cy,stroke:'#c99a00','stroke-width':10},arr);arrowHead(arr,x2+f*6,cy,f===1?0:180,18,'#c99a00');
       el('text',{x:c+f*70,y:cy-26,'font-size':24,'font-weight':700,'text-anchor':'middle',fill:'#8a6a00'},arr).textContent='力'}
     wire.style.transform=`translateX(${f*60}px)`;
-    $('forceTxt').innerHTML=f===0?'電線は動きません。':f===1?'電線が<b>右</b>へおされました。<br>この力が<b>電磁力</b>です。':'電流を逆にすると、力も<b>逆（左）</b>になりました。';
+    $('forceTxt').innerHTML=f===0?'電線は動きません。':(f===1?'電線が<b>右</b>へおされました。この力が<b>電磁力</b>です。':'電流を逆にすると、力も<b>逆（左）</b>になりました。')+`<span style="display:block;margin-top:10px;font-size:21px;line-height:1.5;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:8px 12px"><b>なぜ？</b> 電流のまわりにも磁界（点線の円）ができます。${f===1?'左':'右'}では磁石の磁界と同じ向きで<b>強め合って</b>こみ、${f===1?'右':'左'}では逆向きで<b>弱め合って</b>すきます。磁力線はゴムひものように、こんだ側からすいた側へ電線をおします。</span>`;
   }
   $('forceBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
   set(0);
