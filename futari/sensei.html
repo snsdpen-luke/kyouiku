@@ -195,7 +195,7 @@ body.list #list{display:block}
   <div class="ask" style="margin-top:18px">このシステムは、何を使っていますか。</div>
 </section>
 
-<section class="slide" data-tm="22〜30分" data-note="ここが今日の中心です。これまでの授業と今日の7つのシステムを並べました。ノートに表を写し、ペアで右の2列をうめてください。「もとからあった物・ほかの会社の物」と「自分で新しくつくった物」に分けます。何も入らない欄があってもかまいません。8分です。" data-ans="表の答えは下の「表の答え」を見る。">
+<section class="slide" data-tm="22〜30分" data-note="ここが今日の中心です。これまでの授業と今日の7つのシステムを並べました。ノートに表を写し、ペアで右の2列をうめてください。「もとからあった物・ほかの会社の物」と「自分で新しくつくった物」に分けます。何も入らない欄があってもかまいません。8分です。" data-ans="表の答えは、このページのいちばん上の「表の答え」を見る。">
   <h2><span class="no">08</span>7つのシステムを分けよう</h2>
   <table class="hyo">
     <thead><tr><th class="who">人</th><th>システム</th><th>もとからあった物・<br>ほかの会社の物を使った</th><th>自分で新しく<br>つくった物</th></tr></thead>
@@ -239,7 +239,7 @@ body.list #list{display:block}
   <p class="small">部品を2つ以上書き、どうつながるかも書きましょう。</p>
 </section>
 
-<section class="slide" data-tm="42〜45分" data-note="学年末考査の記述の形です。問14と問15は、2つの言葉を必ず使います。今日の授業で書けるはずです。問16は持ち帰って、Classroom に出してください。" data-ans="下の「記述の模範解答」を見る。">
+<section class="slide" data-tm="42〜45分" data-note="学年末考査の記述の形です。問14と問15は、2つの言葉を必ず使います。今日の授業で書けるはずです。問16は持ち帰って、Classroom に出してください。" data-ans="このページの上の「問14」「問15」「問16」の模範解答を見る。">
   <h2><span class="no">12</span>記述の練習（学年末考査の範囲）</h2>
   <div class="q"><span class="n">問14</span>PayPay は、短い間に小さなお店まで広がった。その理由を <span class="w">QRコード</span> <span class="w">機械</span> の2つの言葉を必ず使って説明しなさい。</div>
   <div class="q"><span class="n">問15</span>Tesla の車は、買ったあとでも新しい機能が増えることがある。その理由を <span class="w">ソフトウェア</span> <span class="w">通信</span> の2つの言葉を必ず使って説明しなさい。</div>
@@ -253,7 +253,7 @@ body.list #list{display:block}
 <div id="list"></div>
 
 <script>
-const VER = "2026-12-08c";
+const VER = "2026-12-08d";
 (()=>{
 const $=id=>document.getElementById(id);
 $('ver').textContent='版 '+VER;
@@ -288,7 +288,7 @@ if(LIST){
   KIJU.forEach(k=>{h+='<section class="kiju"><h3>'+k[0]+'</h3><div>'+esc(k[1])+'</div><div class="ans"><b>模範解答</b>'+esc(k[2])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点）<ol style="margin:4px 0 0">'+k[3].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol></div></section>'});
   h+='<h2 style="font-size:20px;margin:24px 0 10px">スライドごとのメモと答えの目安</h2>';
   slides.forEach((s,i)=>{
-    const t=(s.querySelector('h2')||s.querySelector('h1')).textContent.replace(/^\d+/,'').trim();
+    const hh=(s.querySelector('h2')||s.querySelector('h1')).cloneNode(true);hh.querySelectorAll('.no').forEach(n=>n.remove());const t=hh.textContent.trim();
     h+='<section><h3>'+(i===0?'表紙':String(i).padStart(2,'0'))+'　'+esc(t)+'<span class="tm">'+esc(s.dataset.tm||'')+'</span></h3><div>'+esc(s.dataset.note||'')+'</div>'+
        (s.dataset.ans?'<div class="ans"><b>答えの目安</b>'+esc(s.dataset.ans)+'</div>':'')+'</section>';
   });
