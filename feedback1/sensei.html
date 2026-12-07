@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ドローンで荷物を届けよう（フィードバック制御 第1回）</title>
+<!--
+  フィードバック制御 第1回「フィードバック制御とは」（電子計測制御・3年・45分のうち練習盤は約25分）。
+  2026-12-07 つよしさん「シーケンス制御が終わった。次はフィードバック制御。同じ形式で。残り4回」「題材は面白いやつを」
+  → 4回の流れ：①フィードバックとは（これ）②オン・オフ制御 ③比例制御とPIDの感覚 ④模擬テスト。題材は4回とも同じドローン。
+  6段階：アイスを守れ（生徒が指でオン・オフする＝手でやるフィードバック。つよしさん「アイスを溶かさないようにとかゲーム感覚で」）→ 順番で飛ばす（シーケンス）→ 重い荷物の予想 → 高さをはかってつなぐ（ループに部品を置く）→ 比べて決める → 確かめ3問。最後に自由に飛ばす。
+  判定は動作で：生徒の組み方でドローンを動かし、決めた時間の高さが範囲に入るかで見る（部品が合っているかでは判定しない）。
+  動きの模型：a = K(u − w − 突風) − c v（K=0.8, c=4）。u＝プロペラの力、w＝重さ。一定の力なら、上がる速さは 0.2(u−w) m/s に落ち着く。
+  色：白地・濃いグレー・差し色は青と黄。墜落・飛び去りの警告だけ赤、合格の枠だけ緑（信号機・インターロックと同じ使い方）。
+  先生用の確認ページ：同じ本体を build.py が sensei.html にも写す。URL が sensei.html なら答えの一覧になる。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --mute:#5d636b; --line:#d0d7de; --soft:#f6f8fa; --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6;
+  --red:#c62828; --red-soft:#fdecea; --grn:#1a7f37; --grn-soft:#e6f4ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+button{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100dvh;min-height:100%}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+header .ttl{font-weight:700;flex:1}
+#ver{font-size:14px;color:var(--mute)}
+main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(300px,46%) 1fr;gap:12px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff}
+#scene svg{display:block;width:100%;height:auto;max-height:40vh}
+#graph svg{display:block;width:100%;height:auto;max-height:24vh}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.btn{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn.yel{background:var(--yel-soft);border:2px solid var(--yel);font-weight:700}
+.btn.on{background:var(--blue-soft);border:2px solid var(--blue);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+#time{font-variant-numeric:tabular-nums;font-weight:700}
+.q h2{font-size:18px;margin:0 0 4px;line-height:1.4}
+.q .no{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:6px}
+.q p{margin:4px 0}
+.goal{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:6px 10px;margin:4px 0}
+.goal b{display:block;font-size:14px;color:#8a6100}
+.hint{color:var(--mute);font-size:15px}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.parts button{min-height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700;text-align:left;line-height:1.25}
+.parts button small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.parts button.sel{border-color:var(--blue);background:var(--blue-soft)}
+.parts button:disabled{opacity:.45;cursor:default}
+.seq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px;margin:6px 0}
+.seq .box{border:2px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--soft)}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:6px 0}
+.rule .lb{font-weight:700}
+.ch{display:grid;gap:6px;margin:6px 0}
+.ch button{min-height:44px;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px;cursor:pointer;font-size:16px}
+.ch button.ok{border-color:var(--grn);background:var(--grn-soft)}
+.ch button.ng{border-color:var(--red);background:var(--red-soft)}
+.ch button:disabled{cursor:default}
+.res{border-radius:10px;padding:6px 10px;margin-top:6px}
+.res.ok{border:2px solid var(--grn);background:var(--grn-soft)}
+.res.ng{border:2px solid var(--red);background:var(--red-soft)}
+.res.run{border:2px solid var(--blue);background:var(--blue-soft)}
+.done-big{font-size:26px;font-weight:800;color:var(--grn);margin:2px 0}
+#loop svg{display:block;width:100%;height:auto;max-height:34vh}
+#loop g.slot{cursor:pointer}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.nav .btn{white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)} .dots i.done{background:var(--grn)}
+.list{max-width:1100px;margin:0 auto;display:block}
+.list .row{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.list table{border-collapse:collapse;width:auto;min-width:50%}
+.list td,.list th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.list th{background:var(--soft)}
+.ans{color:var(--grn);font-weight:700}
+@media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:48% 1fr} .q h2{font-size:17px} .hint{font-size:14px} }
+@media (max-width:900px){ main{grid-template-columns:1fr} #scene svg,#graph svg,#loop svg{max-height:none} .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<div class="app">
+<header><span class="ttl">ドローンで荷物を届けよう　フィードバック制御 第1回</span><span id="ver"></span></header>
+<main id="main">
+  <div class="side">
+    <div class="card" id="scene"></div>
+    <div class="card" id="graph" style="margin-top:6px"></div>
+    <div class="ctl" id="free"></div>
+  </div>
+  <div class="card q" id="q"></div>
+</main>
+</div>
+<script>
+"use strict";
+const VER = "2026-12-07a";
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ===== 動きの模型（時間は秒、高さは m） ===== */
+const M = { K: 0.8, c: 4, dt: 0.01, samp: 0.1, light: 10, heavy: 13, strong: 18, weak: 6, seqUp: 16, seqHover: 10, target: 5 };
+const GUST = [9, 11, 4];          // 9〜11秒に、下向きの突風（重さが 4 ふえたのと同じ）
+const PARTS = {
+  prop: { n: "プロペラ", s: "モーターで回して持ち上げる" },
+  drone: { n: "ドローン", s: "荷物を運ぶ機体" },
+  sensor: { n: "高度センサ", s: "地面までの距離をはかる" },
+  timer: { n: "タイマ", s: "決めた時間を数える" },
+  box: { n: "荷物", s: "運ぶもの" },
+};
+const ANS = { u: "prop", p: "drone", s: "sensor" };          // 操作部・制御対象・検出部
+const RULE_ANS = { lo: "強", hi: "弱" };
+const SLOT_NAME = { u: "操作部", p: "制御対象", s: "検出部" };
+const SLOT_HINT = {
+  u: "ドローンを上げたり下げたりする力を出すものです。モーターで回ります。",
+  p: "制御されるもの。高さを決めたい「それ自身」です。",
+  s: "いまの高さを知るためのものです。高さが分からないと、目標とくらべられません。",
+};
+/* 1回ぶん動かす。cfg = {mode:"seq", sec} か {mode:"fb", slots, rule}。w=重さ、gust=[始め,終わり,強さ]、target=ねらいの高さ */
+function makeRun(cfg) {
+  return { cfg, h: 0, v: 0, u: 0, t: 0, out: [] };
+}
+function control(R) {
+  const c = R.cfg, t = R.t;
+  if (c.mode === "seq") return t < c.sec - 1e-9 ? M.seqUp : M.seqHover;
+  const sl = c.slots, ru = c.rule;
+  if (sl.u !== "prop") return 0;                                   // プロペラがない：持ち上げる力が出ない
+  const known = sl.s === "sensor" && sl.p === "drone";             // 高さをはかれるのは、ドローンの高さを高度センサではかるときだけ
+  const low = known ? R.h < c.target : true;                       // 分からなければ「低い」のまま
+  return (low ? ru.lo : ru.hi) === "強" ? M.strong : M.weak;
+}
+function step(R) {           // 0.1秒すすめる
+  const c = R.cfg;
+  R.u = control(R);
+  const lift = c.mode === "fb" && c.slots.p !== "drone" ? 0 : R.u;   // プロペラの力がドローンにかからない
+  R.out.push({ t: +R.t.toFixed(2), h: R.h, u: R.u, g: gustAt(c, R.t) });
+  for (let i = 0; i < Math.round(M.samp / M.dt); i++) {
+    const a = M.K * (lift - c.w - gustAt(c, R.t)) - M.c * R.v;
+    R.v += a * M.dt; R.h += R.v * M.dt;
+    if (R.h <= 0) { R.h = 0; if (R.v < 0) R.v = 0; }
+    if (R.h > 30) { R.h = 30; R.v = 0; }
+    R.t += M.dt;
+  }
+}
+function gustAt(c, t) { return c.gust && t >= c.gust[0] - 1e-9 && t < c.gust[1] - 1e-9 ? c.gust[2] : 0; }
+function simulate(cfg, dur) { const R = makeRun(cfg); while (R.t < dur - 1e-9) step(R); R.out.push({ t: +R.t.toFixed(2), h: R.h, u: R.u, g: 0 }); return R.out; }
+
+/* ===== 段階 ===== */
+const STAGES = [
+  { k: "ice", t: "アイスを守れ（あなたが制御する）", goal: "30秒間、アイスケースを −22〜−14℃ に保つ。温かすぎるとアイスがとけ、冷やしすぎは電気のむだ。", dur: 30 },
+  { k: "seq", t: "順番で飛ばす（シーケンス制御）", goal: "ベランダ（高さ 5m）の前で止まる。最後の高さが 4.5〜5.5m ならOK。", dur: 10, w: M.light },
+  { k: "yosou", t: "重い荷物を積んだら？", goal: "同じ手順のまま、重い荷物を積んで飛ばします。どうなるか、先に予想します。", dur: 12, w: M.heavy },
+  { k: "loop", t: "高さをはかってつなぐ", goal: "重い荷物を積んで、途中で突風がふいても、5m の前（4.4〜5.6m）に止まり続ける。", dur: 16, w: M.heavy, gust: GUST },
+  { k: "rule", t: "くらべて決める", goal: "前と同じ。重い荷物と突風があっても、5m の前（4.4〜5.6m）に止まり続ける。", dur: 16, w: M.heavy, gust: GUST },
+  { k: "quiz", t: "確かめ" },
+];
+const NST = STAGES.length;
+const SEC_CHOICES = [2, 3, 4, 5, 6];
+const SEQ_ANS = 4;
+const YOSOU = { q: "4秒の手順のまま、重い荷物を積みました。ドローンはどうなるでしょう。",
+  o: ["5m まで届かず、そのあと下がっていく", "前と同じように 5m で止まる", "5m より高い所で止まる", "2m くらいで止まって、そのまま浮いている"], a: 0,
+  ex: "ホバリング（中）の力は、荷物なしの重さにちょうど合わせた力です。重くなると力が足りず、下がっていきます。手順は時間だけで決めているので、高さが足りないことに<b>気づけません</b>。荷物の重さや突風のように、外から制御をみだすものを<b>外乱</b>（がいらん）といいます。" };
+const QUIZ = [
+  { q: "シーケンス制御とくらべて、フィードバック制御のいちばんの特ちょうはどれですか。",
+    o: ["結果をはかって目標とくらべ、ずれを直し続ける", "決めた順番どおりに、時間で動きを切りかえる", "センサを使わずに、決めた力で動かし続ける", "ずれが出たら、人がボタンを押して直す"], a: 0,
+    ex: "はかる → くらべる → 直す、をぐるぐるくり返します。だから外乱があっても目標にもどれます。" },
+  { q: "重い荷物や突風のように、外から制御をみだすものを何といいますか。",
+    o: ["外乱", "目標値", "操作部", "検出部"], a: 0,
+    ex: "外乱です。フィードバック制御は、外乱がいつ・どれだけ来るか知らなくても、結果をはかって直せます。" },
+  { q: "エアコンで部屋を 22℃ に保つとき、ドローンの「高度センサ」と同じ役（検出部）をするのはどれですか。",
+    o: ["部屋の温度をはかる温度センサ", "空気を温めたり冷やしたりする機械", "リモコンで決めた 22℃", "温度を変えたい部屋の空気"], a: 0,
+    ex: "温度センサが検出部です。温める・冷やす機械が操作部、22℃ が目標値、部屋の空気が制御対象です。" },
+];
+let stage = 1, passed = 0, sel = null, res = null;
+let SEC = null, YO = null, SL = {}, RU = {}, QA = [];
+let free = false, FR = { target: 5, heavy: true };
+
+/* ===== 動かす ===== */
+let R = null, timer = null, runEnd = null, view = [];
+function cfgOf(s, opt = {}) {
+  const S0 = STAGES[s - 1];
+  if (S0.k === "seq" || S0.k === "yosou") return { mode: "seq", sec: SEC ?? 0, w: S0.w };
+  return { mode: "fb", slots: opt.slots || SL, rule: opt.rule || (S0.k === "loop" ? RULE_ANS : RU), w: S0.w, gust: S0.gust, target: M.target };
+}
+function stop() { clearInterval(timer); timer = null; }
+function idle() { stop(); runEnd = null; R = null; view = []; draw(); }
+function start(cfg, dur, f) {
+  stop(); R = makeRun(cfg); view = R.out; runEnd = { dur, f };
+  timer = setInterval(tick, 50);          // 0.05秒ごとに 0.1秒すすめる（2倍の速さ）
+}
+function tick() {
+  step(R);
+  if (free && R.out.length > 220) R.out.shift();
+  draw();
+  if (runEnd && runEnd.dur && R.t >= runEnd.dur - 1e-9) { R.out.push({ t: +R.t.toFixed(2), h: R.h, u: R.u, g: 0 }); const f = runEnd.f; runEnd = null; stop(); draw(); f && f(); }
+}
+
+/* ===== 判定（動作で） ===== */
+function judgeSeq(sec) {
+  const tr = simulate({ mode: "seq", sec, w: M.light }, 10), h = tr[tr.length - 1].h;
+  if (h >= 4.5 && h <= 5.5) return { ok: true, h };
+  return { ok: false, h, msg: `最後の高さは ${h.toFixed(1)}m でした。ベランダ（5m）より${h < 5 ? "低い" : "高い"}所で止まっています。` };
+}
+function judgeFb(slots, rule) {
+  const tr = simulate({ mode: "fb", slots, rule, w: M.heavy, gust: GUST, target: M.target }, 16);
+  const top = Math.max(...tr.map(x => x.h));
+  if (top > 10) return { ok: false, tr, why: "up", msg: `ドローンが空へ飛んでいってしまいました（${top >= 29.9 ? "30m 以上" : top.toFixed(0) + "m"}）。ずっと「強」のままになっています。` };
+  if (tr.every(x => x.h < 0.05)) return { ok: false, tr, why: "ground", msg: "ドローンが地面から上がれません。持ち上げる力がドローンにかかっていないか、「弱」のままです。" };
+  const bad = tr.find(x => x.t >= 7 - 1e-9 && (x.h < 4.4 || x.h > 5.6));
+  if (bad) return { ok: false, tr, why: "off", msg: `${bad.t.toFixed(1)}秒のとき、高さが ${bad.h.toFixed(1)}m です。5m の前から${bad.h < 5 ? "下がって" : "上がって"}しまいました。` };
+  return { ok: true, tr };
+}
+
+/* ===== 絵 ===== */
+const GY = 300, PX = 24;          // 地面の y と、1m あたりの点の数
+const hy = h => GY - h * PX;
+function sceneSVG() {
+  const last = view.length ? view[view.length - 1] : null;
+  const h = R ? R.h : 0, u = R ? R.u : 0, g = last ? last.g : 0, tgt = free ? FR.target : M.target;
+  const st = STAGES[stage - 1], heavy = free ? FR.heavy : (st.w === M.heavy), y = Math.max(hy(h) - (heavy ? 48 : 12), 22);
+  const lvl = u >= M.strong ? "強" : u >= M.seqUp ? "強" : u >= M.seqHover ? "中" : u > 0 ? "弱" : "止";
+  const spin = R && timer && u > 0;
+  let s = `<svg viewBox="0 0 520 330" role="img" aria-label="ドローンと建物">
+    <rect x="0" y="0" width="520" height="${GY}" fill="#f4f8ff"/>
+    <rect x="0" y="${GY}" width="520" height="30" fill="#d5d9e0"/>`;
+  for (let m = 0; m <= 10; m += 1) s += `<line x1="34" y1="${hy(m)}" x2="${m % 5 ? 40 : 46}" y2="${hy(m)}" stroke="#5d636b"/>${m % 5 ? "" : `<text x="28" y="${hy(m) + 5}" font-size="13" text-anchor="end" fill="#5d636b">${m}m</text>`}`;
+  s += `<line x1="40" y1="${hy(10)}" x2="40" y2="${GY}" stroke="#5d636b"/>`;
+  // 建物とベランダ（5m）・受け取る人
+  s += `<rect x="380" y="${hy(9)}" width="140" height="${GY - hy(9)}" fill="#e9ecf0" stroke="#aab1ba"/>
+    ${[2, 6].map(f => `<rect x="440" y="${hy(f) - 40}" width="50" height="36" fill="#cfd8e6" stroke="#aab1ba"/>`).join("")}
+    <rect x="360" y="${hy(5)}" width="80" height="8" fill="#8c96a3"/><line x1="362" y1="${hy(5)}" x2="362" y2="${hy(5) - 26}" stroke="#8c96a3" stroke-width="3"/>
+    <line x1="362" y1="${hy(5) - 26}" x2="438" y2="${hy(5) - 26}" stroke="#8c96a3" stroke-width="3"/>
+    <circle cx="405" cy="${hy(5) - 50}" r="10" fill="#26292e"/><rect x="397" y="${hy(5) - 40}" width="16" height="40" rx="6" fill="#26292e"/>
+    <line x1="397" y1="${hy(5) - 32}" x2="378" y2="${hy(5) - 40}" stroke="#26292e" stroke-width="5" stroke-linecap="round"/>
+    <text x="440" y="${hy(5) + 26}" font-size="13" fill="#5d636b">ベランダ 5m</text>`;
+  // ねらいの高さ
+  s += `<line x1="48" y1="${hy(tgt)}" x2="372" y2="${hy(tgt)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="52" y="${hy(tgt) - 6}" font-size="13" fill="#2a5fc4" font-weight="700">ねらいの高さ ${tgt}m</text>`;
+  // 突風
+  if (g > 0) s += [110, 170, 230, 290].map(x => `<path d="M${x} ${y - 70} l0 34 m-7 -10 l7 10 l7 -10" fill="none" stroke="#2a5fc4" stroke-width="3"/>`).join("") + `<text x="300" y="${y - 50}" font-size="15" font-weight="700" fill="#2a5fc4">突風</text>`;
+  // ドローン
+  const cx = 236;
+  s += `<g>
+    ${heavy ? `<line x1="${cx}" y1="${y + 10}" x2="${cx}" y2="${y + 22}" stroke="#5d636b" stroke-width="2"/><rect x="${cx - 18}" y="${y + 22}" width="36" height="26" rx="3" fill="#c9a46a" stroke="#7a5c2e" stroke-width="2"/><text x="${cx}" y="${y + 40}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">重い</text>` : ""}
+    <line x1="${cx - 46}" y1="${y}" x2="${cx + 46}" y2="${y}" stroke="#26292e" stroke-width="5"/>
+    <rect x="${cx - 20}" y="${y - 8}" width="40" height="18" rx="6" fill="#26292e"/>
+    ${[-46, 46].map(dx => `<line x1="${cx + dx}" y1="${y}" x2="${cx + dx}" y2="${y - 10}" stroke="#26292e" stroke-width="4"/>
+      <ellipse cx="${cx + dx}" cy="${y - 12}" rx="${spin ? 26 : 22}" ry="${spin ? 5 : 3}" fill="${u >= M.seqUp ? "#f5b301" : u > 0 ? "#fde7a6" : "#aab1ba"}" stroke="#26292e" stroke-width="1.5"/>`).join("")}
+  </g>
+  <text x="${cx}" y="${y - 24}" text-anchor="middle" font-size="15" font-weight="700" fill="${u >= M.seqUp ? "#8a6100" : "#5d636b"}">プロペラ ${lvl}</text>
+  <text x="60" y="${GY + 21}" font-size="15" font-weight="700">いまの高さ ${h.toFixed(1)}m</text>`;
+  if (h >= 9.9) s += `<rect x="90" y="40" width="300" height="34" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2"/><text x="240" y="63" text-anchor="middle" font-size="17" font-weight="700" fill="#c62828">⚠ 空へ飛んでいってしまう！</text>`;
+  else if (R && R.t > 3 && h < 0.05) s += `<rect x="90" y="40" width="300" height="34" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2"/><text x="240" y="63" text-anchor="middle" font-size="17" font-weight="700" fill="#c62828">⚠ 地面にいて、届けられない</text>`;
+  return s + `</svg>`;
+}
+function graphSVG() {
+  const st = STAGES[stage - 1], dur = free ? 22 : (st.dur || 16), tgt = free ? FR.target : M.target;
+  const t0 = free && view.length ? Math.max(0, view[view.length - 1].t - 22) : 0;
+  const X0 = 44, X1 = 508, Y0 = 16, Y1 = 150, gx = t => X0 + (t - t0) / dur * (X1 - X0), gy = h => Y1 - Math.min(h, 10.5) / 10 * (Y1 - Y0);
+  let s = `<svg viewBox="0 0 520 190" role="img" aria-label="高さの変わり方のグラフ">`;
+  if (st.gust && !free) s += `<rect x="${gx(GUST[0])}" y="${Y0}" width="${gx(GUST[1]) - gx(GUST[0])}" height="${Y1 - Y0}" fill="#e3ebfa"/><text x="${(gx(GUST[0]) + gx(GUST[1])) / 2}" y="${Y0 + 14}" text-anchor="middle" font-size="12" fill="#2a5fc4">突風</text>`;
+  if (!free && (st.k === "loop" || st.k === "rule")) s += `<rect x="${gx(7)}" y="${gy(5.6)}" width="${X1 - gx(7)}" height="${gy(4.4) - gy(5.6)}" fill="#fff6d6"/>`;
+  for (let m = 0; m <= 10; m += 5) s += `<line x1="${X0}" y1="${gy(m)}" x2="${X1}" y2="${gy(m)}" stroke="#eef0f3"/><text x="${X0 - 6}" y="${gy(m) + 4}" font-size="12" text-anchor="end" fill="#5d636b">${m}m</text>`;
+  for (let k = Math.ceil(t0 / 2) * 2; k <= t0 + dur + 1e-9; k += 2) s += `<text x="${gx(k)}" y="${Y1 + 16}" font-size="12" text-anchor="middle" fill="#5d636b">${k}</text>`;
+  s += `<text x="${X1}" y="${Y1 + 37}" font-size="12" text-anchor="end" fill="#5d636b">秒</text>
+    <line x1="${X0}" y1="${gy(tgt)}" x2="${X1}" y2="${gy(tgt)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="7 5"/>
+    <line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
+  if (view.length > 1) {
+    s += `<polyline fill="none" stroke="#1f2328" stroke-width="2.5" points="${view.map(p => `${gx(p.t).toFixed(1)},${gy(p.h).toFixed(1)}`).join(" ")}"/>`;
+    s += view.map(p => p.u >= M.seqUp ? `<rect x="${gx(p.t).toFixed(1)}" y="${Y1 + 19}" width="${((X1 - X0) / dur * 0.1 + 0.4).toFixed(1)}" height="6" fill="#f5b301"/>` : "").join("");
+  }
+  s += `<text x="${X0}" y="${Y1 + 37}" font-size="12" fill="#5d636b">黄色＝プロペラ強</text></svg>`;
+  return s;
+}
+/* フィードバックの輪（ブロック線図）。V={slots, rule, sel, edit, ruleQ} */
+function loopSVG(V) {
+  const box = (x, y, w, txt, sub, fill = "#fff", stroke = "#1f2328") => `<rect x="${x}" y="${y}" width="${w}" height="56" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+    <text x="${x + w / 2}" y="${y + 25}" text-anchor="middle" font-size="16" font-weight="700">${txt}</text><text x="${x + w / 2}" y="${y + 45}" text-anchor="middle" font-size="12" fill="#5d636b">${sub}</text>`;
+  const slot = (id, x, y, w) => {
+    const p = V.slots[id], open = V.edit, on = V.sel === id;
+    const r = `<rect x="${x}" y="${y}" width="${w}" height="56" rx="8" fill="${p ? "#fff" : "#fff6d6"}" stroke="${on ? "#2a5fc4" : open ? "#f5b301" : "#1f2328"}" stroke-width="${on ? 4 : open ? 2.5 : 2}" stroke-dasharray="${p || !open ? "0" : "6 4"}"/>`;
+    const t = p ? `<text x="${x + w / 2}" y="${y + 25}" text-anchor="middle" font-size="16" font-weight="700">${esc(PARTS[p].n)}</text>` : `<text x="${x + w / 2}" y="${y + 30}" text-anchor="middle" font-size="24" font-weight="800" fill="#b07d00">？</text>`;
+    const lab = `<text x="${x + w / 2}" y="${y + 47}" text-anchor="middle" font-size="12" fill="#5d636b">${SLOT_NAME[id]}</text>`;
+    return open ? `<g class="slot" data-slot="${id}">${r}${t}${lab}</g>` : r + t + lab;
+  };
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2328" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  const rq = V.ruleQ ? `低い→${V.rule.lo || "？"}　高い→${V.rule.hi || "？"}` : `低い→強　高い→弱`;
+  return `<svg viewBox="0 0 640 230" role="img" aria-label="フィードバック制御のしくみ図">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1f2328"/></marker></defs>
+    ${box(4, 30, 84, "目標値", "ねらい 5m", "#e3ebfa", "#2a5fc4")}
+    ${arr(88, 58, 112, 58)}
+    <circle cx="128" cy="58" r="16" fill="#fff" stroke="#1f2328" stroke-width="2.5"/><text x="128" y="64" text-anchor="middle" font-size="16" font-weight="700">±</text>
+    <text x="128" y="30" text-anchor="middle" font-size="12" fill="#5d636b">くらべる</text>
+    ${arr(144, 58, 164, 58)}
+    ${box(164, 30, 120, "調節部", rq, V.ruleQ ? "#fff6d6" : "#fff", V.ruleQ ? "#f5b301" : "#1f2328")}
+    ${arr(284, 58, 304, 58)}
+    ${slot("u", 304, 30, 110)}
+    ${arr(414, 58, 434, 58)}
+    ${slot("p", 434, 30, 110)}
+    <path d="M489 4 L489 26" stroke="#2a5fc4" stroke-width="2.5" marker-end="url(#ah)"/><text x="498" y="18" font-size="12" fill="#2a5fc4">外乱（荷物・突風）</text>
+    ${arr(544, 58, 630, 58)}<text x="586" y="48" text-anchor="middle" font-size="12" fill="#5d636b">いまの高さ</text>
+    <line x1="600" y1="58" x2="600" y2="178" stroke="#1f2328" stroke-width="2.5"/>${arr(600, 178, 494, 178)}
+    ${slot("s", 384, 150, 110)}
+    <line x1="384" y1="178" x2="128" y2="178" stroke="#1f2328" stroke-width="2.5"/>${arr(128, 178, 128, 75)}
+    <text x="250" y="170" text-anchor="middle" font-size="12" fill="#5d636b">はかった高さをもどす（フィードバック）</text>
+  </svg>`;
+}
+
+/* ===== 画面 ===== */
+function draw() {
+  const ice = STAGES[stage - 1].k === "ice" && !free;
+  $("scene").innerHTML = ice ? iceSceneSVG() : sceneSVG();
+  $("graph").innerHTML = ice ? iceGraphSVG() : graphSVG();
+  drawFree();
+}
+const busy = () => !!runEnd;
+function nav(okNext) {
+  return `<div class="nav"><button class="btn" id="sPrev" ${stage > 1 && !busy() ? "" : "disabled"}>← 前へ</button>
+    <span class="dots">${STAGES.map((_, k) => `<i class="${k + 1 === stage ? "on" : k < passed ? "done" : ""}"></i>`).join("")}</span>
+    <button class="btn ${okNext ? "pri" : ""}" id="sNext" ${okNext && stage < NST && !busy() ? "" : "disabled"}>次へ →</button></div>`;
+}
+function head(S0) {
+  const lab = S0.k === "ice" ? "ゲーム" : S0.k === "quiz" ? "確かめ" : `組む ${stage - 1} / 4`;
+  return `<h2><span class="no">${lab}</span>${esc(S0.t)}</h2>${S0.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(S0.goal)}</div>` : ""}`;
+}
+function drawStage() {
+  const S0 = STAGES[stage - 1], done = passed >= stage;
+  let h = head(S0);
+  if (S0.k === "ice") {
+    const run = busy();
+    h += `<p class="hint">アイスケースの温度計を見ながら、冷やす機械を<b>あなたの指で</b>オン・オフします。ときどき、だれかがふたを開けます。</p>
+      ${run ? `<button class="btn ${IR.on ? "on" : "yel"}" id="iceBtn" style="width:100%;min-height:72px;font-size:22px">${IR.on ? "❄ 冷やしている（押すと止める）" : "冷やす（押すとオン）"}</button>`
+        : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="iceGo">${IR ? "もう一度あそぶ" : "スタート（30秒）"}</button></div>`}`;
+  } else if (S0.k === "seq") {
+    h += `<p class="hint">シーケンス制御と同じように、<b>時間で</b>手順を決めます。上昇を何秒にすれば、ベランダの前で止まるでしょう。</p>
+      <div class="seq"><span class="box">① プロペラ<b>強</b>で上昇</span><span>を</span>
+      <span class="parts" style="margin:0">${SEC_CHOICES.map(s => `<button data-sec="${s}" class="${SEC === s ? "sel" : ""}" ${busy() ? "disabled" : ""}>${s}秒</button>`).join("")}</span>
+      <span>→</span><span class="box">② プロペラ<b>中</b>でホバリング</span></div>
+      <p class="hint">「中」は、荷物なしのドローンの重さとちょうどつり合う力です。</p>`;
+  } else if (S0.k === "yosou") {
+    h += `<p>${esc(YOSOU.q)}</p><div class="ch">${YOSOU.o.map((o, i) => `<button data-yo="${i}" class="${YO == null ? "" : i === YOSOU.a && done ? "ok" : i === YO ? (YO === YOSOU.a ? "ok" : done ? "ng" : "") : ""}" ${YO != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  } else if (S0.k === "loop") {
+    h += `<p class="hint">時間ではなく、<b>いまの高さをはかって</b>プロペラを決めます。黄色い <b>？</b> を押してから、部品をえらびます。</p>
+      <div id="loop">${loopSVG({ slots: SL, sel, edit: !done && !busy(), ruleQ: false, rule: RULE_ANS })}</div>
+      ${!done ? `<div class="parts">${Object.keys(PARTS).map(k => `<button data-part="${k}" ${sel && !busy() ? "" : "disabled"}>${esc(PARTS[k].n)}<small>${esc(PARTS[k].s)}</small></button>`).join("")}</div>` : ""}`;
+  } else if (S0.k === "rule") {
+    h += `<div id="loop">${loopSVG({ slots: SL, sel: null, edit: false, ruleQ: true, rule: RU })}</div>
+      <p class="hint" style="margin:2px 0">調節部は、はかった高さを目標とくらべて、プロペラを決めます。</p>
+      <div class="rule">${[["lo", "目標より低いとき"], ["hi", "目標より高いとき"]].map(([k, lb]) => `<span class="lb">${lb}</span><span class="parts" style="margin:0">${["強", "弱"].map(v => `<button data-rule="${k}" data-v="${v}" class="${RU[k] === v ? "sel" : ""}" ${done || busy() ? "disabled" : ""}>プロペラ ${v}</button>`).join("")}</span>`).join("")}</div>`;
+  } else {
+    h += drawQuiz();
+  }
+  if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
+  const canGo = S0.k === "seq" || S0.k === "loop" || S0.k === "rule";
+  if (canGo && !done) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px">${S0.k === "loop" ? `<button class="btn" id="sHint" ${sel && !busy() ? "" : "disabled"}>ヒント</button>` : ""}<button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>飛ばして確かめる</button></div>`;
+  h += nav(done);
+  $("q").innerHTML = h;
+  bind();
+}
+function drawQuiz() {
+  const i = Math.min(QA.length, QUIZ.length - 1), answered = QA.length > i, Q = QUIZ[i];
+  if (QA.length === QUIZ.length && !answered) return "";
+  const allDone = QA.length === QUIZ.length;
+  let h = `<p><b>問 ${i + 1} / ${QUIZ.length}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-qa="${k}" class="${answered ? (k === Q.a ? "ok" : k === QA[i] ? "ng" : "") : ""}" ${answered ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  if (answered) h += `<div class="res ${QA[i] === Q.a ? "ok" : "ng"}"><b>${QA[i] === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${esc(Q.ex)}</div>`;
+  if (answered && !allDone) h += `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="qNext">次の問題 →</button></div>`;
+  if (allDone) {
+    const sc = QA.filter((a, k) => a === QUIZ[k].a).length;
+    h += `<div class="res ok"><div class="done-big">第1回クリア！</div>確かめ ${sc} / ${QUIZ.length} 問正解。<br>左の「自由に飛ばす」で、ねらいの高さを変えたり、突風をふかせたりしてみましょう。<br><span class="hint">プロペラが「強」と「弱」をすごい速さで切りかえていることに気づきましたか？ 次回はこの<b>オン・オフ制御</b>をくわしく見ます。</span></div>`;
+  }
+  return h;
+}
+function bind() {
+  const q = $("q");
+  q.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => { SEC = +b.dataset.sec; res = null; drawStage(); });
+  q.querySelectorAll("[data-yo]").forEach(b => b.onclick = () => yosou(+b.dataset.yo));
+  q.querySelectorAll("[data-part]").forEach(b => b.onclick = () => put(b.dataset.part));
+  q.querySelectorAll("[data-rule]").forEach(b => b.onclick = () => { RU[b.dataset.rule] = b.dataset.v; res = null; drawStage(); });
+  q.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { QA.push(+b.dataset.qa); if (QA.length === QUIZ.length) passed = Math.max(passed, NST); drawStage(); draw(); });
+  const L = $("loop"); if (L) L.onclick = ev => { const g = ev.target.closest && ev.target.closest("g.slot"); if (!g || busy()) return; sel = g.dataset.slot; res = null; drawStage(); };
+  if ($("qNext")) $("qNext").onclick = drawStage;
+  if ($("sPrev")) $("sPrev").onclick = () => go(stage - 1);
+  if ($("sNext")) $("sNext").onclick = () => go(stage + 1);
+  if ($("sHint")) $("sHint").onclick = () => { res = { cls: "run", html: `ヒント（${SLOT_NAME[sel]}）：${esc(SLOT_HINT[sel])}` }; drawStage(); };
+  if ($("sGo")) $("sGo").onclick = check;
+  if ($("iceGo")) $("iceGo").onclick = iceStart;
+  if ($("iceBtn")) $("iceBtn").onclick = () => { IR.on = !IR.on; drawStage(); draw(); };
+}
+function go(n) {
+  free = false; stage = n; res = null;
+  sel = STAGES[n - 1].k === "loop" && passed < n ? (firstEmpty() || "u") : null;
+  idle(); drawStage();
+}
+const firstEmpty = () => ["u", "p", "s"].find(k => !SL[k]) || null;
+function put(p) { if (!sel) return; SL[sel] = p; res = null; sel = firstEmpty() || sel; drawStage(); }
+function finishMsg(ok, html) { res = { cls: ok ? "ok" : "ng", html }; if (ok) passed = Math.max(passed, stage); drawStage(); }
+function check() {
+  const S0 = STAGES[stage - 1];
+  if (S0.k === "seq") {
+    if (SEC == null) { res = { cls: "ng", html: "上昇の秒数をえらんでください。" }; drawStage(); return; }
+    const j = judgeSeq(SEC);
+    res = { cls: "run", html: "飛ばしています。ドローンとグラフを見ていてください。" }; drawStage();
+    start(cfgOf(stage), S0.dur, () => finishMsg(j.ok, j.ok
+      ? `<b>できました。</b>最後の高さは ${j.h.toFixed(1)}m。決めた時間で動きを切りかえる、シーケンス制御で届けられました。`
+      : `${esc(j.msg)}<br>秒数をえらび直して、もう一度飛ばしましょう。`));
+  } else {
+    const miss = S0.k === "loop" ? ["u", "p", "s"].filter(k => !SL[k]).length : ["lo", "hi"].filter(k => !RU[k]).length;
+    if (miss) { res = { cls: "ng", html: `まだ <b>？</b> が ${miss} こ残っています。` }; if (S0.k === "loop") sel = firstEmpty(); drawStage(); return; }
+    const j = judgeFb(SL, S0.k === "loop" ? RULE_ANS : RU);
+    res = { cls: "run", html: "飛ばしています。9秒から突風がふきます。" }; drawStage();
+    start(cfgOf(stage), S0.dur, () => finishMsg(j.ok, j.ok
+      ? (S0.k === "loop"
+        ? `<b>できました。</b>重い荷物でも、突風が来ても、5m の前にもどっています。<b>はかる → くらべる → 直す</b>をくり返すのがフィードバック制御です。`
+        : `<b>できました。</b>低ければ強く、高ければ弱く。ずれを<b>小さくする向き</b>に直すのがフィードバックの決まりです。逆にすると、ずれがどんどん大きくなります。`)
+      : `${esc(j.msg)}<br>${S0.k === "loop" ? "？に入れた部品を押して、えらび直しましょう。" : "プロペラの強・弱をえらび直しましょう。"}`));
+  }
+}
+function yosou(i) {
+  if (YO != null || busy()) return;
+  YO = i; SEC = SEC ?? SEQ_ANS; if (SEC !== SEQ_ANS) SEC = SEQ_ANS;
+  res = { cls: "run", html: "4秒の手順で、重い荷物を積んで飛ばします。" }; drawStage();
+  start(cfgOf(stage), STAGES.find(x => x.k === "yosou").dur, () => finishMsg(true, `${YO === YOSOU.a ? "<b>予想どおり。</b>" : "<b>予想とちがいました。</b>"}${YOSOU.ex}`));
+}
+
+/* ===== ゲーム：アイスを守れ（人がフィードバックする） ===== */
+const ICE = { start: -18, lo: -22, hi: -14, amb: 25, leak: 0.03, cool: 2.6, door: 3.0, doors: [[7, 9], [15, 17], [22, 24]], dt: 0.05 };
+let IR = null;
+const doorAt = t => ICE.doors.some(([a, b]) => t >= a - 1e-9 && t < b - 1e-9);
+function iceRate(T, t, on) { return ICE.leak * (ICE.amb - T) + (doorAt(t) ? ICE.door : 0) - (on ? ICE.cool : 0); }
+function iceStep(S) {          // 0.05秒すすめる
+  S.out.push({ t: +S.t.toFixed(2), T: S.T, on: S.on, d: doorAt(S.t) });
+  S.T += iceRate(S.T, S.t, S.on) * ICE.dt;
+  if (S.T > ICE.hi) S.melt = Math.min(100, S.melt + (S.T - ICE.hi) * 2 * ICE.dt);
+  if (S.T < ICE.lo) S.cold += ICE.dt;
+  if (S.T >= ICE.lo && S.T <= ICE.hi) S.good += ICE.dt;
+  S.t += ICE.dt;
+}
+function iceNew() { return { T: ICE.start, t: 0, on: false, melt: 0, cold: 0, good: 0, out: [] }; }
+function iceStart() {
+  stop(); IR = iceNew(); res = null; runEnd = { dur: 30, f: iceEnd };
+  timer = setInterval(() => { iceStep(IR); if (IR.t >= 30 - 1e-9) { stop(); const f = runEnd.f; runEnd = null; f(); } draw(); }, 50);
+  drawStage(); draw();
+}
+function iceEnd() {
+  const pct = Math.round(IR.good / 30 * 100), m = Math.round(IR.melt);
+  passed = Math.max(passed, stage); IR.on = false;
+  res = { cls: m >= 100 ? "ng" : "ok", html: `<b>${m >= 100 ? "アイスがとけてしまいました。" : m > 0 ? "少しとけたけれど、守れました。" : IR.cold > 5 ? "とけなかったけれど、冷やしすぎの時間が長めでした。" : "アイスを守りきりました！"}</b>　ちょうどよい温度の時間 ${pct}%・とけた ${m}%・冷やしすぎ ${IR.cold.toFixed(1)}秒<br>
+    あなたは、温度計を<b>見て（はかる）</b>、−18℃ と<b>くらべて</b>、冷やすを<b>オン・オフ（直す）</b>しました。これが<b>フィードバック制御</b>です。でも、30秒ずっと見ていなければなりませんでした。これを機械にまかせたい。次は、ドローンで考えます。` };
+  drawStage(); draw();
+}
+function iceSceneSVG() {
+  const S = IR || iceNew(), T = S.T, d = doorAt(S.t) && !!IR, mf = S.melt / 100;
+  const r = 24 * (1 - mf * 0.55);
+  const cone = (x) => `<path d="M${x - 16} 210 L${x} 262 L${x + 16} 210 z" fill="#d9a55b" stroke="#8a5a1c" stroke-width="2"/>
+    <circle cx="${x}" cy="${210 - r * 0.7}" r="${r}" fill="#fff3c4" stroke="#b07d00" stroke-width="2"/>
+    ${mf > 0.05 ? `<path d="M${x - 8} 212 q3 ${10 + mf * 26} 6 0" fill="#fff3c4" stroke="#b07d00" stroke-width="1.5"/>` : ""}`;
+  const hot = T > ICE.hi, cold = T < ICE.lo;
+  const ty = v => 290 - (v + 30) / 30 * 230;      // −30〜0℃ の温度計
+  return `<svg viewBox="0 0 520 330" role="img" aria-label="アイスケースと温度計">
+    <rect x="0" y="0" width="520" height="330" fill="#fff"/>
+    <rect x="40" y="${d ? 70 : 120}" width="330" height="14" rx="4" fill="#cfe0f5" stroke="#5d636b" stroke-width="2" ${d ? 'transform="rotate(-12 40 84)"' : ""}/>
+    <rect x="40" y="130" width="330" height="160" rx="10" fill="#f4f8ff" stroke="#5d636b" stroke-width="3"/>
+    ${mf > 0.05 ? `<ellipse cx="205" cy="282" rx="${40 + mf * 110}" ry="${4 + mf * 5}" fill="#fff3c4" stroke="#b07d00"/>` : ""}
+    ${[110, 205, 300].map(cone).join("")}
+    ${d ? `<rect x="120" y="30" width="190" height="34" rx="8" fill="#fff6d6" stroke="#f5b301" stroke-width="2"/><text x="215" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#8a6100">ふたが開いた！</text>` : ""}
+    ${S.on && IR ? `<text x="70" y="160" font-size="26" fill="#2a5fc4">❄</text><text x="330" y="160" font-size="26" fill="#2a5fc4">❄</text><text x="205" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#2a5fc4">冷やしています</text>` : ""}
+    <rect x="420" y="${ty(0)}" width="30" height="230" rx="14" fill="#fff" stroke="#5d636b" stroke-width="2"/>
+    <rect x="420" y="${ty(ICE.hi)}" width="30" height="${ty(ICE.lo) - ty(ICE.hi)}" fill="#fff6d6"/>
+    <rect x="428" y="${ty(Math.max(-30, Math.min(0, T)))}" width="14" height="${290 - ty(Math.max(-30, Math.min(0, T)))}" rx="6" fill="${hot ? "#c62828" : cold ? "#2a5fc4" : "#1f2328"}"/>
+    <line x1="412" y1="${ty(-18)}" x2="458" y2="${ty(-18)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="5 4"/>
+    ${[0, -10, -20, -30].map(v => `<text x="464" y="${ty(v) + 5}" font-size="12" fill="#5d636b">${v}℃</text>`).join("")}
+    <text x="435" y="318" text-anchor="middle" font-size="18" font-weight="800" fill="${hot ? "#c62828" : "#1f2328"}">${T.toFixed(1)}℃</text>
+    <text x="40" y="24" font-size="15" font-weight="700">とけ具合 ${Math.round(S.melt)}%</text>
+    ${hot ? `<text x="40" y="110" font-size="16" font-weight="700" fill="#c62828">⚠ とけはじめている</text>` : cold ? `<text x="40" y="110" font-size="16" font-weight="700" fill="#2a5fc4">冷やしすぎ（電気のむだ）</text>` : ""}
+  </svg>`;
+}
+function iceGraphSVG() {
+  const S = IR || iceNew(), X0 = 44, X1 = 508, Y0 = 16, Y1 = 150, gx = t => X0 + t / 30 * (X1 - X0), gy = v => Y1 - (Math.max(-30, Math.min(0, v)) + 30) / 30 * (Y1 - Y0);
+  let s = `<svg viewBox="0 0 520 190" role="img" aria-label="アイスケースの温度の変わり方のグラフ">`;
+  s += ICE.doors.map(([a, b]) => `<rect x="${gx(a)}" y="${Y0}" width="${gx(b) - gx(a)}" height="${Y1 - Y0}" fill="#eef0f3"/>`).join("");
+  s += `<rect x="${X0}" y="${gy(ICE.hi)}" width="${X1 - X0}" height="${gy(ICE.lo) - gy(ICE.hi)}" fill="#fff6d6"/>`;
+  for (const v of [0, -10, -20, -30]) s += `<text x="${X0 - 6}" y="${gy(v) + 4}" font-size="12" text-anchor="end" fill="#5d636b">${v}℃</text>`;
+  for (let k = 0; k <= 30; k += 5) s += `<text x="${gx(k)}" y="${Y1 + 16}" font-size="12" text-anchor="middle" fill="#5d636b">${k}</text>`;
+  s += `<line x1="${X0}" y1="${gy(-18)}" x2="${X1}" y2="${gy(-18)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="7 5"/>
+    <line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
+  const pts = S.out.filter((_, i) => i % 2 === 0);
+  if (pts.length > 1) {
+    s += `<polyline fill="none" stroke="#1f2328" stroke-width="2.5" points="${pts.map(p => `${gx(p.t).toFixed(1)},${gy(p.T).toFixed(1)}`).join(" ")}"/>`;
+    s += pts.map(p => p.on ? `<rect x="${gx(p.t).toFixed(1)}" y="${Y1 + 19}" width="${((X1 - X0) / 30 * 0.1 + 0.4).toFixed(1)}" height="6" fill="#2a5fc4"/>` : "").join("");
+  }
+  s += `<text x="${X0}" y="${Y1 + 37}" font-size="12" fill="#5d636b">青＝冷やしている　灰色＝ふたが開いている</text><text x="${X1}" y="${Y1 + 37}" font-size="12" text-anchor="end" fill="#5d636b">秒</text></svg>`;
+  return s;
+}
+
+/* ===== 自由に飛ばす（全部できたら） ===== */
+function drawFree() {
+  const el = $("free");
+  if (passed < NST) { el.innerHTML = R && R.out.length ? `<span id="time">${R.t.toFixed(1)} 秒</span>` : ""; return; }
+  el.innerHTML = free
+    ? `<button class="btn" data-f="dn">ねらい −1m</button><button class="btn" data-f="up">ねらい ＋1m</button>
+       <button class="btn ${FR.heavy ? "on" : ""}" data-f="box">重い荷物 ${FR.heavy ? "あり" : "なし"}</button>
+       <button class="btn yel" data-f="gust">突風をふかせる</button><button class="btn" data-f="end">止める</button>`
+    : `<button class="btn pri" data-f="start">自由に飛ばす</button>`;
+  el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => freeDo(b.dataset.f));
+}
+function freeDo(k) {
+  if (k === "start") {
+    free = true; const c = { mode: "fb", slots: ANS, rule: RULE_ANS, w: FR.heavy ? M.heavy : M.light, target: FR.target };
+    start(c, 0, null); return;
+  }
+  if (!free || !R) return;
+  if (k === "up") FR.target = Math.min(8, FR.target + 1);
+  if (k === "dn") FR.target = Math.max(1, FR.target - 1);
+  if (k === "box") FR.heavy = !FR.heavy;
+  if (k === "gust") R.cfg.gust = [R.t, R.t + 2, 4];
+  if (k === "end") { free = false; idle(); return; }
+  R.cfg.target = FR.target; R.cfg.w = FR.heavy ? M.heavy : M.light;
+  draw();
+}
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+function renderList() {
+  $("main").className = "list";
+  document.querySelector("header .ttl").textContent = "先生用の確認ページ　ドローンで荷物を届けよう（フィードバック制御 第1回）";
+  const seqRows = SEC_CHOICES.map(s => { const j = judgeSeq(s); return `<tr><td>${s}秒</td><td>${j.h.toFixed(1)}m</td><td>${j.ok ? '<span class="ans">合格</span>' : "不合格"}</td></tr>`; }).join("");
+  $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
+    <p>フィードバック制御4回の1回目です。ドローンを、決めた高さ（5m）で止めます。判定は動作で行います（生徒の組み方でドローンを飛ばし、高さが範囲に入るかを見る）。点数は取りません。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
+    <div class="row"><b>授業の流れ（45分）</b>
+      <span>導入スライド 6分 → ゲーム（アイスを守れ）5分 → 組む1〜4 20分 → 確かめ3問と自由に飛ばす 7分 → まとめ（しくみ図の名前を板書）5分</span>
+      <span class="hint">4回の流れ：①フィードバックとは（今日）②オン・オフ制御（今日の終わりの「強・弱のすごい速さの切りかえ」から入る）③比例制御とPIDの感覚 ④模擬テスト</span></div>
+    <div class="row"><b>ゲーム　アイスを守れ（あなたが制御する）</b>
+      <span>30秒間、生徒が「冷やす」をオン・オフして、アイスケースを −22〜−14℃ に保ちます。7・15・22秒に2秒ずつ、ふたが開きます（外乱）。勝ち負けはなく、だれでも次へ進めます。</span>
+      <span class="hint">温度の変わり方：毎秒 0.03×(25−温度) ℃ 上がる。ふたが開くと毎秒 3℃ 上がる。冷やすと毎秒 2.6℃ 下がる。−14℃ を超えるととけはじめる。<br>終わったら「あなたは、はかる→くらべる→直すをした。それがフィードバック。でもずっと見ていないといけない」と口でつなぎます。第2回（オン・オフ制御）は、このアイスケースを機械に自動でやらせるところから始めます。</span></div>
+    <div class="row"><b>組む1　順番で飛ばす（シーケンス制御）</b>
+      <span>正解：<span class="ans">上昇（強）4秒</span> → ホバリング（中）。</span>
+      <table><tr><th>えらんだ秒数</th><th>最後の高さ</th><th>判定</th></tr>${seqRows}</table>
+      <span class="hint">上がる速さは 1.2m/s に落ち着くので、最後の高さ ≒ 1.2m/s × 秒数。止まるまでの惰性の分も入れてちょうど 1.2 × 秒数になります。</span></div>
+    <div class="row"><b>組む2　重い荷物を積んだら？（予想）</b>
+      <span>${esc(YOSOU.q)}</span><span>正解：<span class="ans">${esc(YOSOU.o[YOSOU.a])}</span>（約2.4m まで上がり、そのあと下がって約8秒で地面にもどる）</span>
+      <span>${YOSOU.ex}</span><span class="hint">ここで「外乱」という言葉を出します。シーケンス制御は結果を見ていないので、外乱に気づけない、が今日の一番の対比です。</span></div>
+    <div class="row"><b>組む3　高さをはかってつなぐ</b>
+      <div class="card" style="max-width:640px">${loopSVG({ slots: ANS, sel: null, edit: false, ruleQ: false, rule: RULE_ANS })}</div>
+      <span>正解：操作部＝<span class="ans">プロペラ</span>　制御対象＝<span class="ans">ドローン</span>　検出部＝<span class="ans">高度センサ</span>（まちがいの部品：タイマ・荷物）</span>
+      <span class="hint">まちがえたときの動き：高度センサがない → 高さが分からず「強」のまま空へ飛んでいく。プロペラがない・ドローンの場所がちがう → 地面から上がれない。</span></div>
+    <div class="row"><b>組む4　くらべて決める</b>
+      <span>正解：目標より低いとき <span class="ans">プロペラ 強</span>、高いとき <span class="ans">プロペラ 弱</span></span>
+      <span class="hint">まちがえたときの動き：両方「強」→ 空へ飛んでいく／両方「弱」・逆（低い→弱）→ 地面から上がれない。ずれを小さくする向きに直す（負のフィードバック）が大事。</span></div>
+    <div class="row"><b>確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${esc(Q.ex)}</span></span>`).join("")}</div>
+    <div class="row"><b>まとめの板書（しくみ図の名前）</b>
+      <span>目標値（ねらいの高さ）→ くらべる → 調節部（どう直すか決める）→ 操作部（プロペラ）→ 制御対象（ドローン）→ 検出部（高度センサ）→ もどる。外から入るのが外乱。</span></div>`;
+}
+
+$("ver").textContent = "版 " + VER;
+if (LIST) renderList();
+else go(1);
+</script>
+</body>
+</html>

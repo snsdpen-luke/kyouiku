@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>フィードバック制御 第1回 導入</title>
+<style>
+/* フィードバック制御 第1回の導入（5枚）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
+   白地・ほぼ黒の文字・差し色は青と黄。まちがいの動きだけ赤（インターロック練習盤と同じ使い方） */
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --sub:#5d636b; --line:#d0d7de; --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6; --red:#c62828; --red-soft:#fdecea}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#eef1f4;color:var(--ink);font-family:var(--f-body)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.no{font-weight:700;color:var(--blue);font-size:20px}
+h2{margin:4px 0 18px;font-size:40px;line-height:1.3}
+.msg{font-size:30px;line-height:1.5;margin:0}
+.big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.lad{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.lad svg{display:block;width:100%;height:auto}
+.bad{border:3px solid var(--red);background:var(--red-soft);border-radius:12px;padding:12px 18px;font-size:28px;font-weight:700;color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:auto 0}
+.card{border:2px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:330px}
+.card b.t{font-size:32px}
+.card p{font-size:26px;margin:0;line-height:1.45}
+.step{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.step div{display:flex;gap:18px;align-items:baseline;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:12px 18px}
+.step div b{font-size:34px;flex:0 0 250px;white-space:nowrap}
+.step div span{font-size:28px;line-height:1.4}
+.loop3{display:flex;align-items:center;justify-content:center;gap:14px;flex:1}
+.loop3 div{border:3px solid var(--blue);background:var(--blue-soft);border-radius:16px;padding:22px 26px;font-size:40px;font-weight:800;text-align:center}
+.loop3 div small{display:block;font-size:22px;font-weight:400;color:var(--sub)}
+.loop3 span{font-size:44px;color:var(--sub)}
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:auto 0}
+.tags div{border:2px solid var(--line);border-radius:14px;padding:16px 20px;font-size:28px}
+.tags div small{display:block;font-size:22px;color:var(--sub)}
+.url{font-size:30px;font-weight:700;color:var(--blue);word-break:break-all}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#ver{font-size:14px;color:var(--sub)}
+#note{position:absolute;left:16px;right:16px;bottom:64px;background:#1f2328f2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<section class="slide on" data-note="問いかけから。ドローンは、風がふいても、荷物が重くても、同じ高さに止まっていられます。どうやっているのか、10秒考えさせる。答えはまだ言わない。「ずっとプロペラを同じ強さで回している？」と聞くと、ちがうと言う生徒が出ます。">
+  <span class="no">01</span><h2>風がふいても、止まっていられる。なぜ？</h2>
+  <div class="big">
+    <svg viewBox="0 0 900 380" role="img" aria-label="風の中で同じ高さに止まっているドローン">
+      <line x1="40" y1="150" x2="860" y2="150" stroke="#2a5fc4" stroke-width="4" stroke-dasharray="16 10"/>
+      <text x="40" y="132" font-size="28" fill="#2a5fc4" font-weight="700">同じ高さ</text>
+            <g><line x1="340" y1="160" x2="560" y2="160" stroke="#26292e" stroke-width="10"/><rect x="410" y="142" width="80" height="34" rx="10" fill="#26292e"/>
+      <ellipse cx="340" cy="136" rx="58" ry="10" fill="#f5b301" stroke="#26292e" stroke-width="3"/><ellipse cx="560" cy="136" rx="58" ry="10" fill="#f5b301" stroke="#26292e" stroke-width="3"/>
+      <line x1="340" y1="160" x2="340" y2="140" stroke="#26292e" stroke-width="6"/><line x1="560" y1="160" x2="560" y2="140" stroke="#26292e" stroke-width="6"/>
+      <line x1="450" y1="176" x2="450" y2="200" stroke="#5d636b" stroke-width="3"/><rect x="415" y="200" width="70" height="52" rx="5" fill="#c9a46a" stroke="#7a5c2e" stroke-width="3"/></g>
+      <g stroke="#2a5fc4" stroke-width="6" fill="none"><path d="M60 250 q60 -20 120 0 t120 0"/><path d="M80 300 q60 -20 120 0 t120 0"/><path d="M620 250 q60 -20 120 0 t120 0"/><path d="M600 300 q60 -20 120 0 t120 0"/></g>
+      <rect x="0" y="350" width="900" height="30" fill="#d5d9e0"/>
+    </svg>
+  </div>
+</section>
+
+<section class="slide" data-note="ここまでやったシーケンス制御は、決めた順番・決めた時間で動かしました。信号機は、車が来ていても来ていなくても、時間で色が変わります。結果を見ていません。今日から、結果をはかって直す、フィードバック制御に入ります。">
+  <span class="no">02</span><h2>シーケンス制御と、フィードバック制御</h2>
+  <div class="two">
+    <div class="card"><b class="t">シーケンス制御</b><p>決めた<b>順番・時間</b>で動かす</p><p style="color:#5d636b">信号機・コンベア<br>結果は見ていない</p></div>
+    <div class="card" style="border-color:#2a5fc4;background:#e3ebfa"><b class="t">フィードバック制御</b><p><b>結果をはかって</b>、目標とくらべて直す</p><p style="color:#5d636b">エアコン・ドローン<br>ずれたら、もどす</p></div>
+  </div>
+</section>
+
+<section class="slide" data-note="フィードバック制御は、この3つのくり返しです。はかる（センサ）→ くらべる（目標とのずれ）→ 直す（ヒーターやモーターを動かす）。そしてまた、はかる。ぐるぐる回るので、ループ（輪）とも言います。ドローンなら、高さをはかる→5mとくらべる→プロペラを強く・弱く。">
+  <span class="no">03</span><h2>はかる → くらべる → 直す を、くり返す</h2>
+  <div class="loop3"><div>はかる<small>センサ</small></div><span>→</span><div>くらべる<small>目標とのずれ</small></div><span>→</span><div>直す<small>モーター・ヒーター</small></div><span>↺</span></div>
+</section>
+
+<section class="slide" data-note="身の回りのフィードバック制御。どれも、どこかで「はかって」います。エアコンは温度センサ、冷蔵庫も温度センサ、車の自動で速さを保つ機能は速さのセンサ。最後は自分の体：暑いと汗をかいて体温をもどす。体もフィードバックをしています。1つ選ばせて「何をはかっている？」と聞くとよい。">
+  <span class="no">04</span><h2>どこで「はかって」いる？</h2>
+  <div class="tags">
+    <div>エアコン<small>部屋を 22℃ に保つ</small></div>
+    <div>冷蔵庫・冷凍庫<small>アイスをとかさない</small></div>
+    <div>車の速さを保つ機能<small>坂でも 80km/h</small></div>
+    <div>あなたの体<small>暑いと汗をかいて、体温をもどす</small></div>
+  </div>
+</section>
+
+<section class="slide" data-note="今日は3つ。まずゲームで、あなた自身がフィードバックをします（アイスを守れ。30秒、冷やすボタンを押して温度を保つ）。次にドローンで、時間で動かす方法と、高さをはかって動かす方法をくらべ、しくみ図に部品を置いて組みます。最後に確かめの3問。全部できたら、自由に飛ばしてよい。Classroom のリンクから開きます。">
+  <span class="no">05</span><h2>今日やること</h2>
+  <div class="step">
+    <div><b>① ゲーム</b><span>アイスを守れ（あなたが制御する）</span></div>
+    <div><b>② ドローン</b><span>組んで、飛ばして確かめる（4段階）</span></div>
+    <div><b>③ 確かめ</b><span>3問。できたら自由に飛ばす</span></div>
+  </div>
+  <p class="url" style="font-size:26px">snsdpen-luke.github.io/kyouiku/feedback1/</p>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+(()=>{
+const VER="2026-12-07a";
+const $=id=>document.getElementById(id);
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('ver').textContent='版 '+VER;
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>
