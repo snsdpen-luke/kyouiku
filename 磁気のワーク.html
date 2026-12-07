@@ -51,16 +51,16 @@ h2{font-size:20px;margin:22px 0 8px;padding-left:10px;border-left:6px solid var(
 </main>
 <script>
 (()=>{
-const VER="2026-12-08b";
+const VER="2026-12-08c";
 document.getElementById('ver').textContent='版 '+VER;
 /* 図（小さな SVG）。⊙＝手前へ出る電流、⊗＝奥へ入る電流 */
 const W=(inner,vb='0 0 200 160')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
-const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><circle cx="${x}" cy="${y}" r="7" fill="#26292e"/>`;
-const crs=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><path d="M${x-12} ${y-12}l24 24M${x+12} ${y-12}l-24 24" stroke="#26292e" stroke-width="4"/>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#d62828" stroke-width="4"/><circle cx="${x}" cy="${y}" r="7" fill="#d62828"/>`;
+const crs=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#d62828" stroke-width="4"/><path d="M${x-12} ${y-12}l24 24M${x+12} ${y-12}l-24 24" stroke="#d62828" stroke-width="4"/>`;
 const ring=`<circle cx="100" cy="80" r="62" fill="none" stroke="#d0d7de" stroke-width="3" stroke-dasharray="6 6"/>`;
 const ccw=`<circle cx="100" cy="80" r="62" fill="none" stroke="#1a5fd0" stroke-width="3"/><path d="M12 0L-8 -8L-8 8z" fill="#1a5fd0" transform="translate(100,18) rotate(180)"/><path d="M12 0L-8 -8L-8 8z" fill="#1a5fd0" transform="translate(100,142)"/>`;
 const q=`<circle cx="100" cy="80" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><text x="100" y="90" font-size="26" font-weight="700" text-anchor="middle" fill="#26292e">?</text>`;
-const up=`<line x1="100" y1="150" x2="100" y2="24" stroke="#26292e" stroke-width="7"/><path d="M100 8L88 30H112z" fill="#26292e"/><circle cx="40" cy="80" r="11" fill="none" stroke="#1a5fd0" stroke-width="4"/><text x="40" y="122" font-size="20" font-weight="700" text-anchor="middle" fill="#1a5fd0">点</text>`;
+const up=`<line x1="100" y1="150" x2="100" y2="24" stroke="#d62828" stroke-width="7"/><path d="M100 8L88 30H112z" fill="#d62828"/><circle cx="40" cy="80" r="11" fill="none" stroke="#1a5fd0" stroke-width="4"/><text x="40" y="122" font-size="20" font-weight="700" text-anchor="middle" fill="#1a5fd0">点</text>`;
 const bar0=`<rect x="10" y="60" width="60" height="40" fill="#f2c200"/><rect x="70" y="60" width="60" height="40" fill="#1a5fd0"/><text x="40" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#26292e">S</text><text x="100" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">N</text><circle cx="165" cy="80" r="26" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="165" y="89" font-size="24" font-weight="700" text-anchor="middle" fill="#26292e">?</text>`;
 /* コイル：手前の線を dir=1 上 / −1 下 / 0 矢印なし。nRight で N の表示 */
 /* つる巻き（コイル）を横から見た線。y = cy + r cosθ（θ=0 が下・π が上）、x = 進み + e sinθ。
@@ -77,7 +77,7 @@ function coil(dir,label){
   const h=helix(30,160,80,45,3);let g='';
   h.back.forEach(d=>g+=`<path d="${d}" stroke="#b8c0c9" stroke-width="4" fill="none" stroke-linecap="round"/>`);
   h.front.forEach((d,i)=>{g+=`<path d="${d}" stroke="#26292e" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-    if(dir){const A=h.arrows[i];g+=`<path d="M10 0L-7 -7L-7 7z" fill="#1a5fd0" transform="translate(${A.x},${A.y}) rotate(${dir===1?A.ang:A.ang+180})"/>`}});
+    if(dir){const A=h.arrows[i];g+=`<path d="M10 0L-7 -7L-7 7z" fill="#d62828" transform="translate(${A.x},${A.y}) rotate(${dir===1?A.ang:A.ang+180})"/>`}});
   if(label)g+=`<circle cx="${label==='R'?188:12}" cy="80" r="12" fill="#1a5fd0"/><text x="${label==='R'?188:12}" y="86" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">N</text>`;
   return W(g);
 }
