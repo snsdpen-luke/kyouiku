@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>電気回路α 磁気の話 ～電流は磁石をつくる～</title>
 <!--
-  電気回路α「磁気の話」1回目（45分）。教室の大画面に映して先生が話すスライド（12枚）。1024x768 の舞台を画面に合わせて拡大縮小する。
+  電気回路α「磁気の話」1回目（45分）。教室の大画面に映して先生が話すスライド（16枚）。1024x768 の舞台を画面に合わせて拡大縮小する。
   2026-12-07 つよしさん「スライド頼む。電気回路は、磁気の話だ」。前の授業はコンデンサ（静電気・電気力線）。
   範囲は生徒が混乱しない最小限：磁石のきまり → 磁界と磁力線（電気力線と同じ考え方）→ 電流が磁界をつくる（右ねじの法則）→ コイル（右手で N 極）→ 強さは 巻き数×電流・鉄心。
   公式（H=I/2πr など）と電磁力・電磁誘導は次回以降。最後に「コイル＝磁界にためる部品（L）」で RLC につなぐ。
@@ -47,6 +47,10 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 .btns b{font-size:22px;margin-right:2px}
 .btns button{font:inherit;font-weight:700;font-size:22px;min-height:52px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
 .btns button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
+.q .d{font-size:24px;line-height:1.4}
+.q .a.big{font-size:34px}
 .ni{font-size:28px;font-weight:700}
 .ni span{color:var(--blue)}
 nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
@@ -65,7 +69,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <div id="vp"><div id="stage">
 
 <!-- 01 問い -->
-<section class="slide on" data-note="あいさつのあと、すぐこの問い。4つとも身近な物です。「中に共通して入っている部品は？」と聞き、30秒ほど隣と話させる。カードをタップすると答え（コイル）が出ます。コンデンサの次は、もう1つの部品 L＝コイルの話。その前に、コイルが使う「磁気」から始める、と伝える。">
+<section class="slide on" data-note="あいさつのあと、すぐこの問い。4つとも身近な物です。「中に共通して入っている部品は？」と聞き、30秒ほど隣と話させる。カードをタップすると答え（コイル）が出ます。今日は「コイルとは何か・何のためにあるか」と、その代表の使い道「モーターがなぜ回るか」まで行く、と伝える。">
   <span class="tag">電気回路α ／ 磁気の話</span>
   <h2>この4つ。中に入っている、同じ部品は？</h2>
   <div class="fig">
@@ -106,57 +110,23 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 02 今日のゴール -->
-<section class="slide" data-note="今日のゴールは1つ。「電流が流れると、まわりに磁石の力（磁界）ができる」。これが言えて、向きを右手で決められればよい。計算は今日はしない。">
+<section class="slide" data-note="今日のゴール。電流は磁界をつくる → 電線を巻いたコイルは電磁石になる → 磁石とコイルを組み合わせるとモーターが回る。計算はしない。向きを右手・左手で答えられることと、法則・部品の名前が言えることが目標。最後に Chromebook でワーク。">
   <span class="no">02</span>
   <h2>今日のゴール</h2>
-  <div class="fig" style="flex-direction:column;gap:30px;align-items:stretch">
-    <p class="msg" style="font-size:40px;text-align:center"><b>電流が流れると、まわりに磁界ができる。</b></p>
+  <div class="fig" style="flex-direction:column;gap:26px;align-items:stretch">
+    <p class="msg" style="font-size:38px;text-align:center"><b>電流 → 磁石（コイル）→ モーター</b></p>
     <div class="pts">
-      <div>① 磁力線の向きを、図にかける</div>
-      <div>② 電線のまわりの磁界の向きを、右手で言える</div>
-      <div>③ コイルの N 極がどちらか、右手で言える</div>
+      <div>① コイルのつくりと、何のためにあるかを言える</div>
+      <div>② モーターが回るしくみを、部品の名前で説明できる</div>
+      <div>③ 磁界・力の向きを、右手・左手で答えられる</div>
     </div>
-  </div>
-</section>
-
-<!-- 03 磁石のきまり -->
-<section class="slide" data-note="中学の復習。N極とS極。同じ極どうしは反発、ちがう極は引き合う。棒磁石を切ると、切り口に新しいN極とS極が出る。N極だけ、S極だけの磁石は作れない（ここが電気の＋・−とちがう所）。実物の磁石があれば見せる。">
-  <span class="no">03</span>
-  <h2>磁石のきまり</h2>
-  <div class="fig">
-    <svg viewBox="0 0 940 420" role="img" aria-label="同じ極は反発し、ちがう極は引き合う。切っても N と S が出る">
-      <defs>
-        <g id="magNS"><rect x="0" y="0" width="80" height="50" fill="#1a5fd0"/><rect x="80" y="0" width="80" height="50" fill="#f2c200"/>
-          <text x="40" y="36" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">N</text><text x="120" y="36" font-size="30" font-weight="700" fill="#26292e" text-anchor="middle">S</text></g>
-        <g id="magSN"><rect x="0" y="0" width="80" height="50" fill="#f2c200"/><rect x="80" y="0" width="80" height="50" fill="#1a5fd0"/>
-          <text x="40" y="36" font-size="30" font-weight="700" fill="#26292e" text-anchor="middle">S</text><text x="120" y="36" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">N</text></g>
-      </defs>
-      <g font-size="28" font-weight="700" fill="#26292e">
-        <text x="20" y="52">同じ極</text>
-        <use href="#magSN" x="190" y="18"/><use href="#magNS" x="430" y="18"/>
-        <path d="M360 43h-20m0 0l12-10m-12 10l12 10M420 43h20m0 0l-12-10m12 10l-12 10" stroke="#26292e" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <text x="620" y="54">はなれる（反発）</text>
-        <text x="20" y="172">ちがう極</text>
-        <use href="#magSN" x="190" y="138"/><use href="#magSN" x="430" y="138"/>
-        <path d="M356 163h20m0 0l-12-10m12 10l-12 10M424 163h-20m0 0l12-10m-12 10l12 10" stroke="#26292e" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <text x="620" y="174">引き合う</text>
-        <text x="20" y="300">切ると？</text>
-        <use href="#magNS" x="190" y="266"/>
-        <path d="M370 291h40m0 0l-12-10m12 10l-12 10" stroke="#26292e" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <g font-size="26"><rect x="430" y="266" width="45" height="50" fill="#1a5fd0"/><rect x="475" y="266" width="45" height="50" fill="#f2c200"/>
-        <text x="452" y="300" fill="#fff" text-anchor="middle">N</text><text x="497" y="300" text-anchor="middle">S</text>
-        <rect x="550" y="266" width="45" height="50" fill="#1a5fd0"/><rect x="595" y="266" width="45" height="50" fill="#f2c200"/>
-        <text x="572" y="300" fill="#fff" text-anchor="middle">N</text><text x="617" y="300" text-anchor="middle">S</text></g>
-        <text x="670" y="300" font-weight="400" font-size="24">どちらも N と S</text>
-        <text x="20" y="390" font-weight="400">N だけ・S だけの磁石は、つくれません。</text>
-      </g>
-    </svg>
+    <p class="pt" style="text-align:center;color:var(--sub);font-size:24px">計算はしません。最後に Chromebook でワークをします。</p>
   </div>
 </section>
 
 <!-- 04 磁界と磁力線 -->
-<section class="slide" data-note="磁石のまわりで、磁石の力がはたらく空間を「磁界」という。方位磁針を置くと、N極（青い先）がさす向きが磁界の向き。その向きをつないだ線が「磁力線」。N極から出てS極に入る。線がこんでいる所ほど磁界が強い。前回までの「電気力線（＋から出て−に入る）」と同じ考え方、と結びつける。磁力線のたばを「磁束」とよび、単位はウェーバ［Wb］。次回の電磁誘導で使うので名前だけ。">
-  <span class="no">04</span>
+<section class="slide" data-note="中学の復習から：N極とS極、同じ極は反発・ちがう極は引き合う。磁石のまわりで、磁石の力がはたらく空間を「磁界」という。方位磁針を置くと、N極（青い先）がさす向きが磁界の向き。その向きをつないだ線が「磁力線」。N極から出てS極に入る。線がこんでいる所ほど磁界が強い。前回までの「電気力線（＋から出て−に入る）」と同じ考え方、と結びつける。磁力線のたばを「磁束」とよび、単位はウェーバ［Wb］。次回の電磁誘導で使うので名前だけ。">
+  <span class="no">03</span>
   <h2>磁界と磁力線</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.25;overflow:hidden"><svg id="barField" viewBox="0 0 560 420" style="overflow:hidden" role="img" aria-label="棒磁石のまわりの磁力線と方位磁針"></svg></div>
@@ -169,37 +139,9 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 05 予想 -->
-<section class="slide" data-note="1820年、デンマークのエルステッドが授業中に気づいたこと。上から見た図。南北に張った電線の真下に方位磁針（針は北＝電線と同じ向き）。スイッチを入れたら針はどうなるか。ア・イ・ウで手をあげさせる。答えはウ（電線と直角の向きに回る）。電気と磁気がつながっていると分かった、歴史的な発見。答えはタップで出る。次のスライドで実際に動かす。">
-  <span class="no">05</span>
-  <h2>予想しよう：スイッチを入れると、針は？</h2>
-  <div class="fig">
-    <svg viewBox="0 0 900 250" role="img" aria-label="電線の下に方位磁針。電池とスイッチ">
-      <line x1="80" y1="70" x2="820" y2="70" stroke="#5d636b" stroke-width="8" stroke-linecap="round"/>
-      <rect x="70" y="140" width="60" height="90" rx="6" fill="#d0d7de"/><rect x="88" y="128" width="24" height="12" fill="#5d636b"/>
-      <text x="100" y="196" font-size="26" font-weight="700" text-anchor="middle" fill="#26292e">電池</text>
-      <path d="M100 128V70M820 70v100M820 170l-40-22" stroke="#5d636b" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <circle cx="820" cy="170" r="7" fill="#26292e"/><circle cx="770" cy="170" r="7" fill="#26292e"/>
-      <path d="M770 170V240H100V230" stroke="#5d636b" stroke-width="6" fill="none"/>
-      <text x="795" y="220" font-size="24" font-weight="700" text-anchor="middle" fill="#26292e">スイッチ</text>
-      <g transform="translate(450,150)">
-        <circle r="62" fill="#fff" stroke="#26292e" stroke-width="4"/>
-        <g><path d="M0 -9L52 0L0 9z" fill="#1a5fd0"/><path d="M0 -9L-52 0L0 9z" fill="#b8c0c9"/></g>
-        <circle r="6" fill="#26292e"/>
-      </g>
-      <text x="450" y="40" font-size="22" fill="#5d636b" text-anchor="middle">上から見た図：電線の真下に方位磁針（今は電線と同じ向き）</text>
-    </svg>
-  </div>
-  <div class="row">
-    <div class="q" data-q style="flex:1"><span style="font-size:28px">ア　動かない</span><span class="a">×</span></div>
-    <div class="q" data-q style="flex:1"><span style="font-size:28px">イ　電線と同じ向きのまま</span><span class="a">×</span></div>
-    <div class="q" data-q style="flex:1"><span style="font-size:28px">ウ　電線と直角の向きに回る</span><span class="a">○ 正解</span></div>
-  </div>
-</section>
-
 <!-- 06 デモ：直線電流 -->
-<section class="slide" data-note="上から見た図。まん中の丸が電線で、画面に垂直に立っている。⊙は電流が画面の手前（こちら）に向かって出てくる、⊗は画面の奥へ入っていく、の記号（矢の先と羽根）。ボタンで電流を流すと、方位磁針が円をえがくように向きをそろえる。向きを逆にすると、ぜんぶ逆を向く。磁力線は電線を中心にした同心円。電線から遠いほど弱い（円がまばら）。">
-  <span class="no">06</span>
+<section class="slide" data-note="1820年、エルステッドが授業中に、電線の近くの方位磁針が動くのに気づいた（電気と磁気がつながった発見）。まず「電流を流すと針はどうなる？」と10秒予想させてから、ボタンを押す。上から見た図。まん中の丸が電線で、画面に垂直に立っている。⊙は電流が画面の手前（こちら）に向かって出てくる、⊗は画面の奥へ入っていく、の記号（矢の先と羽根）。ボタンで電流を流すと、方位磁針が円をえがくように向きをそろえる。向きを逆にすると、ぜんぶ逆を向く。磁力線は電線を中心にした同心円。電線から遠いほど弱い（円がまばら）。">
+  <span class="no">04</span>
   <h2>電線のまわりに、うずまく磁界</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.2"><svg id="wireDemo" viewBox="0 0 460 460" role="img" aria-label="電線のまわりの方位磁針"></svg></div>
@@ -216,7 +158,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 07 右ねじの法則 -->
 <section class="slide" data-note="向きの決め方。右ねじ（ふつうのねじ）を、電流の向きに進むように回すと、回す向きが磁界の向き。もっと簡単には右手。親指を電流の向きに立てて電線をにぎると、ほかの4本の指の向きが磁界の向き。全員に右手でやらせる。左手でやる生徒が必ずいるので注意。">
-  <span class="no">07</span>
+  <span class="no">05</span>
   <h2>向きは右手で：右ねじの法則</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1"><svg viewBox="0 0 420 460" role="img" aria-label="上向きの電流と、そのまわりの反時計回りの磁界">
@@ -244,32 +186,35 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 08 練習1 -->
-<section class="slide" data-note="右手を使って答えさせる。①⊙（手前へ出てくる）→ 親指をこちらに向ける → 反時計回り。②⊗（奥へ入る）→ 時計回り。③電線から遠いほど磁界は弱くなる（6枚目の円がまばら）。それぞれタップで答え。">
-  <span class="no">08</span>
-  <h2>練習：磁界の向きは？</h2>
+<!-- コイルのつくり -->
+<section class="slide" data-note="コイルのつくり。①電線：銅線のまわりに、うすい絶縁の膜（エナメル）をぬったエナメル線。となりの線どうしがふれても電流がショートしない。②巻き：同じ向きにぐるぐる巻く。巻き数を N で表す。③芯：鉄の芯（鉄心）を入れると強い電磁石になる。空気のままのもの（空心コイル）もある。回路図の記号と、コイルの性質の大きさ（インダクタンス）の記号 L・単位 H（ヘンリー）は名前だけ。RLC の L はこれ。">
+  <span class="no">06</span>
+  <h2>コイルのつくり</h2>
   <div class="row" style="flex:1;min-height:0">
-    <div class="q" data-q style="flex:1">
-      <svg viewBox="0 0 200 200" width="220" height="220" aria-label="手前に出てくる電流"><circle cx="100" cy="100" r="80" fill="none" stroke="#d0d7de" stroke-width="4" stroke-dasharray="8 8"/><circle cx="100" cy="100" r="26" fill="#fff" stroke="#26292e" stroke-width="5"/><circle cx="100" cy="100" r="8" fill="#26292e"/></svg>
-      <span style="font-size:28px;font-weight:700">① ⊙ 手前に出てくる</span>
-      <span class="a">反時計回り ↺</span><span class="hint">タップすると答え</span>
-    </div>
-    <div class="q" data-q style="flex:1">
-      <svg viewBox="0 0 200 200" width="220" height="220" aria-label="奥へ入っていく電流"><circle cx="100" cy="100" r="80" fill="none" stroke="#d0d7de" stroke-width="4" stroke-dasharray="8 8"/><circle cx="100" cy="100" r="26" fill="#fff" stroke="#26292e" stroke-width="5"/><path d="M84 84l32 32M116 84l-32 32" stroke="#26292e" stroke-width="5"/></svg>
-      <span style="font-size:28px;font-weight:700">② ⊗ 奥へ入っていく</span>
-      <span class="a">時計回り ↻</span><span class="hint">タップすると答え</span>
-    </div>
-    <div class="q" data-q style="flex:1">
-      <svg viewBox="0 0 200 200" width="220" height="220" aria-label="電線からの距離"><circle cx="100" cy="100" r="40" fill="none" stroke="#1a5fd0" stroke-width="4"/><circle cx="100" cy="100" r="85" fill="none" stroke="#1a5fd0" stroke-width="4"/><circle cx="100" cy="100" r="12" fill="#26292e"/></svg>
-      <span style="font-size:28px;font-weight:700">③ 電線から遠いと？</span>
-      <span class="a">磁界は弱くなる</span><span class="hint">タップすると答え</span>
+    <div class="fig" style="flex:1.3"><svg viewBox="0 0 560 400" role="img" aria-label="鉄心に巻いたエナメル線のコイルと、回路の記号">
+      <rect x="80" y="130" width="400" height="80" rx="8" fill="#8a9099" opacity=".55"/>
+      <g id="wrapA"></g>
+      <g font-size="24" font-weight="700" fill="#26292e">
+        <text x="40" y="70">① エナメル線（銅線＋うすい絶縁の膜）</text>
+        <text x="280" y="292" text-anchor="middle">② 同じ向きに巻く（巻き数 N）</text>
+        <text x="330" y="118" font-size="22">③ 鉄心（灰色）</text>
+      </g>
+      <g transform="translate(120,330)">
+        <path d="M0 20h40c0-30 40-30 40 0c0-30 40-30 40 0c0-30 40-30 40 0c0-30 40-30 40 0h40" fill="none" stroke="#26292e" stroke-width="5"/>
+        <text x="300" y="28" font-size="24" fill="#26292e">回路の記号</text>
+      </g>
+    </svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
+      <p class="pt"><b>コイル</b>＝電線をぐるぐる巻いた部品</p>
+      <p class="pt">記号 <b>L</b>・単位 <b>H</b>（ヘンリー）<br><span style="font-size:22px;color:var(--sub)">RLC の L です</span></p>
+      <p class="pt" style="font-size:24px;color:var(--sub)">膜がないと、となりの線どうしでショートしてしまいます。</p>
     </div>
   </div>
 </section>
 
 <!-- 09 コイル（デモ） -->
-<section class="slide" data-note="電線を巻くと、1巻きごとの磁界が中で同じ向きに重なって、太い磁界ができる。外から見ると棒磁石と同じ（N極とS極ができる）＝電磁石。ボタンで巻き数・電流を変えると、磁力線の本数が「巻き数×電流」に合わせて増える。鉄心を入れると、鉄が磁石になって何百倍にも強くなる（絵には入りきらない）。電磁石の強さは、巻き数・電流・鉄心で決まる。">
-  <span class="no">09</span>
+<section class="slide" data-note="電線を巻くと、1巻きごとの磁界が中で同じ向きに重なって、太い磁界ができる。外から見ると棒磁石と同じ（N極とS極ができる）＝電磁石。ボタンで巻き数・電流をふやすと、磁力線がふえる（強くなる）。鉄心を入れると、鉄が磁石になってずっと強くなる（絵には入りきらない）。覚えること：電磁石を強くするのは「巻き数・電流・鉄心」の3つ。計算はしない。">
+  <span class="no">07</span>
   <h2>電線を巻くと、磁石になる（コイル）</h2>
   <div class="fig" style="flex:1"><svg id="coilDemo" viewBox="0 0 940 400" role="img" aria-label="コイルのまわりの磁力線"></svg></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
@@ -282,8 +227,8 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 10 コイルの右手 -->
-<section class="slide" data-note="コイルの N 極の見つけ方。右手の4本の指を、電流が流れる向きに合わせてコイルをにぎる。そのとき親指がさす側が N 極（磁界が出ていく側）。7枚目の「親指＝電流」と役が入れかわるので注意：直線の電線は親指が電流、コイルは4本の指が電流。図は手前の線を電流が上へ流れているので、左が N。">
-  <span class="no">10</span>
+<section class="slide" data-note="コイルの N 極の見つけ方。右手の4本の指を、電流が流れる向きに合わせてコイルをにぎる。そのとき親指がさす側が N 極（磁界が出ていく側）。5枚目の「親指＝電流」と役が入れかわるので注意：直線の電線は親指が電流、コイルは4本の指が電流。図は手前の線を電流が上へ流れているので、左が N。">
+  <span class="no">08</span>
   <h2>コイルの N 極は？：これも右手</h2>
   <div class="fig"><svg id="coilHand" viewBox="0 0 940 330" role="img" aria-label="手前の線を電流が上へ流れるコイル。左が N 極"></svg></div>
   <div class="row">
@@ -295,44 +240,146 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 11 練習2 -->
-<section class="slide" data-note="①手前の線の電流が下向き → 4本の指を下向きに巻くと親指は右 → 右が N。②電池を逆にすると電流が逆 → N と S が入れかわる（永久磁石にはできない、電磁石の強み）。③10枚目のコイル（左が N）の左から棒磁石の N 極を近づける → N どうしで反発する。">
-  <span class="no">11</span>
-  <h2>練習：コイルの N 極は？</h2>
+<!-- 何のため -->
+<section class="slide" data-note="コイルは何のためにあるか。①電流を流すと磁石になる（電磁石）。電流で入・切や向きを変えられるのが、ふつうの磁石とのちがい。モーター・スピーカー・リレー（シーケンス制御のリレーの中身もコイル）・電磁ロック。②磁界にエネルギーをためて、電流の急な変化をきらう。コンデンサが電界にためたのと対になる。RLC の L の役目で、くわしくは電磁誘導のあと。今日はこのあと①の代表、モーターへ。">
+  <span class="no">09</span>
+  <h2>コイルは何のためにある？</h2>
+  <div class="row" style="flex:1;min-height:0;align-items:stretch;margin:auto 0">
+    <div style="flex:1;border:3px solid var(--blue);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;justify-content:center">
+      <b style="font-size:32px">① 電流で磁石になる</b>
+      <p class="pt">電流で <b>入・切</b>、<b>向き</b>を変えられる磁石（電磁石）</p>
+      <p class="pt" style="font-size:24px;color:var(--sub)">モーター・スピーカー・リレー・電磁ロック</p>
+    </div>
+    <div style="flex:1;border:2px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;justify-content:center">
+      <b style="font-size:32px">② 磁界にためる</b>
+      <p class="pt">エネルギーをためて、電流の<b>急な変化をきらう</b></p>
+      <p class="pt" style="font-size:24px;color:var(--sub)">コンデンサ（電界にためる）と対。RLC の L</p>
+    </div>
+  </div>
+  <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">このあと：① の代表、モーターはなぜ回る？</p>
+</section>
+
+<!-- 電磁力 -->
+<section class="slide" data-note="モーターの出発点。磁石（N が上、S が下）のあいだに電線を通して電流を流すと、電線が横に動く。予想させてからボタンを押す。⊙（手前へ）なら右、⊗（奥へ）なら左。磁界の中の電流が受ける力を「電磁力」という。電流を逆にしても、磁石を逆にしても、力は逆になる。">
+  <span class="no">10</span>
+  <h2>磁石のあいだの電線に、電流を流すと？</h2>
   <div class="row" style="flex:1;min-height:0">
-    <div class="q" data-q style="flex:1">
-      <svg id="pq1" viewBox="0 0 300 200" width="270" height="180" aria-label="手前の線を電流が下へ流れるコイル"></svg>
-      <span style="font-size:26px;font-weight:700">① 手前の線の電流が下向き</span>
-      <span class="a">右が N 極</span><span class="hint">タップすると答え</span>
-    </div>
-    <div class="q" data-q style="flex:1">
-      <svg viewBox="0 0 300 200" width="270" height="180" aria-label="電池の向きを逆にする"><g font-size="30" font-weight="700" fill="#26292e" text-anchor="middle"><rect x="10" y="60" width="90" height="70" rx="8" fill="#d0d7de"/><rect x="100" y="80" width="10" height="30" fill="#5d636b"/><text x="35" y="106">−</text><text x="75" y="106">＋</text><path d="M128 84h44m0 0l-10-8m10 8l-10 8M172 106h-44m0 0l10-8m-10 8l10 8" stroke="#1a5fd0" stroke-width="5" fill="none" stroke-linecap="round"/><text x="150" y="160" font-size="24" fill="#1a5fd0">逆に</text><rect x="190" y="80" width="10" height="30" fill="#5d636b"/><rect x="200" y="60" width="90" height="70" rx="8" fill="#d0d7de"/><text x="225" y="106">＋</text><text x="265" y="106">−</text></g></svg>
-      <span style="font-size:26px;font-weight:700">② 電池の向きを逆にすると？</span>
-      <span class="a">N と S が入れかわる</span><span class="hint">タップすると答え</span>
-    </div>
-    <div class="q" data-q style="flex:1">
-      <svg id="pq3" viewBox="0 0 300 200" width="270" height="180" aria-label="10枚目のコイルに左から棒磁石の N 極を近づける"></svg>
-      <span style="font-size:26px;font-weight:700">③ 10枚目のコイルに<br>左から N 極を近づけると？</span>
-      <span class="a">反発する</span><span class="hint">タップすると答え</span>
+    <div class="fig" style="flex:1.2"><svg id="forceDemo" viewBox="0 0 460 440" role="img" aria-label="磁石のあいだの電線が受ける力"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <div class="btns" id="forceBtns" style="flex-direction:column;align-items:stretch">
+        <button data-f="0" class="on">電流なし</button>
+        <button data-f="1">⊙ 手前に出てくる</button>
+        <button data-f="-1">⊗ 奥へ入っていく</button>
+      </div>
+      <p class="pt" id="forceTxt" style="min-height:3em"></p>
     </div>
   </div>
 </section>
 
-<!-- 12 まとめ -->
-<section class="slide" data-note="まとめ。電流は磁界をつくる。向きは右手。コイルにすると電磁石になり、巻き数・電流・鉄心で強くなる。RLC とのつながり：コンデンサは電界（電気力線）にエネルギーをためる部品だった。コイルは磁界（磁力線）にエネルギーをためる部品＝L。次回は逆向き：磁石を動かすと電流が生まれる（電磁誘導）。発電機・IH・ワイヤレス充電のしくみ。">
+<!-- フレミング -->
+<section class="slide" data-note="電磁力の向きは左手。中指・人差し指・親指をたがいに直角に開く。中指＝電流、人差し指＝磁界（N→S）、親指＝力。「電・磁・力」と中指から順に言う。前のページの⊙の場合で、全員に左手で確かめさせる（中指を手前、人差し指を下 → 親指は右）。右ねじ（右手）とまぜないこと：磁界の向きは右手、力の向きは左手。">
+  <span class="no">11</span>
+  <h2>力の向きは左手：フレミングの左手の法則</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1"><svg viewBox="0 0 420 400" role="img" aria-label="左手の3本の指：中指が電流、人差し指が磁界、親指が力">
+      <g stroke-linecap="round">
+        <line x1="200" y1="230" x2="200" y2="60" stroke="#f2c200" stroke-width="18"/>
+        <line x1="200" y1="230" x2="380" y2="230" stroke="#1a5fd0" stroke-width="18"/>
+        <line x1="200" y1="230" x2="90" y2="340" stroke="#26292e" stroke-width="18"/>
+      </g>
+      <circle cx="200" cy="230" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/>
+      <g font-size="28" font-weight="700">
+        <text x="216" y="70" fill="#26292e">親指＝力</text>
+        <text x="290" y="276" fill="#1a5fd0">人差し指</text><text x="290" y="310" fill="#1a5fd0">＝磁界</text>
+        <text x="10" y="385" fill="#26292e">中指＝電流</text>
+      </g>
+    </svg></div>
+    <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <p class="msg" style="font-size:44px;text-align:center"><b>電・磁・力</b></p>
+      <p class="pt" style="text-align:center">中指から順に</p>
+      <div class="pts">
+        <div>磁界の向き → <b>右手</b>（右ねじ）</div>
+        <div>力の向き → <b>左手</b>（フレミング）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- モーターのつくり -->
+<section class="slide" data-note="モーターのつくり。軸の方向から見た図。左右に磁石（N と S）、そのあいだで回るコイル（回転子）。コイルの両はしの電線は、手前にも奥にも電流が流れるので、片方は上へ、片方は下へ力を受けて回る（電磁力のペア）。整流子（わかれた輪）とブラシで電池から電流を入れる。「回す」で動かす。">
   <span class="no">12</span>
-  <h2>まとめ</h2>
-  <div class="fig" style="flex-direction:column;align-items:stretch;gap:16px">
+  <h2>モーターのつくり</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.3"><svg id="motorA" viewBox="0 0 520 440" role="img" aria-label="モーターを軸の方向から見た図"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="pts">
+        <div><b>磁石</b>：磁界をつくる</div>
+        <div><b>コイル</b>：電流が流れて力を受ける</div>
+        <div><b>整流子</b>：わかれた輪</div>
+        <div><b>ブラシ</b>：整流子に電流を入れる</div>
+      </div>
+      <div class="btns"><button id="motorAgo" class="on">止める</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 回り続ける -->
+<section class="slide" data-note="なぜ回り続けるか。整流子がないと、コイルが真上・真下を向いたところで力が回す向きにはたらかなくなり、行き過ぎると逆向きに引きもどされて、行ったり来たりして止まる。整流子は半回転ごとにコイルの電流の向きを入れかえるので、いつも同じ向きに回す力がはたらく。「整流子なし」と「あり」をくらべる。">
+  <span class="no">13</span>
+  <h2>なぜ回り続ける？：整流子のはたらき</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.3"><svg id="motorB" viewBox="0 0 520 440" role="img" aria-label="整流子のあり・なしで回り方をくらべる"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
+      <div class="btns" id="commBtns" style="flex-direction:column;align-items:stretch">
+        <button data-c="0">整流子なし</button>
+        <button data-c="1" class="on">整流子あり</button>
+      </div>
+      <p class="pt" id="commTxt" style="min-height:4.4em"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 名前を覚える -->
+<section class="slide" data-note="今日覚える名前。説明を読み、名前を言わせる（全員で、または隣どうし）。タップで名前。①磁力線 ②右ねじの法則（アンペアの右ねじの法則）③コイル（記号 L、単位 H ヘンリー）④電磁力 ⑤フレミングの左手の法則 ⑥整流子。">
+  <span class="no">14</span>
+  <h2>名前を言えますか？</h2>
+  <div class="g3">
+    <div class="q" data-q><span class="d">N から出て S に入る、磁界の向きをつないだ線</span><span class="a big">磁力線</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">電流の向きと、まわりの磁界の向きの関係（右手）</span><span class="a" style="font-size:28px">右ねじの法則</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">電線を巻いた部品。<br>記号 L・単位 H</span><span class="a big">コイル</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">磁界の中の電流が受ける力</span><span class="a big">電磁力</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">電流・磁界・力の向きの関係（左手）</span><span class="a" style="font-size:26px">フレミングの<br>左手の法則</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">半回転ごとにコイルの電流の向きを入れかえる部品</span><span class="a big">整流子</span><span class="hint">タップすると名前</span></div>
+  </div>
+</section>
+
+<!-- ワーク -->
+<section class="slide" data-note="自分の Chromebook でワーク（8分）。Classroom のリンクから開く。15問、選ぶとすぐ○×と解説が出る。右手・左手を実際に動かして解くように声をかける。終わった人は、まちがえた問題を隣の人に説明する。最後に全員で正解数を手あげで確認。">
+  <span class="no">15</span>
+  <h2>ワーク：自分の Chromebook で15問</h2>
+  <div class="fig" style="flex-direction:column;gap:24px;align-items:stretch">
     <div class="pts">
-      <div>電流が流れると、まわりに<b>磁界</b>ができる</div>
-      <div>向きは<b>右手</b>（電線：親指＝電流／コイル：親指＝N 極）</div>
-      <div>コイルは電磁石。<b>巻き数・電流・鉄心</b>で強くなる</div>
+      <div>向き：右手（磁界）・左手（力）を動かして答える</div>
+      <div>名前：法則と部品の名前</div>
+      <div>モーター：なぜ回る？</div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <div style="flex:1;border:2px solid var(--line);border-radius:14px;padding:14px 18px;font-size:26px;line-height:1.45"><b>コンデンサ C</b><br>電界（電気力線）に<br>エネルギーをためる</div>
-      <div style="flex:1;border:2px solid var(--blue);border-radius:14px;padding:14px 18px;font-size:26px;line-height:1.45"><b>コイル L</b><br>磁界（磁力線）に<br>エネルギーをためる</div>
+    <p class="msg" style="text-align:center">時間は <b>8分</b>。選ぶとすぐ答えが出ます。</p>
+    <p class="pt" style="text-align:center;color:var(--blue);font-weight:700;font-size:26px">snsdpen-luke.github.io/kyouiku/jiki/work.html</p>
+  </div>
+</section>
+
+<!-- まとめ -->
+<section class="slide" data-note="まとめ。電流は磁界をつくる（右手）。電線を巻いたコイルは電磁石になる。磁界の中の電流は力を受ける（電磁力・左手）。この力でコイルを回し、整流子で半回転ごとに電流を切りかえるのがモーター。次回：逆に、磁石を動かすと電流が生まれる（電磁誘導）＝発電機。">
+  <span class="no">16</span>
+  <h2>まとめ</h2>
+  <div class="fig" style="flex-direction:column;align-items:stretch;gap:14px">
+    <div class="pts">
+      <div>電流 → まわりに<b>磁界</b>（右手：右ねじの法則）</div>
+      <div>電線を巻くと<b>コイル</b>＝電磁石（巻き数・電流・鉄心で強く）</div>
+      <div>磁界の中の電流は<b>力</b>を受ける（左手：フレミング）</div>
+      <div>その力でコイルを回し、<b>整流子</b>で切りかえる ＝ <b>モーター</b></div>
     </div>
-    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回：磁石を動かすと、電流が生まれる？（電磁誘導）</p>
+    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回：磁石を動かすと、電流が生まれる？（発電機）</p>
   </div>
 </section>
 
@@ -342,7 +389,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-07a";
+const VER="2026-12-08b";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -465,7 +512,7 @@ function drawCoil(s,{x0,x1,cy,r,turns,dir,label=true,arrowsOnWire=true}){
     }
     if(core)el('rect',{x:x0-6,y:cy-38,width:x1-x0+12,height:76,rx:6,fill:'#8a9099',opacity:.55},s);
     drawCoil(s,{x0,x1,cy,r,turns:N,dir:1});
-    $('niTxt').innerHTML=core?'鉄心あり：<span>何百倍にも強くなる</span>':`巻き数×電流 ＝ ${N}×${I} ＝ <span>${ni}</span>`;
+    $('niTxt').innerHTML=core?'鉄心あり：<span>ずっと強くなる</span>':'磁力線が多いほど<span>強い</span>';
     [...$('nBtns').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
     [...$('iBtns').querySelectorAll('button[data-i]')].forEach(b=>b.classList.toggle('on',+b.dataset.i===I));
     $('coreBtn').classList.toggle('on',core);$('coreBtn').textContent=core?'ぬく':'入れる';
@@ -487,16 +534,90 @@ function drawCoil(s,{x0,x1,cy,r,turns,dir,label=true,arrowsOnWire=true}){
   el('text',{x:x0+140,y:cy+130,'font-size':26,'font-weight':700,fill:BLUE,'text-anchor':'middle'},s).textContent='手前の線：電流は上へ（4本の指）';
 })();
 
-/* ---- 11 練習のコイル ---- */
+/* ---- コイルのつくり（鉄心に巻いた線） ---- */
+drawCoil($('wrapA'),{x0:100,x1:460,cy:170,r:60,turns:8,dir:0,label:false,arrowsOnWire:false});
+
+/* ---- 電磁力のデモ（N が上・S が下。磁界は下向き。⊙なら右、⊗なら左へ力） ---- */
 (function(){
-  drawCoil($('pq1'),{x0:80,x1:220,cy:95,r:50,turns:3,dir:-1,label:false});
-  const s=$('pq3');
-  drawCoil(s,{x0:150,x1:270,cy:95,r:45,turns:3,dir:1,label:false});
-  el('rect',{x:10,y:75,width:50,height:40,fill:YEL},s);el('rect',{x:60,y:75,width:50,height:40,fill:BLUE},s);
-  el('text',{x:35,y:104,'font-size':24,'font-weight':700,'text-anchor':'middle',fill:INK},s).textContent='S';
-  el('text',{x:85,y:104,'font-size':24,'font-weight':700,'text-anchor':'middle',fill:'#fff'},s).textContent='N';
-  el('path',{d:'M30 150h70',stroke:INK,'stroke-width':4},s);arrowHead(s,104,150,0,10,INK);
+  const s=$('forceDemo'),c=230,cy=220;
+  el('rect',{x:60,y:20,width:340,height:60,fill:BLUE},s);
+  el('text',{x:c,y:62,'font-size':32,'font-weight':700,'text-anchor':'middle',fill:'#fff'},s).textContent='N';
+  el('rect',{x:60,y:360,width:340,height:60,fill:YEL},s);
+  el('text',{x:c,y:402,'font-size':32,'font-weight':700,'text-anchor':'middle',fill:INK},s).textContent='S';
+  for(const x of [100,165,295,360]){el('line',{x1:x,y1:90,x2:x,y2:345,stroke:BLUE,'stroke-width':2.5,opacity:.5},s);arrowHead(s,x,230,90,9,BLUE)}
+  el('text',{x:410,y:236,'font-size':20,fill:BLUE},s).textContent='磁界';
+  const wire=el('g',{style:'transition:transform .7s ease-out'},s);
+  el('circle',{cx:c,cy:cy,r:30,fill:'#fff',stroke:INK,'stroke-width':5},wire);
+  const sym=el('g',{},wire), arr=el('g',{},wire);
+  function set(f){
+    [...$('forceBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
+    sym.innerHTML='';arr.innerHTML='';
+    if(f===1)el('circle',{cx:c,cy:cy,r:9,fill:INK},sym);
+    if(f===-1)el('path',{d:`M${c-16} ${cy-16}l32 32M${c+16} ${cy-16}l-32 32`,stroke:INK,'stroke-width':5},sym);
+    if(f){const x2=c+f*95;el('line',{x1:c+f*34,y1:cy,x2:x2,y2:cy,stroke:'#c99a00','stroke-width':10},arr);arrowHead(arr,x2+f*6,cy,f===1?0:180,18,'#c99a00');
+      el('text',{x:c+f*70,y:cy-26,'font-size':24,'font-weight':700,'text-anchor':'middle',fill:'#8a6a00'},arr).textContent='力'}
+    wire.style.transform=`translateX(${f*60}px)`;
+    $('forceTxt').innerHTML=f===0?'電線は動きません。':f===1?'電線が<b>右</b>へおされました。<br>この力が<b>電磁力</b>です。':'電流を逆にすると、力も<b>逆（左）</b>になりました。';
+  }
+  $('forceBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
+  set(0);
 })();
+
+/* ---- モーター（軸の方向から見る）。磁界は左(N)→右(S)。
+   コイルの片方の辺 A の位置 (R cosθ, R sinθ)（数学の向き）。A の電流が⊙なら力は上。
+   回す力 τ = R cosθ × sA。整流子ありは「左にある辺が⊙」になるよう半回転ごとに入れかえ → いつも時計回り。
+   整流子なしは sA=+1 のまま → 真上で行ったり来たりして止まる。 ---- */
+function makeMotor(svg,opt){
+  const cx=260,cy=220,R=130,F=55;
+  el('rect',{x:10,y:90,width:70,height:260,rx:6,fill:BLUE},svg);
+  el('text',{x:45,y:232,'font-size':34,'font-weight':700,'text-anchor':'middle',fill:'#fff'},svg).textContent='N';
+  el('rect',{x:440,y:90,width:70,height:260,rx:6,fill:YEL},svg);
+  el('text',{x:475,y:232,'font-size':34,'font-weight':700,'text-anchor':'middle',fill:INK},svg).textContent='S';
+  for(const y of [120,320]){el('line',{x1:90,y1:y,x2:430,y2:y,stroke:BLUE,'stroke-width':2,opacity:.4},svg);arrowHead(svg,260,y,0,8,BLUE)}
+  const dyn=el('g',{},svg);
+  const st={th:Math.PI-0.4,w:0,comm:true,run:true,last:0};
+  function draw(){
+    dyn.innerHTML='';
+    const th=st.th, ax=cx+R*Math.cos(th), ay=cy-R*Math.sin(th), bx=cx-R*Math.cos(th), by=cy+R*Math.sin(th);
+    const sA=st.comm?(Math.cos(th)<0?1:-1):1;
+    el('line',{x1:ax,y1:ay,x2:bx,y2:by,stroke:'#b8c0c9','stroke-width':8},dyn);
+    // 整流子（わかれた輪）とブラシ
+    const deg=-th*180/Math.PI, r=24;
+    if(st.comm){
+      for(const k of [0,180]){const a0=(deg+k-80)*Math.PI/180,a1=(deg+k+80)*Math.PI/180;
+        el('path',{d:`M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)}A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}`,fill:'none',stroke:'#c99a00','stroke-width':9},dyn)}
+    }else el('circle',{cx,cy,r,fill:'none',stroke:'#c99a00','stroke-width':9},dyn);
+    for(const [x,t] of [[cx-r-16,'＋'],[cx+r+16,'−']]){el('rect',{x:x-7,y:cy-12,width:14,height:24,fill:INK},dyn);el('text',{x:x,y:cy+48,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:INK},dyn).textContent=t}
+    // 辺 A・B
+    for(const [x,y,sg] of [[ax,ay,sA],[bx,by,-sA]]){
+      el('circle',{cx:x,cy:y,r:22,fill:'#fff',stroke:INK,'stroke-width':4},dyn);
+      if(sg===1)el('circle',{cx:x,cy:y,r:7,fill:INK},dyn);else el('path',{d:`M${x-11} ${y-11}l22 22M${x+11} ${y-11}l-22 22`,stroke:INK,'stroke-width':4},dyn);
+      const y2=y-sg*F; el('line',{x1:x,y1:y-sg*24,x2:x,y2:y2,stroke:'#c99a00','stroke-width':7},dyn);arrowHead(dyn,x,y2-sg*4,sg===1?-90:90,13,'#c99a00');
+    }
+    if(opt.labels){
+      el('text',{x:cx,y:cy+132,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:'#8a6a00'},dyn).textContent='整流子とブラシ';
+      el('text',{x:ax,y:ay-34,'font-size':20,'font-weight':700,'text-anchor':'middle',fill:INK},dyn).textContent='コイル';
+    }
+  }
+  function step(t){
+    const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(st.run&&svg.closest('.slide').classList.contains('on')){
+      const sA=st.comm?(Math.cos(st.th)<0?1:-1):1, tau=Math.cos(st.th)*sA*4.5;
+      st.w+=(tau-1.5*st.w)*dt; st.th+=st.w*dt; draw();
+    }
+    requestAnimationFrame(step);
+  }
+  draw();requestAnimationFrame(step);
+  return st;
+}
+const mA=makeMotor($('motorA'),{labels:true});
+$('motorAgo').onclick=()=>{mA.run=!mA.run;$('motorAgo').textContent=mA.run?'止める':'回す';$('motorAgo').classList.toggle('on',mA.run)};
+const mB=makeMotor($('motorB'),{labels:false});
+function setComm(c){mB.comm=!!c;mB.th=Math.PI-0.4;mB.w=0;
+  [...$('commBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
+  $('commTxt').innerHTML=c?'半回転ごとに電流の向きが入れかわり、<b>いつも同じ向き</b>に回ります。':'真上をすぎると力が<b>逆向き</b>にはたらき、行ったり来たりして<b>止まって</b>しまいます。'}
+$('commBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setComm(+b.dataset.c)});
+setComm(1);
 
 /* ---- タップで答え ---- */
 document.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('show')));
