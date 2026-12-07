@@ -159,12 +159,23 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 06 デモ：直線電流 -->
-<section class="slide" data-note="1820年、エルステッドが授業中に、電線の近くの方位磁針が動くのに気づいた（電気と磁気がつながった発見）。まず「電流を流すと針はどうなる？」と10秒予想させてから、ボタンを押す。上から見た図。まん中の丸が電線で、画面に垂直に立っている。⊙は電流が画面の手前（こちら）に向かって出てくる、⊗は画面の奥へ入っていく、の記号（矢の先と羽根）。ボタンで電流を流すと、方位磁針が円をえがくように向きをそろえる。向きを逆にすると、ぜんぶ逆を向く。磁力線は電線を中心にした同心円。電線から遠いほど弱い（円がまばら）。">
+<section class="slide" data-note="1820年、エルステッドが授業中に、電線の近くの方位磁針が動くのに気づいた（電気と磁気がつながった発見）。まず「電流を流すと針はどうなる？」と10秒予想させてから、ボタンを押す。まず黄色い枠で見方を説明：電線を正面から見た図で、まん中の丸が電線（画面をつらぬいている）。電流を矢にたとえ、⊙は電流が画面の手前（こちら）に向かって出てくる、⊗は画面の奥へ入っていく、の記号（矢の先と羽根）。ボタンで電流を流すと、方位磁針が円をえがくように向きをそろえる。向きを逆にすると、ぜんぶ逆を向く。磁力線は電線を中心にした同心円。電線から遠いほど弱い（円がまばら）。">
   <span class="no">04</span>
   <h2>電線のまわりに、うずまく磁界</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.2"><svg id="wireDemo" viewBox="0 0 460 460" role="img" aria-label="電線のまわりの方位磁針"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div style="border:2px solid var(--yel);background:var(--yel-soft);border-radius:12px;padding:10px 14px;font-size:20px;line-height:1.45">
+        <b>見方</b>：電線を<b>正面</b>から見ています。電線は画面をつらぬいています。電流を<b>矢</b>だと思って見ます。
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
+          <svg viewBox="0 0 150 50" width="120" height="40" style="flex:none" aria-hidden="true"><line x1="6" y1="25" x2="96" y2="25" stroke="#26292e" stroke-width="5"/><path d="M110 25L92 14V36z" fill="#26292e"/><path d="M6 25l-4-9h12zM6 25l-4 9h12z" fill="#5d636b"/><circle cx="134" cy="25" r="13" fill="#fff" stroke="#26292e" stroke-width="3"/><circle cx="134" cy="25" r="4" fill="#26292e"/></svg>
+          <span><b>⊙</b> 矢の<b>先</b>が見える ＝ こちらへ向かってくる</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+          <svg viewBox="0 0 150 50" width="120" height="40" style="flex:none" aria-hidden="true"><line x1="40" y1="25" x2="130" y2="25" stroke="#26292e" stroke-width="5"/><path d="M144 25L126 14V36z" fill="#26292e"/><path d="M40 25l-6-10h16zM40 25l-6 10h16z" fill="#5d636b"/><circle cx="16" cy="25" r="13" fill="#fff" stroke="#26292e" stroke-width="3"/><path d="M8 17l16 16M24 17l-16 16" stroke="#26292e" stroke-width="3"/></svg>
+          <span><b>⊗</b> 矢の<b>羽根</b>が見える ＝ 向こうへ遠ざかる</span>
+        </div>
+      </div>
       <div class="btns" id="wireBtns" style="flex-direction:column;align-items:stretch">
         <button data-w="0" class="on">電流なし</button>
         <button data-w="1">⊙ 手前に出てくる</button>
@@ -404,7 +415,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08f";
+const VER="2026-12-08g";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
