@@ -136,10 +136,10 @@ h2{font-size:21px;margin:0 0 6px;line-height:1.4}
 
 <script>
 "use strict";
-const VER = "2026-12-07d";
+const VER = "2026-12-07e";
 const FOLDER = "mogi-seq";
 const TITLE = "学年末考査 模擬テスト シーケンス制御編";
-const MIN = 40;                       // 制限時間（分）
+const MIN = 0;                        // 制限時間（分）。0 なら時間制限なし（2026-12-07 つよしさん「テストは時間制限なしで」）
 
 /* ===== 機械ごとの入出力（コンベア練習盤・インターロック練習盤と同じ割り当て） ===== */
 const IO = {
@@ -488,7 +488,7 @@ function coverHTML() {
       <div><b>選択 ${SQ.length}問</b>ラダー図の空欄（ア）に入るものを選びます。最後の${SQ.filter(q => q.sec).length}問は総合編（内部リレー・タイマ・起動優先・順序制御）です。</div>
       <div><b>記述 ${WQ.length}問</b>理想の動きと、まちがいが1つある回路を見て、実際にはどう動いてしまうか、どこがまちがいでどう直すかを書きます。</div>
     </div>
-    <p>時間は <b>${MIN}分</b> です。はじめると時計が動き、時間になると自動で提出します。<b>提出は1回だけ</b>です。</p>
+    <p>${MIN ? `時間は <b>${MIN}分</b> です。はじめると時計が動き、時間になると自動で提出します。` : "時間の制限はありません。全部の問題に答えたら、最後の「見直し」から提出します。"}<b>提出は1回だけ</b>です。</p>
     ${st.start ? `<p>出席番号 <b>${esc(st.no)}</b> ではじめています。「次へ」で問題に進みます。</p>` :
     `<div class="noin"><label for="noIn"><b>出席番号（4けた）</b></label><input id="noIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" value="${esc(st.no)}"></div>`}
   </div>`;
@@ -591,7 +591,7 @@ $("next").onclick = () => {
   if (FLOW[st.p].k === "cover" && !st.start) {
     const v = fixNo(($("noIn") || {}).value || "");
     if (!/^\d{4}$/.test(v) && !SENSEI) { tell("出席番号を<b>4けたの数字</b>で入れてください。"); return; }
-    st.no = v || "0000"; st.start = Date.now(); st.end = st.start + MIN * 60000;
+    st.no = v || "0000"; st.start = Date.now(); st.end = MIN ? st.start + MIN * 60000 : 0;
     if (!st.sid) st.sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     save();
   }
@@ -601,6 +601,7 @@ $("next").onclick = () => {
 /* ----- 時計（締め切り時刻で持つ。開き直しても戻らない） ----- */
 function clock() {
   const c = $("clock");
+  if (!MIN && !st.sub) { c.textContent = "時間制限なし"; c.className = ""; return; }
   if (!st.start || st.sub) { c.textContent = st.sub ? "提出ずみ" : `時間 ${MIN}分`; c.className = ""; return; }
   const ms = Math.max(0, timeLeft()), s = Math.ceil(ms / 1000);
   c.textContent = `のこり ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -719,7 +720,7 @@ function renderList() {
   const key = SQ.map((q, i) => `<tr><td>${q.sec ? "総合" : "選択"} ${i + 1}</td><td>${esc(q.title)}</td><td><b>${esc(optText(q, q.o[0]))}</b></td></tr>`).join("");
   $("main").innerHTML = `<div class="res">
     <h1>先生用の確認ページ</h1>
-    <p>選択 ${SQ.length}問（うち総合編 ${SQ.filter(q => q.sec).length}問）・記述 ${WQ.length}問・${MIN}分。生徒の画面では、選択肢の並びは1人ずつ入れかわります（ここでは正解を先頭に書いています）。</p>
+    <p>選択 ${SQ.length}問（うち総合編 ${SQ.filter(q => q.sec).length}問）・記述 ${WQ.length}問・${MIN ? MIN + "分" : "時間制限なし"}。生徒の画面では、選択肢の並びは1人ずつ入れかわります（ここでは正解を先頭に書いています）。</p>
     <h2>選択の正解の一覧</h2>
     <table class="io" style="max-width:900px;font-size:15px"><tr><th style="width:5em">問題</th><th>内容</th><th>正解</th></tr>${key}</table>
     <h2 style="margin-top:16px">選択問題（正解を緑で入れた図）</h2>

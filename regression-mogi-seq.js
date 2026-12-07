@@ -177,12 +177,12 @@ const REF = {
   console.log('■4 通しで解く（生徒）');
   const $ = id => w.document.getElementById(id), click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   const fin = () => new Promise(r => setTimeout(r, 30));
-  ok('最初は表紙・時計は動いていない', w.eval('st.p') === 0 && /時間 40分/.test($('clock').textContent));
+  ok('最初は表紙・時計は動いていない', w.eval('st.p') === 0 && /時間制限なし/.test($('clock').textContent));
   $('noIn').value = '12'; click($('next'));
   ok('出席番号が4けたでないと始まらない', w.eval('st.start') === 0 && $('veil').classList.contains('on'));
   click($('mNo'));
   $('noIn').value = '０３１５'; click($('next'));
-  ok('全角の4けたでも始まり、選択1へ・時間は40分', w.eval('st.no') === '0315' && w.eval('st.p') === 1 && w.eval('st.end - st.start') === 40 * 60000);
+  ok('全角の4けたでも始まり、選択1へ・時間制限なし（締め切りを持たない）', w.eval('st.no') === '0315' && w.eval('st.p') === 1 && w.eval('st.end') === 0 && /時間制限なし/.test($('clock').textContent));
   ok('ラダー図が描かれ、空欄「ア」がある', /<svg/.test($('main').innerHTML) && />ア</.test($('main').innerHTML));
   ok('選択肢が5つ', $('main').querySelectorAll('#ch button').length === 5);
   // 選択はわざと S2 だけまちがえる。記述は書く
@@ -214,7 +214,7 @@ const REF = {
   ok('開き直しても提出後の画面のまま（受け直せない）', /提出しました/.test(w.document.getElementById('main').textContent) && w.document.getElementById('next').hidden);
   ({ w, errs } = open(x => x.localStorage.setItem('mogi-seq-v1', JSON.stringify({ p: 3, no: '0101', start: Date.now() - 31 * 60000, end: Date.now() - 60000, ans: { S1: 0 }, ord: {}, w: {}, sub: null, sid: 'sx' }))));
   await fin();
-  ok('締め切りをすぎて開くと、自動で提出される', w.eval('!!st.sub && st.sub.auto') && /選択 1 \/ 18/.test(w.document.getElementById('main').textContent));
+  ok('時間制限なし：前の版の締め切りが残っていても、自動で提出されない', !w.eval('st.sub') && /時間制限なし/.test(w.document.getElementById('clock').textContent));
 
   console.log('■6 先生用（隠しモード）');
   ({ w, errs } = open(x => { x.sessionStorage.setItem('mogi-seq-sensei-on', '1'); x.localStorage.setItem('mogi-seq-v1', saved); }));
