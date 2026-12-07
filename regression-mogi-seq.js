@@ -202,7 +202,7 @@ const REF = {
   click($('mYes')); await fin();
   ok('提出後：選択 17 / 18 問正解', /選択 17 \/ 18 問正解/.test($('main').textContent), $('main').textContent.slice(0, 120));
   ok('提出後：答え合わせに正解と解説・ラダー図', $('main').querySelectorAll('.rq svg').length === 18 && /自己保持です/.test($('main').textContent));
-  ok('提出後：記述の模範解答は生徒には出さない', !/模範解答|採点の観点/.test($('main').textContent));
+  ok('提出後：記述の模範解答を全問ぶん出す（つよしさん 2026-12-07）・採点の観点は出さない', ($('main').textContent.match(/模範解答/g) || []).length === WQ.length + 1 && !/採点の観点/.test($('main').textContent), ($('main').textContent.match(/模範解答/g) || []).length);
   ok('送る先がまだないので「答えをコピー」で出す', !!$('cpBtn') && /Classroom/.test($('main').textContent));
   const rec = w.eval('recText()');
   ok('コピーの文：出席番号・正解数・記述が入る', /出席番号 0315/.test(rec) && /選択 17 \/ 18/.test(rec) && /記述1① 2行目のY0/.test(rec));

@@ -136,7 +136,7 @@ h2{font-size:21px;margin:0 0 6px;line-height:1.4}
 
 <script>
 "use strict";
-const VER = "2026-12-07e";
+const VER = "2026-12-07f";
 const FOLDER = "mogi-seq";
 const TITLE = "学年末考査 模擬テスト シーケンス制御編";
 const MIN = 0;                        // 制限時間（分）。0 なら時間制限なし（2026-12-07 つよしさん「テストは時間制限なしで」）
@@ -662,10 +662,11 @@ function renderResult() {
         <p>正解：<b>${esc(optText(q, q.o[0]))}</b></p><p>${q.e}</p></div>
         <div class="lad">${ladderSVG(q.prog, { mac: q.mac, fill: fillOf(q, q.o[0], "#1a7f37", "#e6f4ea") })}</div></div>`;
     }).join("")}
-    <h2 style="margin-top:14px">記述問題（先生が採点します）</h2>
+    <h2 style="margin-top:14px">記述問題（先生が採点します。自分の答えと模範解答をくらべましょう）</h2>
     ${WQ.map((q, i) => { const a = st.w[q.id] || [];
       return `<div class="rq" style="grid-template-columns:1fr"><div><p><b>記述 ${i + 1}　${esc(q.title)}</b></p>
-        ${WLAB.map((l, j) => `<p style="margin:2px 0;font-size:14px;color:var(--mute)">${l}</p><div class="mine">${esc((a[j] || "").trim() || "（答えなし）")}</div>`).join("")}</div></div>`; }).join("")}
+        ${WLAB.map((l, j) => `<p style="margin:2px 0;font-size:14px;color:var(--mute)">${l}</p><div class="mine">${esc((a[j] || "").trim() || "（答えなし）")}</div>`).join("")}
+        <div class="ans" style="margin-top:6px"><h3>模範解答</h3>${q.m.map((t, j) => `<b>${WLAB[j].slice(0, 1)}</b> ${esc(t)}`).join("<br>")}</div></div></div>`; }).join("")}
   </div>`;
   $("cpBtn").onclick = copyRec;
   if ($("reSend")) $("reSend").onclick = send;
