@@ -8,7 +8,7 @@
 <!--
   押しボタン式信号機で総合練習（電子計測制御・3年・15分）。模擬テスト シーケンス制御編の前に使う。
   2026-12-07b つよしさん「難しい。ちょい簡単にして、回路も組ませたい。自分で信号機を組んでいく形。できあがるよろこび」
-  → 回路を9行に減らし、4段階（受付→車の信号→歩行者の信号→終わりで全部もどす）で、黄色い空欄に部品を置いて組む。
+  → 回路を9行に減らし、4段階（押されたことを覚える→車の信号→歩行者の信号→終わりで全部もどす）で、黄色い空欄に部品を置いて組む。
   判定は動作で：生徒の回路と正解の回路を同じ条件で動かし、ランプの動きが全部同じなら合格。
   信号のランプは本物の色（青＝緑色・黄・赤）。白地・青黄の決まりの例外（インターロック練習盤と同じ考え方）。
   先生用の確認ページ：同じ本体を build.py が sensei.html にも写す。URL が sensei.html なら答えの一覧になる。
@@ -66,7 +66,9 @@ main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:m
 .done-big{font-size:28px;font-weight:800;color:var(--grn);margin:2px 0}
 #lad g.slot{cursor:pointer}
 @media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:44% 1fr} #mach svg{max-height:23vh} .ex{font-size:15px;padding:4px 8px} .hint{font-size:14px} .q h2{font-size:17px} }
-@media (max-width:900px){ .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} main{grid-template-columns:1fr} #lad svg{max-height:none} #mach svg{max-height:none} }
+@media (max-width:1150px) and (min-width:901px){ .nav .dots{display:none} .nav .btn{padding:6px 10px} }
+@media (max-width:900px){ .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} }
+@media (max-width:900px){ main{grid-template-columns:1fr} #lad svg{max-height:none} #mach svg{max-height:none} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <body>
@@ -87,13 +89,13 @@ main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:m
 </div>
 <script>
 "use strict";
-const VER = "2026-12-07b";
+const VER = "2026-12-07c";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ===== 入出力 ===== */
 const IO = {
-  X0: "押しボタン", M0: "受付",
+  X0: "押しボタン", M0: "押された記憶",
   Y0: "車・青", Y1: "車・黄", Y2: "車・赤", Y3: "歩行者・青", Y4: "歩行者・赤",
   T0: "2秒タイマ", T1: "2秒タイマ", T2: "5秒タイマ",
 };
@@ -101,9 +103,9 @@ const IO = {
 const C = (d, st) => ({ d, n: false, st }), B = (d, st) => ({ d, n: true, st }), P = (...br) => ({ par: br });
 const S = (id, st, d, n, hint) => ({ slot: id, st, ans: { d, n }, hint });
 const PROG = [
-  { st: 1, els: [P([S("a1", 1, "X0", false, "押しボタン X0 を押したら受付が入るようにします。押すと通る接点は？")],
-                   [S("a2", 1, "M0", false, "指をはなしても入ったままにするには、受付 M0 自身の接点を X0 と並べます（自己保持）。")]),
-                 S("d1", 4, "T2", true, "歩行者の青が5秒たつと T2 が入ります。T2 が入ったら受付を切りたい。入ると切れる接点は？")], out: "M0" },
+  { st: 1, els: [P([S("a1", 1, "X0", false, "押しボタン X0 を押したら M0 が入るようにします。押すと通る接点は？")],
+                   [S("a2", 1, "M0", false, "指をはなしても入ったままにするには、M0 自身の接点を X0 と並べます（自己保持）。")]),
+                 S("d1", 4, "T2", true, "歩行者の青が5秒たつと T2 が入ります。T2 が入ったら M0 を切りたい。入ると切れる接点は？")], out: "M0" },
   { st: 2, els: [C("M0")], out: { T: "T0", k: 20 } },
   { st: 2, els: [C("T0")], out: { T: "T1", k: 20 } },
   { st: 4, els: [C("T1")], out: { T: "T2", k: 50 } },
@@ -114,14 +116,14 @@ const PROG = [
   { st: 3, els: [S("c2", 3, "Y3", true, "歩行者の赤は、歩行者の青がついていないときにつけます。")], out: "Y4" },
 ];
 const STAGES = [
-  { t: "受付（自己保持）", goal: "押しボタンを押して指をはなしても、「おまちください」がつき続ける。", parts: ["X0", "M0"], sec: 3,
+  { t: "押されたことを覚える（自己保持）", goal: "押しボタンを押して指をはなしても、「おまちください」がつき続ける。", about: "M0 は<b>内部リレー</b>です。PLC の中だけにあるスイッチで、外の機械にはつながっていません。ここでは「ボタンが押されたことを覚えておく」役をします。M0 が入っている間、「おまちください」が光ります。", parts: ["X0", "M0"], sec: 3,
     why: "押した指をはなしても入ったまま。これが<b>自己保持</b>です。" },
   { t: "車の信号", goal: "ボタンを押す前は青。押して2秒で黄、さらに2秒で赤。色は1つずつつく。", parts: ["M0", "T0", "T1"], sec: 6,
     why: "タイマ T0・T1 が順に入って、青→黄→赤と進みました。入ると切れる<b>b接点</b>で青と黄を消しています。" },
   { t: "歩行者の信号", goal: "車が赤の間だけ歩行者は青。それ以外は歩行者は赤。", parts: ["T1", "Y0", "Y3"], sec: 6,
     why: "車が赤のときだけ歩行者が青。でも、このままだと歩行者がずっと青のままです。最後の段階で終わらせましょう。" },
   { t: "終わったら全部もどす", goal: "歩行者が青になって5秒たったら、全部もどって車が青になる。", parts: ["T1", "T2"], sec: 12,
-    why: "T2 の b接点が受付 M0 の自己保持を切り、タイマが全部もどりました。<b>自己保持には、切る条件を必ず入れる</b>のが大事です。" },
+    why: "T2 の b接点が M0 の自己保持を切り、タイマが全部もどりました。<b>自己保持には、切る条件を必ず入れる</b>のが大事です。" },
 ];
 const NST = STAGES.length;
 let stage = 1, F = {}, sel = null, passed = 0, tries = 0;   // F[空欄]={d,n}
@@ -277,7 +279,7 @@ function machSVG(I) {
     <rect x="440" y="160" width="66" height="50" rx="8" fill="#fff6d6" stroke="#f5b301" stroke-width="2"/>
     <text x="473" y="182" text-anchor="middle" font-size="13">おまち</text><text x="473" y="200" text-anchor="middle" font-size="13">ください</text>
     ${I.M0 ? `<rect x="440" y="160" width="66" height="50" rx="8" fill="#f5b301" opacity=".55"/>` : ""}
-    <text x="473" y="232" text-anchor="middle" font-size="13" fill="#5d636b">受付 M0</text>
+    <text x="473" y="232" text-anchor="middle" font-size="13" fill="#5d636b">M0 押された記憶</text>
     ${I.Y3 && I.Y0 ? `<text x="260" y="140" text-anchor="middle" font-size="20" font-weight="700" fill="#c62828">⚠ 車と歩行者が両方 青</text>` : ""}
   </svg>`;
 }
@@ -296,6 +298,7 @@ function drawStage() {
   const parts = S0.parts.flatMap(d => [{ d, n: false }, { d, n: true }]);
   $("q").innerHTML = `<h2><span class="no">組む ${stage} / ${NST}</span>${esc(S0.t)}</h2>
     <div class="goal"><b>ゴール（こう動けばOK）</b>${esc(S0.goal)}</div>
+    ${S0.about ? `<p class="hint" style="margin:4px 0">${S0.about}</p>` : ""}
     ${ed ? `<p class="hint">黄色い <b>？</b> を押してから、部品をえらびます。</p>
     <div class="parts">${parts.map(p => `<button data-d="${p.d}" data-n="${p.n ? 1 : 0}" ${sel && !busy ? "" : "disabled"}>${p.d} ${p.n ? "b接点 ┤/├" : "a接点 ┤ ├"}<small>${esc(IO[p.d])}${p.n ? "・入ると切れる" : "・入ると通る"}</small></button>`).join("")}</div>` : ""}
     ${res ? `<div class="res ${res.cls}">${res.html}</div>` : ""}
@@ -358,7 +361,7 @@ function renderList() {
     ${STAGES.map((s, i) => `<div class="row"><b>組む ${i + 1}　${esc(s.t)}</b><span class="hint">ゴール：${esc(s.goal)}</span>
       ${SLOTS.filter(x => x.st === i + 1).map(x => `<span>${esc(IO[PROG.find(r => slotsOf(r.els).includes(x)).out] || "")}の行の？：<b style="color:var(--grn)">${esc(nm(x.ans))}</b>　<span class="hint">ヒント：${esc(x.hint)}</span></span>`).join("")}
       <span>${s.why}</span></div>`).join("")}
-    <p class="hint">組む3が終わった時点では、受付を切るものがないので、歩行者が青のまま止まります。組む4で T2 の b接点を足して完成します。点数は取りません。</p>`;
+    <p class="hint">組む3が終わった時点では、M0 を切るものがないので、歩行者が青のまま止まります。組む4で T2 の b接点を足して完成します。点数は取りません。</p>`;
 }
 
 $("ver").textContent = "版 " + VER;

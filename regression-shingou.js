@@ -38,8 +38,8 @@ const tr = sim(parse(LAD), 4, at(14) + 1);
 
   console.log('■1 できあがりの回路が、ゴールのとおりに動く（独立の PLC）');
   const before = sim(parse(LAD), 0, 20)[19];
-  ok('押す前：車・青、歩行者・赤、受付は切れている', before.Y0 && !before.Y1 && !before.Y2 && before.Y4 && !before.Y3 && !before.M0);
-  ok('組む1：押してすぐはなしても受付 M0 は入ったまま', !tr[at(1)].X0 && tr[at(1)].M0);
+  ok('押す前：車・青、歩行者・赤、M0 は切れている', before.Y0 && !before.Y1 && !before.Y2 && before.Y4 && !before.Y3 && !before.M0);
+  ok('組む1：押してすぐはなしてもM0 は入ったまま', !tr[at(1)].X0 && tr[at(1)].M0);
   ok('組む2：2秒で黄、さらに2秒で赤。色は1つずつ', tr[at(1.9)].Y0 && tr[at(2.1)].Y1 && !tr[at(2.1)].Y0 && tr[at(4.1)].Y2 && !tr[at(4.1)].Y1 && tr.every(I => (+!!I.Y0) + (+!!I.Y1) + (+!!I.Y2) === 1));
   ok('組む3：車が赤の間だけ歩行者が青（それ以外は歩行者・赤）', tr.every(I => !!I.Y3 === !!I.Y2 && !!I.Y4 === !I.Y3));
   ok('車の青と歩行者の青が同時につかない', tr.every(I => !(I.Y0 && I.Y3)));
@@ -65,8 +65,8 @@ const tr = sim(parse(LAD), 4, at(14) + 1);
     [2, { ...A('a1', 'a2', 'b1', 'b2'), b3: { d: 'T0', n: false } }, '赤に T0'],
     [3, { ...A('a1', 'a2', 'b1', 'b2', 'b3', 'c2'), c1: { d: 'Y0', n: true } }, '歩行者の青に Y0 の b接点（黄の間も青になる）'],
     [3, { ...A('a1', 'a2', 'b1', 'b2', 'b3', 'c1'), c2: { d: 'Y3', n: false } }, '歩行者の赤に Y3 の a接点'],
-    [4, { ...ANS, d1: { d: 'T2', n: false } }, '受付に T2 の a接点'],
-    [4, { ...ANS, d1: { d: 'T1', n: true } }, '受付に T1 の b接点（4秒で切れる）'],
+    [4, { ...ANS, d1: { d: 'T2', n: false } }, 'M0 の行に T2 の a接点'],
+    [4, { ...ANS, d1: { d: 'T1', n: true } }, 'M0 の行に T1 の b接点（4秒で切れる）'],
   ];
   bad.forEach(([s, f, nm]) => { const r = j(f, s); ok(`組む${s}：${nm} は不合格で、理由が出る`, !r.ok && /はずなのに/.test(r.msg), r); });
 
