@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light">
 <title>きみのアプリは、どうできている？～SNS と AI～</title>
 <!--
-  コンピュータシステム技術 テックリーダー第5回（45分）。大画面に映すスライド（1024×768 の舞台）。
-  → / Space で次、← で前、N で先生用メモ。スライド08 のカードは押すと選べる（大画面で生徒の声を聞きながら押す）。
+  コンピュータシステム技術 テックリーダー第5回（高3・45分。前半25分は講義、後半20分はワーク2つ・選択12問・記述5問）。大画面に映すスライド（1024×768 の舞台）。
+  → / Space で次、← で前、N で先生用メモ。スライド11 のカードは押すと選べる。選択問題は選ぶとすぐ○×（大画面で生徒の声を聞きながら押す）。
   先生用の確認ページ：同じ本体を build.py が futari/sensei.html にも写す。URL が sensei.html なら一覧になる。
   事実の出どころ（2026-12-08 確認）：
    Meta 2025年の売上 2,009.7億ドル・うち広告 1,961.8億ドル（Meta 決算発表 2026-01）
@@ -111,79 +111,99 @@ body.list #list{display:block}
 #list .ans{background:var(--yellow-soft);border-left:5px solid var(--yellow);padding:8px 12px;margin-top:8px;border-radius:0 6px 6px 0}
 #list .ans b{display:block;font-size:14px;color:var(--sub)}
 #list .kiju{border:2px solid var(--blue)}
+.term{margin-top:10px;border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-size:21px;line-height:1.45}
+.term b{color:var(--blue);margin-right:12px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:4px 0 10px}
+.flow .st{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:19px;line-height:1.4}
+.flow .st b{display:block;color:var(--blue);font-size:22px}
+.flow .ar{align-self:center;font-size:24px;color:var(--sub)}
+.slide.scroll{overflow-y:auto}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.qt{font-size:21px;line-height:1.45;font-weight:700;margin-bottom:6px}
+.qt b{display:inline-block;min-width:34px;color:var(--blue)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ch button{font:inherit;font-size:18px;text-align:left;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ch button.ng{border-color:var(--sub);color:var(--sub);text-decoration:line-through}
+.ex{margin-top:6px;font-size:17px;line-height:1.5;background:var(--yellow-soft);border-radius:6px;padding:6px 10px}
+.score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
+#list table{border-collapse:collapse;width:100%;font-size:15px}
+#list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#list th{background:var(--panel)}
 </style>
 </head>
 <body>
 <div id="vp"><div id="stage">
 <div id="ver"></div>
 
-<section class="slide on cover" data-tm="0〜1分" data-note="今日はテックリーダーのまとめです。これまでは Amazon のデータセンター、孫正義さん、マスクさんを見てきました。今日は、みなさんが毎日使っている SNS と AI のアプリが、どんなしくみでできているかを見ます。">
+<section class="slide on cover" data-tm="0〜1分" data-note="今日はテックリーダーのまとめです。前半25分で、みなさんが毎日使う SNS と AI のアプリのしくみを、専門用語を使って見ていきます。後半20分はワークと問題です。">
   <div class="tag">コンピュータシステム技術 ／ テックリーダー 第5回</div>
   <h1>きみのアプリは、<br>どうできている？</h1>
   <p>SNS と AI のしくみと、それをつくった人たち</p>
   <div class="bar"></div>
 </section>
 
-<section class="slide" data-tm="1〜4分" data-note="手を挙げてもらいます。今日いちばん開いたアプリはどれですか。1つずつ聞いて、手の数を数えます。次に問いです。このアプリはどれも、使うのは0円です。それなのに、会社は何兆円も売り上げています。どこからお金が入るのでしょう。答えは少しあとで出します。" data-ans="答えはスライド04（Meta の売上の約98%が広告）で出す。ここでは予想だけ聞く。">
+<section class="slide" data-tm="1〜3分" data-note="手を挙げてもらいます。今日いちばん開いたアプリはどれですか。次に問いです。どれも使うのは0円なのに、会社は何兆円も売り上げています。予想をノートに1行書いてください。答えはスライド03で出します。" data-ans="答えはスライド03（Meta の売上の約98%が広告）で出す。ここでは予想だけ聞く。">
   <h2><span class="no">01</span>今日いちばん開いたアプリは？</h2>
   <div class="apps"><div>LINE</div><div>Instagram</div><div>TikTok</div><div>YouTube</div><div>X</div><div>ChatGPT</div></div>
   <p class="small">手を挙げてください。</p>
   <div class="ask">どれも使うのは0円です。<br>それでも会社が続けられるのは、なぜでしょう。<small>予想を1つ、ノートに書きましょう。</small></div>
 </section>
 
-<section class="slide" data-tm="4〜8分" data-note="今日の地図です。SNS のアプリは、4つの層（重なった部分）でできています。①みなさんが触る見た目のアプリ。②投稿や友だち、既読などを記録しておく、データセンターのサーバー。③次に何を見せるかを決めるおすすめの AI。④お金を生む広告。①しか見えていませんが、②③④がないと動きません。今日は、この4つの層ごとに、つくった人を見ていきます。" data-ans="アプリの4つの層：①見た目（スマホのアプリ）②記録（データセンターのサーバー）③おすすめ（AI）④お金（広告）。">
+<section class="slide" data-tm="3〜6分" data-note="SNS のアプリは4つの層でできています。①フロントエンドは、利用者が見てさわる側。②バックエンドは、見えない側のサーバーで、投稿・友だち・既読などをデータベースという記録の倉庫にしまいます。③レコメンドアルゴリズムは、次に何を見せるかを決める計算の手順で、AI が使われます。④ビジネスモデルは、お金を得るしくみで、SNS の多くは広告です。ふだん見えているのは①だけです。今日はこの4つの層ごとに、つくった人を見ていきます。" data-ans="4つの層：①フロントエンド（見た目）②バックエンドとデータベース（記録）③レコメンドアルゴリズム（おすすめ・AI）④ビジネスモデル（お金・広告）。">
   <h2><span class="no">02</span>SNS は4つの層でできている</h2>
   <div class="layers">
-    <div class="layer"><span class="n">①</span><b>見た目</b><span>スマホのアプリ。みなさんが見て、さわる所です。</span></div>
-    <div class="layer"><span class="n">②</span><b>記録</b><span>投稿・友だち・既読を、データセンターのサーバーにしまっておきます。</span></div>
-    <div class="layer"><span class="n">③</span><b>おすすめ</b><span>次に何を見せるかを、AI（人工知能）が決めます。</span></div>
-    <div class="layer y"><span class="n">④</span><b>お金</b><span>広告。アプリが0円でも、会社にお金が入るしくみです。</span></div>
+    <div class="layer"><span class="n">①</span><b>フロントエンド</b><span>見た目。スマホのアプリの画面で、見てさわる側です。</span></div>
+    <div class="layer"><span class="n">②</span><b>バックエンド</b><span>見えない側のサーバー。投稿・友だち・既読を<mark>データベース</mark>（記録の倉庫）にしまいます。</span></div>
+    <div class="layer"><span class="n">③</span><b>レコメンド</b><span>おすすめ。次に何を見せるかを決める<mark>アルゴリズム</mark>（計算の手順）。AI を使います。</span></div>
+    <div class="layer y"><span class="n">④</span><b>ビジネスモデル</b><span>お金を得るしくみ。SNS の多くは<mark>広告</mark>です。</span></div>
   </div>
   <p class="small">ふだん見えているのは①だけです。</p>
 </section>
 
-<section class="slide" data-tm="8〜11分" data-note="1人目はマーク・ザッカーバーグさんです。2004年、大学生のときに Facebook をつくりました。今の会社の名前は Meta で、Facebook・Instagram・WhatsApp を持っています。2025年の売上は約2,010億ドル、1ドル150円なら約30兆円です。そのうち約98%が広告でした。スライド01の答えです。広告を出す会社がお金を払い、みなさんは0円で使います。" data-ans="0円で使える理由：アプリを使う人がたくさん集まるので、広告を出したい会社がお金を払う。Meta の売上の約98%が広告（2025年）。">
-  <h2><span class="no">03</span>マーク・ザッカーバーグ<span class="lay">④ お金</span></h2>
+<section class="slide" data-tm="6〜9分" data-note="マーク・ザッカーバーグさんです。2004年、大学生のときに Facebook をつくり、今の会社 Meta は Facebook・Instagram・WhatsApp を持っています。2025年の売上は約2,010億ドル、1ドル150円なら約30兆円で、その約98%が広告でした。スライド01の答えです。強さの理由はターゲティング広告です。データベースにある、いいねや見た時間の記録から、興味がありそうな人だけに広告を出します。問い：記録が多いほど、広告を出す会社が高いお金を払うのはなぜでしょう。" data-ans="興味がありそうな人だけに見せられるので、むだが少なく、買ってもらえる見込みが高いから。記録（データ）が多いほど、当たる広告が出せる。">
+  <h2><span class="no">03</span>マーク・ザッカーバーグ<span class="lay">④ ビジネスモデル</span></h2>
   <div class="person">
     <div class="tl">
       <div><span>2004年</span>大学生のときに Facebook をつくる</div>
       <div><span>2012年</span>Instagram を買う（次のページ）</div>
-      <div><span>2021年</span>会社の名前を Meta に変える</div>
-      <div><span>今</span>Facebook・Instagram・WhatsApp を持つ</div>
+      <div><span>今</span>Meta として Facebook・Instagram・WhatsApp を持つ</div>
     </div>
     <div class="fact"><span class="cap">Meta の2025年の売上のうち、広告は</span><span class="big">約98%</span><span class="cap">売上は約2,010億ドル<br>（1ドル150円なら約30兆円）</span></div>
   </div>
-  <div class="ask">アプリが0円なのは、だれがお金を払っているからですか。</div>
+  <div class="term"><b>ターゲティング広告</b>利用者の記録をもとに、興味がありそうな人を選んで出す広告</div>
+  <div class="ask">記録が多いほど、広告を出す会社が高いお金を払うのはなぜでしょう。</div>
 </section>
 
-<section class="slide" data-tm="11〜14分" data-note="2人目と3人目は、Instagram をつくったケビン・システロムさんとマイク・クリーガーさんです。最初はいろいろできるアプリでしたが、写真を撮る・きれいにする・載せる、の3つだけに絞って2010年10月に出しました。2012年、Facebook が10億ドルで買いました。今は月に30億人が使います。問い：Facebook はなぜ、こんなに高いお金を出して買ったのでしょう。スライド03とつなげてください。" data-ans="人がたくさん集まる場所は、広告を出す場所になるから（④お金の層）。若い人が Facebook から Instagram へ移っていたので、その人たちを自分の会社の中に置いておきたかった、という見方もある。">
-  <h2><span class="no">04</span>システロムとクリーガー<span class="lay">① 見た目</span></h2>
+<section class="slide" data-tm="9〜11分" data-note="Instagram をつくったケビン・システロムさんとマイク・クリーガーさんです。写真を撮る・加工する・載せる、の3つに絞って2010年10月に公開し、2012年に Facebook が10億ドルで買いました。今は月に30億人が使います。ここで大事な用語がネットワーク効果です。使う人が増えるほど、1人1人にとっての価値が上がることです。問い：Facebook が10億ドルも出した理由を、ネットワーク効果とターゲティング広告の2つで説明してください。" data-ans="利用者が増えるほどネットワーク効果で人が人をよび、さらに集まる。集まった人の記録で、ターゲティング広告を出せる。将来大きな広告の場所になると考えたから。">
+  <h2><span class="no">04</span>システロムとクリーガー<span class="lay">① フロントエンド</span></h2>
   <div class="person">
     <div class="tl">
-      <div><span>2010年</span>Instagram を公開。写真を「撮る・きれいにする・載せる」だけに絞った</div>
+      <div><span>2010年</span>Instagram を公開。写真を「撮る・加工する・載せる」に絞った</div>
       <div><span>2012年</span>Facebook が10億ドルで買う</div>
       <div><span>2025年</span>月に使う人が30億人をこえる</div>
     </div>
-    <div class="fact"><span class="cap">2025年9月、1か月に使う人</span><span class="big">30億人</span><span class="cap">世界の人の3人に1人より多い数です</span></div>
+    <div class="fact"><span class="cap">2025年9月、1か月に使う人</span><span class="big">30億人</span></div>
   </div>
-  <div class="ask">Facebook は、なぜ高いお金を出して買ったのでしょう。<small>見るところ：前のページの「広告 約98%」。</small></div>
+  <div class="term"><b>ネットワーク効果</b>使う人が増えるほど、1人1人にとっての価値が上がること</div>
+  <div class="ask">Facebook が10億ドルも出したのはなぜでしょう。<small>使う言葉：ネットワーク効果・ターゲティング広告</small></div>
 </section>
 
-<section class="slide" data-tm="14〜17分" data-note="次は LINE です。2011年6月23日に始まりました。きっかけは東日本大震災で、電話がつながらず、家族や友だちと連絡が取れない人が多かったことです。LINE で送った文字は、相手のスマホへ直接ではなく、いったんデータセンターのサーバーに届き、そこから相手へ送られます。だから相手の電源が切れていても、あとで届きます。今、LINE を運営しているのは LINEヤフーという会社で、孫正義さんのソフトバンクのグループです。国内で月に1億人が使っています。" data-ans="サーバーが「記録」して預かっているので、相手が電源を切っていても、あとで届く。既読も、サーバーが「読んだ」を記録して送り主に伝えている。">
-  <h2><span class="no">05</span>LINE と孫正義<span class="lay">② 記録</span></h2>
-  <div class="person">
-    <div class="tl">
-      <div><span>2011年</span>東日本大震災で連絡が取れなかったことをきっかけに、6月にサービス開始</div>
-      <div><span>2023年</span>ヤフーと1つになり LINEヤフーに。孫正義のソフトバンクのグループ</div>
-      <div><span>2025年</span>国内で月に使う人が1億人をこえる</div>
-    </div>
-    <div class="fact"><span class="cap">送ったメッセージは、まず</span><span class="big" style="font-size:36px">サーバーへ</span><span class="cap">そこから相手のスマホに届きます</span></div>
+<section class="slide" data-tm="11〜14分" data-note="LINE です。2011年6月23日、東日本大震災で連絡が取れなかったことをきっかけに始まりました。今は孫正義さんのソフトバンクのグループの LINEヤフーが運営し、国内で月に1億人が使います。しくみはクライアント・サーバー方式です。スマホ（クライアント）が送ったメッセージは、まずサーバーに届き、データベースに記録されます。サーバーは相手のスマホにプッシュ通知で知らせます。既読も、サーバーが「読んだ」を記録して送り主に返しています。問い：相手の電源が切れていても、あとで届くのはなぜでしょう。" data-ans="サーバーがメッセージをデータベースに記録して預かっているので、相手の電源が入ってサーバーにつながったときに届けられるから。">
+  <h2><span class="no">05</span>LINE と孫正義<span class="lay">② バックエンド</span></h2>
+  <div class="flow">
+    <div class="st"><b>送る人のスマホ</b>クライアント</div><span class="ar">→</span>
+    <div class="st"><b>サーバー</b>データベースに記録</div><span class="ar">→</span>
+    <div class="st"><b>プッシュ通知</b>相手に「届いた」</div><span class="ar">→</span>
+    <div class="st"><b>相手のスマホ</b>読むと「既読」が戻る</div>
   </div>
-  <div class="ask">相手のスマホの電源が切れていても、あとで届くのはなぜですか。</div>
+  <p class="small" style="margin-top:0">2011年、東日本大震災をきっかけに開始。今は孫正義のソフトバンクのグループ（LINEヤフー）。国内で月1億人。</p>
+  <div class="term"><b>クライアント・サーバー方式</b>利用者の機械（クライアント）が、サーバーに頼んで仕事をしてもらうしくみ</div>
+  <div class="ask">相手のスマホの電源が切れていても、あとで届くのはなぜでしょう。</div>
 </section>
 
-<section class="slide" data-tm="17〜20分" data-note="イーロン・マスクさんです。2022年に Twitter を約440億ドルで買い、2023年に名前を X に変えました。2025年3月、自分がつくった AI の会社 xAI と X を1つの会社にしました。今、X の中では Grok という AI が質問に答えます。問い：SNS の会社と AI の会社を1つにすると、何が得でしょう。見るところは、X に毎日たくさん集まる投稿です。" data-ans="X に集まるたくさんの投稿を、AI の学習（練習）の材料にできる。また、AI を X の何億人の利用者にすぐ届けられる。">
-  <h2><span class="no">06</span>イーロン・マスク<span class="lay">③ おすすめ・AI</span></h2>
+<section class="slide" data-tm="14〜16分" data-note="イーロン・マスクさんです。2022年に Twitter を約440億ドルで買い、2023年に X に変えました。2025年3月には、自分の AI の会社 xAI と X を1つにしました。X の中では Grok という AI が答えます。Grok は大規模言語モデル、LLM です。大量の文章を学習して、次に来る言葉を予想しながら文をつくる AI です。問い：SNS と AI を1つにすると、何が得でしょう。" data-ans="X に毎日集まる大量の投稿を、AI の学習データにできる。AI を X の利用者にすぐ届けられる。">
+  <h2><span class="no">06</span>イーロン・マスク<span class="lay">③ レコメンド・AI</span></h2>
   <div class="person">
     <div class="tl">
       <div><span>2022年</span>Twitter を約440億ドルで買う</div>
@@ -192,11 +212,66 @@ body.list #list{display:block}
     </div>
     <div class="fact"><span class="cap">SNS と AI を</span><span class="big" style="font-size:38px">1つの会社に</span><span class="cap">2025年3月</span></div>
   </div>
-  <div class="ask">SNS と AI を1つにすると、何が得でしょう。<small>見るところ：X に毎日集まる、たくさんの投稿。</small></div>
+  <div class="term"><b>大規模言語モデル（LLM）</b>大量の文章を学習し、次に来る言葉を予想して文をつくる AI</div>
+  <div class="ask">SNS と AI を1つにすると、何が得でしょう。<small>使う言葉：学習データ（AI が練習に使うデータ）</small></div>
 </section>
 
-<section class="slide" data-tm="20〜26分" data-note="ワークです。みなさんがおすすめの AI になります。ハルさんが最近「いいね」したのは上の5つです。下の8枚から、ハルさんに次に見せる3枚を選んでください。ノートに番号を書き、理由も1行。2分後に、多かった番号を押していきます（押すと黄色になります）。" data-ans="多くの人は 1（ネコ）・2（ネコカフェ）・3（バスケ）か 5（ラーメン）を選ぶ。8（キャットフードの広告）を入れる人もいる。4（宿題）・7（地震のニュース）はほとんど選ばれない。ここが次のページの話になる。">
-  <h2><span class="no">07</span>ワーク：おすすめ AI になろう</h2>
+<section class="slide" data-tm="16〜19分" data-note="レコメンドアルゴリズムの中身です。いいね・コメント・視聴時間・止まった時間などの反応をエンゲージメントといいます。アルゴリズムは、記録されたエンゲージメントから、次に反応しそうな投稿を予想し、高い順に並べます。その結果、好みに合う情報ばかりに囲まれ、ほかの情報が見えにくくなるのがフィルターバブルです。似た意見の人どうしで同じ意見が響き合い、強く信じるようになるのがエコーチェンバーです。2つのちがいを確かめてください。" data-ans="フィルターバブル＝アルゴリズムによって、見える情報がかたよる（泡の中に入る）。エコーチェンバー＝似た意見の人の中で、同じ意見がくり返され強まる（部屋の中でこだまする）。">
+  <h2><span class="no">07</span>レコメンドアルゴリズムの中身</h2>
+  <div class="layers">
+    <div class="layer"><span class="n">1</span><b>記録する</b><span><mark>エンゲージメント</mark>（いいね・コメント・視聴時間などの反応）</span></div>
+    <div class="layer"><span class="n">2</span><b>予想する</b><span>次に反応しそうな投稿はどれか</span></div>
+    <div class="layer"><span class="n">3</span><b>並べる</b><span>予想が高い順に画面に出す</span></div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card y"><div class="k">フィルターバブル</div><div class="d">好みの情報ばかりに囲まれ、ほかの情報が見えにくくなる</div></div>
+    <div class="card y"><div class="k">エコーチェンバー</div><div class="d">似た意見の人どうしで同じ意見が響き合い、強まる</div></div>
+  </div>
+</section>
+
+<section class="slide" data-tm="19〜21分" data-note="ここからは SNS のうしろにいる AI の人たちです。サム・アルトマンさんの OpenAI が、2022年11月30日に ChatGPT を出し、2025年10月には1週間に8億人が使うようになりました。ChatGPT は生成 AI です。レコメンドが人の投稿を選んで並べるのに対し、生成 AI は文章や画像そのものをつくります。AI には2つの段階があります。大量のデータで練習してモデルをつくるのが学習、できたモデルで質問に答えるのが推論です。" data-ans="レコメンド＝人がつくった投稿を選んで並べる。生成 AI＝文章や画像そのものをつくる。学習＝練習してモデルをつくる、推論＝できたモデルで答える。">
+  <h2><span class="no">08</span>サム・アルトマン<span class="lay">③ AI</span></h2>
+  <div class="person">
+    <div class="tl">
+      <div><span>2022年</span>OpenAI が ChatGPT を公開（11月30日）</div>
+      <div><span>2025年</span>1週間に使う人が8億人に</div>
+    </div>
+    <div class="fact"><span class="cap">2025年10月、1週間に使う人</span><span class="big">8億人</span></div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card"><div class="k">学習</div><div class="d">大量のデータで練習して、<mark>モデル</mark>（AI の中身）をつくる</div></div>
+    <div class="card"><div class="k">推論</div><div class="d">できたモデルで、質問に答える</div></div>
+  </div>
+  <div class="term"><b>生成 AI</b>文章や画像そのものをつくる AI。レコメンドは「選んで並べる」</div>
+</section>
+
+<section class="slide" data-tm="21〜23分" data-note="ジェンスン・フアンさんです。1993年に3人で NVIDIA をつくり、ゲームの絵を描く部品、GPU をつくってきました。CPU が難しい計算を順番にこなすのに対し、GPU は簡単な計算を同時にたくさんこなします。これを並列処理といいます。AI の学習と推論は、同じ形の計算を何億回もくり返すので、GPU が向いています。2012年には、ゲーム用 GPU 2枚で学習した AI が画像の大会で大差の1位になりました。今、NVIDIA の売上の約9割はデータセンター向けです。" data-ans="GPU は並列処理で、簡単な計算を同時にたくさんできる。AI の学習・推論は同じ形の計算のくり返しなので向いている。NVIDIA の売上（2026年1月期 約2,159億ドル）のうちデータセンター向けは約1,937億ドルで約9割。">
+  <h2><span class="no">09</span>ジェンスン・フアン<span class="lay">AI を動かす部品</span></h2>
+  <div class="person">
+    <div class="tl">
+      <div><span>1993年</span>3人で NVIDIA をつくる。ゲームの絵を描く部品（GPU）の会社</div>
+      <div><span>2012年</span>ゲーム用 GPU 2枚で学習した AI が、画像の大会で大差の1位</div>
+      <div><span>今</span>ChatGPT もレコメンドも、データセンターの GPU で動く</div>
+    </div>
+    <div class="fact"><span class="cap">NVIDIA の売上のうち、データセンター向けは</span><span class="big">約9割</span><span class="cap">2026年1月までの1年間</span></div>
+  </div>
+  <div class="term"><b>並列処理</b>たくさんの計算を同時に進めること。GPU が得意で、AI の計算に向いている</div>
+</section>
+
+<section class="slide" data-tm="23〜25分" data-note="前半のまとめです。全員を4つの層に置くと、この地図になります。前に習った Amazon の AWS（ベゾスさん）は、多くのアプリが借りているクラウドのデータセンターです。後半20分はワークと問題です。" data-ans="前半のまとめ。ここから後半20分のワーク。">
+  <h2><span class="no">10</span>まとめ：4つの層とテックリーダー</h2>
+  <div class="map">
+    <div class="h">① フロントエンド</div><div class="p"><span>システロム・クリーガー（Instagram）</span><span>LINE</span></div>
+    <div class="h">② バックエンド</div><div class="p"><span>LINE のサーバー・データベース</span><span>ベゾス（AWS のクラウド）</span></div>
+    <div class="h">③ レコメンド・AI</div><div class="p"><span>マスク（X と Grok）</span><span>アルトマン（ChatGPT）</span></div>
+    <div class="h">AI を動かす部品</div><div class="p"><span>フアン（GPU・並列処理）</span></div>
+    <div class="h">④ ビジネスモデル</div><div class="p"><span>ザッカーバーグ（ターゲティング広告）</span><span>孫正義（LINEヤフー）</span></div>
+  </div>
+  <p class="small">ここから後半20分は、ワークと問題です。</p>
+</section>
+
+<section class="slide" data-tm="25〜29分（ワーク1）" data-note="ワーク1です。みなさんがレコメンドアルゴリズムになります。ハルさんのエンゲージメント（最近のいいね）は上の5つです。下の8枚から、次に見せる3枚を選び、番号と理由をノートに書いてください。2分後に多かった番号を押します（押すと黄色）。そのあと、4番と7番が出てこないとどうなるか、フィルターバブルの言葉で説明してもらいます。" data-ans="多くの人は 1・2（ネコ）と 3（バスケ）か 5（ラーメン）を選ぶ。8（キャットフードの広告）はターゲティング広告の例。4（宿題）・7（大雨のニュース）は選ばれにくい＝フィルターバブル。大事なニュースが見えなくなるのが困る点。">
+  <h2><span class="no">11</span>ワーク1：レコメンドアルゴリズムになろう</h2>
   <div class="likes">ハルさんの最近の「いいね」：<span>ネコの動画</span><span>バスケ</span><span>ネコの動画</span><span>ラーメン</span><span>ネコの動画</span></div>
   <div class="feed" id="feed">
     <button><b>1</b><span>子ネコが箱に入る動画</span><em>ネコ</em></button>
@@ -208,69 +283,29 @@ body.list #list{display:block}
     <button><b>7</b><span>大雨で川があふれた</span><em>ニュース</em></button>
     <button><b>8</b><span>キャットフードが半額</span><em>広告</em></button>
   </div>
-  <div class="cnt" id="cnt">次に見せる3枚を選びましょう（ノートに番号と理由）。</div>
+  <div class="cnt" id="cnt">次に見せる3枚を選びましょう。そのあと、4と7が出ないと何が困るかを「フィルターバブル」で説明しましょう。</div>
 </section>
 
-<section class="slide" data-tm="26〜29分" data-note="おすすめの AI がしていることは、今みなさんがしたことと同じです。いいね・見た時間・止まった場所の記録から、次に長く見そうなものを予想して並べます。本物の AI は、何億人分の記録で、もっと細かく予想します。問い：ハルさんの画面に、4番の宿題や7番の大雨のニュースは出てくるでしょうか。出てこないと、何が困るでしょう。" data-ans="出てこない（出にくい）。困ること：同じような投稿ばかりになり、大事なニュースや別の考えが見えなくなる。長く見続けてしまう。工夫：検索で自分から探す、ニュースは別のアプリやサイトで見る、使う時間を決める。">
-  <h2><span class="no">08</span>おすすめ AI がしていること</h2>
+<section class="slide" data-tm="29〜33分（ワーク2）" data-note="ワーク2です。自分がいちばん使うアプリを1つ選び、4つの層それぞれにあたるものを、専門用語を使ってノートに書いてください。たとえば③なら、そのアプリのどの画面がレコメンドか、何のエンゲージメントを使っていそうか。4分です。2人に発表してもらいます。" data-ans="例（Instagram）：①写真・動画を見るアプリ画面（フロントエンド）、②投稿・フォロー・いいねのデータベース（Meta のサーバー）、③発見タブやリールの並び（視聴時間・いいねのエンゲージメントで予想）、④投稿の間のターゲティング広告。例（LINE）：①トーク画面、②メッセージと既読のデータベース、プッシュ通知、③ニュースや VOOM のおすすめ、④公式アカウントの広告・スタンプの販売。">
+  <h2><span class="no">12</span>ワーク2：きみのアプリを4つの層に分けよう</h2>
   <div class="layers">
-    <div class="layer"><span class="n">1</span><b>記録する</b><span>いいね・見た時間・止まった場所</span></div>
-    <div class="layer"><span class="n">2</span><b>予想する</b><span>次に長く見そうなものはどれか</span></div>
-    <div class="layer"><span class="n">3</span><b>並べる</b><span>予想が高い順に、画面に出す</span></div>
-  </div>
-  <div class="ask">ハルさんの画面に、4（宿題）や7（大雨のニュース）は出てくるでしょうか。<br>出てこないと、何が困りますか。</div>
-</section>
-
-<section class="slide" data-tm="29〜31分" data-note="ここからは、SNS のうしろにいる AI の人たちです。サム・アルトマンさんの OpenAI が、2022年11月30日に ChatGPT を出しました。2025年10月には、1週間に8億人が使うようになりました。SNS のおすすめ AI は、人の投稿を選んで並べます。ChatGPT は、文章そのものを AI がつくります。ちがいを1つ確かめましょう。" data-ans="SNS のおすすめ AI＝人がつくった投稿を、選んで並べる。ChatGPT＝AI が文章そのものをつくる（生成する）。">
-  <h2><span class="no">09</span>サム・アルトマン<span class="lay">③ AI</span></h2>
-  <div class="person">
-    <div class="tl">
-      <div><span>2022年</span>OpenAI が ChatGPT を公開（11月30日）</div>
-      <div><span>2025年</span>1週間に使う人が8億人に</div>
-    </div>
-    <div class="fact"><span class="cap">2025年10月、1週間に使う人</span><span class="big">8億人</span></div>
-  </div>
-  <div class="two" style="margin-top:12px">
-    <div class="card"><div class="k">SNS のおすすめ AI</div><div class="d">人がつくった投稿を<mark>選んで並べる</mark></div></div>
-    <div class="card"><div class="k">ChatGPT</div><div class="d">文章そのものを<mark>AI がつくる</mark></div></div>
-  </div>
-</section>
-
-<section class="slide" data-tm="31〜33分" data-note="最後の人物は、ジェンスン・フアンさんです。NVIDIA という会社をつくり、もともとはゲームの絵を描く部品、GPU をつくっていました。GPU は、簡単な計算を一度にたくさんするのが得意です。AI の計算も同じ形なので、2012年には、ゲーム用の GPU 2枚で学習した AI が、画像を見分ける大会で大差の1位になりました。今、NVIDIA の売上の約9割はデータセンター向けです。ChatGPT もおすすめ AI も、データセンターの GPU で動いています。" data-ans="GPU は簡単な計算を同時にたくさんできる。AI の計算はこの形なので、GPU がデータセンターに大量に入っている。NVIDIA の売上（2026年1月期 約2,159億ドル）のうち、データセンター向けは約1,937億ドルで約9割。">
-  <h2><span class="no">10</span>ジェンスン・フアン<span class="lay">AI を動かす部品</span></h2>
-  <div class="person">
-    <div class="tl">
-      <div><span>1993年</span>3人で NVIDIA をつくる。ゲームの絵を描く部品（GPU）の会社</div>
-      <div><span>2012年</span>ゲーム用 GPU 2枚で学習した AI が、画像の大会で大差の1位</div>
-      <div><span>今</span>ChatGPT もおすすめ AI も、データセンターの GPU で動く</div>
-    </div>
-    <div class="fact"><span class="cap">NVIDIA の売上のうち、データセンター向けは</span><span class="big">約9割</span><span class="cap">2026年1月までの1年間</span></div>
-  </div>
-</section>
-
-<section class="slide" data-tm="33〜39分" data-note="全員を4つの層に置くと、この地図になります。前に習った Amazon の AWS（ベゾスさん）は、多くのアプリが借りているデータセンターです。ワーク2です。自分がいちばん使うアプリを1つ選び、①〜④の層ごとに、そのアプリでは何にあたるかをノートに書いてください。分からない層は「たぶん」で書いてかまいません。5分です。" data-ans="例（Instagram）：①写真と動画を見るアプリ、②投稿・フォロー・いいねの記録（Meta のデータセンター）、③おすすめ欄とリールの並び（AI）、④投稿の間に出る広告。例（LINE）：①トーク画面、②メッセージと既読の記録（LINEヤフーのサーバー）、③ニュースや VOOM のおすすめ、④公式アカウントや広告・スタンプの販売。採点の目安：4つの層すべてに、そのアプリの具体的なものを書いている。">
-  <h2><span class="no">11</span>ワーク：きみのアプリを4つの層に分けよう</h2>
-  <div class="map">
-    <div class="h">① 見た目</div><div class="p"><span>システロム・クリーガー（Instagram）</span><span>LINE</span></div>
-    <div class="h">② 記録</div><div class="p"><span>LINE のサーバー</span><span>ベゾス（AWS のデータセンター）</span></div>
-    <div class="h">③ おすすめ・AI</div><div class="p"><span>マスク（X と Grok）</span><span>アルトマン（ChatGPT）</span></div>
-    <div class="h">AI を動かす部品</div><div class="p"><span>フアン（GPU）</span></div>
-    <div class="h">④ お金</div><div class="p"><span>ザッカーバーグ（広告）</span><span>孫正義（LINEヤフー）</span></div>
+    <div class="layer"><span class="n">①</span><b>フロントエンド</b><span>どんな画面？</span></div>
+    <div class="layer"><span class="n">②</span><b>バックエンド</b><span>データベースに何が記録されている？</span></div>
+    <div class="layer"><span class="n">③</span><b>レコメンド</b><span>どの画面？どのエンゲージメントを使っていそう？</span></div>
+    <div class="layer y"><span class="n">④</span><b>ビジネスモデル</b><span>どうやってお金を得ている？</span></div>
   </div>
   <div class="ask">自分がいちばん使うアプリを1つ選び、①〜④をノートに書きましょう。</div>
 </section>
 
-<section class="slide" data-tm="39〜42分" data-note="最後の問いです。0円のアプリで、会社にお金を払っているのは広告を出す会社でした。では、使っているみなさんは、何も払っていないのでしょうか。お金の代わりに、何を渡しているでしょう。2〜3人に聞きます。" data-ans="時間（長く見るほど広告を見る）と、記録（いいね・見た時間・場所などのデータ）を渡している。その記録で、おすすめも広告も、より当たるようになる。">
-  <h2><span class="no">12</span>考えよう：きみは何を払っている？</h2>
-  <p class="lead">0円のアプリで、会社にお金を払っているのは<mark>広告を出す会社</mark>でした。</p>
-  <div class="ask">では、使っているみなさんは、<br>お金の代わりに何を渡しているでしょう。<small>見るところ：スライド08の「記録する」と、④お金の層。</small></div>
+<section class="slide scroll" data-tm="33〜39分（選択問題）" data-note="選択問題12問です。自分のタブで開いている人は、選ぶとすぐ○×と解説が出ます。大画面では、1問ずつ手を挙げてもらってから押します。6分です。" data-ans="答えは、このページの上の「選択問題の答え」を見る。">
+  <h2><span class="no">13</span>選択問題（12問）</h2>
+  <div id="qz"></div>
+  <div class="score" id="score"></div>
 </section>
 
-<section class="slide" data-tm="42〜45分" data-note="学年末考査の記述の形です。問14と問15は、2つの言葉を必ず使います。問16は持ち帰って、Classroom に出してください。" data-ans="このページの上の「問14」「問15」「問16」の模範解答を見る。">
-  <h2><span class="no">13</span>記述の練習（学年末考査の範囲）</h2>
-  <div class="q"><span class="n">問14</span>Instagram や Facebook は、0円で使えるのに会社は大きな売上がある。その理由を <span class="w">広告</span> <span class="w">利用者</span> の2つの言葉を必ず使って説明しなさい。</div>
-  <div class="q"><span class="n">問15</span>SNS では、同じような投稿ばかりが出てくることがある。その理由を <span class="w">記録</span> <span class="w">予想</span> の2つの言葉を必ず使って説明しなさい。</div>
-  <div class="q"><span class="n">問16</span>自分がよく使うアプリを1つ選び、4つの層（見た目・記録・おすすめ・お金）で説明しなさい。そのうえで、おすすめ AI の良い点と困る点を1つずつあげ、自分の使い方の工夫を書きなさい（200〜300字・持ち帰り）。</div>
+<section class="slide scroll" data-tm="39〜45分（記述）" data-note="学年末考査の記述の形です。問14〜17は、2つの言葉を必ず使って、ノートに書きます。1問1分半が目安です。問18は持ち帰って、Classroom に出してください。" data-ans="このページの上の「問14」〜「問18」の模範解答を見る。">
+  <h2><span class="no">14</span>記述問題（学年末考査の範囲）</h2>
+  <div id="kj"></div>
 </section>
 
 <div id="note" hidden></div>
@@ -280,28 +315,52 @@ body.list #list{display:block}
 <div id="list"></div>
 
 <script>
-const VER = "2026-12-08e";
+const VER = "2026-12-08f";
 (()=>{
 const $=id=>document.getElementById(id);
 $('ver').textContent='版 '+VER;
 const slides=[...document.querySelectorAll('.slide')];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* 選択問題：[問い, 選択肢, 正解の番号(0から), 解説] */
+const QS=[
+ ["SNS で、投稿・フォロー・既読などをしまっておく「記録の倉庫」を何というか。",["フロントエンド","データベース","GPU","プッシュ通知"],1,"データベースはバックエンド（見えない側のサーバー）にある記録の倉庫です。"],
+ ["いいね・コメント・視聴時間など、投稿への反応をまとめて何というか。",["エンゲージメント","ネットワーク効果","推論","並列処理"],0,"レコメンドアルゴリズムは、エンゲージメントの記録から次に見せる投稿を予想します。"],
+ ["利用者の記録をもとに、興味がありそうな人を選んで出す広告を何というか。",["テレビ広告","ターゲティング広告","新聞広告","看板広告"],1,"むだが少なく効果が高いので、広告を出す会社が高いお金を払います。"],
+ ["おすすめが好みに合う情報ばかりになり、ほかの情報が見えにくくなる状態を何というか。",["エコーチェンバー","フィルターバブル","クラウド","クライアント"],1,"アルゴリズムが作る「泡」の中に入るイメージです。"],
+ ["似た意見の人どうしが集まり、同じ意見が響き合って強く信じるようになる現象を何というか。",["フィルターバブル","エコーチェンバー","ネットワーク効果","生成 AI"],1,"こだまが響く部屋（チェンバー）のイメージです。フィルターバブルは「見える情報のかたより」です。"],
+ ["「友だちがみんな LINE を使っているので、自分も LINE を使う」。この現象に最も関係する言葉はどれか。",["ネットワーク効果","推論","フロントエンド","並列処理"],0,"使う人が増えるほど1人1人にとっての価値が上がるので、さらに人が集まります。"],
+ ["LINE で、相手の電源が切れていても、あとでメッセージが届くのはなぜか。",["相手のスマホに直接送っているから","サーバーがデータベースに記録して預かっているから","電波が強いから","GPU が計算しているから"],1,"クライアント・サーバー方式なので、メッセージはまずサーバーに届き、記録されます。"],
+ ["サーバーから利用者のスマホへ「メッセージが届いた」と知らせるしくみを何というか。",["プッシュ通知","ターゲティング広告","学習","エコーチェンバー"],0,"アプリを開いていなくても、サーバーから知らせが届きます。"],
+ ["AI が大量のデータで練習して、モデル（AI の中身）をつくる段階を何というか。",["推論","学習","通知","暗号化"],1,"できたモデルで質問に答える段階は「推論」です。"],
+ ["ChatGPT のように、文章や画像そのものをつくる AI を何というか。",["レコメンド","生成 AI","データベース","クライアント"],1,"レコメンドは人がつくった投稿を「選んで並べる」、生成 AI は「つくる」です。"],
+ ["GPU が AI の計算に向いている理由として正しいものはどれか。",["難しい計算を1つずつ順番に速く解くから","簡単な計算を同時にたくさん進める並列処理が得意だから","電気をほとんど使わないから","データを長く保存できるから"],1,"AI の学習・推論は同じ形の計算を何億回もくり返すので、並列処理が向いています。"],
+ ["0円の SNS を使うとき、利用者がお金の代わりに会社に渡しているものとして最も適切なものはどれか。",["スマホ本体","時間と、行動の記録（データ）","電気代","何も渡していない"],1,"長く見るほど広告を見て、記録が増えるほど広告が当たるようになります。人の時間と注意を集め合う経済を「アテンションエコノミー」とよびます。"]];
+/* 記述：[番号, 問い, 模範解答, 観点] */
+const KIJU=[
+ ["問14","Meta（Facebook・Instagram）の売上の大部分が広告になっている理由を「ターゲティング広告」「データ」の2つの言葉を必ず使って説明しなさい。",
+  "Meta は、利用者のいいねや見た時間などのデータを大量に持っているので、興味がありそうな人だけに広告を出すターゲティング広告ができる。広告を出す会社にとって効果が高いので、多くの会社がお金を払うから。",
+  ["利用者のデータ（記録）を持っていることを書いている","ターゲティング広告の効果が高く、広告を出す会社が払うことを書いている"]],
+ ["問15","SNS でフィルターバブルが起きるしくみを「エンゲージメント」「アルゴリズム」の2つの言葉を必ず使って説明しなさい。",
+  "レコメンドのアルゴリズムが、いいねや視聴時間などのエンゲージメントの記録から、反応しそうな投稿を予想して並べるので、好みに合う似た情報ばかりが表示され、ほかの情報が見えにくくなるから。",
+  ["アルゴリズムがエンゲージメントの記録から予想して並べることを書いている","好みの情報ばかりになり、ほかの情報が見えにくくなることを書いている"]],
+ ["問16","LINE で、相手のスマホの電源が切れていても、あとでメッセージが届くしくみを「サーバー」「データベース」の2つの言葉を必ず使って説明しなさい。",
+  "送ったメッセージは、相手のスマホに直接ではなく、まずサーバーに届き、データベースに記録されて預けられる。相手の電源が入ってサーバーにつながったときに、そこから届けられるから。",
+  ["メッセージがまずサーバーに届くことを書いている","データベースに記録して預け、あとで届けることを書いている"]],
+ ["問17","ChatGPT などの AI を動かすデータセンターで、GPU が大量に使われる理由を「並列処理」「学習」の2つの言葉を必ず使って説明しなさい。",
+  "AI の学習や推論では、同じ形の簡単な計算を何億回もくり返す。GPU は簡単な計算を同時にたくさん進める並列処理が得意なので、学習にかかる時間を短くできるから。",
+  ["AI の学習（推論）が同じ形の計算のくり返しであることを書いている","GPU が並列処理を得意とし、速く計算できることを書いている"]],
+ ["問18","自分がよく使うアプリを1つ選び、4つの層（フロントエンド・バックエンド・レコメンド・ビジネスモデル）で説明しなさい。そのうえで、レコメンドの良い点と困る点を1つずつあげ、自分の使い方の工夫を書きなさい。授業で習った専門用語を3つ以上使うこと（200〜300字・持ち帰り）。",
+  "私は Instagram を選ぶ。フロントエンドは写真や動画を見る画面である。バックエンドでは、投稿やフォロー、いいねが Meta のサーバーのデータベースに記録されている。レコメンドでは、アルゴリズムがいいねや視聴時間などのエンゲージメントから次に見そうな投稿を予想して並べる。ビジネスモデルは、その記録を使ったターゲティング広告である。レコメンドの良い点は、探さなくても好きなものが見つかることだ。困る点は、フィルターバブルで似た情報ばかりになり、大事なニュースが見えにくくなることだ。そこで私は、ニュースは別のサイトで見て、使う時間を決めるようにする。",
+  ["4つの層それぞれに、選んだアプリの具体的なものを書き、専門用語を3つ以上正しく使っている","レコメンドの良い点・困る点と、それに合った自分の工夫を書いている"]]];
 
 /* ===== 先生用の確認ページ（sensei.html） ===== */
 const LIST=/sensei\.html$/.test(location.pathname)||/^#ichiran$/.test(location.hash);
-const KIJU=[
- ["問14","Instagram や Facebook は、0円で使えるのに会社は大きな売上がある。その理由を「広告」「利用者」の2つの言葉を必ず使って説明しなさい。",
-  "たくさんの利用者が毎日長い時間使うので、その人たちに見てもらうために、ほかの会社がお金を払って広告を出すから（Meta は売上の約98%が広告）。",
-  ["利用者がたくさん集まることを書いている","広告を出す会社がお金を払うしくみを書いている"]],
- ["問15","SNS では、同じような投稿ばかりが出てくることがある。その理由を「記録」「予想」の2つの言葉を必ず使って説明しなさい。",
-  "おすすめの AI が、いいねや見た時間の記録から、その人が長く見そうな投稿を予想して並べるので、前に見たものと似た投稿ばかりが選ばれるから。",
-  ["いいね・見た時間などの記録を使うことを書いている","次に見そうなものを予想して選ぶので、似たものが続くことを書いている"]],
- ["問16","自分がよく使うアプリを1つ選び、4つの層で説明し、おすすめ AI の良い点と困る点、自分の使い方の工夫を書きなさい（200〜300字）。",
-  "私は Instagram を選ぶ。①見た目は、写真や動画を見るアプリの画面である。②記録は、投稿やフォロー、いいねで、Meta のデータセンターのサーバーにしまわれている。③おすすめは、AI がいいねや見た時間から、次に見そうな投稿を予想して並べる。④お金は、投稿の間に出る広告で、広告を出す会社が払っている。おすすめ AI の良い点は、好きなものを探さなくても見つかることである。困る点は、似た投稿ばかりになり、大事なニュースや別の考えが見えにくくなることだ。そこで私は、ニュースは別のサイトで見て、見る時間を決めて使うようにする。",
-  ["4つの層それぞれに、選んだアプリの具体的なものを書いている","おすすめ AI の良い点・困る点と、それに合った自分の工夫を書いている"]]];
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 if(LIST){
   document.body.classList.add('list');
-  let h='<h1>先生用：きみのアプリは、どうできている？～SNS と AI～</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術・テックリーダー第5回（45分）　／　生徒に映すのは index.html（→ で次、N でメモ。07 のカードは押すと黄色）</div>';
+  const K='アイウエ';
+  let h='<h1>先生用：きみのアプリは、どうできている？～SNS と AI～</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術・テックリーダー第5回（高3・45分：前半25分 講義、後半20分 ワーク・問題）　／　生徒に映すのは index.html（→ で次、N でメモ）</div>';
+  h+='<section><h3>選択問題の答え（12問）</h3><table><tr><th>問</th><th>問い</th><th>答え</th><th>解説</th></tr>'+QS.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(q[0])+'</td><td><b>'+K[q[2]]+'</b> '+esc(q[1][q[2]])+'</td><td>'+esc(q[3])+'</td></tr>').join('')+'</table></section>';
   KIJU.forEach(k=>{h+='<section class="kiju"><h3>'+k[0]+'</h3><div>'+esc(k[1])+'</div><div class="ans"><b>模範解答</b>'+esc(k[2])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点）<ol style="margin:4px 0 0">'+k[3].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol></div></section>'});
   h+='<h2 style="font-size:20px;margin:24px 0 10px">スライドごとのメモと答えの目安</h2>';
   slides.forEach((s,i)=>{
@@ -309,18 +368,30 @@ if(LIST){
     h+='<section><h3>'+(i===0?'表紙':String(i).padStart(2,'0'))+'　'+esc(hh.textContent.trim())+'<span class="tm">'+esc(s.dataset.tm||'')+'</span></h3><div>'+esc(s.dataset.note||'')+'</div>'+
        (s.dataset.ans?'<div class="ans"><b>答えの目安</b>'+esc(s.dataset.ans)+'</div>':'')+'</section>';
   });
+  h+='<section><h3>用語の一覧（すぐ後ろの言い換えとセットで使う）</h3><div>フロントエンド（見てさわる側）／バックエンド（見えない側のサーバー）／データベース（記録の倉庫）／アルゴリズム（計算の手順）／レコメンド（おすすめ）／ビジネスモデル（お金を得るしくみ）／ターゲティング広告／ネットワーク効果／クライアント・サーバー方式／プッシュ通知／大規模言語モデル（LLM）／学習データ／エンゲージメント／フィルターバブル／エコーチェンバー／生成 AI／学習と推論／モデル／GPU／並列処理／アテンションエコノミー（選択12の解説）</div></section>';
   h+='<section><h3>事実の出どころ（2026年12月に確認）</h3><div>Meta：2025年の売上 2,009.7億ドル、うち広告 1,961.8億ドル（Meta 決算発表）。Instagram：2010年10月6日公開、2012年に Facebook が10億ドルで買収、2025年9月に月30億人。LINE：2011年6月23日開始、東日本大震災がきっかけ、国内月間1億人（2025年12月末、LINEヤフー発表）。X：2022年に Twitter 買収、2023年に X、2025年3月に xAI が X を取得。ChatGPT：2022年11月30日公開、2025年10月に週8億人。NVIDIA：2026年1月期の売上 2,159億ドル、うちデータセンター 1,937億ドル（NVIDIA 決算発表）。2012年の AlexNet はゲーム用 GPU 2枚で学習。</div></section>';
   $('list').innerHTML=h;
   return;
 }
 
-/* ワーク：カードを押すと選ぶ（3枚まで） */
+/* 選択問題：選ぶとすぐ○×と解説 */
+let got=0,done=0;
+$('qz').innerHTML=QS.map((q,i)=>'<div class="qi" data-i="'+i+'"><div class="qt"><b>'+(i+1)+'</b>'+esc(q[0])+'</div><div class="ch">'+q[1].map((c,j)=>'<button data-j="'+j+'">'+'アイウエ'[j]+'　'+esc(c)+'</button>').join('')+'</div><div class="ex" hidden></div></div>').join('');
+$('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qi');if(d.classList.contains('done'))return;
+  const q=QS[+d.dataset.i],j=+b.dataset.j,ok=j===q[2];d.classList.add('done');done++;if(ok)got++;
+  b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[q[2]].classList.add('ok');
+  const ex=d.querySelector('.ex');ex.hidden=false;ex.textContent=(ok?'○ 正解。':'× 正解は '+'アイウエ'[q[2]]+'。')+q[3];
+  $('score').textContent=done+' 問答えて、'+got+' 問正解';});
+/* 記述 */
+$('kj').innerHTML=KIJU.map(k=>'<div class="q"><span class="n">'+k[0]+'</span>'+esc(k[1]).replace(/「([^」]+)」「([^」]+)」/,'<span class="w">$1</span> <span class="w">$2</span> ')+'</div>').join('');
+
+/* ワーク1：カードを押すと選ぶ（3枚まで） */
 const feed=[...document.querySelectorAll('#feed button')];
 feed.forEach(b=>b.onclick=()=>{
   if(!b.classList.contains('pick')&&feed.filter(x=>x.classList.contains('pick')).length>=3)return;
   b.classList.toggle('pick');
   const n=feed.filter(x=>x.classList.contains('pick')).length;
-  $('cnt').textContent=n?('選んだ数：'+n+' / 3（もう一度押すと外れます）'):'次に見せる3枚を選びましょう（ノートに番号と理由）。';
+  $('cnt').textContent=n?('選んだ数：'+n+' / 3（もう一度押すと外れます）'):'次に見せる3枚を選びましょう。';
 });
 
 const vp=$('vp'),stage=$('stage');
@@ -337,7 +408,7 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
   $('note').textContent=slides[cur].dataset.note}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 addEventListener('keydown',e=>{
-  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
   if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
 go(0);
