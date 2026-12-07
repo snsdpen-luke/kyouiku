@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>先生用：電気回路α 磁気の話（答え・流れ）</title>
+<!-- 磁気の話（スライド 磁気の話.html → jiki/index.html）の先生用の確認ページ。答え・解説・時間配分を1ページに。配布は jiki/sensei.html。生徒に見られても困らない中身だけ。 -->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#26292e; --sub:#5d636b; --line:#d0d7de; --soft:#f5f7f9; --blue:#1a5fd0; --blue-soft:#e3ebfa; --yel:#f2c200; --yel-soft:#fff7d1}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 20px 40px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:28px 0 10px;padding-left:10px;border-left:6px solid var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#ver{color:var(--sub);font-size:14px}
+a{color:var(--blue)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}
+th{background:var(--soft);white-space:nowrap}
+td.n{white-space:nowrap;font-weight:700;color:var(--blue)}
+.ans{font-weight:700;background:var(--yel-soft);padding:0 4px;border-radius:3px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--soft)}
+ul{margin:6px 0;padding-left:1.3em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 6px;font-size:17px}
+@media print{body{font-size:12px}.wrap{padding:0}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><h1>先生用：磁気の話 ～電流は磁石をつくる～</h1><span id="ver"></span></div>
+<p style="margin:4px 0">電気回路α・45分・スライド12枚（大画面に映す）。生徒用（スライド）：<a href="./">jiki/</a>　N キーで各スライドのメモ、→ / Space で次へ。答えはカードをタップすると出ます。</p>
+
+<h2>ねらい（今日はここまで）</h2>
+<div class="box">
+  <b>電流が流れると、まわりに磁界ができる。向きは右手で決まる。</b>
+  <ul>
+    <li>入れる：磁石のきまり、磁界・磁力線（N→S、こむほど強い）、磁束 Φ［Wb］の名前、直線電流の磁界（右ねじの法則）、コイルの N 極（右手）、強さは巻き数・電流・鉄心</li>
+    <li>入れない（次回以降）：H＝I/(2πr)・H＝NI/l などの計算、磁気のクーロンの法則、電磁力（フレミング左手）、電磁誘導</li>
+    <li>前回までとのつながり：電気力線（＋→−）⇔ 磁力線（N→S）。コンデンサ＝電界にためる ⇔ コイル＝磁界にためる（L）</li>
+  </ul>
+</div>
+
+<h2>流れと時間（合計 45分）</h2>
+<table>
+<tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
+<tr><td class="n">01</td><td>3</td><td>モーター・スピーカー・IH・ワイヤレス充電の絵</td><td>中に入っている同じ部品は？ → <span class="ans">コイル（電気で磁石をつくる部品）</span></td></tr>
+<tr><td class="n">02</td><td>2</td><td>今日のゴール（3つ）</td><td>—</td></tr>
+<tr><td class="n">03</td><td>3</td><td>磁石のきまり（反発・引き合う・切っても N と S）</td><td>棒磁石を切ると？ → <span class="ans">切り口に新しい N と S ができる。N だけの磁石はない</span></td></tr>
+<tr><td class="n">04</td><td>5</td><td>棒磁石の磁力線と方位磁針（計算でかいた図）</td><td>磁力線の向き → <span class="ans">N から出て S に入る</span>。強い所 → <span class="ans">線がこんでいる所（極の近く）</span></td></tr>
+<tr><td class="n">05</td><td>3</td><td>エルステッドの実験（1820年）の予想 ア・イ・ウ</td><td><span class="ans">ウ　電線と直角の向きに回る</span></td></tr>
+<tr><td class="n">06</td><td>4</td><td>デモ：上から見た電線と8個の方位磁針。ボタンで電流なし・⊙・⊗</td><td>逆に流すと？ → <span class="ans">ぜんぶ逆向き</span></td></tr>
+<tr><td class="n">07</td><td>5</td><td>右ねじの法則（右手：親指＝電流、4本の指＝磁界）</td><td>全員に右手でやらせる</td></tr>
+<tr><td class="n">08</td><td>4</td><td>練習3問</td><td>下の「練習の答え」</td></tr>
+<tr><td class="n">09</td><td>5</td><td>デモ：コイルの磁力線。巻き数 1・3・6 回、電流 1・2 A、鉄心</td><td>強くするには？ → <span class="ans">巻き数をふやす・電流を大きく・鉄心を入れる</span>（線の本数＝巻き数×電流）</td></tr>
+<tr><td class="n">10</td><td>4</td><td>コイルの右手（4本の指＝電流の巻く向き、親指＝N 極）</td><td>図：手前の線を電流が上へ → <span class="ans">左が N</span></td></tr>
+<tr><td class="n">11</td><td>5</td><td>練習3問</td><td>下の「練習の答え」</td></tr>
+<tr><td class="n">12</td><td>2</td><td>まとめ・コンデンサとコイル・次回（電磁誘導）</td><td>—</td></tr>
+</table>
+
+<h2>練習の答え</h2>
+<div class="grid">
+  <div class="card"><h3>08 ① ⊙（手前に出てくる電流）</h3><span class="ans">反時計回り</span><br>親指をこちら（画面の手前）に向けて右手でにぎると、4本の指は反時計回り。</div>
+  <div class="card"><h3>08 ② ⊗（奥へ入る電流）</h3><span class="ans">時計回り</span><br>親指を画面の奥へ。①の逆。⊙＝矢の先、⊗＝矢の羽根と覚える。</div>
+  <div class="card"><h3>08 ③ 電線から遠いと？</h3><span class="ans">磁界は弱くなる</span><br>円がまばらになる（距離に反比例。式 H＝I/(2πr) は次回以降）。</div>
+  <div class="card"><h3>11 ① 手前の線の電流が下向き</h3><span class="ans">右が N 極</span><br>4本の指を手前で下へ向けて巻くと、親指は右を向く。10枚目の図と逆。</div>
+  <div class="card"><h3>11 ② 電池の向きを逆に</h3><span class="ans">N と S が入れかわる</span><br>電流が逆→磁界が逆。電流で向きを切りかえられるのが電磁石の強み（モーター・スピーカー）。</div>
+  <div class="card"><h3>11 ③ 10枚目のコイルに左から N 極</h3><span class="ans">反発する</span><br>10枚目のコイルは左が N。N どうしなので反発。</div>
+</div>
+
+<h2>よくあるまちがい</h2>
+<ul>
+  <li><b>左手でやる</b>。フレミングを先に知っている生徒ほど左手を出す。今日は全部「右手」。</li>
+  <li><b>直線とコイルで役をとりちがえる</b>。直線の電線：親指＝電流。コイル：親指＝N 極（4本の指＝電流）。</li>
+  <li><b>⊙ と ⊗ の取りちがえ</b>。⊙ は矢が自分に向かってくる（先が見える）、⊗ は遠ざかる（羽根が見える）。</li>
+  <li><b>磁力線が S から N へ</b>と書く。磁石の外では N→S。磁石の中では S→N で、1本の線は切れずにつながっている（9枚目のコイルの絵がそうなっている）。</li>
+</ul>
+
+<h2>板書の例</h2>
+<div class="box">
+  磁気の話<br>
+  ・磁界：磁石の力がはたらく空間。向き＝方位磁針の N がさす向き<br>
+  ・磁力線：N から出て S に入る。こむほど強い。たば＝磁束 Φ［Wb］<br>
+  ・電流 → まわりに磁界（エルステッド 1820）<br>
+  ・右ねじの法則：右手　親指＝電流、4本の指＝磁界<br>
+  ・コイル：右手　4本の指＝電流、親指＝N 極<br>
+  ・電磁石を強く：巻き数 N・電流 I をふやす、鉄心を入れる<br>
+  ・コンデンサ C＝電界にためる／コイル L＝磁界にためる
+</div>
+
+<h2>次回へ</h2>
+<p>逆向き：磁石を動かすと電流が生まれる（電磁誘導）。発電機・IH・ワイヤレス充電。今日の「磁束」をそこで使います。</p>
+</div>
+<script>
+(()=>{const VER="2026-12-07a";document.getElementById('ver').textContent='版 '+VER})();
+</script>
+</body>
+</html>
