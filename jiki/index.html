@@ -341,11 +341,11 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- モーターのつくり -->
-<section class="slide" data-note="モーターのつくり。軸の方向から見た図。左右に磁石（N と S）、そのあいだで回るコイル（回転子）。コイルの両はしの電線は、手前にも奥にも電流が流れるので、片方は上へ、片方は下へ力を受けて回る（電磁力のペア）。整流子（わかれた輪）とブラシで電池から電流を入れる。「回す」で動かす。">
+<section class="slide" data-note="モーターのつくり。全体を斜め上から見た立体の図。軸のまわりにコイルが回る。左右に磁石（N と S）、そのあいだで回るコイル（回転子）。コイルの両はしの電線は、手前にも奥にも電流が流れるので、片方は上へ、片方は下へ力を受けて回る（電磁力のペア）。整流子（わかれた輪）とブラシで電池から電流を入れる。「回す」で動かす。">
   <span class="no">12</span>
-  <h2>モーターのつくり</h2>
+  <h2>モーターのつくり（立体で見る）</h2>
   <div class="row" style="flex:1;min-height:0">
-    <div class="fig" style="flex:1.3"><svg id="motorA" viewBox="0 0 520 440" role="img" aria-label="モーターを軸の方向から見た図"></svg></div>
+    <div class="fig" style="flex:1.5"><svg id="motorA" viewBox="0 0 640 470" role="img" aria-label="モーター全体を斜め上から見た立体の図"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
       <div class="pts">
         <div><b>磁石</b>：磁界をつくる</div>
@@ -359,9 +359,10 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 回り続ける -->
-<section class="slide" data-note="なぜ回り続けるか。整流子がないと、コイルが真上・真下を向いたところで力が回す向きにはたらかなくなり、行き過ぎると逆向きに引きもどされて、行ったり来たりして止まる。整流子は半回転ごとにコイルの電流の向きを入れかえるので、いつも同じ向きに回す力がはたらく。「整流子なし」と「あり」をくらべる。">
+<section class="slide" data-note="ここからは、12枚目のモーターを「軸の方向（手前）から見た図」。なぜ回り続けるか。整流子がないと、コイルが真上・真下を向いたところで力が回す向きにはたらかなくなり、行き過ぎると逆向きに引きもどされて、行ったり来たりして止まる。整流子は半回転ごとにコイルの電流の向きを入れかえるので、いつも同じ向きに回す力がはたらく。「整流子なし」と「あり」をくらべる。">
   <span class="no">13</span>
   <h2>なぜ回り続ける？：整流子のはたらき</h2>
+  <p class="pt" style="font-size:22px;color:var(--sub);margin:-6px 0 0">12枚目のモーターを、軸の方向（手前）から見た図です。</p>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.3"><svg id="motorB" viewBox="0 0 520 440" role="img" aria-label="整流子のあり・なしで回り方をくらべる"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
@@ -416,7 +417,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08i";
+const VER="2026-12-08j";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -655,7 +656,66 @@ function makeMotor(svg,opt){
   draw();requestAnimationFrame(step);
   return st;
 }
-const mA=makeMotor($('motorA'),{labels:true});
+/* ---- 12 モーターの立体図。x 右・y 上・z 手前（軸の向き）。斜め投影で描く。
+   回る式は makeMotor と同じ（左の辺の電流が手前向き → 上へ力 → 手前から見て時計回り） ---- */
+function makeMotor3D(svg){
+  const cx=330,cy=205,P=(x,y,z)=>[cx+x-z*.42,cy-y+z*.26];
+  const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const R=92,Z0=-90,Z1=90,st={th:Math.PI-0.5,w:0,run:true,last:0};
+  const stat=el('g',{},svg), dyn=el('g',{},svg), top=el('g',{},svg);
+  function box(g,x0,x1,y0,y1,z0,z1,fill,dark,label,lc){
+    el('polygon',{points:pts([[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0]]),fill:dark},g); // 左の面
+    el('polygon',{points:pts([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]]),fill:dark,opacity:.8},g); // 上の面
+    el('polygon',{points:pts([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]),fill},g); // 手前の面
+    const [tx,ty]=P((x0+x1)/2,0,z1);el('text',{x:tx,y:ty+12,'font-size':34,'font-weight':700,'text-anchor':'middle',fill:lc},g).textContent=label;
+  }
+  // 磁石と磁力線（N→S）
+  box(stat,-240,-175,-100,100,-110,110,BLUE,'#0f3f8f','N','#fff');
+  for(const [y,z] of [[60,-60],[60,60],[-60,-60],[-60,60]]){const a=P(-175,y,z),b=P(175,y,z);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:BLUE,'stroke-width':2,opacity:.35},stat);arrowHead(stat,(a[0]+b[0])/2,(a[1]+b[1])/2,0,8,BLUE)}
+  // 電池と導線（ブラシへ）
+  const bat=P(0,-185,150);
+  el('rect',{x:bat[0]-55,y:bat[1]-18,width:110,height:36,rx:6,fill:'#d0d7de',stroke:'#5d636b','stroke-width':2},stat);
+  el('text',{x:bat[0],y:bat[1]+8,'font-size':20,'font-weight':700,'text-anchor':'middle',fill:INK},stat).textContent='電池';
+  for(const [sx,t] of [[-1,'＋'],[1,'−']]){const b=P(sx*34,0,150);
+    el('path',{d:`M${b[0]+sx*10} ${b[1]}H${bat[0]+sx*70}V${bat[1]}H${bat[0]+sx*55}`,fill:'none',stroke:RED,'stroke-width':3},stat);
+    el('text',{x:bat[0]+sx*80,y:bat[1]-8,'font-size':20,'font-weight':700,'text-anchor':'middle',fill:RED},stat).textContent=t}
+  box(top,175,240,-100,100,-110,110,YEL,'#b89300','S',INK);
+  const lab=(x,y,t,c)=>el('text',{x,y,'font-size':21,'font-weight':700,fill:c||INK},top).textContent=t;
+  {const a=P(-208,-100,110),b=P(208,-100,110);el('text',{x:a[0],y:a[1]+30,'font-size':21,'font-weight':700,'text-anchor':'middle',fill:BLUE},top).textContent='磁石';el('text',{x:b[0],y:b[1]+30,'font-size':21,'font-weight':700,'text-anchor':'middle',fill:'#8a6a00'},top).textContent='磁石'}
+  function draw(){
+    dyn.innerHTML='';
+    const th=st.th, sA=Math.cos(th)<0?1:-1;
+    // 軸
+    let a=P(0,0,-150),b=P(0,0,200);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#8a9099','stroke-width':7,'stroke-linecap':'round'},dyn);
+    const side=k=>{const t=th+k*Math.PI;return [R*Math.cos(t),R*Math.sin(t)]};
+    const [ax,ay]=side(0),[bx,by]=side(1);
+    // コイル（四角い1巻き）：うしろの辺 → 2本の長い辺 → 手前は整流子へ
+    const coil=[[ax,ay,Z0],[ax,ay,Z1],[ax*.2,ay*.2,125],[bx*.2,by*.2,125],[bx,by,Z1],[bx,by,Z0]];
+    el('polyline',{points:pts([[ax,ay,Z0],[bx,by,Z0]]),fill:'none',stroke:'#c0392b','stroke-width':6,'stroke-linecap':'round'},dyn);
+    for(const [x,y] of [[ax,ay],[bx,by]]){el('polyline',{points:pts([[x,y,Z0],[x,y,Z1],[x*.2,y*.2,125]]),fill:'none',stroke:RED,'stroke-width':7,'stroke-linejoin':'round','stroke-linecap':'round'},dyn)}
+    // 整流子（わかれた輪 2つ）
+    for(const k of [0,1]){const c0=th+k*Math.PI-1.35,c1=th+k*Math.PI+1.35,ring=[];
+      for(let i=0;i<=10;i++){const t=c0+(c1-c0)*i/10;ring.push([22*Math.cos(t),22*Math.sin(t),125])}
+      for(let i=10;i>=0;i--){const t=c0+(c1-c0)*i/10;ring.push([22*Math.cos(t),22*Math.sin(t),170])}
+      el('polygon',{points:pts(ring),fill:k?'#d9a400':'#f2c200',stroke:'#8a6a00','stroke-width':1.5},dyn)}
+    // ブラシ（左右から整流子をはさむ）
+    for(const sx of [-1,1]){const q=P(sx*34,0,150);el('rect',{x:q[0]-8,y:q[1]-16,width:16,height:32,rx:3,fill:INK},dyn)}
+    // 電流の向き（赤い矢印）と力（黄色）
+    for(const [x,y,sg] of [[ax,ay,sA],[bx,by,-sA]]){
+      const m0=P(x,y,-sg*25),m1=P(x,y,sg*25);arrowHead(dyn,m1[0],m1[1],Math.atan2(m1[1]-m0[1],m1[0]-m0[0])*180/Math.PI,13,'#fff');
+      arrowHead(dyn,m1[0],m1[1],Math.atan2(m1[1]-m0[1],m1[0]-m0[0])*180/Math.PI,10,RED);
+      const f0=P(x,y,0),f1=P(x,y+sg*70,0);el('line',{x1:f0[0],y1:f0[1],x2:f1[0],y2:f1[1]+sg*8,stroke:'#c99a00','stroke-width':6},dyn);arrowHead(dyn,f1[0],f1[1],sg===1?-90:90,13,'#c99a00');
+    }
+  }
+  // 引き出しの名前（動かない所）
+  const call=(p,dx,dy,t,c)=>{const q=P(...p);el('line',{x1:q[0],y1:q[1],x2:q[0]+dx,y2:q[1]+dy,stroke:'#5d636b','stroke-width':1.5},top);el('text',{x:q[0]+dx+(dx<0?-4:4),y:q[1]+dy+7,'font-size':21,'font-weight':700,'text-anchor':dx<0?'end':'start',fill:c||INK},top).textContent=t};
+  call([0,0,160],-60,70,'整流子','#8a6a00');call([34,0,150],70,30,'ブラシ');call([0,0,-150],70,-40,'軸');call([0,R+10,-60],-90,-75,'コイル（回る）',RED);
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(st.run&&svg.closest('.slide').classList.contains('on')){const sA=Math.cos(st.th)<0?1:-1,tau=Math.cos(st.th)*sA*4.5;st.w+=(tau-1.5*st.w)*dt;st.th+=st.w*dt;draw()}
+    requestAnimationFrame(step)}
+  draw();requestAnimationFrame(step);return st;
+}
+const mA=makeMotor3D($('motorA'));
 $('motorAgo').onclick=()=>{mA.run=!mA.run;$('motorAgo').textContent=mA.run?'止める':'回す';$('motorAgo').classList.toggle('on',mA.run)};
 const mB=makeMotor($('motorB'),{labels:false});
 function setComm(c){mB.comm=!!c;mB.th=Math.PI-0.4;mB.w=0;
