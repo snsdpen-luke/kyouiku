@@ -212,9 +212,9 @@ nav button:disabled{opacity:.4;cursor:default}
       <rect x="80" y="130" width="400" height="80" rx="8" fill="#8a9099" opacity=".55"/>
       <g id="wrapA"></g>
       <g font-size="24" font-weight="700" fill="#26292e">
-        <text x="40" y="70">① エナメル線（銅線＋うすい絶縁の膜）</text>
+        <text x="40" y="50">① エナメル線（銅線＋うすい絶縁の膜）</text>
         <text x="280" y="292" text-anchor="middle">② 同じ向きに巻く（巻き数 N）</text>
-        <text x="330" y="118" font-size="22">③ 鉄心（灰色）</text>
+        <text x="40" y="88">③ 鉄心（灰色の芯）</text>
       </g>
       <g transform="translate(120,330)">
         <path d="M0 20h40c0-30 40-30 40 0c0-30 40-30 40 0c0-30 40-30 40 0c0-30 40-30 40 0h40" fill="none" stroke="#26292e" stroke-width="5"/>
@@ -398,7 +398,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08c";
+const VER="2026-12-08d";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -483,19 +483,23 @@ function arrowHead(parent,x,y,ang,size,color){
 })();
 
 /* ---- コイルを横から描く（手前の線の電流の向き dir=+1 上 / −1 下） ---- */
+/* つる巻き（コイル）を横から見た線。y = cy + r cosθ（θ=0 が下・π が上）、x = 進み + e sinθ。
+   θ が 0→π の半分が手前（濃く）、π→2π がうしろ（薄く）。手前の線は下から上へ進む。 */
+function helix(x0,x1,cy,r,turns){
+  const p=(x1-x0)/turns, e=p*.55, front=[], back=[], arrows=[];
+  const pt=(i,th)=>[x0+p*(i+th/(2*Math.PI))+e*Math.sin(th), cy+r*Math.cos(th)];
+  const seg=(i,a,b)=>{let d='';for(let k=0;k<=16;k++){const [x,y]=pt(i,a+(b-a)*k/16);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+  for(let i=0;i<turns;i++){front.push(seg(i,0,Math.PI));back.push(seg(i,Math.PI,2*Math.PI));
+    const [x,y]=pt(i,Math.PI/2);arrows.push({x,y,ang:Math.atan2(-r,p/(2*Math.PI)+0)*180/Math.PI})}
+  return {front,back,arrows,start:pt(0,0),end:pt(turns-1,2*Math.PI)};
+}
 function drawCoil(s,{x0,x1,cy,r,turns,dir,label=true,arrowsOnWire=true}){
-  const g=el('g',{},s);
-  const step=(x1-x0)/turns;
-  const q=step*.25, slope=Math.atan2(-2*r,2*q)*180/Math.PI; // 手前の線を下から上へたどる向き
-  // うしろの線（上から次の巻きの下へ。薄く）
-  for(let i=0;i<turns;i++){const xa=x0+step*i+step*.5;el('path',{d:`M${xa+q} ${cy-r}L${xa+step-q} ${cy+r}`,stroke:GRAY,'stroke-width':4,'stroke-linecap':'round'},g)}
-  // 手前の線（下から上へ）。dir=1 なら電流は上向き
-  for(let i=0;i<turns;i++){const xa=x0+step*i+step*.5;
-    el('path',{d:`M${xa-q} ${cy+r}L${xa+q} ${cy-r}`,stroke:INK,'stroke-width':5,'stroke-linecap':'round'},g);
-    if(arrowsOnWire&&(turns<=3||i%2===0))arrowHead(g,xa,cy,dir===1?slope:slope+180,10,BLUE);
-  }
+  const g=el('g',{},s), h=helix(x0,x1,cy,r,turns);
+  h.back.forEach(d=>el('path',{d,stroke:GRAY,'stroke-width':4,fill:'none','stroke-linecap':'round'},g));
+  h.front.forEach((d,i)=>{el('path',{d,stroke:INK,'stroke-width':5,fill:'none','stroke-linecap':'round'},g);
+    if(arrowsOnWire&&dir&&(turns<=3||i%2===0)){const A=h.arrows[i];arrowHead(g,A.x,A.y,dir===1?A.ang:A.ang+180,10,BLUE)}});
   // 両はしのリード線
-  el('path',{d:`M${x0+step*.25} ${cy+r}L${x0+step*.25} ${cy+r+30}M${x1-step*.25} ${cy+r}L${x1-step*.25} ${cy+r+30}`,stroke:INK,'stroke-width':4},g);
+  el('path',{d:`M${h.start[0]} ${h.start[1]}v30M${h.end[0]} ${h.end[1]}v30`,stroke:INK,'stroke-width':4},g);
   if(label){
     const nLeft=dir===1;
     for(const [x,isN] of [[x0-34,nLeft],[x1+34,!nLeft]]){
@@ -641,12 +645,11 @@ const up=`<line x1="100" y1="150" x2="100" y2="24" stroke="#26292e" stroke-width
 const bar0=`<rect x="10" y="60" width="60" height="40" fill="#f2c200"/><rect x="70" y="60" width="60" height="40" fill="#1a5fd0"/><text x="40" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#26292e">S</text><text x="100" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">N</text><circle cx="165" cy="80" r="26" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="165" y="89" font-size="24" font-weight="700" text-anchor="middle" fill="#26292e">?</text>`;
 /* コイル：手前の線を dir=1 上 / −1 下 / 0 矢印なし。nRight で N の表示 */
 function coil(dir,label){
-  const x0=40,x1=160,cy=80,r=45,t=3,st=(x1-x0)/t,qq=st*.25;let g='';
-  for(let i=0;i<t;i++){const xa=x0+st*i+st/2;g+=`<path d="M${xa+qq} ${cy-r}L${xa+st-qq} ${cy+r}" stroke="#b8c0c9" stroke-width="4"/>`}
-  const ang=Math.atan2(-2*r,2*qq)*180/Math.PI;
-  for(let i=0;i<t;i++){const xa=x0+st*i+st/2;g+=`<path d="M${xa-qq} ${cy+r}L${xa+qq} ${cy-r}" stroke="#26292e" stroke-width="5"/>`;
-    if(dir)g+=`<path d="M10 0L-7 -7L-7 7z" fill="#1a5fd0" transform="translate(${xa},${cy}) rotate(${dir===1?ang:ang+180})"/>`}
-  if(label)g+=`<circle cx="${label==='R'?185:15}" cy="${cy}" r="14" fill="#1a5fd0"/><text x="${label==='R'?185:15}" y="${cy+7}" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">N</text>`;
+  const h=helix(30,160,80,45,3);let g='';
+  h.back.forEach(d=>g+=`<path d="${d}" stroke="#b8c0c9" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  h.front.forEach((d,i)=>{g+=`<path d="${d}" stroke="#26292e" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    if(dir){const A=h.arrows[i];g+=`<path d="M10 0L-7 -7L-7 7z" fill="#1a5fd0" transform="translate(${A.x},${A.y}) rotate(${dir===1?A.ang:A.ang+180})"/>`}});
+  if(label)g+=`<circle cx="${label==='R'?188:12}" cy="80" r="12" fill="#1a5fd0"/><text x="${label==='R'?188:12}" y="86" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">N</text>`;
   return W(g);
 }
 const mag=(f)=>`<rect x="20" y="4" width="160" height="26" fill="#1a5fd0"/><text x="100" y="24" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">N</text><rect x="20" y="130" width="160" height="26" fill="#f2c200"/><text x="100" y="150" font-size="18" font-weight="700" text-anchor="middle" fill="#26292e">S</text><path d="M40 40v80M160 40v80" stroke="#1a5fd0" stroke-width="2" opacity=".5"/><path d="M33 100l7 12 7-12zM153 100l7 12 7-12z" fill="#1a5fd0" opacity=".7"/>`+(f===1?dot(100,80):crs(100,80));
