@@ -53,6 +53,23 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 .q .a.big{font-size:34px}
 .ni{font-size:28px;font-weight:700}
 .ni span{color:var(--blue)}
+#wkList{flex:1;min-height:0;overflow:auto;padding-right:6px;font-size:20px;line-height:1.55}
+#wkList h3{font-size:22px;margin:14px 0 4px;padding-left:10px;border-left:6px solid var(--blue)}
+#wkList .lead{margin:2px 0 6px;color:var(--sub);font-size:18px}
+#wkList .card{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;gap:14px;align-items:flex-start}
+#wkList .card svg{flex:none;width:140px;height:auto}
+#wkList .body{flex:1;min-width:0}
+#wkList .qt{margin:0 0 8px;font-weight:700}
+#wkList .qt .n{color:var(--blue);margin-right:6px}
+#wkList .ch{display:flex;flex-wrap:wrap;gap:8px}
+#wkList .ch button{font:inherit;font-size:20px;min-height:50px;padding:6px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+#wkList .ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#wkList .ch button.ng{border-color:var(--sub);background:var(--soft);color:var(--sub);text-decoration:line-through}
+#wkList .ex{display:none;margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--yel-soft);font-size:18px}
+#wkList .card.done .ex{display:block}
+#wkList .mark{font-weight:700;margin-right:6px}
+.wkfoot{display:flex;gap:12px;align-items:center;margin:12px 0 6px}
+.wkfoot button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
 nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
 nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
 nav button:disabled{opacity:.4;cursor:default}
@@ -354,18 +371,10 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- ワーク -->
-<section class="slide" data-note="自分の Chromebook でワーク（8分）。Classroom のリンクから開く。15問、選ぶとすぐ○×と解説が出る。右手・左手を実際に動かして解くように声をかける。終わった人は、まちがえた問題を隣の人に説明する。最後に全員で正解数を手あげで確認。">
-  <span class="no">15</span>
-  <h2>ワーク：自分の Chromebook で15問</h2>
-  <div class="fig" style="flex-direction:column;gap:24px;align-items:stretch">
-    <div class="pts">
-      <div>向き：右手（磁界）・左手（力）を動かして答える</div>
-      <div>名前：法則と部品の名前</div>
-      <div>モーター：なぜ回る？</div>
-    </div>
-    <p class="msg" style="text-align:center">時間は <b>8分</b>。選ぶとすぐ答えが出ます。</p>
-    <p class="pt" style="text-align:center;color:var(--blue);font-weight:700;font-size:26px">snsdpen-luke.github.io/kyouiku/jiki/work.html</p>
-  </div>
+<section class="slide" data-note="ワーク（8分）。生徒は自分のタブのこのページで解く（スクロールして15問）。選ぶとすぐ○×と解説。右手・左手を実際に動かして解くように声をかける。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">15</span><h2 style="flex:1">ワーク：15問（8分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして15問。まちがえたら解説を読んで、手で確かめましょう。</p></div>
+  <div class="wkfoot"><button id="wkAgain">はじめからやり直す</button><span id="wkAll" style="font-weight:700"></span></div>
 </section>
 
 <!-- まとめ -->
@@ -389,7 +398,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08b";
+const VER="2026-12-08c";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -618,6 +627,66 @@ function setComm(c){mB.comm=!!c;mB.th=Math.PI-0.4;mB.w=0;
   $('commTxt').innerHTML=c?'半回転ごとに電流の向きが入れかわり、<b>いつも同じ向き</b>に回ります。':'真上をすぎると力が<b>逆向き</b>にはたらき、行ったり来たりして<b>止まって</b>しまいます。'}
 $('commBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setComm(+b.dataset.c)});
 setComm(1);
+
+/* ---- ワーク（15問。jiki/work.html と同じ問い） ---- */
+(()=>{
+/* 図（小さな SVG）。⊙＝手前へ出る電流、⊗＝奥へ入る電流 */
+const W=(inner,vb='0 0 200 160')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><circle cx="${x}" cy="${y}" r="7" fill="#26292e"/>`;
+const crs=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><path d="M${x-12} ${y-12}l24 24M${x+12} ${y-12}l-24 24" stroke="#26292e" stroke-width="4"/>`;
+const ring=`<circle cx="100" cy="80" r="62" fill="none" stroke="#d0d7de" stroke-width="3" stroke-dasharray="6 6"/>`;
+const ccw=`<circle cx="100" cy="80" r="62" fill="none" stroke="#1a5fd0" stroke-width="3"/><path d="M12 0L-8 -8L-8 8z" fill="#1a5fd0" transform="translate(100,18) rotate(180)"/><path d="M12 0L-8 -8L-8 8z" fill="#1a5fd0" transform="translate(100,142)"/>`;
+const q=`<circle cx="100" cy="80" r="22" fill="#fff" stroke="#26292e" stroke-width="4"/><text x="100" y="90" font-size="26" font-weight="700" text-anchor="middle" fill="#26292e">?</text>`;
+const up=`<line x1="100" y1="150" x2="100" y2="24" stroke="#26292e" stroke-width="7"/><path d="M100 8L88 30H112z" fill="#26292e"/><circle cx="40" cy="80" r="11" fill="none" stroke="#1a5fd0" stroke-width="4"/><text x="40" y="122" font-size="20" font-weight="700" text-anchor="middle" fill="#1a5fd0">点</text>`;
+const bar0=`<rect x="10" y="60" width="60" height="40" fill="#f2c200"/><rect x="70" y="60" width="60" height="40" fill="#1a5fd0"/><text x="40" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#26292e">S</text><text x="100" y="88" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">N</text><circle cx="165" cy="80" r="26" fill="#fff" stroke="#26292e" stroke-width="3"/><text x="165" y="89" font-size="24" font-weight="700" text-anchor="middle" fill="#26292e">?</text>`;
+/* コイル：手前の線を dir=1 上 / −1 下 / 0 矢印なし。nRight で N の表示 */
+function coil(dir,label){
+  const x0=40,x1=160,cy=80,r=45,t=3,st=(x1-x0)/t,qq=st*.25;let g='';
+  for(let i=0;i<t;i++){const xa=x0+st*i+st/2;g+=`<path d="M${xa+qq} ${cy-r}L${xa+st-qq} ${cy+r}" stroke="#b8c0c9" stroke-width="4"/>`}
+  const ang=Math.atan2(-2*r,2*qq)*180/Math.PI;
+  for(let i=0;i<t;i++){const xa=x0+st*i+st/2;g+=`<path d="M${xa-qq} ${cy+r}L${xa+qq} ${cy-r}" stroke="#26292e" stroke-width="5"/>`;
+    if(dir)g+=`<path d="M10 0L-7 -7L-7 7z" fill="#1a5fd0" transform="translate(${xa},${cy}) rotate(${dir===1?ang:ang+180})"/>`}
+  if(label)g+=`<circle cx="${label==='R'?185:15}" cy="${cy}" r="14" fill="#1a5fd0"/><text x="${label==='R'?185:15}" y="${cy+7}" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">N</text>`;
+  return W(g);
+}
+const mag=(f)=>`<rect x="20" y="4" width="160" height="26" fill="#1a5fd0"/><text x="100" y="24" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">N</text><rect x="20" y="130" width="160" height="26" fill="#f2c200"/><text x="100" y="150" font-size="18" font-weight="700" text-anchor="middle" fill="#26292e">S</text><path d="M40 40v80M160 40v80" stroke="#1a5fd0" stroke-width="2" opacity=".5"/><path d="M33 100l7 12 7-12zM153 100l7 12 7-12z" fill="#1a5fd0" opacity=".7"/>`+(f===1?dot(100,80):crs(100,80));
+const Q=[
+ {h:'向きを答える',lead:'右手・左手を出して考えましょう。磁界の向きは右手、力の向きは左手です。'},
+ {fig:W(ring+dot(100,80)),t:'⊙（手前に出てくる電流）のまわりの磁界の向きは？',c:['時計回り','反時計回り'],a:1,ex:'右ねじの法則：親指をこちら（手前）に向けて右手でにぎると、4本の指は反時計回りです。'},
+ {fig:W(ccw+q),t:'磁界が反時計回り。電流の向きは？',c:['⊙ 手前へ出てくる','⊗ 奥へ入る'],a:0,ex:'4本の指を反時計回りに巻くと、親指は手前を向きます。'},
+ {fig:coil(1,''),t:'コイルの手前の線を、電流が上へ流れています。N 極は？',c:['左','右'],a:0,ex:'4本の指を電流の向き（手前で上）に巻くと、親指は左を向きます。親指の側が N 極です。'},
+ {fig:coil(0,'R'),t:'右が N 極のコイル。手前の線の電流は？',c:['上向き','下向き'],a:1,ex:'親指を右（N 極）に向けてにぎると、手前の指は下を向きます。'},
+ {fig:W(mag(1)),t:'N 極が上、S 極が下（磁界は下向き）。電流が ⊙（手前へ）のとき、電線が受ける力は？',c:['→ 右','← 左','↑ 上','↓ 下'],a:0,ex:'フレミングの左手の法則：中指（電流）を手前、人差し指（磁界）を下に向けると、親指（力）は右を向きます。'},
+ {fig:W(mag(-1)),t:'同じ磁石で、電流が ⊗（奥へ）のとき、力は？',c:['→ 右','← 左','↑ 上','↓ 下'],a:1,ex:'電流が逆になると、力も逆（左）になります。'},
+ {t:'電流の向きはそのままで、磁石の N と S を入れかえると、電線が受ける力の向きは？',c:['そのまま','逆になる','力がなくなる'],a:1,ex:'磁界が逆になるので、力も逆になります。電流と磁界の両方を逆にすると、力は元の向きにもどります。'},
+ {h:'名前を答える',lead:'今日覚える法則と部品の名前です。'},
+ {t:'電流の向きと、そのまわりにできる磁界の向きの関係を表す法則は？',c:['オームの法則','右ねじの法則','フレミングの左手の法則','クーロンの法則'],a:1,ex:'（アンペアの）右ねじの法則です。右手で、親指＝電流、4本の指＝磁界です。'},
+ {t:'磁界の中を流れる電流が受ける力を何という？',c:['静電気力','電磁力','摩擦力','重力'],a:1,ex:'電磁力です。モーターはこの力で回ります。'},
+ {t:'フレミングの左手の法則で、中指が表すものは？',c:['電流','磁界','力'],a:0,ex:'「電・磁・力」と中指から順に、中指＝電流、人差し指＝磁界、親指＝力です。'},
+ {t:'モーターで、半回転ごとにコイルの電流の向きを入れかえる部品は？',c:['ブラシ','整流子','鉄心','コンデンサ'],a:1,ex:'整流子です。ブラシは、回る整流子に電流を入れる部品です。'},
+ {t:'コイルの記号と単位の組み合わせは？',c:['C と F（ファラド）','R と Ω（オーム）','L と H（ヘンリー）','V と V（ボルト）'],a:2,ex:'コイルは L・H（ヘンリー）です。RLC の L です。C・F はコンデンサ、R・Ω は抵抗です。'},
+ {h:'考える',lead:''},
+ {t:'モーターに整流子がないと、コイルはどうなる？',c:['速く回り続ける','逆向きに回り続ける','行ったり来たりして止まる','まったく動かない'],a:2,ex:'真上をすぎると力が逆向きにはたらき、行ったり来たりして止まります。整流子が半回転ごとに電流を入れかえるので回り続けます。'},
+ {t:'コイルの電線に、絶縁の膜のないはだかの銅線を使うと？',c:['強い電磁石になる','となりの線どうしでショートして、電流が巻いた線を通らない','電流が流れなくなる','何も変わらない'],a:1,ex:'線どうしがふれてショートし、電流がぐるぐる回らないので、磁石として弱くなります。だからエナメル線を使います。'},
+ {t:'電磁石を強くする方法として、まちがっているものは？',c:['巻き数をふやす','電流を大きくする','鉄心を入れる','巻き数を減らす'],a:3,ex:'電磁石を強くするのは「巻き数をふやす・電流を大きくする・鉄心を入れる」の3つです。'},
+];
+const list=document.getElementById('wkList');let no=0,total=0;
+for(const it of Q){
+  if(it.h){const h=document.createElement('h3');h.textContent=it.h;list.appendChild(h);if(it.lead){const p=document.createElement('p');p.className='lead';p.textContent=it.lead;list.appendChild(p)}continue}
+  no++;total++;const d=document.createElement('div');d.className='card';
+  d.innerHTML=(it.fig||'')+`<div class="body"><p class="qt"><span class="n">${no}</span>${it.t}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${c}</button>`).join('')}</div><p class="ex"></p></div>`;
+  d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
+    const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
+    b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
+    d.querySelector('.ex').innerHTML=`<span class="mark">${ok?'○ 正解':'× 正解は「'+it.c[it.a]+'」'}</span>${it.ex}`;upd()});
+  list.appendChild(d);
+}
+function upd(){const cs=[...document.querySelectorAll('#wkList .card')],done=cs.filter(c=>c.classList.contains('done')),ok=done.filter(c=>c.dataset.ok==='1').length;
+  document.getElementById('wkScore').textContent=`正解 ${ok} / ${total}`;
+  document.getElementById('wkAll').textContent=done.length===total?(ok===total?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''}
+document.getElementById('wkAgain').onclick=()=>{document.querySelectorAll('#wkList .card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();document.getElementById('wkList').scrollTop=0};
+upd();
+})();
 
 /* ---- タップで答え ---- */
 document.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('show')));
