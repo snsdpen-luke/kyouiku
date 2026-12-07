@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>マスクと孫正義は、どんなシステムをつくったのか</title>
+<!--
+  コンピュータシステム技術 テックリーダー第5回（まとめ・45分）。大画面に映すスライド（1024×768 の舞台）。
+  → / Space で次、← で前、N で先生用メモ。
+  先生用の確認ページ：同じ本体を build.py が futari/sensei.html にも写す。URL が sensei.html なら、全スライドの問いと答えの目安・記述の模範解答の一覧になる。
+  事実の出どころ：PayPay 提供開始 2018-10-05・ユーザースキャン方式の手数料 2021年9月末まで無料（Impress Watch 2018-10-05）、登録者 7,500万（PayPay 発表 2026-08-10）、
+  Tesla のソフトウェア更新は Wi-Fi・携帯の電波で届き、入れる間は運転できない・約30分のものも（Tesla 取扱説明書）、
+  X.com 1999年創業・2000年3月に Confinity と合併・2001年に PayPal へ（X.com の記録）。
+-->
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#26292e; --sub:#5d636b; --line:#d9dde3; --panel:#f5f6f8;
+  --blue:#1a5fd0; --blue-soft:#e6eefb; --yellow:#f2c200; --yellow-soft:#fff7d1;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+#ver{position:absolute;right:14px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.slide h2{margin:0 0 18px;font-size:36px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);font-size:22px;margin-right:12px;font-variant-numeric:tabular-nums}
+.lead{font-size:28px;line-height:1.55;margin:0 0 16px}
+.small{font-size:20px;color:var(--sub);line-height:1.5;margin:8px 0 0}
+mark{background:linear-gradient(transparent 55%,var(--yellow-soft) 55%);color:inherit;font-weight:700}
+.b{color:var(--blue);font-weight:700}
+/* 表紙 */
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{color:var(--blue);font-weight:700;font-size:20px;letter-spacing:.05em}
+.cover h1{font-size:54px;line-height:1.35;margin:18px 0}
+.cover p{font-size:26px;color:var(--sub);margin:0}
+.cover .bar{margin-top:30px;height:8px;width:180px;background:var(--yellow);border-radius:4px}
+/* カード */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{border:2px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.card .k{font-size:22px;font-weight:700;color:var(--blue)}
+.card .t{font-size:34px;font-weight:700;line-height:1.45}
+.card .d{font-size:24px;line-height:1.55}
+.card.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.card svg{height:160px;width:auto;align-self:center}
+/* 流れ図 */
+.flow{display:flex;align-items:stretch;gap:8px;margin:8px 0 18px}
+.flow .st{flex:1;border:2px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;font-size:21px;line-height:1.45;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.flow .st b{display:block;color:var(--blue);font-size:24px}
+.flow .ar{align-self:center;font-size:26px;color:var(--sub)}
+.ask{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:14px 20px;border-radius:0 10px 10px 0;font-size:28px;font-weight:700;line-height:1.5}
+.ask small{display:block;font-size:20px;font-weight:400;color:var(--sub);margin-top:4px}
+/* 部品 */
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}
+.parts div{border:2px solid var(--line);border-radius:12px;padding:18px 10px;text-align:center;font-size:23px;font-weight:700;line-height:1.4}
+.parts div span{display:block;font-size:17px;font-weight:400;color:var(--sub);margin-top:6px}
+/* 表 */
+table.hyo{width:100%;border-collapse:collapse;font-size:21px}
+.hyo th,.hyo td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:middle;line-height:1.35}
+.hyo thead th{background:var(--panel);font-size:19px}
+.hyo th.who{width:84px;text-align:center;font-size:19px}
+.hyo td.blank{background:#fff}
+.hyo td.blank::after{content:"";display:block;height:22px;border-bottom:2px dashed var(--line)}
+.hyo tr.son th.who{color:var(--blue)}
+/* 2×2 */
+.grid4{display:grid;grid-template-columns:200px 1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1;min-height:0}
+.grid4 div{border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:23px;font-weight:700;display:flex;align-items:center}
+.grid4 .h{border:none;background:var(--panel);justify-content:center;text-align:center}
+.grid4 .e{border-style:dashed}
+/* 記述 */
+.q{border:2px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px;font-size:24px;line-height:1.6}
+.q .n{display:inline-block;background:var(--blue);color:#fff;font-weight:700;border-radius:6px;padding:0 10px;margin-right:8px}
+.q .w{font-weight:700;background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:6px;padding:0 6px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#note{position:absolute;left:16px;right:16px;bottom:58px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:17px;line-height:1.6;z-index:4}
+/* 先生用の確認ページ（sensei.html） */
+body.list{overflow:auto;height:auto}
+body.list #vp{display:none}
+#list{display:none;max-width:900px;margin:0 auto;padding:24px 18px 60px;line-height:1.7;font-size:16px}
+body.list #list{display:block}
+#list h1{font-size:24px;margin:0 0 4px}
+#list .meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+#list section{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 12px;background:#fff}
+#list h3{margin:0 0 6px;font-size:18px}
+#list h3 .tm{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px}
+#list .ans{background:var(--yellow-soft);border-left:5px solid var(--yellow);padding:8px 12px;margin-top:8px;border-radius:0 6px 6px 0}
+#list .ans b{display:block;font-size:13px;color:var(--sub)}
+#list table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+#list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#list th{background:var(--panel)}
+#list .kiju{border:2px solid var(--blue)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+
+<section class="slide on cover" data-tm="0〜2分" data-note="今日は、テックリーダーのまとめです。これまで孫正義さんとイーロン・マスクさんを1人ずつ見てきました。今日は、2人がつくった「システム」を並べて、つくり方のちがいを自分たちで見つけます。">
+  <div class="tag">コンピュータシステム技術 ／ テックリーダー 第5回（まとめ）</div>
+  <h1>マスクと孫正義は、<br>どんな「システム」をつくったのか</h1>
+  <p>2人のつくり方を、くらべて見つけます</p>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-tm="2〜5分" data-note="まず予想です。2つとも、みんなの身近にあります。だれがつくったと思うか、近くの人と10秒で言い合ってください。答えは次のページです。" data-ans="A は PayPay（孫正義のソフトバンクとヤフーが一緒につくった会社）。B は Tesla の車（マスクが社長）。">
+  <h2><span class="no">01</span>この2つ、つくったのはどちら？</h2>
+  <div class="two">
+    <div class="card">
+      <div class="k">A</div>
+      <svg viewBox="0 0 140 110" aria-hidden="true"><rect x="8" y="10" width="62" height="80" rx="6" fill="#f5f6f8" stroke="#26292e" stroke-width="3"/><g fill="#26292e"><rect x="18" y="20" width="16" height="16"/><rect x="44" y="20" width="16" height="16"/><rect x="18" y="60" width="16" height="16"/><rect x="40" y="44" width="6" height="6"/><rect x="50" y="56" width="10" height="10"/><rect x="40" y="66" width="6" height="10"/></g><rect x="84" y="24" width="44" height="78" rx="8" fill="#1a5fd0"/><rect x="90" y="34" width="32" height="54" rx="2" fill="#fff"/><circle cx="106" cy="61" r="8" fill="none" stroke="#1a5fd0" stroke-width="3"/></svg>
+      <div class="t">お店に置いた紙のコードを、<br>スマホで読んで払う</div>
+    </div>
+    <div class="card">
+      <div class="k">B</div>
+      <svg viewBox="0 0 160 110" aria-hidden="true"><path d="M14 78l14-26h78l20 26z" fill="#f5f6f8" stroke="#26292e" stroke-width="3"/><rect x="8" y="76" width="140" height="18" rx="6" fill="#26292e"/><circle cx="40" cy="96" r="10" fill="#fff" stroke="#26292e" stroke-width="4"/><circle cx="118" cy="96" r="10" fill="#fff" stroke="#26292e" stroke-width="4"/><path d="M118 10a26 26 0 0 1 30 0M124 20a14 14 0 0 1 18 0" stroke="#1a5fd0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="133" cy="30" r="4" fill="#1a5fd0"/></svg>
+      <div class="t">夜のあいだに、<br>車が新しくなっている</div>
+    </div>
+  </div>
+  <p class="small">近くの人と予想を言い合いましょう。</p>
+</section>
+
+<section class="slide" data-tm="5〜7分" data-note="A は PayPay です。2018年10月にソフトバンクとヤフーが一緒につくった会社で、孫正義さんのグループです。登録している人は7,500万人をこえました。B はマスクさんが社長の Tesla の車です。車を動かすソフトウェアが、電波で届いて入れかわります。今日はこの2つの「しくみ」を見ます。" data-ans="A＝孫正義のグループ（PayPay、2018年10月5日開始）。B＝マスク（Tesla）。">
+  <h2><span class="no">02</span>答え</h2>
+  <div class="two">
+    <div class="card y">
+      <div class="k">A ＝ 孫正義のグループ</div>
+      <div class="t">PayPay（ペイペイ）</div>
+      <div class="d">2018年10月に始まりました。<br>ソフトバンクとヤフーが一緒につくった会社です。<br>登録した人は<mark>7,500万人</mark>をこえました（2026年8月）。</div>
+    </div>
+    <div class="card y">
+      <div class="k">B ＝ イーロン・マスク</div>
+      <div class="t">Tesla（テスラ）の車</div>
+      <div class="d">マスクが社長をつとめる会社の電気自動車です。<br>車を動かす<mark>ソフトウェア</mark>（コンピュータへの命令）が、電波で届いて入れかわります。</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-tm="7〜10分" data-note="システムという言葉を、今日はこう決めます。部品が1つだけでは役に立たず、つながって1つの仕事をするしくみです。PayPay なら、この4つのどれか1つが欠けても払えません。どれが欠けたらどうなるか、1つ聞いてみてください（例：サーバーが止まると、全国で払えなくなる）。" data-ans="例：サーバーが止まる → 全国のお店で払えない。銀行口座がない → お金を入れられない。QRの紙がない → どの店に払うか分からない。">
+  <h2><span class="no">03</span>「システム」とは</h2>
+  <p class="lead">部品が<mark>つながって</mark>、1つの仕事をするしくみです。<br>PayPay なら、この4つがつながっています。</p>
+  <div class="parts">
+    <div>お店の<br>QRコードの紙<span>どのお店か</span></div>
+    <div>お客さんの<br>スマホ<span>アプリとカメラ</span></div>
+    <div>PayPay の<br>サーバー<span>残高を記録</span></div>
+    <div>銀行の<br>口座<span>お金を入れる</span></div>
+  </div>
+  <div class="ask">どれか1つが欠けたら、どうなりますか。</div>
+</section>
+
+<section class="slide" data-tm="10〜13分" data-note="払うときの流れです。お客さんが、店に置いてあるQRコードを自分のスマホで読みます。金額を入れて送ると、PayPay のサーバーが、お客さんの残高からお店の残高へ数字を移します。ここで問いです。お店がこのしくみを始めるのに、何が要るでしょう。レジの機械は要るでしょうか。" data-ans="次のページで答え：QRコードの紙1枚。読み取る機械は、お客さんのスマホが代わりをする。">
+  <h2><span class="no">04</span>PayPay で払うと、何が起きる？</h2>
+  <div class="flow">
+    <div class="st"><b>①</b>お客さんが店のQRコードをスマホで読む</div><span class="ar">→</span>
+    <div class="st"><b>②</b>金額を入れて送る</div><span class="ar">→</span>
+    <div class="st"><b>③</b>サーバーが残高を客から店へ移す</div><span class="ar">→</span>
+    <div class="st"><b>④</b>お店に「支払いがありました」</div>
+  </div>
+  <div class="ask">お店がこのしくみを始めるのに、何が要りますか。<small>見るところ：①で、コードを「読む」のはだれの機械か。</small></div>
+</section>
+
+<section class="slide" data-tm="13〜15分" data-note="答えは、QRコードを印刷した紙1枚です。読み取る機械は、お客さんがもう持っているスマホのカメラです。さらに、この方式の手数料は2021年9月まで3年間0円でした。だから、小さなお店まで一気に広がりました。孫さんの ADSL を思い出してください。どこかに似ていませんか。" data-ans="ADSL と似ている点：どちらも、もとからあるもの（電話線／みんなのスマホ）を使ったので、新しい工事や機械なしで一気に広がった。">
+  <h2><span class="no">05</span>要るのは、紙1枚</h2>
+  <div class="two">
+    <div class="card y"><div class="k">お店</div><div class="t">QRコードを<br>印刷した紙</div><div class="d">高い読み取り機械を買わなくても始められます。手数料も最初の3年は0円でした。</div></div>
+    <div class="card"><div class="k">お客さん</div><div class="t">もう持っている<br>スマホのカメラ</div><div class="d">読み取る機械の役は、お客さんのスマホがします。</div></div>
+  </div>
+  <div class="ask" style="margin-top:16px">前に習った孫正義の ADSL と、どこが似ていますか。</div>
+</section>
+
+<section class="slide" data-tm="15〜19分" data-note="次はマスクさんの Tesla です。ふつうの車は、買った日がいちばん新しく、あとは古くなるだけです。Tesla は、車の動きの多くをソフトウェアで決めています。新しいソフトウェアを Wi-Fi や携帯の電波で車に送り、止まっている間に入れかえます（入れかえ中は運転できません。30分ほどかかるものもあります）。問い：買ったあとに新しくなるために、Tesla は何を自分でつくっておく必要があったでしょう。" data-ans="車そのもの（ソフトウェアで動く車）、車を動かすソフトウェア、ソフトウェアを送るしくみ（サーバーと通信）。全部 Tesla が自分でつくっている。">
+  <h2><span class="no">06</span>Tesla の車が新しくなるしくみ</h2>
+  <div class="flow">
+    <div class="st"><b>①</b>新しいソフトウェアをつくる</div><span class="ar">→</span>
+    <div class="st"><b>②</b>Wi-Fi や携帯の電波で車へ送る</div><span class="ar">→</span>
+    <div class="st"><b>③</b>止まっている間に入れかえる</div><span class="ar">→</span>
+    <div class="st"><b>④</b>次の日から新しい機能</div>
+  </div>
+  <p class="lead">ふつうの車は、<mark>買った日がいちばん新しい</mark>。</p>
+  <div class="ask">そうならないために、Tesla は何を自分でつくっておく必要がありましたか。</div>
+</section>
+
+<section class="slide" data-tm="19〜22分" data-note="マスクさんのもう1つのシステムです。1999年にマスクさんは X.com という会社をつくり、2000年に別の会社と1つになって、のちの PayPal になりました。相手のメールアドレスだけでお金を送れる、当時はめずらしいしくみでした。問い：これは、何を使ったシステムでしょう。あとで表に入れます。" data-ans="もとからあった「メールアドレス」を、送り先の名前として使った。マスクにしては、あるものを使った例（表の中の「例外」になる）。">
+  <h2><span class="no">07</span>マスクのもう1つ：PayPal</h2>
+  <p class="lead">1999年、マスクは <b class="b">X.com</b> という会社をつくりました。<br>2000年に別の会社と1つになり、のちの <b class="b">PayPal</b>（ペイパル）になります。</p>
+  <div class="card y" style="flex:none"><div class="t">相手の<mark>メールアドレス</mark>だけで、お金を送れる</div></div>
+  <div class="ask" style="margin-top:18px">このシステムは、何を使っていますか。</div>
+</section>
+
+<section class="slide" data-tm="22〜30分" data-note="ここが今日の中心です。これまでの授業と今日の7つのシステムを並べました。ノートに表を写し、ペアで右の2列をうめてください。「もとからあった物・ほかの会社の物」と「自分で新しくつくった物」に分けます。何も入らない欄があってもかまいません。8分です。" data-ans="表の答えは下の「表の答え」を見る。">
+  <h2><span class="no">08</span>7つのシステムを分けよう</h2>
+  <table class="hyo">
+    <thead><tr><th class="who">人</th><th>システム</th><th>もとからあった物・<br>ほかの会社の物を使った</th><th>自分で新しく<br>つくった物</th></tr></thead>
+    <tbody>
+      <tr class="son"><th class="who">孫</th><td>ADSL（2001年）</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr class="son"><th class="who">孫</th><td>Arm の設計図（2016年に買う）</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr class="son"><th class="who">孫</th><td>PayPay（2018年）</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><th class="who">マスク</th><td>PayPal（1999年〜）</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><th class="who">マスク</th><td>着陸して使い回すロケット</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><th class="who">マスク</th><td>Starlink（衛星のネット）</td><td class="blank"></td><td class="blank"></td></tr>
+      <tr><th class="who">マスク</th><td>Tesla の車の更新</td><td class="blank"></td><td class="blank"></td></tr>
+    </tbody>
+  </table>
+  <p class="small">ノートに写して、ペアで右の2列をうめます。</p>
+</section>
+
+<section class="slide" data-tm="30〜34分" data-note="表を見て、2人のつくり方のちがいを1文で書いてください。見るところは、真ん中の列（もとからあった物）がどちらの人の行で多くうまっているかです。もう1つ、表の中に「その人らしくない」ものが1つあります。どれでしょう。3〜4人に発表してもらいます。" data-ans="孫＝もとからある物・ほかの会社の物（電話線・工場・みんなのスマホ）を使って、早く広げる。マスク＝ロケット・衛星・車・ソフトウェアまで自分でつくって、全部を自分でつなぐ。その人らしくないもの＝PayPal（マスクなのに、もとからあるメールアドレスを使った）。">
+  <h2><span class="no">09</span>考えよう：2人のつくり方のちがい</h2>
+  <p class="lead">表を見て、2人のつくり方のちがいを<mark>1文</mark>で書きましょう。</p>
+  <div class="ask">見るところ：真ん中の列（もとからあった物）は、<br>どちらの人の行で多くうまっていますか。</div>
+  <div class="ask" style="margin-top:16px">もう1つ：表の中で「その人らしくない」システムはどれですか。</div>
+</section>
+
+<section class="slide" data-tm="34〜38分" data-note="2つのやり方には、どちらにも良い点と困る点があります。4つのマスをうめてください。ヒントは、これまでの授業の出来事です。AWS が止まった日、ロケットの打ち上げの費用、ADSL が広がった速さ。" data-ans="あるものを使う：良い点＝早く、少ないお金で広がる（ADSL・PayPay）。困る点＝使っている相手が止まったり、ルールや値段を変えたりすると困る・自分だけでは決められない（AWS が止まった日に多くのアプリが止まった）。自分でつくる：良い点＝自分で決めて直せる・使い回しで費用を下げられる・全部がうまくつながる（再使用ロケット・Tesla の更新）。困る点＝時間とお金がかかり、失敗の危険も自分で負う（ロケットの失敗）。">
+  <h2><span class="no">10</span>良い点と困る点</h2>
+  <div class="grid4">
+    <div class="h"></div><div class="h">良い点</div><div class="h">困る点</div>
+    <div class="h">あるものを<br>使う</div><div class="e"></div><div class="e"></div>
+    <div class="h">自分で<br>つくる</div><div class="e"></div><div class="e"></div>
+  </div>
+  <p class="small">ヒント：AWS が止まった日、ロケットの費用、ADSL が広がった速さ。</p>
+</section>
+
+<section class="slide" data-tm="38〜42分" data-note="最後に使ってみます。昼休みの購買の行列をなくすシステムを考えます。孫さんのやり方（あるものを使う）と、マスクさんのやり方（自分でつくる）で、1つずつ案を出してください。部品を2つ以上書き、どうつながるかまで書くと良いです。" data-ans="孫さん流の例：みんなのスマホと学校の Google アカウントで、前の休み時間に注文を受け、名前を呼んで渡す。マスクさん流の例：注文する機械と、番号で開く受け取りロッカーを自分たちでつくり、注文と受け取りを1つのしくみにする。採点の目安：部品を2つ以上あげ、つながり方を書いている／どちらのやり方かが説明と合っている。">
+  <h2><span class="no">11</span>使ってみよう</h2>
+  <p class="lead">昼休みの<mark>購買の行列</mark>をなくすシステムを考えます。</p>
+  <div class="two" style="flex:none">
+    <div class="card"><div class="k">孫正義のやり方</div><div class="d">もとからある物を使って、早く広げる案</div></div>
+    <div class="card"><div class="k">マスクのやり方</div><div class="d">自分でつくって、全部をつなぐ案</div></div>
+  </div>
+  <p class="small">部品を2つ以上書き、どうつながるかも書きましょう。</p>
+</section>
+
+<section class="slide" data-tm="42〜45分" data-note="学年末考査の記述の形です。問14と問15は、2つの言葉を必ず使います。今日の授業で書けるはずです。問16は持ち帰って、Classroom に出してください。" data-ans="下の「記述の模範解答」を見る。">
+  <h2><span class="no">12</span>記述の練習（学年末考査の範囲）</h2>
+  <div class="q"><span class="n">問14</span>PayPay は、短い間に小さなお店まで広がった。その理由を <span class="w">QRコード</span> <span class="w">機械</span> の2つの言葉を必ず使って説明しなさい。</div>
+  <div class="q"><span class="n">問15</span>Tesla の車は、買ったあとでも新しい機能が増えることがある。その理由を <span class="w">ソフトウェア</span> <span class="w">通信</span> の2つの言葉を必ず使って説明しなさい。</div>
+  <div class="q"><span class="n">問16</span>マスクと孫正義のシステムのつくり方のちがいを、それぞれ授業で出た例を1つ以上あげて説明しなさい。そのうえで、自分ならどちらのやり方を選ぶか、理由とともに書きなさい（200〜300字・持ち帰り）。</div>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<div id="list"></div>
+
+<script>
+const VER = "2026-12-08c";
+(()=>{
+const $=id=>document.getElementById(id);
+$('ver').textContent='版 '+VER;
+const slides=[...document.querySelectorAll('.slide')];
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+const LIST=/sensei\.html$/.test(location.pathname)||/^#ichiran$/.test(location.hash);
+const HYO=[
+ ["孫","ADSL（2001年）","どの家にもある電話線（NTT の線）","速いネットのしくみ、配ったモデム（箱）"],
+ ["孫","Arm の設計図","チップをつくる工場（ほかの会社）","CPU の設計図（Arm が考える）"],
+ ["孫","PayPay（2018年）","お客さんのスマホとカメラ、お店に置く紙","アプリとサーバー（残高を移すしくみ）"],
+ ["マスク","PayPal（1999年〜）","メールアドレス（もとからある）","メールアドレスで送金するしくみ　※マスクらしくない例"],
+ ["マスク","着陸して使い回すロケット","（ほとんどない）","ロケット、着陸のしくみ"],
+ ["マスク","Starlink","（ほとんどない）","衛星、打ち上げるロケット、家のアンテナ"],
+ ["マスク","Tesla の車の更新","（Wi-Fi・携帯の電波）","車、ソフトウェア、送るしくみ"]];
+const KIJU=[
+ ["問14","PayPay は、短い間に小さなお店まで広がった。その理由を「QRコード」「機械」の2つの言葉を必ず使って説明しなさい。",
+  "お店は QRコードを印刷した紙を置くだけで始められ、高い読み取りの機械を買わなくてよかったから（読み取りはお客さんのスマホがする）。",
+  ["お店は QRコードの紙を置くだけでよいことを書いている","読み取る機械を買わなくてよく、始めやすいことを書いている"]],
+ ["問15","Tesla の車は、買ったあとでも新しい機能が増えることがある。その理由を「ソフトウェア」「通信」の2つの言葉を必ず使って説明しなさい。",
+  "車の動きの多くをソフトウェアで決めていて、新しいソフトウェアを Wi-Fi や携帯電話の通信で車に送り、入れかえることができるから。",
+  ["車の動きをソフトウェアで決めていることを書いている","新しいソフトウェアを通信で送って入れかえることを書いている"]],
+ ["問16","マスクと孫正義のシステムのつくり方のちがいを、例を1つ以上あげて説明し、自分ならどちらを選ぶか理由とともに書きなさい（200〜300字）。",
+  "孫正義は、もとからある物やほかの会社の物を使って、早く広げるやり方である。ADSL はどの家にもある電話線を使い、PayPay はお客さんのスマホのカメラを使ったので、工事や機械がいらず一気に広がった。マスクは、ロケットや衛星、車とそのソフトウェアまで自分でつくり、全部を自分でつなぐやり方である。ロケットを使い回して費用を下げ、Starlink の衛星を自分で打ち上げた。私は孫正義のやり方を選ぶ。お金が少なくても早く始められ、使う人が多いほどしくみが役に立つからである。ただし、使っている相手が止まると自分も止まるので、別の手も用意しておく。",
+  ["2人のちがい（あるものを使う／自分でつくる）を、それぞれ例をあげて説明している","自分の選んだやり方と理由を書き、困る点にもふれている"]]];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+if(LIST){
+  document.body.classList.add('list');
+  let h='<h1>先生用：マスクと孫正義は、どんなシステムをつくったのか</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術・テックリーダー第5回（まとめ・45分）　／　生徒に映すのは index.html（→ で次、N でメモ）</div>';
+  h+='<section><h3>表の答え（08 7つのシステムを分けよう）</h3><table><tr><th>人</th><th>システム</th><th>もとからあった物・ほかの会社の物</th><th>自分で新しくつくった物</th></tr>'+
+     HYO.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><div class="ans"><b>気づかせたいこと</b>真ん中の列は孫の行で多くうまり、マスクの行はほとんど右の列だけ。例外は PayPal。</div></section>';
+  KIJU.forEach(k=>{h+='<section class="kiju"><h3>'+k[0]+'</h3><div>'+esc(k[1])+'</div><div class="ans"><b>模範解答</b>'+esc(k[2])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点）<ol style="margin:4px 0 0">'+k[3].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol></div></section>'});
+  h+='<h2 style="font-size:20px;margin:24px 0 10px">スライドごとのメモと答えの目安</h2>';
+  slides.forEach((s,i)=>{
+    const t=(s.querySelector('h2')||s.querySelector('h1')).textContent.replace(/^\d+/,'').trim();
+    h+='<section><h3>'+(i===0?'表紙':String(i).padStart(2,'0'))+'　'+esc(t)+'<span class="tm">'+esc(s.dataset.tm||'')+'</span></h3><div>'+esc(s.dataset.note||'')+'</div>'+
+       (s.dataset.ans?'<div class="ans"><b>答えの目安</b>'+esc(s.dataset.ans)+'</div>':'')+'</section>';
+  });
+  h+='<section><h3>事実の出どころ</h3><div>PayPay：2018年10月5日開始、ソフトバンクとヤフーの合弁、店が掲示したQRをお客さんが読む「ユーザースキャン」方式の手数料は2021年9月末まで無料（Impress Watch 2018年10月5日）。登録者7,500万人（PayPay 発表 2026年8月10日）。Tesla：ソフトウェアは Wi-Fi・携帯の電波で届き、入れる間は運転できない（Tesla 取扱説明書）。PayPal：1999年 X.com 創業、2000年3月に Confinity と合併、2001年に PayPal へ。</div></section>';
+  $('list').innerHTML=h;
+  return;
+}
+
+const vp=$('vp'),stage=$('stage');
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>
