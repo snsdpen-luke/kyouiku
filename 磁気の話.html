@@ -70,6 +70,8 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 #wkList .mark{font-weight:700;margin-right:6px}
 .wkfoot{display:flex;gap:12px;align-items:center;margin:12px 0 6px}
 .wkfoot button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.term{color:var(--blue);font-weight:700}
+ruby rt{font-size:max(13px,.5em);font-weight:400;color:var(--sub);letter-spacing:0}
 nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
 nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
 nav button:disabled{opacity:.4;cursor:default}
@@ -402,7 +404,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08e";
+const VER="2026-12-08f";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -700,6 +702,28 @@ function upd(){const cs=[...document.querySelectorAll('#wkList .card')],done=cs.
   document.getElementById('wkAll').textContent=done.length===total?(ok===total?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''}
 document.getElementById('wkAgain').onclick=()=>{document.querySelectorAll('#wkList .card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();document.getElementById('wkList').scrollTop=0};
 upd();
+})();
+
+/* ---- 専門用語を青い太字にし、ふりがなをつける（2026-12-08 つよしさん）。SVG・ボタン・メモには入れない ---- */
+(function(){
+  const R=(w,y)=>`<ruby>${w}<rt>${y}</rt></ruby>`;
+  const TERMS=[
+    ['フレミングの左手の法則','フレミングの'+R('左手','ひだりて')+'の'+R('法則','ほうそく')],
+    ['フレミング','フレミング'],['インダクタンス','インダクタンス'],['右ねじの法則',R('右','みぎ')+'ねじの'+R('法則','ほうそく')],
+    ['電磁誘導',R('電磁誘導','でんじゆうどう')],['電気力線',R('電気力線','でんきりょくせん')],
+    ['磁力線',R('磁力線','じりょくせん')],['電磁石',R('電磁石','でんじしゃく')],['電磁力',R('電磁力','でんじりょく')],
+    ['整流子',R('整流子','せいりゅうし')],['方位磁針',R('方位磁針','ほういじしん')],['エナメル線','エナメル'+R('線','せん')],
+    ['磁束',R('磁束','じそく')],['磁界',R('磁界','じかい')],['鉄心',R('鉄心','てっしん')],['絶縁',R('絶縁','ぜつえん')],
+    ['電界',R('電界','でんかい')],['ヘンリー','ヘンリー'],['ウェーバ','ウェーバ'],['コイル','コイル'],['ブラシ','ブラシ'],['N 極','N '+R('極','きょく')],['S 極','S '+R('極','きょく')],
+  ];
+  const map=new Map(TERMS);
+  const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term');
+  const walk=document.createTreeWalker(document.getElementById('stage'),NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
+  for(const t of nodes){const span=document.createElement('span');
+    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term">${map.get(m)}</span>`);
+    t.replaceWith(...span.childNodes)}
 })();
 
 /* ---- タップで答え ---- */
