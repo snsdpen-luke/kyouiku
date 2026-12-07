@@ -230,16 +230,20 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 09 コイル（デモ） -->
-<section class="slide" data-note="電線を巻くと、1巻きごとの磁界が中で同じ向きに重なって、太い磁界ができる。外から見ると棒磁石と同じ（N極とS極ができる）＝電磁石。ボタンで巻き数・電流をふやすと、磁力線がふえる（強くなる）。鉄心を入れると、鉄が磁石になってずっと強くなる（絵には入りきらない）。覚えること：電磁石を強くするのは「巻き数・電流・鉄心」の3つ。計算はしない。">
+<section class="slide" data-note="電線を巻いたコイルに電流を流すと、1巻きごとの磁界が中で同じ向きに重なって、コイルの中をまっすぐ通る磁力線ができる。外から見ると棒磁石と同じで、磁力線が出ていく左はしが N 極、入ってくる右はしが S 極＝電磁石。まず「電流を流す」を押す。次に巻き数・電流をふやす、鉄心を入れる、と順に押して、磁力線がふえる（強くなる）のを見せる。覚えること：電磁石を強くするのは「巻き数・電流・鉄心」の3つ。">
   <span class="no">07</span>
   <h2>電線を巻くと、磁石になる（コイル）</h2>
-  <div class="fig" style="flex:1"><svg id="coilDemo" viewBox="0 0 940 400" role="img" aria-label="コイルのまわりの磁力線"></svg></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <div class="btns" id="nBtns"><b>巻き数 N</b><button data-n="1">1回</button><button data-n="3" class="on">3回</button><button data-n="6">6回</button></div>
-      <div class="btns" id="iBtns"><b>電流 I</b><button data-i="1" class="on">1 A</button><button data-i="2">2 A</button><b style="margin-left:14px">鉄心</b><button id="coreBtn">入れる</button></div>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.6"><svg id="coilDemo" viewBox="0 0 620 440" role="img" aria-label="コイルの中と外の磁力線"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="cBtns" style="flex-direction:column;align-items:stretch">
+        <button data-k="i">電流を流す</button>
+        <button data-k="n">巻き数をふやす</button>
+        <button data-k="a">電流を大きくする</button>
+        <button data-k="c">鉄心を入れる</button>
+      </div>
+      <p class="pt" id="niTxt" style="min-height:3em;font-size:26px"></p>
     </div>
-    <div class="ni" id="niTxt"></div>
   </div>
 </section>
 
@@ -398,7 +402,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08d";
+const VER="2026-12-08e";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de';
@@ -510,29 +514,36 @@ function drawCoil(s,{x0,x1,cy,r,turns,dir,label=true,arrowsOnWire=true}){
   return g;
 }
 
-/* ---- 09 コイルのデモ ---- */
+/* ---- 09 コイルのデモ：電流・巻き数・大きい電流・鉄心を順に足す。磁力線の本数で強さを見せる ---- */
 (function(){
-  const s=$('coilDemo'),cx=470,cy=200,x0=330,x1=610,r=70;
-  let N=3,I=1,core=false;
+  const s=$('coilDemo'),cx=310,cy=220,r=80,x0=170,x1=450;
+  const st={i:false,n:false,a:false,c:false};
   function draw(){
     s.innerHTML='';
-    const ni=N*I, k=core?22:ni; // 磁力線の本数 ＝ N×I（鉄心は絵に入りきらないので22本で打ち止め）
+    const turns=st.n?9:4;
+    const k=!st.i?0:st.c?9:(st.n&&st.a)?7:(st.n||st.a)?5:3;
+    if(st.c)el('rect',{x:x0-6,y:cy-r+18,width:x1-x0+12,height:2*r-36,rx:8,fill:'#8a9099',opacity:.45},s);
+    const g=el('g',{},s);
     for(let i=0;i<k;i++){
-      const d=k===1?0:-58+116*i/(k-1), yIn=cy+d, side=d<0||(d===0)?-1:1;
-      const yOut=cy+side*(95+(60-Math.abs(d))*1.6);
-      el('path',{d:`M${x1+10} ${yIn}L${x0-10} ${yIn}C${x0-150} ${yIn} ${x0-110} ${yOut} ${cx} ${yOut}C${x1+110} ${yOut} ${x1+150} ${yIn} ${x1+10} ${yIn}`,fill:'none',stroke:BLUE,'stroke-width':2.2,opacity:.75},s);
-      if(k<=12||i%3===1){arrowHead(s,cx-40,yIn,180,8,BLUE);arrowHead(s,cx,yOut,0,8,BLUE)}
+      const d=k===1?0:-(r-22)+2*(r-22)*i/(k-1), side=d<=0?-1:1;
+      const yOut=cy+side*(r+34+(r-22-Math.abs(d))*1.45), L=40+Math.abs(yOut-cy)*.5;
+      el('path',{d:`M${x1+14} ${cy+d}L${x0-14} ${cy+d}C${x0-14-L} ${cy+d} ${x0-14-L} ${yOut} ${cx} ${yOut}C${x1+14+L} ${yOut} ${x1+14+L} ${cy+d} ${x1+14} ${cy+d}`,fill:'none',stroke:BLUE,'stroke-width':2.6,opacity:.8},g);
+      arrowHead(g,cx-70,cy+d,180,9,BLUE);arrowHead(g,cx,yOut,0,9,BLUE);
     }
-    if(core)el('rect',{x:x0-6,y:cy-38,width:x1-x0+12,height:76,rx:6,fill:'#8a9099',opacity:.55},s);
-    drawCoil(s,{x0,x1,cy,r,turns:N,dir:1});
-    $('niTxt').innerHTML=core?'鉄心あり：<span>ずっと強くなる</span>':'磁力線が多いほど<span>強い</span>';
-    [...$('nBtns').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
-    [...$('iBtns').querySelectorAll('button[data-i]')].forEach(b=>b.classList.toggle('on',+b.dataset.i===I));
-    $('coreBtn').classList.toggle('on',core);$('coreBtn').textContent=core?'ぬく':'入れる';
+    drawCoil(s,{x0,x1,cy,r,turns,dir:st.i?1:0,label:false});
+    if(st.i){
+      el('text',{x:x0-60,y:cy+10,'font-size':34,'font-weight':700,'text-anchor':'middle',fill:BLUE},s).textContent='N';
+      el('text',{x:x1+60,y:cy+10,'font-size':34,'font-weight':700,'text-anchor':'middle',fill:'#c99a00'},s).textContent='S';
+    }
+    const B=$('cBtns').children;
+    B[0].textContent=st.i?'電流を止める':'電流を流す';
+    [...B].forEach(b=>b.classList.toggle('on',st[b.dataset.k]));
+    [...B].slice(1).forEach(b=>{b.disabled=!st.i;b.style.opacity=st.i?1:.4});
+    $('niTxt').innerHTML=!st.i?'電流なし：磁力線はありません。':
+      st.c?'鉄心で、<b>ずっと強く</b>なりました。':
+      (st.n||st.a)?'磁力線がふえて、<b>強く</b>なりました。':'中を磁力線が通り、<b>左が N 極</b>、右が S 極になりました。';
   }
-  $('nBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;draw()}});
-  $('iBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){I=+b.dataset.i;draw()}});
-  $('coreBtn').onclick=()=>{core=!core;draw()};
+  $('cBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k;st[k]=!st[k];if(k==='i'&&!st.i){st.n=st.a=st.c=false}draw()});
   draw();
 })();
 
