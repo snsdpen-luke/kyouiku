@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>玉を浮かせろ（フィードバック制御 第2回 オン・オフ制御）</title>
+<title>玉を浮かせろ（フィードバック制御 第2回 マイコンで作るオン・オフ制御）</title>
 <!--
-  フィードバック制御 第2回「オン・オフ制御」（電子計測制御・3年・45分。12/9 1限）。
-  2026-12-09 つよしさん（音声）「アイスは動きがなくて制御している感覚が分からない。ドローン・車以外で、動きがあって体感できるものに。
-  フィードバック制御は実際どうやって作っているのか、リアルなところも教えたい」→ アイスケース版（オンオフ制御で守れ.html）をやめて、これに作り直した（URL は同じ feedback2）。
-  題材：透明な筒の下の送風機で、ピンポン玉を高さ 50cm に浮かせ続ける。上の距離センサが玉の高さをはかり、PLC の D0 に入る。
-  流れ：ゲーム（押している間だけ風。手でやるフィードバック）→ 組む1 ラダー1行 [< D0 K50]─(Y0) で二位置動作（ゆれが残る）
-        → 組む2 弱い風 Y1 を足して三位置動作（[≧ D0 K45][≦ D0 K55]─(Y1)。なめらかに止まる）→ 本物はどう作る（PLC・温度調節器・マイコン）→ 確かめ3問。
-  判定は動作で：生徒のラダーで20秒動かし、玉の高さで見る。
-  動きの模型（cm・秒）：a = F − 300 − 2.5v。F は 強 650(1−0.003y)・弱 353(1−0.003y)・切 0。弱は高さ 50cm でちょうど重さとつり合う。0.01秒きざみ、PLC は0.05秒ごとに見る。
-  色：白地・濃いグレー・差し色は青と黄。失敗の枠だけ赤、合格の枠だけ緑（第1回と同じ）。
+  フィードバック制御 第2回（電子計測制御・3年・45分。12/9 1限）。スライドのように1ページずつ進む教材。
+  2026-12-09 つよしさん（音声）：①アイスケース版は動きがなく制御している感覚がない → 動く題材に（ドローン・車以外）
+  ②「現場ではフィードバック制御にラダー図は使ってないよね。マイコンでコンピュータでプログラム制御しているわけだよね。それを体験できる、45分ぐらい使う作り込んだスライドを」
+  → ラダー図の段階をやめ、マイコンのプログラムで作る流れにした。設計の5ステップ（仕様→センサ→動かす部品→プログラム→調整）を玉浮かせで体験する。
+  題材：透明な筒の下の送風機で、ピンポン玉を高さ 50cm に浮かせ続ける。上の距離センサで玉の高さをはかる。送風機の強さは PWM（0〜255）。
+  ページ：ゲーム（押している間だけ風）→ 現場ではどう作る → 設計の5ステップ → 部品をえらぶ → マイコンの中（loop と PWM）
+         → プログラム1 オン・オフ（空欄3つ）→ プログラム2 3段にして「弱」の数を実験で決める（調整）→ 現場の3つの作り方 → 確かめ3問。
+  判定は動作で：生徒のプログラムで20秒動かし、玉の高さで見る。
+  動きの模型（cm・秒）：a = 650×(PWM/255)×(1−0.003y) − 300 − 2.5v。PWM 約138 で、高さ 50cm でちょうど重さとつり合う。0.01秒きざみ、loop は0.05秒ごと（1秒に20回）。
+  色：白地・濃いグレー・差し色は青と黄。失敗の枠だけ赤、合格の枠だけ緑。
   先生用の確認ページ：同じ本体を build.py が sensei.html にも写す。URL が sensei.html なら答えの一覧になる。
 -->
 <style>
@@ -30,6 +31,9 @@ header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1
 header .ttl{font-weight:700;flex:1}
 #ver{font-size:14px;color:var(--mute)}
 main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(300px,44%) 1fr;gap:12px;align-items:start}
+main.full{grid-template-columns:1fr} main.full .side{display:none}
+main.full .q{max-width:1060px;margin:0 auto;width:100%}
+main>*,.left>*{min-width:0}
 .card{border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff}
 .left{display:grid;grid-template-columns:52% 1fr;gap:6px}
 #scene svg{display:block;width:100%;height:auto;max-height:60vh}
@@ -39,39 +43,50 @@ main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:m
 .meters span b{font-size:18px}
 .btn{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-.btn.yel{background:var(--yel-soft);border:2px solid var(--yel);font-weight:700}
 .btn:disabled{opacity:.45;cursor:default}
 #blow{width:100%;min-height:84px;font-size:22px;font-weight:800;border:3px solid var(--blue);background:var(--blue-soft);border-radius:14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 #blow.on{background:var(--blue);color:#fff}
-.q h2{font-size:18px;margin:0 0 4px;line-height:1.4}
+.q h2{font-size:19px;margin:0 0 4px;line-height:1.4}
 .q .no{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:6px}
 .q p{margin:4px 0}
 .goal{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:6px 10px;margin:4px 0}
 .goal b{display:block;font-size:14px;color:#8a6100}
 .hint{color:var(--mute);font-size:15px}
-#lad svg{display:block;width:100%;height:auto;max-height:24vh}
-.slotrow{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:6px 0}
-.slotrow .lb{font-weight:700;color:#8a6100}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opts button{min-height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 10px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.2;text-align:left}
-.opts button small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.big{font-size:20px;line-height:1.7}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+.flow div{flex:1 1 150px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.flow div b{display:block;font-size:18px;color:var(--blue)}
+.flow div.now{border-color:var(--yel);background:var(--yel-soft)}
+.flow div.now b{color:#8a6100}
+.flow code{font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.tri div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.55}
+.tri div > b{display:block;font-size:17px;margin-bottom:2px}
+.tri svg{display:block;width:100%;height:auto;max-height:80px;margin:4px 0}
+pre.code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:16px;line-height:1.75;background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;white-space:pre;overflow:auto}
+pre.code .cm{color:#5d636b}
+pre.code .bl{display:inline-block;min-width:52px;text-align:center;border:2px dashed var(--yel);background:var(--yel-soft);border-radius:6px;padding:0 6px;font-weight:800;cursor:pointer}
+pre.code .bl.set{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
+pre.code .bl.selb{outline:3px solid var(--blue)}
+pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px solid var(--blue);background:var(--blue-soft);border-radius:6px;padding:0 6px;font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700}
 .opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
 .opts button:disabled{opacity:.45;cursor:default}
+.tune{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tune output{font-size:30px;font-weight:800;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 .ch{display:grid;gap:6px;margin:6px 0}
 .ch button{min-height:44px;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px;cursor:pointer;font-size:16px}
 .ch button.ok{border-color:var(--grn);background:var(--grn-soft)}
 .ch button.ng{border-color:var(--red);background:var(--red-soft)}
 .ch button:disabled{cursor:default}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick .ch button{padding:4px 10px;line-height:1.35}
 .res{border-radius:10px;padding:6px 10px;margin-top:6px}
 .res.ok{border:2px solid var(--grn);background:var(--grn-soft)}
 .res.ng{border:2px solid var(--red);background:var(--red-soft)}
 .res.run{border:2px solid var(--blue);background:var(--blue-soft)}
 .done-big{font-size:26px;font-weight:800;color:var(--grn);margin:2px 0}
-.real{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
-.real div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px;line-height:1.5}
-.real div > b{display:block;font-size:16px}
-.real svg{display:block;width:100%;height:auto;margin:4px 0}
-.real code{display:block;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--soft);border-radius:6px;padding:4px 6px;white-space:pre;overflow:auto}
 .nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
 .nav .btn{white-space:nowrap}
 .dots{display:flex;gap:5px;align-items:center}
@@ -84,13 +99,13 @@ main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:m
 .list th{background:var(--soft)}
 .list td:first-child{white-space:nowrap}
 .ans{color:var(--grn);font-weight:700}
-@media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:46% 1fr} .q h2{font-size:17px} .hint{font-size:14px} .real div{font-size:13px;line-height:1.4} .real code{font-size:11.5px} .real svg{max-height:56px} #lad svg{max-height:19vh} .goal{padding:3px 8px} .q p.hint{margin:2px 0} }
-@media (max-width:900px){ main{grid-template-columns:1fr} #scene svg,#graph svg,#lad svg{max-height:none} .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} .real{grid-template-columns:1fr} }
+@media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:44% 1fr} .q h2{font-size:17px} .hint{font-size:14px} pre.code{font-size:14px;line-height:1.6} .tri div{font-size:13.5px} .big{font-size:18px} }
+@media (max-width:900px){ main{grid-template-columns:1fr} #scene svg,#graph svg{max-height:none} .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} .tri,.pick{grid-template-columns:1fr} pre.code{font-size:13px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <body>
 <div class="app">
-<header><span class="ttl">玉を浮かせろ　フィードバック制御 第2回 オン・オフ制御</span><span id="ver"></span></header>
+<header><span class="ttl">玉を浮かせろ　フィードバック制御 第2回 マイコンで作るオン・オフ制御</span><span id="ver"></span></header>
 <main id="main">
   <div class="side">
     <div class="left"><div class="card" id="scene"></div><div><div class="card" id="graph"></div><div class="meters" id="meters"></div></div></div>
@@ -100,34 +115,17 @@ main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:m
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09a";
+const VER = "2026-12-09b";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ===== 動きの模型（cm・秒） ===== */
-const PH = { g: 300, c: 2.5, strong: 650, weak: 353, fall: 0.003, dt: 0.01, scan: 0.05, dur: 20 };
-const force = (u, y) => u === 2 ? PH.strong * (1 - PH.fall * y) : u === 1 ? PH.weak * (1 - PH.fall * y) : 0;
-/* 比較接点。op: lt gt ge le、k: 数 */
-const CMP = {
-  lt50: { op: "lt", k: 50, s: "<", n: "高さが 50 より低い" }, gt50: { op: "gt", k: 50, s: ">", n: "高さが 50 より高い" },
-  lt45: { op: "lt", k: 45, s: "<", n: "高さが 45 より低い" }, ge45: { op: "ge", k: 45, s: "≧", n: "高さが 45 以上" },
-  le55: { op: "le", k: 55, s: "≦", n: "高さが 55 以下" }, gt55: { op: "gt", k: 55, s: ">", n: "高さが 55 より高い" },
-  le45: { op: "le", k: 45, s: "≦", n: "高さが 45 以下" },
-  X0: { x: true, s: "X0", n: "スタートボタン（押していない）" }, T0: { x: true, s: "T0", n: "タイマ（数えていない）" },
-};
-function pass(id, y) {
-  const c = CMP[id]; if (!c || c.x) return false;
-  return c.op === "lt" ? y < c.k : c.op === "gt" ? y > c.k : c.op === "ge" ? y >= c.k : y <= c.k;
-}
-/* ラダー → 風の強さ。prog = {strong:[接点…] , weak:[接点…]}（直列）。どちらも通れば強 */
-function plc(prog, y) {
-  const Y0 = prog.strong.length > 0 && prog.strong.every(c => pass(c, y));
-  const Y1 = !!prog.weak && prog.weak.length > 0 && prog.weak.every(c => pass(c, y));
-  return { Y0, Y1, u: Y0 ? 2 : Y1 ? 1 : 0 };
-}
-function newRun(ctl) { return { ctl, y: 0, v: 0, u: 0, Y0: false, Y1: false, t: 0, k: 0, sw: 0, out: [], inz: 0 }; }
-function step(S) {        // 0.01秒すすめる
-  if (S.k % 5 === 0) { const o = S.ctl(S.y, S); if (o.u !== S.u) S.sw++; S.u = o.u; S.Y0 = o.Y0; S.Y1 = o.Y1; }
+/* ===== 動きの模型（cm・秒）。u = PWM（0〜255） ===== */
+const PH = { g: 300, c: 2.5, full: 650, fall: 0.003, dt: 0.01, dur: 20 };
+const force = (u, y) => PH.full * (u / 255) * (1 - PH.fall * y);
+const HOVER = Math.round(PH.g * 255 / (PH.full * (1 - PH.fall * 50)));   // 50cm でつり合う PWM（138）
+function newRun(ctl) { return { ctl, y: 0, v: 0, u: 0, t: 0, k: 0, sw: 0, out: [], inz: 0 }; }
+function step(S) {        // 0.01秒すすめる。loop() は 0.05秒ごと
+  if (S.k % 5 === 0) { const n = S.ctl(S.y); if (n !== S.u) S.sw++; S.u = n; }
   if (S.k % 10 === 0) S.out.push({ t: +S.t.toFixed(2), y: S.y, u: S.u });
   const a = force(S.u, S.y) - PH.g - PH.c * S.v;
   S.v += a * PH.dt; S.y += S.v * PH.dt;
@@ -136,49 +134,52 @@ function step(S) {        // 0.01秒すすめる
   if (S.y >= 40 && S.y <= 60) S.inz += PH.dt;
   S.t += PH.dt; S.k++;
 }
-function simulate(prog) { const S = newRun(y => plc(prog, y)); while (S.t < PH.dur - 1e-9) step(S); S.out.push({ t: PH.dur, y: S.y, u: S.u }); return S; }
-const after = (S, t0) => S.out.filter(p => p.t >= t0 - 1e-9).map(p => p.y);
+/* 生徒のプログラム → loop() の中身 */
+const prog1 = f => y => (y < f.tg ? f.on : f.off);
+const prog2 = w => y => (y < 45 ? 255 : y <= 55 ? w : 0);
+function simulate(ctl) { const S = newRun(ctl); while (S.t < PH.dur - 1e-9) step(S); S.out.push({ t: PH.dur, y: S.y, u: S.u }); return S; }
+const rangeAfter = (S, t0) => { const ys = S.out.filter(p => p.t >= t0 - 1e-9).map(p => p.y); return [Math.min(...ys), Math.max(...ys)]; };
 
-/* ===== 段階 ===== */
-const STAGES = [
-  { k: "hand", t: "手で浮かせろ（あなたが制御する）", goal: "20秒間、玉を黄色いゾーン（40〜60cm）にできるだけ長く浮かせる。" },
-  { k: "one", t: "ラダーで浮かせる（二位置動作）", goal: "玉が上がって、4秒後からずっと 40〜60cm の間にいる。" },
-  { k: "three", t: "弱い風を足す（三位置動作）", goal: "ゆれを止める。8秒後から、玉の高さのふれ（いちばん高い−いちばん低い）が 2cm 以下で、47〜53cm にいる。" },
-  { k: "real", t: "本物は、どう作っている？", goal: "" },
+/* ===== ページ ===== */
+const PAGES = [
+  { k: "hand", t: "指で浮かせろ（あなたが制御する）", sim: true, goal: "20秒間、玉を黄色いゾーン（40〜60cm）にできるだけ長く浮かせる。" },
+  { k: "genba", t: "現場では、だれが制御している？" },
+  { k: "flow", t: "フィードバック制御を作る5つのステップ" },
+  { k: "parts", t: "ステップ2・3　部品をえらぶ" },
+  { k: "loop", t: "ステップ4　マイコンの中では何が起きている？" },
+  { k: "p1", t: "プログラム1　オン・オフ制御を書く", sim: true, goal: "玉が上がって、4秒後からずっと 40〜60cm の間にいる。" },
+  { k: "p2", t: "ステップ5　調整：弱い風の数を実験で決める", sim: true, goal: "ゆれを止める。8秒後から、玉のふれ（いちばん高い−いちばん低い）が 1cm 以下で、45〜55cm にいる。" },
+  { k: "real", t: "工場や製品では、どう作っている？" },
   { k: "quiz", t: "確かめ" },
 ];
-const NST = STAGES.length;
-const ONE_OPTS = ["lt50", "gt50", "X0", "T0"];
-const THREE_OPTS = ["ge45", "le55", "lt45", "gt55", "le45"];
-const ANS1 = { a: "lt50" }, ANS3 = { b: "ge45", c: "le55" };
-const PROG1 = s => ({ strong: [s.a].filter(Boolean), weak: [] });
-const PROG3 = s => ({ strong: ["lt45"], weak: [s.b, s.c].filter(Boolean) });
-const REALQ = { q: "パン工場のオーブンを 200℃ に保ちたい。工場で、いちばんよく使われる作り方はどれですか。",
-  o: ["温度調節器に目標 200℃ を数字で入れ、ヒーターを入り切りさせる", "ラダー図でタイマを使い、10分ごとにヒーターを入り切りする", "人が温度計を見て、ヒーターのスイッチを押す", "ヒーターをずっと入れっぱなしにする"], a: 0,
-  ex: "温度なら、温度調節器（温調器）がいちばん手早く確かです。センサをつなぎ、目標（SV）を入れるだけで、はかる→くらべる→直すを自分でくり返します。タイマで入り切りするのはシーケンス制御で、温度を見ていません。" };
+const NP = PAGES.length;
+const SENSORS = [["dist", "超音波の距離センサ", "上から玉までの距離をはかる"], ["temp", "温度センサ", "空気の温度をはかる"], ["btn", "押しボタン", "押したかどうか"], ["light", "明るさセンサ", "まわりの明るさ"]];
+const ACTS = [["fan", "送風機（強さを 0〜255 で変えられる）", "風で玉を持ち上げる"], ["heater", "ヒーター", "温める"], ["buzzer", "ブザー", "音を出す"], ["led", "LED", "光る"]];
+const OPT1 = { tg: [30, 50, 70], on: [0, 128, 255], off: [0, 128, 255] };
+const ANS1 = { tg: 50, on: 255, off: 0 };
+const REALQ = { q: "パン工場のオーブンを 200℃ に保ちたい。工場で、いちばん手早く確かな作り方はどれですか。",
+  o: ["温度調節器に目標 200℃ を数字で入れ、ヒーターを動かさせる", "マイコンを一から設計し、プログラムを書いて作る", "人が温度計を見て、ヒーターのスイッチを押す", "タイマで 10分ごとにヒーターを入り切りする"], a: 0,
+  ex: "工場の温度は、温度調節器（温調器）が定番です。中にはマイコンが入っていて、オン・オフや PID のプログラムがもう書いてあります。使う人は目標（SV）を入れて、調整の数を決めるだけ。何万台も作る家電なら、マイコンにプログラムを書いて組みこみます。" };
 const QUIZ = [
-  { q: "組む1のように、風を「入れる」か「切る」かの2つだけで決める制御を何といいますか。",
-    o: ["二位置動作（オン・オフ制御）", "三位置動作", "シーケンス制御", "比例動作"], a: 0,
-    ex: "入れる・切るの2つだけなので「二位置」です。弱い風を足した組む2は、強・弱・切の3つなので「三位置動作」です。" },
-  { q: "組む1で、玉がいつまでも上下にゆれ続けたのはなぜですか。",
-    o: ["風が「強」か「0」しかなく、ちょうどつり合う強さで止められないから", "距離センサが、玉の高さをまちがえてはかっていたから", "ラダー図の行が1行しかなく、PLC が止まっていたから", "玉が軽すぎて、風の向きが毎回変わっていたから"], a: 0,
-    ex: "50cm より下では強すぎる風、上では風なし。どちらでもつり合わないので、行き過ぎては戻る、をくり返します。このゆれを<b>ハンチング</b>ともいいます。" },
-  { q: "ラダー図の比較接点 [ < D0 K45 ] が通る（ONになる）のは、どんなときですか。D0 には玉の高さが入っています。",
-    o: ["玉の高さ（D0）が 45 より小さいとき", "玉の高さ（D0）が 45 より大きいとき", "玉の高さ（D0）がちょうど 45 のときだけ", "スタートボタン X0 が押されたとき"], a: 0,
-    ex: "D0 と K45 をくらべ、D0 < 45 なら通ります。センサの値を数としてくらべるので、ラダー図でもフィードバック制御が組めます。" },
+  { q: "マイコンの loop() の中で、くり返していることの順番として正しいものはどれですか。",
+    o: ["センサで読む → 目標とくらべる → 出力（風の強さ）を決める", "出力を決める → 目標を決める → センサをつなぐ", "目標を決める → 時間を数える → 決めた順番で動かす", "センサで読む → 画面に出す → 人がボタンを押す"], a: 0,
+    ex: "読む → くらべる → 出す、を1秒に何十回もくり返します。これがプログラムで作るフィードバック制御です。" },
+  { q: "プログラム1で、玉がいつまでも上下にゆれ続けたのはなぜですか。",
+    o: ["風が 255（全力）か 0 しかなく、ちょうどつり合う強さで止められないから", "距離センサが、玉の高さをまちがえてはかっていたから", "loop() が1回しか動かず、そのあと止まっていたから", "玉が軽すぎて、風の向きが毎回変わっていたから"], a: 0,
+    ex: "50cm より下では強すぎ、上では風なし。どちらでもつり合わないので、行き過ぎては戻る、をくり返します。このゆれを<b>ハンチング</b>ともいいます。" },
+  { q: "ステップ5「調整」で、弱い風の数を決めたやり方として正しいものはどれですか。",
+    o: ["動かして結果を見て、数を少しずつ変えることをくり返した", "教科書の式だけで計算し、一度も動かさずに決めた", "いちばん大きい 255 にすれば必ず止まるので、255 にした", "センサを別のものに取りかえて決めた"], a: 0,
+    ex: "現場でも、試して → 見て → 数を直す、をくり返して決めます（チューニング）。式で見当をつけてから、実物で合わせることも多いです。" },
 ];
-let stage = 1, passed = 0, res = null, sel = null;
-let F1 = {}, F3 = {}, RQ = null, QA = [], handBest = null;
+let pg = 1, passed = 0, res = null, sel = null;
+let PS = {}, F1 = {}, W = 200, RQ = null, QA = [], handBest = null, tries2 = 0;
 
 /* ===== 動かす ===== */
 let S = null, timer = null, runEnd = null, pressing = false;
 const busy = () => !!runEnd;
 function stop() { clearInterval(timer); timer = null; }
 function idle() { stop(); runEnd = null; S = null; pressing = false; draw(); }
-function start(ctl, f) {
-  stop(); S = newRun(ctl); runEnd = { f };
-  timer = setInterval(tick, 50);            // 0.05秒ごとに 0.05秒すすめる（そのままの速さ）
-}
+function start(ctl, f) { stop(); S = newRun(ctl); runEnd = { f }; timer = setInterval(tick, 50); }
 function tick() {
   for (let i = 0; i < 5 && S.t < PH.dur - 1e-9; i++) step(S);
   draw();
@@ -187,12 +188,10 @@ function tick() {
 function finishNow() { while (S.t < PH.dur - 1e-9) step(S); stop(); S.out.push({ t: PH.dur, y: S.y, u: S.u }); const f = runEnd.f; runEnd = null; pressing = false; draw(); f(); }
 
 /* ===== 絵 ===== */
-const TY = y => 330 - y * 2.8;   // 0cm=330, 100cm=50
+const TY = y => 330 - y * 2.8;
 function sceneSVG() {
-  const st = STAGES[stage - 1].k, X = S || newRun(() => ({ u: 0 })), y = X.y, u = X.u;
-  const zone = st === "hand" ? [40, 60] : st === "three" ? [47, 53] : [40, 60];
-  const blades = u === 2 ? "強" : u === 1 ? "弱" : "切";
-  const spin = timer && u > 0;
+  const k = PAGES[pg - 1].k, X = S || newRun(() => 0), y = X.y, u = X.u;
+  const zone = k === "p2" ? [45, 55] : [40, 60], spin = timer && u > 0, hf = Math.max(0, u) / 255;
   return `<svg viewBox="0 0 300 420" role="img" aria-label="筒の中のピンポン玉と送風機">
     <rect x="96" y="${TY(zone[1])}" width="88" height="${TY(zone[0]) - TY(zone[1])}" fill="#fff6d6"/>
     <line x1="92" y1="${TY(50)}" x2="188" y2="${TY(50)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="6 4"/>
@@ -201,140 +200,152 @@ function sceneSVG() {
     <rect x="96" y="${TY(100)}" width="88" height="${TY(0) - TY(100)}" fill="none" stroke="#5d636b" stroke-width="3"/>
     <rect x="110" y="20" width="60" height="24" rx="4" fill="#26292e"/><text x="140" y="37" text-anchor="middle" font-size="11" fill="#fff">距離センサ</text>
     <line x1="140" y1="44" x2="140" y2="${TY(y) - 13}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="3 4"/>
-    ${spin ? [0, 1, 2].map(i => `<path d="M${118 + i * 22} ${TY(0) - 4} q-6 ${-(u === 2 ? 40 : 22)} 0 ${-(u === 2 ? 80 : 44)}" fill="none" stroke="#9db4dc" stroke-width="3"/>`).join("") : ""}
+    ${spin ? [0, 1, 2].map(i => `<path d="M${118 + i * 22} ${TY(0) - 4} q-6 ${-20 - 30 * hf} 0 ${-40 - 60 * hf}" fill="none" stroke="#9db4dc" stroke-width="3"/>`).join("") : ""}
     <circle cx="140" cy="${TY(y) - 12}" r="12" fill="#fff" stroke="#f5b301" stroke-width="3"/>
     <rect x="96" y="${TY(0)}" width="88" height="34" rx="4" fill="#26292e"/>
-    <text x="140" y="${TY(0) + 22}" text-anchor="middle" font-size="14" font-weight="700" fill="${u === 2 ? "#f5b301" : u === 1 ? "#fde7a6" : "#aab1ba"}">送風機 ${blades}</text>
-    <rect x="200" y="20" width="92" height="74" rx="6" fill="#f6f8fa" stroke="#5d636b"/>
-    <text x="246" y="38" text-anchor="middle" font-size="12" fill="#5d636b">PLC</text>
-    <text x="246" y="58" text-anchor="middle" font-size="15" font-weight="700">D0 = ${Math.round(y)}</text>
-    <circle cx="222" cy="78" r="6" fill="${X.Y0 ? "#f5b301" : "#e5e7eb"}" stroke="#5d636b"/><text x="232" y="82" font-size="11">Y0</text>
-    <circle cx="262" cy="78" r="6" fill="${X.Y1 ? "#f5b301" : "#e5e7eb"}" stroke="#5d636b"/><text x="272" y="82" font-size="11">Y1</text>
+    <text x="140" y="${TY(0) + 22}" text-anchor="middle" font-size="14" font-weight="700" fill="${u > 0 ? "#f5b301" : "#aab1ba"}">送風機 ${u}</text>
+    <rect x="200" y="20" width="92" height="66" rx="6" fill="#f6f8fa" stroke="#5d636b"/>
+    <text x="246" y="38" text-anchor="middle" font-size="12" fill="#5d636b">マイコン</text>
+    <text x="246" y="56" text-anchor="middle" font-size="13" font-weight="700">h = ${Math.round(y)}</text>
+    <text x="246" y="76" text-anchor="middle" font-size="13" font-weight="700">fan(${u})</text>
     <text x="150" y="410" text-anchor="middle" font-size="16" font-weight="700">いまの高さ ${y.toFixed(1)}cm</text>
   </svg>`;
 }
 function graphSVG() {
-  const st = STAGES[stage - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, gx = t => X0 + t / PH.dur * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
-  const zone = st === "three" ? [47, 53] : [40, 60];
-  let s = `<svg viewBox="0 0 320 190" role="img" aria-label="玉の高さの変わり方">
-    <rect x="${X0}" y="${gy(zone[1])}" width="${X1 - X0}" height="${gy(zone[0]) - gy(zone[1])}" fill="#fff6d6"/>`;
+  const k = PAGES[pg - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, gx = t => X0 + t / PH.dur * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
+  const zone = k === "p2" ? [45, 55] : [40, 60];
+  let s = `<svg viewBox="0 0 320 190" role="img" aria-label="玉の高さの変わり方"><rect x="${X0}" y="${gy(zone[1])}" width="${X1 - X0}" height="${gy(zone[0]) - gy(zone[1])}" fill="#fff6d6"/>`;
   for (const v of [0, 50, 100]) s += `<text x="${X0 - 4}" y="${gy(v) + 4}" font-size="11" text-anchor="end" fill="#5d636b">${v}</text>`;
-  for (let k = 0; k <= PH.dur; k += 5) s += `<text x="${gx(k)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${k === PH.dur ? k + "秒" : k}</text>`;
-  s += `<line x1="${X0}" y1="${gy(50)}" x2="${X1}" y2="${gy(50)}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="5 4"/>
-    <line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
+  for (let t = 0; t <= PH.dur; t += 5) s += `<text x="${gx(t)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${t === PH.dur ? t + "秒" : t}</text>`;
+  s += `<line x1="${X0}" y1="${gy(50)}" x2="${X1}" y2="${gy(50)}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
   if (S && S.out.length > 1) {
     s += `<polyline fill="none" stroke="#1f2328" stroke-width="2" points="${S.out.map(p => `${gx(p.t).toFixed(1)},${gy(p.y).toFixed(1)}`).join(" ")}"/>`;
-    s += S.out.map(p => p.u ? `<rect x="${gx(p.t).toFixed(1)}" y="${Y1 + 20}" width="1.8" height="6" fill="${p.u === 2 ? "#f5b301" : "#fde7a6"}"/>` : "").join("");
+    s += S.out.map(p => p.u ? `<rect x="${gx(p.t).toFixed(1)}" y="${Y1 + 20}" width="1.8" height="6" fill="${p.u >= 200 ? "#f5b301" : "#fde7a6"}"/>` : "").join("");
   }
-  return s + `<text x="${X0}" y="${Y1 + 38}" font-size="11" fill="#5d636b">黄＝風 強　うす黄＝風 弱</text></svg>`;
+  return s + `<text x="${X0}" y="${Y1 + 38}" font-size="11" fill="#5d636b">黄＝風が強い　うす黄＝風が弱い</text></svg>`;
 }
 function draw() {
   $("scene").innerHTML = sceneSVG();
   $("graph").innerHTML = graphSVG();
-  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span><span>風の切りかえ <b>${S.sw}</b> 回</span>${STAGES[stage - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / PH.dur * 100)}</b>%</span>` : ""}` : "";
-}
-/* ラダー図。V={k:"one"/"three", fill, sel, edit, I:{Y0,Y1}, y} */
-function ladderSVG(V) {
-  const W = 520, L = 20, R = 500;
-  const cmpBox = (x, cy, id, slot) => {
-    const c = id ? CMP[id] : null, on = c && V.y != null && pass(id, V.y), selected = slot && V.sel === slot;
-    const fill = !c ? "#fff6d6" : on ? "#e3ebfa" : "#fff", stroke = selected ? "#2a5fc4" : !c ? "#f5b301" : "#1f2328";
-    const txt = !c ? "？" : c.x ? c.s : `${c.s} D0 K${c.k}`;
-    const body = `<line x1="${x}" y1="${cy}" x2="${x + 8}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/><line x1="${x + 132}" y1="${cy}" x2="${x + 140}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>
-      <rect x="${x + 8}" y="${cy - 18}" width="124" height="36" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${selected ? 4 : 2}" ${!c ? 'stroke-dasharray="6 4"' : ""}/>
-      <text x="${x + 70}" y="${cy + 6}" text-anchor="middle" font-size="${!c ? 22 : 16}" font-weight="800" fill="${!c ? "#b07d00" : "#1f2328"}">${esc(txt)}</text>`;
-    return slot && V.edit ? `<g class="slot" data-slot="${slot}" style="cursor:pointer">${body}<rect x="${x}" y="${cy - 22}" width="140" height="44" fill="transparent"/></g>` : body;
-  };
-  const coil = (cy, name, label, on) => `<line x1="${R - 90}" y1="${cy}" x2="${R - 66}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>
-    ${on ? `<circle cx="${R - 50}" cy="${cy}" r="15" fill="#fff6d6"/>` : ""}
-    <path d="M${R - 58} ${cy - 15} A 19 19 0 0 0 ${R - 58} ${cy + 15}" fill="none" stroke="#1f2328" stroke-width="2.5"/><path d="M${R - 42} ${cy - 15} A 19 19 0 0 1 ${R - 42} ${cy + 15}" fill="none" stroke="#1f2328" stroke-width="2.5"/>
-    <line x1="${R - 34}" y1="${cy}" x2="${R}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>
-    <text x="${R - 50}" y="${cy - 21}" text-anchor="middle" font-size="14" font-weight="700">${name}</text><text x="${R - 50}" y="${cy + 31}" text-anchor="middle" font-size="11" fill="#5d636b">${label}</text>`;
-  const wire = (x1, x2, cy) => `<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="#1f2328" stroke-width="2.5"/>`;
-  let g = "", H;
-  const I = V.I || {};
-  if (V.k === "one") {
-    g += cmpBox(L + 10, 44, V.fill.a, "a") + wire(L, L + 10, 44) + wire(L + 150, R - 90, 44) + coil(44, "Y0", "送風機 強", I.Y0); H = 90;
-  } else {
-    g += cmpBox(L + 10, 44, "lt45", null) + wire(L, L + 10, 44) + wire(L + 150, R - 90, 44) + coil(44, "Y0", "送風機 強", I.Y0);
-    g += cmpBox(L + 10, 124, V.fill.b, "b") + cmpBox(L + 150, 124, V.fill.c, "c") + wire(L, L + 10, 124) + wire(L + 290, R - 90, 124) + coil(124, "Y1", "送風機 弱", I.Y1); H = 170;
-  }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ラダー図"><line x1="${L}" y1="4" x2="${L}" y2="${H - 4}" stroke="#1f2328" stroke-width="4"/><line x1="${R}" y1="4" x2="${R}" y2="${H - 4}" stroke="#1f2328" stroke-width="4"/>${g}</svg>`;
+  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span><span>風の切りかえ <b>${S.sw}</b> 回</span>${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / PH.dur * 100)}</b>%</span>` : ""}` : "";
 }
 
-/* ===== 画面 ===== */
+/* ===== ページの中身 ===== */
+const C = t => `<span class="cm">${esc(t)}</span>`;
+function code1(edit, F) {
+  const b = (key, val) => edit ? `<span class="bl ${val != null ? "set" : ""} ${sel === key ? "selb" : ""}" data-bl="${key}">${val != null ? val : "？"}</span>` : `<span class="fix">${val}</span>`;
+  return `<pre class="code">void loop() {
+  int h = readHeight();      ${C("// ① 読む：距離センサで玉の高さ(cm)")}
+  if (h &lt; ${b("tg", F.tg)}) {          ${C("// ② くらべる：目標より低い？")}
+    fan(${b("on", F.on)});              ${C("// ③ 出す：風の強さ 0〜255")}
+  } else {
+    fan(${b("off", F.off)});
+  }
+}</pre>`;
+}
+function code2(w) {
+  return `<pre class="code">void loop() {
+  int h = readHeight();
+  if (h &lt; 45) {
+    fan(255);                ${C("// 低い：強い風")}
+  } else if (h &lt;= 55) {
+    fan(<span class="fix">${w}</span>);             ${C("// ちょうどよい：弱い風 ← この数を調整")}
+  } else {
+    fan(0);                  ${C("// 高い：風を止める")}
+  }
+}</pre>`;
+}
 function nav(okNext) {
-  return `<div class="nav"><button class="btn" id="sPrev" ${stage > 1 && !busy() ? "" : "disabled"}>← 前へ</button>
-    <span class="dots">${STAGES.map((_, k) => `<i class="${k + 1 === stage ? "on" : k < passed ? "done" : ""}"></i>`).join("")}</span>
-    <button class="btn ${okNext ? "pri" : ""}" id="sNext" ${okNext && stage < NST && !busy() ? "" : "disabled"}>次へ →</button></div>`;
+  return `<div class="nav"><button class="btn" id="sPrev" ${pg > 1 && !busy() ? "" : "disabled"}>← 前へ</button>
+    <span class="dots">${PAGES.map((_, i) => `<i class="${i + 1 === pg ? "on" : i < passed ? "done" : ""}"></i>`).join("")}</span>
+    <button class="btn ${okNext ? "pri" : ""}" id="sNext" ${okNext && pg < NP && !busy() ? "" : "disabled"}>次へ →</button></div>`;
 }
-function optButtons(slot, ids, cur, short) {
-  return `<span class="opts">${ids.map(id => `<button data-slot="${slot}" data-id="${id}" class="${cur === id ? "sel" : ""}" ${busy() || passed >= stage ? "disabled" : ""}>${esc(CMP[id].x ? CMP[id].s : `[ ${CMP[id].s} D0 K${CMP[id].k} ]`)}${short ? "" : `<small>${esc(CMP[id].n)}</small>`}</button>`).join("")}</span>`;
-}
-function drawStage() {
-  const S0 = STAGES[stage - 1], done = passed >= stage, dis = busy();
-  const lab = S0.k === "hand" ? "ゲーム" : S0.k === "real" ? "本物" : S0.k === "quiz" ? "確かめ" : `組む ${stage - 1} / 2`;
-  let h = `<h2><span class="no">${lab}</span>${esc(S0.t)}</h2>${S0.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(S0.goal)}</div>` : ""}`;
-  const I = S ? { Y0: S.Y0, Y1: S.Y1 } : {}, y = S ? S.y : null;
-  if (S0.k === "hand") {
-    h += `<p class="hint">下のボタンを<b>押している間だけ</b>、送風機が回ります。玉を見ながら、押したりはなしたりして、黄色いゾーンに止めましょう。</p>
-      ${dis ? `<button id="blow" class="${pressing ? "on" : ""}">押している間だけ 風</button>`
-        : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="handGo">${S ? "もう一度あそぶ" : "スタート（20秒）"}</button></div>`}`;
-  } else if (S0.k === "one") {
-    h += `<p class="hint">距離センサではかった玉の高さ（cm）は、PLC の <b>D0</b>（データレジスタ）に入っています。D0 と数をくらべる<b>比較接点</b>で、送風機 Y0 を動かします。</p>
-      <div id="lad">${ladderSVG({ k: "one", fill: F1, sel, edit: !done && !dis, I, y })}</div>
-      <div class="slotrow"><span class="lb">？に入れる接点</span>${optButtons("a", ONE_OPTS, F1.a)}</div>`;
-  } else if (S0.k === "three") {
-    h += `<p class="hint">1行目はそのまま（45より低いと強）。2行目に、玉がちょうどよい高さ（45〜55）の間だけ<b>弱い風</b>（玉の重さとつり合う強さ）にする接点を2つ入れます。55より高いと風は切れます。</p>
-      <div id="lad">${ladderSVG({ k: "three", fill: F3, sel, edit: !done && !dis, I, y })}</div>
-      <div class="slotrow"><span class="lb">左の？</span>${optButtons("b", THREE_OPTS, F3.b, true)}<span class="lb">右の？</span>${optButtons("c", THREE_OPTS, F3.c, true)}</div>`;
-  } else if (S0.k === "real") {
-    h += `<p class="hint">シーケンス制御はラダー図で組みました。フィードバック制御は、工場では次の3つの作り方が多いです。</p>
-      <div class="real">
-        <div><b>① PLC とラダー図</b>今日の作り方。センサの値を数（D0）として読み、<strong>比較命令</strong>でくらべます。水位・圧力・ベルトの速さなど。PLC には PID 命令もあります。
-          <svg viewBox="0 0 200 50"><line x1="6" y1="4" x2="6" y2="46" stroke="#1f2328" stroke-width="3"/><line x1="6" y1="25" x2="14" y2="25" stroke="#1f2328" stroke-width="2"/><rect x="14" y="12" width="90" height="26" rx="3" fill="#fff" stroke="#1f2328" stroke-width="2"/><text x="59" y="30" text-anchor="middle" font-size="12" font-weight="700">&lt; D0 K50</text><line x1="104" y1="25" x2="150" y2="25" stroke="#1f2328" stroke-width="2"/><path d="M156 15 A12 12 0 0 0 156 35" fill="none" stroke="#1f2328" stroke-width="2"/><path d="M166 15 A12 12 0 0 1 166 35" fill="none" stroke="#1f2328" stroke-width="2"/><line x1="172" y1="25" x2="194" y2="25" stroke="#1f2328" stroke-width="2"/><line x1="194" y1="4" x2="194" y2="46" stroke="#1f2328" stroke-width="3"/></svg></div>
-        <div><b>② 温度調節器（温調器）</b>温度はこれが定番。手のひらサイズの箱に、センサとヒーターをつなぎ、目標（SV）を数字で入れるだけ。いまの値（PV）と並べて表示します。オン・オフも PID も、ボタンで選べます。
-          <svg viewBox="0 0 200 74"><rect x="40" y="2" width="120" height="70" rx="6" fill="#26292e"/><text x="54" y="30" font-size="11" fill="#aab1ba">PV</text><text x="148" y="32" text-anchor="end" font-size="22" font-weight="800" fill="#f5b301">198</text><text x="54" y="56" font-size="11" fill="#aab1ba">SV</text><text x="148" y="58" text-anchor="end" font-size="18" font-weight="800" fill="#9db4dc">200</text></svg></div>
-        <div><b>③ マイコン（Arduino など）</b>小さな機械や家電の中。プログラムの if 文で、組む2と同じことを書きます。
-          <code>h = 距離センサ();
-if (h &lt; 45)       風(強);
-else if (h &lt;= 55) 風(弱);
-else              風(切);</code></div>
+function body(P) {
+  const dis = busy();
+  switch (P.k) {
+    case "hand": return `<p class="hint">下のボタンを<b>押している間だけ</b>、送風機が全力（255）で回ります。玉を見ながら、押したりはなしたりして、黄色いゾーンに止めましょう。キーボードならスペースキー。</p>
+      ${dis ? `<button id="blow" class="${pressing ? "on" : ""}">押している間だけ 風</button>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="handGo">${S ? "もう一度あそぶ" : "スタート（20秒）"}</button></div>`}`;
+    case "genba": return `<p class="big">いま、あなたの<b>目</b>（はかる）と<b>頭</b>（くらべる）と<b>指</b>（直す）が、玉を制御しました。<br>製品や工場では、これを<b>コンピュータ</b>がやります。</p>
+      <div class="tri">
+        <div><b>家電・ドローン・ロボットの中</b><b style="font-size:26px;color:var(--blue)">マイコン</b>指先ほどの小さなコンピュータ。エアコン・炊飯器・ドローンの中に入っていて、<strong>プログラム</strong>で制御します。今日はこれを体験します。</div>
+        <div><b>工場の温度</b><b style="font-size:26px;color:var(--blue)">温度調節器</b>中身はマイコン。制御のプログラムはもう入っていて、目標の数字を入れるだけで使えます。</div>
+        <div><b>工場の機械・ライン</b><b style="font-size:26px;color:var(--blue)">PLC</b>機械の順番（シーケンス）を受け持ちます。フィードバック制御用の命令（PID 命令）を持つものもあります。</div>
+      </div>
+      <p class="hint">どれも、中で動いているのは「はかる → くらべる → 直す」をくり返すプログラムです。</p>`;
+    case "flow": return `<p class="big">エンジニアは、フィードバック制御をこの順番で作ります。</p>
+      <div class="flow">
+        <div class="now"><b>1 仕様</b>何を・どこに・どれくらい正確に？<br><span class="hint">玉を 50cm に浮かせ続ける</span></div>
+        <div><b>2 センサ</b>何をはかる？<br><span class="hint">次のページでえらぶ</span></div>
+        <div><b>3 動かす部品</b>何で直す？<br><span class="hint">次のページでえらぶ</span></div>
+        <div><b>4 プログラム</b>読む・くらべる・出す<br><span class="hint">マイコンに書く</span></div>
+        <div><b>5 調整</b>動かして、数を直す<br><span class="hint">チューニング</span></div>
+      </div>
+      <p class="hint">ラダー図で順番を組んだシーケンス制御とちがい、フィードバック制御は「数をくらべて、出す強さを決める」計算が中心です。だから、製品ではプログラムで書くことが多いのです。</p>`;
+    case "parts": return `<p>仕様は「玉を 50cm に浮かせ続ける」。マイコンにつなぐ部品をえらびましょう。</p>
+      <div class="pick"><div><b>ステップ2　はかるもの（センサ）</b><div class="ch">${SENSORS.map(([id, n, s]) => `<button data-ps="s" data-v="${id}" class="${PS.s ? (id === "dist" ? "ok" : id === PS.s ? "ng" : "") : ""}" ${PS.s ? "disabled" : ""}>${esc(n)}<br><span class="hint">${esc(s)}</span></button>`).join("")}</div></div>
+      <div><b>ステップ3　直すもの（動かす部品）</b><div class="ch">${ACTS.map(([id, n, s]) => `<button data-ps="a" data-v="${id}" class="${PS.a ? (id === "fan" ? "ok" : id === PS.a ? "ng" : "") : ""}" ${PS.a ? "disabled" : ""}>${esc(n)}<br><span class="hint">${esc(s)}</span></button>`).join("")}</div></div></div>
+      ${PS.s && PS.a ? `<div class="res ok">センサは<b>超音波の距離センサ</b>（音がはね返る時間で距離をはかる。距離センサの授業でやりました）。動かす部品は<b>送風機</b>。強さを 0〜255 の数で変えられるのは、マイコンの <b>PWM</b>（電気をとても速く入り切りして、平均の強さを変える）という機能のおかげです。</div>` : ""}`;
+    case "loop": return `<p class="big">マイコンのプログラムは、<b>loop()</b> の中を、電源が入っている間ずっとくり返します。この装置では <b>1秒に20回</b>。</p>
+      <div class="flow">
+        <div class="now"><b>① 読む</b><code>h = readHeight();</code><br>距離センサで玉の高さ</div>
+        <div class="now"><b>② くらべる</b><code>if (h &lt; 50)</code><br>目標より低い？</div>
+        <div class="now"><b>③ 出す</b><code>fan(255);</code><br>送風機の強さ 0〜255</div>
+      </div>
+      <p>①②③が終わると、また①へ。出した結果（玉の高さ）を、また入口で読む。これが<b>フィードバック（結果を入口にもどす）</b>の正体です。</p>
+      <p class="hint">fan(0) は止める、fan(255) は全力、fan(128) はだいたい半分の強さです。</p>`;
+    case "p1": return `<p class="hint">黄色い <b>？</b> を押して、下から数をえらびます。3つ入れたら、マイコンに書きこんで動かします。</p>
+      ${code1(passed < pg && !dis, F1)}
+      ${sel && passed < pg ? `<div class="opts"><b>${sel === "tg" ? "目標の高さ" : "風の強さ"}：</b>${OPT1[sel].map(v => `<button data-o="${v}" class="${F1[sel] === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${v}</button>`).join("")}</div>` : ""}`;
+    case "p2": return `<p class="hint">プログラム1は、風が 255 か 0 しかないので、玉がゆれ続けました。そこで「ちょうどよい高さ（45〜55）では弱い風」にします。<b>弱い風の数</b>は、計算ではなく、動かして決めましょう。</p>
+      ${code2(W)}
+      <div class="tune"><b>弱い風：</b><button class="btn" data-w="-10" ${dis || passed >= pg ? "disabled" : ""}>−10</button><button class="btn" data-w="-1" ${dis || passed >= pg ? "disabled" : ""}>−1</button><output id="wv">${W}</output><button class="btn" data-w="1" ${dis || passed >= pg ? "disabled" : ""}>＋1</button><button class="btn" data-w="10" ${dis || passed >= pg ? "disabled" : ""}>＋10</button>
+        <span class="hint">試した回数 ${tries2}</span></div>`;
+    case "real": return `<p>今日は、マイコンのプログラムを自分で書き、数を調整しました。実際の現場では、作るものによって使い分けます。</p>
+      <div class="tri">
+        <div><b>① マイコン＋プログラム</b>家電・ドローン・ロボットなど、同じものを何万台も作る製品。今日のように C言語などで書き、組みこみます。</div>
+        <div><b>② 温度調節器（温調器）</b>工場の炉・オーブン・成形機の温度。目標（SV）を入れると、いまの値（PV）を見ながら自分で制御します。
+          <svg viewBox="0 0 200 70"><rect x="40" y="2" width="120" height="66" rx="6" fill="#26292e"/><text x="54" y="28" font-size="11" fill="#aab1ba">PV</text><text x="148" y="30" text-anchor="end" font-size="22" font-weight="800" fill="#f5b301">198</text><text x="54" y="54" font-size="11" fill="#aab1ba">SV</text><text x="148" y="56" text-anchor="end" font-size="18" font-weight="800" fill="#9db4dc">200</text></svg></div>
+        <div><b>③ PLC の制御命令</b>工場のラインの中の温度・圧力・速さ。順番はラダー図、フィードバックは PID 命令などの専用の命令を使います。</div>
       </div>
       <p><b>問</b>　${esc(REALQ.q)}</p><div class="ch">${REALQ.o.map((o, i) => `<button data-rq="${i}" class="${RQ == null ? "" : i === REALQ.a ? "ok" : i === RQ ? "ng" : ""}" ${RQ != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
       ${RQ != null ? `<div class="res ${RQ === REALQ.a ? "ok" : "ng"}"><b>${RQ === REALQ.a ? "正解です。" : "正解は「" + esc(REALQ.o[REALQ.a]) + "」です。"}</b>${esc(REALQ.ex)}</div>` : ""}`;
-  } else {
-    h += drawQuiz();
+    case "quiz": return quiz();
   }
-  if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
-  if ((S0.k === "one" || S0.k === "three") && !done) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${dis ? "disabled" : ""}>動かして確かめる（20秒）</button></div>`;
-  h += nav(done);
-  $("q").innerHTML = h;
-  bind();
+  return "";
 }
-function drawQuiz() {
+function quiz() {
   const i = Math.min(QA.length, QUIZ.length - 1), answered = QA.length > i, Q = QUIZ[i], allDone = QA.length === QUIZ.length;
   let h = `<p><b>問 ${i + 1} / ${QUIZ.length}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-qa="${k}" class="${answered ? (k === Q.a ? "ok" : k === QA[i] ? "ng" : "") : ""}" ${answered ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   if (answered) h += `<div class="res ${QA[i] === Q.a ? "ok" : "ng"}"><b>${QA[i] === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${Q.ex}</div>`;
   if (answered && !allDone) h += `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="qNext">次の問題 →</button></div>`;
-  if (allDone) {
-    const sc = QA.filter((a, k) => a === QUIZ[k].a).length;
-    h += `<div class="res ok"><div class="done-big">第2回クリア！</div>確かめ ${sc} / ${QUIZ.length} 問正解。<br>
-      <span class="hint">強・弱・切の3段で、ゆれが止まりました。段をもっと細かくして、ずれの大きさに<b>比例</b>した強さにしたら？ それが次回の<b>比例制御</b>です。</span></div>`;
-  }
+  if (allDone) h += `<div class="res ok"><div class="done-big">第2回クリア！</div>確かめ ${QA.filter((a, k) => a === QUIZ[k].a).length} / ${QUIZ.length} 問正解。<br>
+    <span class="hint">今日は「強・弱・切」の3段でした。段をもっと細かくして、ずれの大きさに<b>比例</b>した強さを出したら？ 次回は、プログラムで<b>比例制御</b>を書きます。</span></div>`;
   return h;
+}
+function render() {
+  const P = PAGES[pg - 1];
+  if (["genba", "flow", "loop"].includes(P.k)) passed = Math.max(passed, pg);
+  $("main").className = P.sim ? "" : "full";
+  const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
+  let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
+  if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
+  if ((P.k === "p1" || P.k === "p2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>書きこんで動かす（20秒）</button></div>`;
+  h += nav(passed >= pg);
+  $("q").innerHTML = h;
+  bind();
+  draw();
 }
 function bind() {
   const q = $("q");
-  q.querySelectorAll(".opts [data-id]").forEach(b => b.onclick = () => {
-    const st = STAGES[stage - 1].k; (st === "one" ? F1 : F3)[b.dataset.slot] = b.dataset.id; res = null; sel = null; drawStage();
-  });
-  const L = $("lad"); if (L) L.onclick = ev => { const g = ev.target.closest && ev.target.closest("g.slot"); if (!g || busy()) return; sel = g.dataset.slot; drawStage(); };
-  q.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { RQ = +b.dataset.rq; passed = Math.max(passed, stage); drawStage(); });
-  q.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { QA.push(+b.dataset.qa); if (QA.length === QUIZ.length) passed = Math.max(passed, NST); drawStage(); });
-  if ($("qNext")) $("qNext").onclick = drawStage;
-  if ($("sPrev")) $("sPrev").onclick = () => go(stage - 1);
-  if ($("sNext")) $("sNext").onclick = () => go(stage + 1);
+  q.querySelectorAll("[data-bl]").forEach(b => b.onclick = () => { if (busy()) return; sel = b.dataset.bl; res = null; render(); });
+  q.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { F1[sel] = +b.dataset.o; const nx = ["tg", "on", "off"].find(k => F1[k] == null); sel = nx || sel; res = null; render(); });
+  q.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { W = Math.max(0, Math.min(255, W + +b.dataset.w)); res = null; render(); });
+  q.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => { PS[b.dataset.ps] = b.dataset.v; if (PS.s && PS.a) passed = Math.max(passed, pg); render(); });
+  q.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { RQ = +b.dataset.rq; passed = Math.max(passed, pg); render(); });
+  q.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { QA.push(+b.dataset.qa); if (QA.length === QUIZ.length) passed = Math.max(passed, NP); render(); });
+  if ($("qNext")) $("qNext").onclick = render;
+  if ($("sPrev")) $("sPrev").onclick = () => go(pg - 1);
+  if ($("sNext")) $("sNext").onclick = () => go(pg + 1);
   if ($("sGo")) $("sGo").onclick = check;
   if ($("handGo")) $("handGo").onclick = handStart;
   const B = $("blow");
@@ -347,46 +358,55 @@ function bind() {
 }
 addEventListener("keydown", e => { if (e.code === "Space" && $("blow")) { e.preventDefault(); pressing = true; } });
 addEventListener("keyup", e => { if (e.code === "Space") pressing = false; });
-function go(n) { stage = n; res = null; sel = null; idle(); drawStage(); }
+function go(n) { pg = n; res = null; sel = PAGES[n - 1].k === "p1" && passed < n ? (["tg", "on", "off"].find(k => F1[k] == null) || "tg") : null; idle(); render(); }
 
 /* ===== ゲーム・判定 ===== */
 function handStart() {
   res = null;
-  start(() => ({ u: pressing ? 2 : 0, Y0: pressing, Y1: false }), () => {
+  start(() => (pressing ? 255 : 0), () => {
     const pct = Math.round(S.inz / PH.dur * 100); handBest = Math.max(handBest || 0, pct);
-    passed = Math.max(passed, stage);
-    res = { cls: "ok", html: `<b>ゾーンの中にいた時間：${pct}%</b>（いままでの最高 ${handBest}%）<br>
-      あなたは、玉を<b>見て（はかる）</b>、目標の高さと<b>くらべて</b>、ボタンを<b>押す・はなす（直す）</b>をくり返しました。風は「全力」か「0」の2つだけ。ちょうどよい所で止めるのは、むずかしかったはずです。次は、これを PLC にやらせます。` };
-    drawStage();
+    passed = Math.max(passed, pg);
+    res = { cls: "ok", html: `<b>ゾーンの中にいた時間：${pct}%</b>（いままでの最高 ${handBest}%）<br>風は「全力」か「0」の2つだけ。ちょうどよい所で止めるのは、むずかしかったはずです。` };
+    render();
   });
-  drawStage();
+  render();
 }
-function judge(k, fill) {
-  const Sx = simulate(k === "one" ? PROG1(fill) : PROG3(fill));
-  const ys = after(Sx, k === "one" ? 4 : 8), mn = Math.min(...ys), mx = Math.max(...ys), top = Math.max(...Sx.out.map(p => p.y));
-  if (top < 1) return { ok: false, S: Sx, mn, mx, msg: "玉が浮きません。送風機が一度も回っていません。" };
-  if (k === "one") {
-    if (mn >= 40 && mx <= 60) return { ok: true, S: Sx, mn, mx };
-    return { ok: false, S: Sx, mn, mx, msg: mx > 60 ? `玉が ${mx.toFixed(0)}cm まで上がってしまいました。` : `玉が ${mn.toFixed(0)}cm まで下がってしまいました。` };
-  }
-  if (mn >= 47 && mx <= 53 && mx - mn <= 2) return { ok: true, S: Sx, mn, mx };
-  return { ok: false, S: Sx, mn, mx, msg: `8秒後からの高さが ${mn.toFixed(1)}〜${mx.toFixed(1)}cm。${mx - mn > 2 ? "まだゆれています。" : "目標の 50cm からはなれた所で止まっています。"}` };
+function judge1(f) {
+  const Sx = simulate(prog1(f)), [mn, mx] = rangeAfter(Sx, 4), top = Math.max(...Sx.out.map(p => p.y));
+  if (top < 1) return { ok: false, S: Sx, mn, mx, msg: "玉が浮きません。低いときに風が出ていますか？" };
+  if (mn >= 40 && mx <= 60) return { ok: true, S: Sx, mn, mx };
+  return { ok: false, S: Sx, mn, mx, msg: mx < 40 ? `玉が ${mx.toFixed(0)}cm より上に行けません。風が弱すぎるか、目標がちがいます。` : mx > 60 ? `玉が ${mx.toFixed(0)}cm まで上がってしまいました。目標の数を見直しましょう。` : `玉が ${mn.toFixed(0)}cm まで下がってしまいました。` };
+}
+function judge2(w) {
+  const Sx = simulate(prog2(w)), [mn, mx] = rangeAfter(Sx, 8);
+  if (mn >= 45 && mx <= 55 && mx - mn <= 1) return { ok: true, S: Sx, mn, mx };
+  const hint = mx - mn > 1 && mn + mx > 100 ? "55cm の近くでゆれています。弱い風が<b>強すぎ</b>て、55 をこえては風が止まっています。数を下げてみましょう。"
+    : mx - mn > 1 ? "45cm の近くでゆれています。弱い風が<b>弱すぎ</b>て、45 を下回っては全力になっています。数を上げてみましょう。"
+    : "止まりましたが、ゾーンの外です。";
+  return { ok: false, S: Sx, mn, mx, msg: `8秒後からの高さ ${mn.toFixed(1)}〜${mx.toFixed(1)}cm。${hint}` };
 }
 function check() {
-  const k = STAGES[stage - 1].k, fill = k === "one" ? F1 : F3, need = k === "one" ? ["a"] : ["b", "c"];
-  const miss = need.filter(s => !fill[s]).length;
-  if (miss) { res = { cls: "ng", html: `まだ <b>？</b> が ${miss} こ残っています。` }; drawStage(); return; }
-  const j = judge(k, fill);
-  res = { cls: "run", html: "PLC で動かしています。玉と、ラダー図の明るくなる所を見ていてください。" }; sel = null; drawStage();
-  start(y => plc(k === "one" ? PROG1(fill) : PROG3(fill), y), () => {
-    if (j.ok) {
-      passed = Math.max(passed, stage);
-      res = { cls: "ok", html: k === "one"
-        ? `<b>浮きました！</b>でも、玉はずっと ${j.mn.toFixed(0)}〜${j.mx.toFixed(0)}cm を上下にゆれています（風の切りかえ ${j.S.sw} 回）。風が「強」か「0」の2つだけ＝<b>二位置動作（オン・オフ制御）</b>だからです。`
-        : `<b>ぴたっと止まりました！</b>（8秒後から ${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm、風の切りかえ ${j.S.sw} 回）。強・弱・切の3段＝<b>三位置動作</b>。ちょうどよい高さで「重さとつり合う風」にしたので、行き過ぎなくなりました。` };
-    } else res = { cls: "ng", html: `${esc(j.msg)}<br>？の接点をえらび直しましょう。` };
-    drawStage();
-  });
+  const k = PAGES[pg - 1].k;
+  if (k === "p1") {
+    const miss = ["tg", "on", "off"].filter(x => F1[x] == null).length;
+    if (miss) { res = { cls: "ng", html: `まだ <b>？</b> が ${miss} こ残っています。` }; render(); return; }
+    const j = judge1(F1);
+    res = { cls: "run", html: "マイコンに書きこんで、動かしています。" }; sel = null; render();
+    start(prog1(F1), () => {
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>浮きました！</b>でも、玉は ${j.mn.toFixed(0)}〜${j.mx.toFixed(0)}cm を上下にゆれ続けています（風の切りかえ ${j.S.sw} 回）。風が 255 か 0 の2つだけ＝<b>オン・オフ制御（二位置動作）</b>だからです。` }; }
+      else { res = { cls: "ng", html: `${esc(j.msg)}<br>？の数を見直して、もう一度書きこみましょう。` }; sel = "tg"; }
+      render();
+    });
+  } else {
+    tries2++;
+    const j = judge2(W);
+    res = { cls: "run", html: `弱い風 ${W} で動かしています。` }; render();
+    start(prog2(W), () => {
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ぴたっと止まりました！</b>弱い風 ${W}（${tries2}回目）。8秒後から ${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm。<br>強・弱・切の3段＝<b>三位置動作</b>。そして、動かして数を直す作業が<b>調整（チューニング）</b>です。現場でも、最後はこうして数を決めます。` }; }
+      else res = { cls: "ng", html: j.msg };
+      render();
+    });
+  }
 }
 
 /* ===== 先生用の確認ページ（sensei.html） ===== */
@@ -394,37 +414,41 @@ const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(locati
 function renderList() {
   $("main").className = "list";
   document.querySelector("header .ttl").textContent = "先生用の確認ページ　玉を浮かせろ（フィードバック制御 第2回）";
-  const one = ONE_OPTS.map(id => { const j = judge("one", { a: id }); return `<tr><td>[ ${esc(CMP[id].x ? CMP[id].s : CMP[id].s + " D0 K" + CMP[id].k)} ]</td><td>${j.ok ? '<span class="ans">合格</span>' : esc(j.msg)}</td></tr>`; }).join("");
-  const three = THREE_OPTS.flatMap(b => THREE_OPTS.filter(c => c !== b).map(c => ({ b, c }))).map(f => ({ f, j: judge("three", f) }))
-    .map(({ f, j }) => `<tr><td>${esc(CMP[f.b].s)} D0 K${CMP[f.b].k}　と　${esc(CMP[f.c].s)} D0 K${CMP[f.c].k}</td><td>${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm</td><td>${j.ok ? '<span class="ans">合格</span>' : "不合格"}</td></tr>`).join("");
+  const j1 = judge1(ANS1), c1 = [];
+  for (const tg of OPT1.tg) for (const on of OPT1.on) for (const off of OPT1.off) if (judge1({ tg, on, off }).ok) c1.push(`${tg}・${on}・${off}`);
+  const pass2 = []; for (let w = 0; w <= 255; w++) if (judge2(w).ok) pass2.push(w);
+  const rows2 = [100, 120, 130, 135, pass2[0], HOVER, pass2[pass2.length - 1], 145, 150, 170, 200].filter((v, i, a) => v != null && a.indexOf(v) === i).sort((a, b) => a - b)
+    .map(w => { const j = judge2(w); return `<tr><td>${w}</td><td>${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm</td><td>${j.ok ? '<span class="ans">合格</span>' : j.mn + j.mx > 100 ? "55 の近くでゆれる（強すぎ）" : "45 の近くでゆれる（弱すぎ）"}</td></tr>`; }).join("");
   $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
-    <p>フィードバック制御4回の2回目（オン・オフ制御）です。筒の中のピンポン玉を、送風機の風で高さ 50cm に浮かせ続けます。上の距離センサの値が PLC の D0 に入り、生徒は比較接点でラダー図を組みます。判定は動作で行います（生徒のラダーで20秒動かし、玉の高さで見る）。点数は取りません。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
+    <p>フィードバック制御4回の2回目です。筒の中のピンポン玉を送風機の風で 50cm に浮かせ続ける装置を、<b>マイコンのプログラム</b>で制御します。設計の5ステップ（仕様→センサ→動かす部品→プログラム→調整）を体験します。スライドのように1ページずつ進み、大画面に映してもそのまま使えます。判定は動作で行います（生徒のプログラムで20秒動かし、玉の高さで見る）。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
     <div class="row"><b>授業の流れ（45分）</b>
-      <table><tr><th>分</th><th>すること</th></tr>
-      <tr><td>0〜6</td><td>導入スライド（玉を風で浮かせ続けられる？ → オン・オフ制御 → ラダーでも組める → 今日やること）</td></tr>
-      <tr><td>6〜12</td><td>ゲーム 手で浮かせろ（20秒。何回でも。ゾーンの中の％を近くの人と競う）</td></tr>
-      <tr><td>12〜19</td><td>組む1 ラダー1行で浮かせる（浮くが、上下にゆれ続けることに気づかせる）</td></tr>
-      <tr><td>19〜28</td><td>組む2 弱い風を足す（2つの比較接点を直列に＝「かつ」）</td></tr>
-      <tr><td>28〜36</td><td>本物は、どう作っている？（PLC・温度調節器・マイコン）＋問1つ</td></tr>
-      <tr><td>36〜40</td><td>確かめ3問</td></tr>
-      <tr><td>40〜45</td><td>まとめ：板書「二位置動作（オン・オフ）＝強か0 → ゆれが残る（ハンチング）」「三位置動作＝強・弱・切 → ゆれが小さい」「もっと細かく＝比例制御（次回）」</td></tr></table></div>
-    <div class="row"><b>ゲーム　手で浮かせろ</b>
-      <span>ボタンを押している間だけ風（キーボードはスペースキー）。20秒間で、40〜60cm のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ進めます。</span>
-      <span class="hint">終わったら「強か0しかないと、ちょうどで止めるのがむずかしい」を口でつなぎます。</span></div>
-    <div class="row"><b>組む1　ラダーで浮かせる（二位置動作）</b>
-      <div class="card" style="max-width:560px">${ladderSVG({ k: "one", fill: ANS1, sel: null, edit: false })}</div>
-      <span>正解：<span class="ans">[ &lt; D0 K50 ]</span>（高さが 50 より低いとき、送風機 Y0 を入れる）</span>
-      <table><tr><th>入れた接点</th><th>結果</th></tr>${one}</table>
-      <span class="hint">合格しても玉は ${judge("one", ANS1).mn.toFixed(0)}〜${judge("one", ANS1).mx.toFixed(0)}cm を上下し続け、風は20秒で ${judge("one", ANS1).S.sw} 回切りかわります。これが今日の問題提起です。</span></div>
-    <div class="row"><b>組む2　弱い風を足す（三位置動作）</b>
-      <div class="card" style="max-width:560px">${ladderSVG({ k: "three", fill: ANS3, sel: null, edit: false })}</div>
-      <span>正解：2行目に <span class="ans">[ ≧ D0 K45 ]</span> と <span class="ans">[ ≦ D0 K55 ]</span>（左右は逆でもよい。直列＝「かつ」で、45〜55 の間だけ Y1）</span>
-      <table><tr><th>入れた2つの接点</th><th>8秒後からの高さ</th><th>判定</th></tr>${three}</table>
-      <span class="hint">弱い風は、高さ 50cm でちょうど玉の重さとつり合う強さにしてあります。55 をこえると風は切れて落ち、45 を下回ると強。</span></div>
-    <div class="row"><b>本物は、どう作っている？</b>
-      <span>① PLC とラダー図（比較命令・PID 命令）② 温度調節器（SV に目標を入れるだけ。温度の現場の定番）③ マイコン（if 文）</span>
-      <span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
-    <div class="row"><b>確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
+      <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
+      <tr><td>0〜5</td><td>導入スライド</td><td>玉を風で止めておける？ → 今日は「エンジニアの作り方」を体験</td></tr>
+      <tr><td>5〜11</td><td>1 ゲーム</td><td>指で浮かせろ（20秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
+      <tr><td>11〜15</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
+      <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→プログラム→調整</td></tr>
+      <tr><td>18〜21</td><td>4 部品</td><td>センサと動かす部品をえらぶ（距離センサの授業とつなぐ）</td></tr>
+      <tr><td>21〜24</td><td>5 loop</td><td>読む→くらべる→出す を1秒に20回。PWM（0〜255）</td></tr>
+      <tr><td>24〜30</td><td>6 プログラム1</td><td>空欄3つ → 浮くがゆれ続ける（オン・オフ＝二位置動作）</td></tr>
+      <tr><td>30〜38</td><td>7 調整</td><td>弱い風の数を実験で決める（チューニング）。何回で止められたかをくらべる</td></tr>
+      <tr><td>38〜41</td><td>8 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
+      <tr><td>41〜45</td><td>9 確かめ</td><td>3問。板書「読む→くらべる→出す」「二位置はゆれが残る」「調整＝動かして数を直す」。次回は比例制御をプログラムで</td></tr></table></div>
+    <div class="row"><b>1 ゲーム　指で浮かせろ</b><span>押している間だけ風（255）。20秒で、40〜60cm のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
+    <div class="row"><b>2〜5 スライドのページ</b>
+      <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
+      <span>4 部品：正解は <span class="ans">超音波の距離センサ</span> と <span class="ans">送風機（PWM で 0〜255）</span>。</span>
+      <span>5 loop：readHeight() → if でくらべる → fan() で出す、を1秒に20回くり返す。</span></div>
+    <div class="row"><b>6 プログラム1　オン・オフ制御</b>
+      ${code1(false, ANS1)}
+      <span>正解：目標 <span class="ans">50</span>・低いとき <span class="ans">255</span>・それ以外 <span class="ans">0</span>。</span>
+      <span class="hint">合格する組み合わせ（目標・低いとき・それ以外）：${c1.join("／")}。正解で動かすと、4秒後から ${j1.mn.toFixed(0)}〜${j1.mx.toFixed(0)}cm を上下し、風は20秒で ${j1.S.sw} 回切りかわります。</span></div>
+    <div class="row"><b>7 調整　弱い風の数</b>
+      ${code2(HOVER)}
+      <span>合格：<span class="ans">${pass2.join("・")}</span>（はじめは 200）。つり合いの計算では ${HOVER}（50cm で風の力＝玉の重さ）。</span>
+      <table><tr><th>弱い風</th><th>8秒後からの高さ</th><th>結果</th></tr>${rows2}</table>
+      <span class="hint">200 から始めると「55 の近くでゆれる」→ 数を下げる、をくり返して見つけます。±10 で近づけ、±1 で合わせるのがこつ。見つからない生徒には「55 の近くでゆれる→下げる／45 の近くでゆれる→上げる」とだけ言う。</span></div>
+    <div class="row"><b>8 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
+    <div class="row"><b>9 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
 }
 
 $("ver").textContent = "版 " + VER;

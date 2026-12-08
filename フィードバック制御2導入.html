@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>フィードバック制御 第2回 導入（玉を浮かせろ）</title>
 <style>
-/* フィードバック制御 第2回（オン・オフ制御）の導入（5枚）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
+/* フィードバック制御 第2回（マイコンで作るオン・オフ制御）の導入（7枚）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
    白地・ほぼ黒の文字・差し色は青と黄。まちがいの動きだけ赤（インターロック練習盤と同じ使い方） */
 :root{color-scheme:light;
   --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
@@ -53,7 +53,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <body>
 <div id="vp"><div id="stage">
 
-<section class="slide on" data-note="問いかけ。ドライヤーの風でピンポン玉を浮かせたことがある人？ 決めた高さに、ずっと止めておけるか。風を強くすると上がりすぎ、止めると落ちる。今日はこれを、まず自分の指で、次に PLC でやります。">
+<section class="slide on" data-note="問いかけ。ドライヤーの風でピンポン玉を浮かせたことがある人？ 決めた高さに、ずっと止めておけるか。風を強くすると上がりすぎ、止めると落ちる。今日はこれを、まず自分の指で、次にマイコンのプログラムでやります。">
   <span class="no">01</span><h2>風だけで、玉を 50cm に止めておける？</h2>
   <div class="big">
     <svg viewBox="0 0 900 400" role="img" aria-label="筒の中で風で浮くピンポン玉">
@@ -67,46 +67,66 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<section class="slide" data-note="オン・オフ制御（二位置動作）は、入れるか切るかの2つだけで決めるフィードバック制御です。家のこたつ、電気ポット、冷蔵庫。安くて簡単。でも、ちょうどよい所で止めるのは苦手です。それを今日、目で見ます。">
-  <span class="no">02</span><h2>オン・オフ制御＝「入れる」か「切る」の2つだけ</h2>
-  <div class="two">
-    <div class="card"><b class="t">50cm より低い</b><p style="font-size:34px;font-weight:800;color:#8a6100">風を入れる</p></div>
-    <div class="card"><b class="t">50cm より高い</b><p style="font-size:34px;font-weight:800">風を切る</p></div>
-  </div>
-  <p class="msg" style="color:#5d636b;font-size:26px">こたつ・電気ポット・冷蔵庫も、この作り方</p>
-</section>
-
-<section class="slide" data-note="フィードバック制御も、ラダー図で組めます。距離センサの値は、PLC のデータレジスタ D0 に数として入ります。比較接点 [< D0 K50] は「D0 が 50 より小さいとき通る」接点。これで送風機 Y0 を入れます。シーケンス制御の続きとして、今日はこれを組みます。">
-  <span class="no">03</span><h2>フィードバック制御も、ラダー図で組める</h2>
-  <div class="big">
-    <div class="lad"><svg viewBox="0 0 760 150" role="img" aria-label="比較接点で送風機を動かすラダー図">
-      <line x1="30" y1="10" x2="30" y2="140" stroke="#1f2328" stroke-width="5"/><line x1="730" y1="10" x2="730" y2="140" stroke="#1f2328" stroke-width="5"/>
-      <line x1="30" y1="75" x2="80" y2="75" stroke="#1f2328" stroke-width="3"/>
-      <rect x="80" y="45" width="230" height="60" rx="6" fill="#fff6d6" stroke="#f5b301" stroke-width="4"/><text x="195" y="87" text-anchor="middle" font-size="32" font-weight="800">&lt; D0 K50</text>
-      <line x1="310" y1="75" x2="590" y2="75" stroke="#1f2328" stroke-width="3"/>
-      <path d="M605 50 A 30 30 0 0 0 605 100" fill="none" stroke="#1f2328" stroke-width="4"/><path d="M630 50 A 30 30 0 0 1 630 100" fill="none" stroke="#1f2328" stroke-width="4"/>
-      <line x1="645" y1="75" x2="730" y2="75" stroke="#1f2328" stroke-width="3"/>
-      <text x="617" y="36" text-anchor="middle" font-size="26" font-weight="700">Y0</text><text x="617" y="134" text-anchor="middle" font-size="20" fill="#5d636b">送風機</text>
-    </svg></div>
-    <p class="msg">D0 ＝ 距離センサではかった玉の高さ</p>
-  </div>
-</section>
-
-<section class="slide" data-note="本物の工場ではどう作っているか。①PLC とラダー図（今日のやり方。比較命令、PID 命令）。②温度調節器：温度ならこれが定番。センサとヒーターをつないで、目標（SV）を数字で入れるだけ。いまの値（PV）と並べて表示。③マイコン：家電の中、if 文で書く。今日の最後に、もう少しくわしく見ます。">
-  <span class="no">04</span><h2>本物の現場では、どう作っている？</h2>
+<section class="slide" data-note="製品や工場では、だれが制御しているか。家電・ドローン・ロボットの中は、マイコン（指先ほどのコンピュータ）とプログラム。工場の温度は温度調節器（中身はマイコン、プログラムは入っていて、目標の数を入れるだけ）。工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。今日はいちばん下の土台、マイコンのプログラムを体験します。">
+  <span class="no">02</span><h2>現場では、だれが制御している？</h2>
   <div class="tags" style="grid-template-columns:1fr 1fr 1fr;font-weight:800">
-    <div>PLC と<br>ラダー図<small>比較命令・PID 命令</small></div>
-    <div>温度調節器<small>目標（SV）を数字で入れるだけ</small></div>
-    <div>マイコン<small>if 文で書く（家電の中）</small></div>
+    <div style="border-color:var(--blue);background:var(--blue-soft)">マイコン<small>家電・ドローン・ロボットの中。プログラムで制御（今日はこれ）</small></div>
+    <div>温度調節器<small>工場の温度。中身はマイコン。目標の数を入れるだけ</small></div>
+    <div>PLC<small>工場のライン。順番はラダー図、フィードバックは PID 命令</small></div>
+  </div>
+  <p class="msg" style="color:#5d636b;font-size:26px">どれも中では「はかる → くらべる → 直す」をくり返すプログラムが動いている</p>
+</section>
+
+<section class="slide" data-note="エンジニアがフィードバック制御を作る順番。1 仕様：何を・どこに・どれくらい正確に。2 センサ：何をはかるか。3 動かす部品：何で直すか。4 プログラム：マイコンに書く。5 調整：動かして数を直す（チューニング）。今日はこの5つを、玉浮かせで全部やります。">
+  <span class="no">03</span><h2>フィードバック制御を作る5つのステップ</h2>
+  <div class="step" style="gap:10px">
+    <div><b>1 仕様</b><span>玉を 50cm に浮かせ続ける</span></div>
+    <div><b>2 センサ</b><span>何をはかる？</span></div>
+    <div><b>3 動かす部品</b><span>何で直す？</span></div>
+    <div><b>4 プログラム</b><span>マイコンに書く</span></div>
+    <div><b>5 調整</b><span>動かして、数を直す（チューニング）</span></div>
   </div>
 </section>
 
-<section class="slide" data-note="今日の流れ。まずゲームで、自分の指で玉を浮かせます（押している間だけ風）。次に PLC のラダー図で浮かせます。玉がゆれ続けるので、弱い風を足して止めます。最後に本物の作り方と、確かめ3問。Classroom のリンクから開きます。">
-  <span class="no">05</span><h2>今日やること</h2>
+<section class="slide" data-note="マイコンのプログラムは loop() の中を、電源が入っている間ずっとくり返します。この装置では1秒に20回。①距離センサで玉の高さを読む、②目標 50cm とくらべる、③送風機の強さを出す。出した結果をまた読む。これがフィードバック（結果を入口にもどす）です。">
+  <span class="no">04</span><h2>マイコンの中では：loop() をくり返す</h2>
+  <div class="loop3">
+    <div>① 読む<small>センサで高さ</small></div><span>→</span>
+    <div>② くらべる<small>目標 50cm と</small></div><span>→</span>
+    <div>③ 出す<small>送風機の強さ</small></div>
+  </div>
+  <p class="msg" style="text-align:center">1秒に <b>20回</b>。③の結果を、また①で読む</p>
+</section>
+
+<section class="slide" data-note="送風機の強さは、0〜255 の数で決めます。マイコンの PWM という機能で、電気をとても速く入り切りして、平均の強さを変えます。0 は止める、255 は全力、128 はだいたい半分。オン・オフ制御は、このうち 255 と 0 の2つしか使わないやり方です。">
+  <span class="no">05</span><h2>風の強さは数で出す：PWM 0〜255</h2>
+  <div class="big">
+    <svg viewBox="0 0 900 180" role="img" aria-label="PWM の強さ 0 から 255">
+      <rect x="40" y="40" width="820" height="50" rx="10" fill="#e3ebfa" stroke="#2a5fc4" stroke-width="3"/>
+      <rect x="40" y="40" width="410" height="50" rx="10" fill="#2a5fc4" opacity=".35"/>
+      <text x="40" y="130" font-size="34" font-weight="800">0</text><text x="40" y="166" font-size="24" fill="#5d636b">止める</text>
+      <text x="450" y="130" font-size="34" font-weight="800" text-anchor="middle">128</text><text x="450" y="166" font-size="24" fill="#5d636b" text-anchor="middle">半分</text>
+      <text x="860" y="130" font-size="34" font-weight="800" text-anchor="end">255</text><text x="860" y="166" font-size="24" fill="#5d636b" text-anchor="end">全力</text>
+    </svg>
+    <p class="msg"><code style="font-size:34px;background:#f6f8fa;padding:2px 10px;border-radius:6px">fan(255);</code>　で全力の風</p>
+  </div>
+</section>
+
+<section class="slide" data-note="オン・オフ制御（二位置動作）は、入れるか切るかの2つだけで決めるフィードバック制御。こたつ・電気ポット・冷蔵庫。安くて簡単。でも、ちょうどよい所で止めるのは苦手です。今日は、これをプログラムで書いて、ゆれを目で見て、最後に調整で止めます。">
+  <span class="no">06</span><h2>オン・オフ制御＝255 か 0 の2つだけ</h2>
+  <div class="two">
+    <div class="card"><b class="t">50cm より低い</b><p style="font-size:34px;font-weight:800;color:#8a6100">fan(255)</p></div>
+    <div class="card"><b class="t">50cm 以上</b><p style="font-size:34px;font-weight:800">fan(0)</p></div>
+  </div>
+  <p class="msg" style="color:#5d636b;font-size:26px">こたつ・電気ポット・冷蔵庫も、この作り方。でも……？</p>
+</section>
+
+<section class="slide" data-note="今日の流れ。まずゲームで、自分の指で玉を浮かせます。次に5ステップで、部品をえらび、プログラムの空欄を埋めて動かします。玉がゆれ続けるので、弱い風の数を実験で決めて止めます（調整）。最後に現場の作り方と確かめ3問。Classroom のリンクから開きます。">
+  <span class="no">07</span><h2>今日やること</h2>
   <div class="step">
     <div><b>① ゲーム</b><span>指で玉を浮かせろ（20秒）</span></div>
-    <div><b>② 組む</b><span>ラダー図で浮かせる → ゆれを止める</span></div>
-    <div><b>③ 本物</b><span>工場での作り方 → 確かめ3問</span></div>
+    <div><b>② プログラム</b><span>部品をえらび、空欄を埋めて動かす</span></div>
+    <div><b>③ 調整</b><span>弱い風の数を実験で決めて、ゆれを止める</span></div>
   </div>
   <p class="url" style="font-size:26px">snsdpen-luke.github.io/kyouiku/feedback2/</p>
 </section>
@@ -117,7 +137,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-09a";
+const VER="2026-12-09b";
 const $=id=>document.getElementById(id);
 const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
 const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
