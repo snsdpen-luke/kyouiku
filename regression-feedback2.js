@@ -88,6 +88,10 @@ const b2ok = B => { const r = pidRun(B), [m, M] = range(r, 8); return m >= 49 &&
   click(d.getElementById('sNext'));
   ok('5 loop：読む・くらべる・出す', /読む/.test(q()) && /くらべる/.test(q()) && /出す/.test(q()));
   click(d.getElementById('sNext'));
+  ok('6 ブロック線図の見方：箱・矢印・丸・もどる線と、たどる7段', /ブロック線図/.test(q()) && /もどる線/.test(q()) && /1 \/ 7/.test(q()) && !d.getElementById('sNext').disabled);
+  for (let i = 0; i < 6; i++) click(d.getElementById('trNext'));
+  ok('6 たどると最後はフィードバック', /7 \/ 7/.test(q()) && /フィードバック/.test(d.querySelector('#q .res').textContent));
+  click(d.getElementById('sNext'));
   ok('6 組む1：ブロック線図に？が3つ', d.querySelectorAll('[data-sl]').length === 3 && !!d.querySelector('svg.dia'));
   click(d.getElementById('sGo'));
   ok('6 ？が残ると動かせない', /3 こ残って/.test(q()));

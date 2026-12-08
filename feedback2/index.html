@@ -117,7 +117,7 @@ svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid va
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09e";
+const VER = "2026-12-09f";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -154,12 +154,21 @@ const PAGES = [
   { k: "flow", t: "フィードバック制御を作る5つのステップ" },
   { k: "parts", t: "ステップ2・3　部品をえらぶ" },
   { k: "loop", t: "ステップ4　マイコンの中では何が起きている？" },
+  { k: "mikata", t: "ブロック線図の見方" },
   { k: "b1", t: "ステップ4　組む1：ブロック線図で輪を組む", sim: true, goal: "輪をつなげて、腕が上がり、4秒後からずっと 40〜60度 の間にいる。" },
   { k: "b2", t: "ステップ5　組む2：調節部に P・I・D を足していく", sim: true, goal: "8秒後から 49〜51度 にぴたりと止まり、いちばん高くても 55度 をこえない。" },
   { k: "real", t: "工場や製品では、どう作っている？" },
   { k: "quiz", t: "確かめ" },
 ];
 const NP = PAGES.length;
+// [強調する四角 x,y,w,h, 説明]
+const TRACE = [[0, 50, 60, 44, "① 目標値（50°）が入口から入ります。"],
+  [80, 50, 44, 44, "② 比較（丸）で、目標 50 から いまの角度 を引いて「ずれ」を出します。＋が目標、−がいまの値。"],
+  [160, 36, 130, 72, "③ 調節部が、ずれの大きさから「モーターをどれくらい回すか」を決めます。"],
+  [325, 36, 120, 72, "④ 操作部（モーター）が、腕を回します。"],
+  [465, 36, 100, 72, "⑤ 制御対象（腕）の角度が変わります。これが制御したい量です。"],
+  [285, 164, 140, 72, "⑥ 検出部（角度センサ）が、いまの角度をはかります。"],
+  [96, 190, 520, 40, "⑦ はかった角度を、下の線で入口の比較へもどします。これがフィードバック。②へもどって、くり返します。"]];
 const SENSORS = [["dist", "角度センサ", "腕の角度をはかる"], ["temp", "温度センサ", "空気の温度をはかる"], ["btn", "押しボタン", "押したかどうか"], ["light", "明るさセンサ", "まわりの明るさ"]];
 const ACTS = [["fan", "モーター（強さを 0〜255 で変えられる）", "腕を回して荷物を持ち上げる"], ["heater", "ヒーター", "温める"], ["buzzer", "ブザー", "音を出す"], ["led", "LED", "光る"]];
 const SLOT1 = { sg: ["比較の符号", [["-", "−（目標 − いま）"], ["+", "＋（目標 ＋ いま）"]]],
@@ -182,6 +191,7 @@ const QUIZ = [
     o: ["I（積分）：残ったずれをためて、力を足していく", "D（微分）：動きの速さでブレーキをかける", "比較の符号を＋にする", "検出部を温度センサにする"], a: 0,
     ex: "P だけだと、ずれが小さくなるほど力も弱くなり、つり合う所で止まります（定常偏差）。I は残ったずれをため続けて力を足すので、ずれが 0 になるまで押し上げます。D は行き過ぎを減らす役です。" },
 ];
+let TR = 0;   // ブロック線図の見方：たどっている段
 let pg = 1, passed = 0, res = null, sel = null;
 let PS = {}, F1 = {}, B2 = {}, RQ = null, QA = [], handBest = null, runs2 = [];
 
@@ -322,6 +332,17 @@ function body(P) {
       <div class="pick"><div><b>ステップ2　はかるもの（センサ）</b><div class="ch">${SENSORS.map(([id, n, s]) => `<button data-ps="s" data-v="${id}" class="${PS.s ? (id === "dist" ? "ok" : id === PS.s ? "ng" : "") : ""}" ${PS.s ? "disabled" : ""}>${esc(n)}<br><span class="hint">${esc(s)}</span></button>`).join("")}</div></div>
       <div><b>ステップ3　直すもの（動かす部品）</b><div class="ch">${ACTS.map(([id, n, s]) => `<button data-ps="a" data-v="${id}" class="${PS.a ? (id === "fan" ? "ok" : id === PS.a ? "ng" : "") : ""}" ${PS.a ? "disabled" : ""}>${esc(n)}<br><span class="hint">${esc(s)}</span></button>`).join("")}</div></div></div>
       ${PS.s && PS.a ? `<div class="res ok">センサは<b>角度センサ</b>（ポテンショメータ＝軸を回すと抵抗が変わり、角度が電圧の数になる。工場のロボットでは回転の量を数えるエンコーダも使います）。動かす部品は<b>モーター</b>。強さを 0〜255 の数で変えられるのは、マイコンの <b>PWM</b>（電気をとても速く入り切りして、平均の強さを変える）という機能のおかげです。</div>` : ""}`;
+    case "mikata": { const tr = TRACE[TR], dg = diagram("b1", false, ANS1).replace("</svg>", `<rect x="${tr[0]}" y="${tr[1]}" width="${tr[2]}" height="${tr[3]}" rx="10" fill="none" stroke="#f5b301" stroke-width="6"/></svg>`);
+      return `<p>フィードバック制御の「回路図」にあたるのが<b>ブロック線図</b>です。ラダー図が「電気の通り道」を表すのに対して、ブロック線図は「<b>どんな値が、どこへ伝わるか</b>」を表します。</p>
+      ${dg}
+      <div class="res run" style="font-size:18px"><b>${esc(tr[4])}</b></div>
+      <div class="nav" style="justify-content:flex-start;margin-top:6px"><button class="btn pri" id="trNext">${TR < TRACE.length - 1 ? "次をたどる →" : "もう一度はじめから"}</button><span class="hint" style="align-self:center">${TR + 1} / ${TRACE.length}</span></div>
+      <div class="tri" style="grid-template-columns:repeat(4,1fr)">
+        <div><b>□ 箱</b>しくみの部品（要素）。中に名前、下に役目。</div>
+        <div><b>→ 矢印</b>値（信号）が伝わる向き。上の言葉が伝わるもの（ずれ・角度）。</div>
+        <div><b>○ 丸</b>比較（加え合わせ点）。＋と−で、目標 − いま ＝ ずれ。</div>
+        <div><b>↩ もどる線</b>フィードバック。結果を入口にもどすので、輪（閉ループ）になる。</div>
+      </div>`; }
     case "loop": return `<p class="big">マイコンのプログラムは、<b>loop()</b> の中を、電源が入っている間ずっとくり返します。この装置では <b>1秒に20回</b>。</p>
       <div class="flow">
         <div class="now"><b>① 読む</b><code>θ = readAngle();</code><br>角度センサで腕の角度</div>
@@ -361,7 +382,7 @@ function quiz() {
 }
 function render() {
   const P = PAGES[pg - 1];
-  if (["genba", "flow", "loop"].includes(P.k)) passed = Math.max(passed, pg);
+  if (["genba", "flow", "loop", "mikata"].includes(P.k)) passed = Math.max(passed, pg);
   $("main").className = P.sim ? "" : "full";
   const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
@@ -387,6 +408,7 @@ function bind() {
   if ($("sNext")) $("sNext").onclick = () => go(pg + 1);
   if ($("sGo")) $("sGo").onclick = check;
   if ($("handGo")) $("handGo").onclick = handStart;
+  if ($("trNext")) $("trNext").onclick = () => { TR = (TR + 1) % TRACE.length; render(); };
   const B = $("blow");
   if (B) {
     const set = v => { pressing = v; B.classList.toggle("on", v); };
@@ -470,27 +492,28 @@ function renderList() {
       <tr><td>11〜15</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
       <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
       <tr><td>18〜21</td><td>4 部品</td><td>センサと動かす部品をえらぶ（角度をはかるセンサ。ポテンショメータ＝回すと抵抗が変わる部品）</td></tr>
-      <tr><td>21〜24</td><td>5 loop</td><td>読む→くらべる→出す を1秒に20回。PWM（0〜255）</td></tr>
-      <tr><td>24〜31</td><td>6 組む1</td><td>ブロック線図の？3つ（比較の符号・操作部・検出部）→ 輪がつながると上がるが、ゆれ続ける（オン・オフ＝二位置動作）。まちがいは動きで分かる（＋や温度センサ→上にはりつく、ヒーター→上がらない）</td></tr>
-      <tr><td>31〜38</td><td>7 組む2</td><td>調節部に P → P＋I → P＋I＋D と1つずつ足して動かす。P だけ＝50 に届かない（定常偏差）、＋I＝届くが行き過ぎ、＋D＝すっと止まる</td></tr>
-      <tr><td>38〜41</td><td>8 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
-      <tr><td>41〜45</td><td>9 確かめ</td><td>3問。板書「輪（ブロック線図）＝はかる→くらべる→直す」「二位置はゆれが残る」「P＝いまのずれ・I＝ためたずれ・D＝ずれの速さ」。次回は P・I・D の数の調整</td></tr></table></div>
+      <tr><td>21〜23</td><td>5 loop</td><td>読む→くらべる→出す を1秒に20回。PWM（0〜255）</td></tr>
+      <tr><td>23〜26</td><td>6 ブロック線図の見方</td><td>「次をたどる」で目標→比較→調節部→モーター→腕→角度センサ→もどる、を7段で指でたどる。箱＝部品・矢印＝値の流れ・丸＝比較（＋−）・もどる線＝フィードバック。ラダー図＝電気の通り道、ブロック線図＝値の流れ</td></tr>
+      <tr><td>26〜32</td><td>7 組む1</td><td>ブロック線図の？3つ（比較の符号・操作部・検出部）→ 輪がつながると上がるが、ゆれ続ける（オン・オフ＝二位置動作）。まちがいは動きで分かる（＋や温度センサ→上にはりつく、ヒーター→上がらない）</td></tr>
+      <tr><td>32〜38</td><td>8 組む2</td><td>調節部に P → P＋I → P＋I＋D と1つずつ足して動かす。P だけ＝50 に届かない（定常偏差）、＋I＝届くが行き過ぎ、＋D＝すっと止まる</td></tr>
+      <tr><td>38〜41</td><td>9 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
+      <tr><td>41〜45</td><td>10 確かめ</td><td>3問。板書「輪（ブロック線図）＝はかる→くらべる→直す」「二位置はゆれが残る」「P＝いまのずれ・I＝ためたずれ・D＝ずれの速さ」。次回は P・I・D の数の調整</td></tr></table></div>
     <div class="row"><b>1 ゲーム　指で止めろ</b><span>押している間だけモーター（255）。10秒で、40〜60度 のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
-    <div class="row"><b>2〜5 スライドのページ</b>
+    <div class="row"><b>2〜6 スライドのページ</b>
       <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
       <span>4 部品：正解は <span class="ans">角度センサ（ポテンショメータ）</span> と <span class="ans">モーター（PWM で 0〜255）</span>。</span>
       <span>5 loop：readAngle() → if でくらべる → motor() で出す、を1秒に20回くり返す。</span></div>
-    <div class="row"><b>6 組む1　ブロック線図で輪を組む</b>
+    <div class="row"><b>7 組む1　ブロック線図で輪を組む</b>
       ${diagram("b1", false, ANS1)}
       <span>正解：比較の符号 <span class="ans">−（目標 − いま）</span>・操作部 <span class="ans">モーター</span>・検出部 <span class="ans">角度センサ</span>。</span>
       <span class="hint">合格する組み合わせ（符号・操作部・検出部）：${c1.join("／")}（18通りのうちこれだけ）。正解で動かすと、4秒後から ${j1.mn.toFixed(0)}〜${j1.mx.toFixed(0)}度 を上下し、風は20秒で ${j1.S.sw} 回切りかわります。符号＋・温度センサ・明るさセンサ → 筒の上にはりつく。ヒーター・LED → 上がらない。</span></div>
-    <div class="row"><b>7 組む2　調節部に P・I・D を足す</b>
+    <div class="row"><b>8 組む2　調節部に P・I・D を足す</b>
       ${diagram("b2", false, { P: true, I: true, D: true })}
       <span>正解：<span class="ans">P＋I＋D</span>（数は固定：P 8・I 6・D 3。式は u = 8×ずれ ＋ 6×ためたずれ ＋ 3×ずれの変わる速さ）。</span>
       <table><tr><th>組み方</th><th>動き（20秒）</th><th>結果</th></tr>${rows2}</table>
       <span class="hint">見せどころ：P だけで「止まったのに 50 に届かない」をグラフで指さす。I で届くが行き過ぎる。D で行き過ぎが消える。順に足すのがこつ。</span></div>
-    <div class="row"><b>8 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
-    <div class="row"><b>9 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
+    <div class="row"><b>9 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
+    <div class="row"><b>10 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
 }
 
 $("ver").textContent = "版 " + VER;
