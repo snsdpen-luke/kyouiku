@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>フィードバック制御 第2回 導入（オン・オフ制御）</title>
+<title>フィードバック制御 第2回 導入（玉を浮かせろ）</title>
 <style>
 /* フィードバック制御 第2回（オン・オフ制御）の導入（5枚）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
    白地・ほぼ黒の文字・差し色は青と黄。まちがいの動きだけ赤（インターロック練習盤と同じ使い方） */
@@ -53,53 +53,60 @@ nav button:disabled{opacity:.4;cursor:default}
 <body>
 <div id="vp"><div id="stage">
 
-<section class="slide on" data-note="前回のふり返り。アイスを守れのゲームで、みんなは温度計を見て、−18℃とくらべて、冷やすボタンを押しました。はかる→くらべる→直す。これがフィードバック制御でした。でも30秒ずっと見ていないといけなかった。今日は、これを機械にやらせます。">
-  <span class="no">01</span><h2>前回、あなたの指がしたこと</h2>
-  <div class="loop3" style="gap:10px"><div style="font-size:30px;padding:22px 18px">温度計を見る<small>はかる</small></div><span>→</span><div style="font-size:30px;padding:22px 18px">−18℃とくらべる<small>くらべる</small></div><span>→</span><div style="font-size:30px;padding:22px 18px">冷やすを押す<small>直す</small></div></div>
-  <p class="msg" style="text-align:center;margin-bottom:24px">今日は、これを<b>機械</b>にやらせる</p>
-</section>
-
-<section class="slide" data-note="問いかけ。家の冷蔵庫、夜に静かにしていると「ブーン」と鳴ったり、止まったりしますね。なぜ鳴ったり止まったりするのか、10秒考えさせる。→ 中が冷えたら冷やす機械（コンプレッサー）を止め、温まったらまた動かしている。入れるか切るかの2つだけ。">
-  <span class="no">02</span><h2>冷蔵庫は、ときどき「ブーン」と鳴る。なぜ？</h2>
+<section class="slide on" data-note="問いかけ。ドライヤーの風でピンポン玉を浮かせたことがある人？ 決めた高さに、ずっと止めておけるか。風を強くすると上がりすぎ、止めると落ちる。今日はこれを、まず自分の指で、次に PLC でやります。">
+  <span class="no">01</span><h2>風だけで、玉を 50cm に止めておける？</h2>
   <div class="big">
-    <svg viewBox="0 0 900 330" role="img" aria-label="冷蔵庫と、鳴ったり止まったりする音">
-      <rect x="330" y="10" width="200" height="310" rx="16" fill="#f4f8ff" stroke="#5d636b" stroke-width="5"/>
-      <line x1="330" y1="120" x2="530" y2="120" stroke="#5d636b" stroke-width="5"/>
-      <rect x="500" y="50" width="10" height="45" rx="4" fill="#5d636b"/><rect x="500" y="150" width="10" height="70" rx="4" fill="#5d636b"/>
-      <text x="610" y="120" font-size="44" font-weight="800" fill="#2a5fc4">ブーン…</text>
-      <text x="610" y="220" font-size="44" font-weight="800" fill="#aab1ba">しーん</text>
-      <text x="610" y="310" font-size="44" font-weight="800" fill="#2a5fc4">ブーン…</text>
+    <svg viewBox="0 0 900 400" role="img" aria-label="筒の中で風で浮くピンポン玉">
+      <rect x="390" y="20" width="120" height="330" fill="none" stroke="#5d636b" stroke-width="5"/>
+      <line x1="370" y1="185" x2="530" y2="185" stroke="#2a5fc4" stroke-width="4" stroke-dasharray="14 8"/><text x="545" y="195" font-size="32" font-weight="700" fill="#2a5fc4">50cm</text>
+      <circle cx="450" cy="160" r="24" fill="#fff" stroke="#f5b301" stroke-width="6"/>
+      <path d="M420 340 q-10 -50 0 -100 M450 340 q-10 -60 0 -120 M480 340 q-10 -50 0 -100" fill="none" stroke="#9db4dc" stroke-width="6"/>
+      <rect x="390" y="350" width="120" height="44" rx="6" fill="#26292e"/><text x="450" y="381" text-anchor="middle" font-size="24" font-weight="700" fill="#f5b301">送風機</text>
+      <rect x="410" y="0" width="80" height="22" rx="4" fill="#26292e"/><text x="400" y="18" text-anchor="end" font-size="22" fill="#5d636b">距離センサ →</text>
     </svg>
   </div>
 </section>
 
-<section class="slide" data-note="オン・オフ制御は、操作を「入れる」か「切る」かの2つだけで決めるフィードバック制御です。中くらいはありません。冷蔵庫、こたつ、電気ポット、アイロンなど、身の回りにたくさんあります。いちばん簡単で安く作れるのが良いところ。">
-  <span class="no">03</span><h2>オン・オフ制御＝「入れる」か「切る」の2つだけ</h2>
+<section class="slide" data-note="オン・オフ制御（二位置動作）は、入れるか切るかの2つだけで決めるフィードバック制御です。家のこたつ、電気ポット、冷蔵庫。安くて簡単。でも、ちょうどよい所で止めるのは苦手です。それを今日、目で見ます。">
+  <span class="no">02</span><h2>オン・オフ制御＝「入れる」か「切る」の2つだけ</h2>
   <div class="two">
-    <div class="card"><b class="t">温度が高い</b><p style="font-size:34px;font-weight:800;color:#2a5fc4">冷やすを入れる</p></div>
-    <div class="card"><b class="t">温度が低い</b><p style="font-size:34px;font-weight:800">冷やすを切る</p></div>
+    <div class="card"><b class="t">50cm より低い</b><p style="font-size:34px;font-weight:800;color:#8a6100">風を入れる</p></div>
+    <div class="card"><b class="t">50cm より高い</b><p style="font-size:34px;font-weight:800">風を切る</p></div>
   </div>
-  <p class="msg" style="color:#5d636b;font-size:26px">冷蔵庫・こたつ・電気ポット・アイロン</p>
+  <p class="msg" style="color:#5d636b;font-size:26px">こたつ・電気ポット・冷蔵庫も、この作り方</p>
 </section>
 
-<section class="slide" data-note="ここは予告だけ。−18℃ぴったりで入れたり切ったりすると、どうなるか。今日の組む1でやってみます。答えは言わない。グラフの形（細かいギザギザと、ゆったりした三角）を見せて、どちらが機械にやさしいかだけ聞く。">
-  <span class="no">04</span><h2>どちらが、機械にやさしい？</h2>
-  <div class="two">
-    <div class="card"><b class="t">A</b>
-      <svg viewBox="0 0 400 160" role="img" aria-label="細かくギザギザの温度"><line x1="10" y1="80" x2="390" y2="80" stroke="#2a5fc4" stroke-width="3" stroke-dasharray="10 6"/>
-      <polyline fill="none" stroke="#1f2328" stroke-width="3" points="10,86 20,74 30,86 40,74 50,86 60,74 70,86 80,74 90,86 100,74 110,86 120,74 130,86 140,74 150,86 160,74 170,86 180,74 190,86 200,74 210,86 220,74 230,86 240,74 250,86 260,74 270,86 280,74 290,86 300,74 310,86 320,74 330,86 340,74 350,86 360,74 370,86 380,74 390,86"/></svg></div>
-    <div class="card"><b class="t">B</b>
-      <svg viewBox="0 0 400 160" role="img" aria-label="ゆったりした三角の温度"><line x1="10" y1="80" x2="390" y2="80" stroke="#2a5fc4" stroke-width="3" stroke-dasharray="10 6"/>
-      <polyline fill="none" stroke="#1f2328" stroke-width="3" points="10,50 80,110 150,50 220,110 290,50 360,110 390,85"/></svg></div>
+<section class="slide" data-note="フィードバック制御も、ラダー図で組めます。距離センサの値は、PLC のデータレジスタ D0 に数として入ります。比較接点 [< D0 K50] は「D0 が 50 より小さいとき通る」接点。これで送風機 Y0 を入れます。シーケンス制御の続きとして、今日はこれを組みます。">
+  <span class="no">03</span><h2>フィードバック制御も、ラダー図で組める</h2>
+  <div class="big">
+    <div class="lad"><svg viewBox="0 0 760 150" role="img" aria-label="比較接点で送風機を動かすラダー図">
+      <line x1="30" y1="10" x2="30" y2="140" stroke="#1f2328" stroke-width="5"/><line x1="730" y1="10" x2="730" y2="140" stroke="#1f2328" stroke-width="5"/>
+      <line x1="30" y1="75" x2="80" y2="75" stroke="#1f2328" stroke-width="3"/>
+      <rect x="80" y="45" width="230" height="60" rx="6" fill="#fff6d6" stroke="#f5b301" stroke-width="4"/><text x="195" y="87" text-anchor="middle" font-size="32" font-weight="800">&lt; D0 K50</text>
+      <line x1="310" y1="75" x2="590" y2="75" stroke="#1f2328" stroke-width="3"/>
+      <path d="M605 50 A 30 30 0 0 0 605 100" fill="none" stroke="#1f2328" stroke-width="4"/><path d="M630 50 A 30 30 0 0 1 630 100" fill="none" stroke="#1f2328" stroke-width="4"/>
+      <line x1="645" y1="75" x2="730" y2="75" stroke="#1f2328" stroke-width="3"/>
+      <text x="617" y="36" text-anchor="middle" font-size="26" font-weight="700">Y0</text><text x="617" y="134" text-anchor="middle" font-size="20" fill="#5d636b">送風機</text>
+    </svg></div>
+    <p class="msg">D0 ＝ 距離センサではかった玉の高さ</p>
   </div>
 </section>
 
-<section class="slide" data-note="今日の流れ。組む1でルールを作り、組む2で入れる温度と切る温度を分けます。組む3は予想。チャレンジは雪だるま。★3つを目指して何回でもやってよい。最後に確かめ3問。Classroom のリンクから開きます。">
+<section class="slide" data-note="本物の工場ではどう作っているか。①PLC とラダー図（今日のやり方。比較命令、PID 命令）。②温度調節器：温度ならこれが定番。センサとヒーターをつないで、目標（SV）を数字で入れるだけ。いまの値（PV）と並べて表示。③マイコン：家電の中、if 文で書く。今日の最後に、もう少しくわしく見ます。">
+  <span class="no">04</span><h2>本物の現場では、どう作っている？</h2>
+  <div class="tags" style="grid-template-columns:1fr 1fr 1fr;font-weight:800">
+    <div>PLC と<br>ラダー図<small>比較命令・PID 命令</small></div>
+    <div>温度調節器<small>目標（SV）を数字で入れるだけ</small></div>
+    <div>マイコン<small>if 文で書く（家電の中）</small></div>
+  </div>
+</section>
+
+<section class="slide" data-note="今日の流れ。まずゲームで、自分の指で玉を浮かせます（押している間だけ風）。次に PLC のラダー図で浮かせます。玉がゆれ続けるので、弱い風を足して止めます。最後に本物の作り方と、確かめ3問。Classroom のリンクから開きます。">
   <span class="no">05</span><h2>今日やること</h2>
   <div class="step">
-    <div><b>① 組む</b><span>アイスケースを自動で守るルール（3段階）</span></div>
-    <div><b>② チャレンジ</b><span>雪だるまを守れ（★3つをねらう）</span></div>
-    <div><b>③ 確かめ</b><span>3問</span></div>
+    <div><b>① ゲーム</b><span>指で玉を浮かせろ（20秒）</span></div>
+    <div><b>② 組む</b><span>ラダー図で浮かせる → ゆれを止める</span></div>
+    <div><b>③ 本物</b><span>工場での作り方 → 確かめ3問</span></div>
   </div>
   <p class="url" style="font-size:26px">snsdpen-luke.github.io/kyouiku/feedback2/</p>
 </section>
@@ -110,7 +117,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-08a";
+const VER="2026-12-09a";
 const $=id=>document.getElementById(id);
 const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
 const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
