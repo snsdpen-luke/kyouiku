@@ -71,6 +71,7 @@ pre.code .bl.set{border-style:solid;border-color:var(--blue);background:var(--bl
 pre.code .bl.selb{outline:3px solid var(--blue)}
 pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px solid var(--blue);background:var(--blue-soft);border-radius:6px;padding:0 6px;font-weight:800}
 svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid var(--line);border-radius:10px;background:#fff;margin:4px 0}
+.ktab{border-collapse:collapse;margin:6px 0;font-size:15px}.ktab th,.ktab td{border:1px solid var(--line);padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}.ktab th{background:var(--soft);text-align:left}
 .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700}
 .opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
@@ -117,7 +118,7 @@ svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid va
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09f";
+const VER = "2026-12-09g";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -142,8 +143,12 @@ const READ = { dist: y => y, temp: () => 25, light: () => 30 };          // 検�
 const PUSH = { fan: 1, heater: 0, led: 0 };                               // 操作部：腕を回せるのはモーターだけ
 const GAIN = { P: 8, I: 6, D: 3 };
 function loop1(f) { return y => { const h = READ[f.sen](y), e = f.sg === "-" ? 50 - h : 50 + h; return PUSH[f.act] && e > 0 ? 255 : 0; }; }
-function loop2(B) { let sum = 0, pe = null; return y => { const e = 50 - y; sum += e * 0.05; const de = pe == null ? 0 : (e - pe) / 0.05; pe = e;
-  const u = (B.P ? GAIN.P * e : 0) + (B.I ? GAIN.I * sum : 0) + (B.D ? GAIN.D * de : 0); return Math.max(0, Math.min(255, Math.round(u))); }; }
+const gv = (B, k) => B[k] === true ? GAIN[k] : (+B[k] || 0);
+let TERM = { e: 0, sum: 0, de: 0, p: 0, i: 0, d: 0 };   // いま動いている輪の P・I・D の中身（メーターに出す）
+function loop2(B, live) { let sum = 0, pe = null; return y => { const e = 50 - y; sum += e * 0.05; const de = pe == null ? 0 : (e - pe) / 0.05; pe = e;
+  const p = gv(B, "P") * e, i = gv(B, "I") * sum, d = gv(B, "D") * de, u = p + i + d;
+  if (live) TERM = { e, sum, de, p, i, d };
+  return Math.max(0, Math.min(255, Math.round(u))); }; }
 function simulate(ctl) { const S = newRun(ctl); while (S.t < PH.dur - 1e-9) step(S); S.out.push({ t: PH.dur, y: S.y, u: S.u }); return S; }
 const rangeAfter = (S, t0) => { const ys = S.out.filter(p => p.t >= t0 - 1e-9).map(p => p.y); return [Math.min(...ys), Math.max(...ys)]; };
 
@@ -156,7 +161,9 @@ const PAGES = [
   { k: "loop", t: "ステップ4　マイコンの中では何が起きている？" },
   { k: "mikata", t: "ブロック線図の見方" },
   { k: "b1", t: "ステップ4　組む1：ブロック線図で輪を組む", sim: true, goal: "輪をつなげて、腕が上がり、4秒後からずっと 40〜60度 の間にいる。" },
-  { k: "b2", t: "ステップ5　組む2：調節部に P・I・D を足していく", sim: true, goal: "8秒後から 49〜51度 にぴたりと止まり、いちばん高くても 55度 をこえない。" },
+  { k: "kP", t: "ステップ5-1　P（比例）：ずれに比例して回す", sim: true, goal: "Kp を3つ以上ためして、表を完成させる。Kp を大きくすると、止まる角度はどう変わる？" },
+  { k: "kI", t: "ステップ5-2　I（積分）：残ったずれをためて押し上げる", sim: true, goal: "Kp は 8 のまま。Ki をえらんで、8秒後からずっと 49〜51° に入れる。" },
+  { k: "kD", t: "ステップ5-3　D（微分）：動きの速さでブレーキ", sim: true, goal: "Kp 8・Ki 6 のまま。Kd をえらんで、いちばん高くても 55° をこえず、8秒後から 49〜51° に止める。" },
   { k: "real", t: "工場や製品では、どう作っている？" },
   { k: "quiz", t: "確かめ" },
 ];
@@ -194,6 +201,9 @@ const QUIZ = [
 let TR = 0;   // ブロック線図の見方：たどっている段
 let pg = 1, passed = 0, res = null, sel = null;
 let PS = {}, F1 = {}, B2 = {}, RQ = null, QA = [], handBest = null, runs2 = [];
+const KOPT = { kP: [4, 8, 16, 30], kI: [1, 3, 6, 12], kD: [0, 1, 3, 6, 10] }, KSEL = { kP: 8, kI: 1, kD: 0 }, KLOG = { kP: {}, kI: {}, kD: {} };
+const gainsOf = k => k === "kP" ? { P: KSEL.kP } : k === "kI" ? { P: 8, I: KSEL.kI } : { P: 8, I: 6, D: KSEL.kD };
+const isK = k => k === "kP" || k === "kI" || k === "kD";
 
 /* ===== 動かす ===== */
 let S = null, timer = null, runEnd = null, pressing = false;
@@ -213,7 +223,7 @@ const TY = y => 330 - y * 2.8;
 function sceneSVG() {
   // ロボットアーム：支点 (80,300)。角度 0度＝横、100度＝真上をこえた所。腕の長さ 170
   const k = PAGES[pg - 1].k, X = S || newRun(() => 0), y = X.y, u = X.u;
-  const zone = k === "b2" ? [45, 55] : [40, 60], cx = 70, cy = 320, L = 150;
+  const zone = isK(k) ? [45, 55] : [40, 60], cx = 70, cy = 320, L = 150;
   const P = (a, r) => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)];
   const arc = (a0, a1, r) => { const [x0, y0] = P(a0, r), [x1, y1] = P(a1, r); return `M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`; };
   const [ex, ey] = P(y, L), [tx, ty] = P(50, L + 16), hot = u / 255;
@@ -240,7 +250,7 @@ function sceneSVG() {
 }
 function graphSVG() {
   const k = PAGES[pg - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, DUR = k === "hand" ? HAND : PH.dur, gx = t => X0 + t / DUR * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
-  const zone = k === "b2" ? [45, 55] : [40, 60];
+  const zone = isK(k) ? [45, 55] : [40, 60];
   let s = `<svg viewBox="0 0 320 190" role="img" aria-label="腕の角度の変わり方"><rect x="${X0}" y="${gy(zone[1])}" width="${X1 - X0}" height="${gy(zone[0]) - gy(zone[1])}" fill="#fff6d6"/>`;
   for (const v of [0, 50, 100]) s += `<text x="${X0 - 4}" y="${gy(v) + 4}" font-size="11" text-anchor="end" fill="#5d636b">${v}</text>`;
   for (let t = 0; t <= DUR; t += 5) s += `<text x="${gx(t)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${t === DUR ? t + "秒" : t}</text>`;
@@ -254,7 +264,7 @@ function graphSVG() {
 function draw() {
   $("scene").innerHTML = sceneSVG();
   $("graph").innerHTML = graphSVG();
-  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span>${PAGES[pg - 1].k === "b2" ? `<span>モーター <b>${S.u}</b></span>` : `<span>モーターの切りかえ <b>${S.sw}</b> 回</span>`}${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / HAND * 100)}</b>%</span>` : ""}` : "";
+  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span>${isK(PAGES[pg - 1].k) ? termHTML() : `<span>モーターの切りかえ <b>${S.sw}</b> 回</span>`}${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / HAND * 100)}</b>%</span>` : ""}` : "";
 }
 
 /* ===== ページの中身 ===== */
@@ -272,7 +282,7 @@ function diagram(kind, edit, F) {
   let ctl;
   if (kind === "b1") ctl = fx(165, 40, 120, 64, "調節部", "オン・オフ");
   else ctl = `<rect x="150" y="26" width="160" height="92" rx="10" fill="#fff" stroke="#1f2328" stroke-width="2"/><text x="230" y="44" text-anchor="middle" font-size="13" font-weight="700">調節部</text>` +
-    ["P", "I", "D"].map((k, i) => slot(k, 158 + i * 50, 54, 44, 54, F[k] ? k : null, "", k + "？")).join("");
+    ["P", "I", "D"].map((k, i) => slot(k, 158 + i * 50, 54, 44, 54, F[k] ? (typeof F[k] === "string" ? F[k] : k) : null, "", k + "？")).join("");
   const sg = kind === "b1" ? (F.sg ? (F.sg === "-" ? "−" : "＋") : null) : "−";
   return `<svg class="dia" viewBox="0 0 640 250" role="img" aria-label="ブロック線図"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker></defs>
     <text x="4" y="66" font-size="14" font-weight="700">目標値</text><text x="4" y="84" font-size="14" font-weight="700">50度</text>
@@ -287,6 +297,43 @@ function diagram(kind, edit, F) {
     ${L(290, 200, 102, 200)}${A(102, 200, 102, kind === "b1" ? 142 : 92)}<text x="112" y="222" font-size="13" fill="#2a5fc4" font-weight="700">フィードバック（結果をもどす）</text>
   </svg>`;
 }
+function termHTML() {
+  // P・I・D がそれぞれ出している力を、横の棒で見せる（右＝上げる、左＝下げる）
+  const k = PAGES[pg - 1].k, G = gainsOf(k), bar = (lab, v, on) => on ? `<span style="display:flex;align-items:center;gap:6px;width:100%"><b style="width:54px">${lab}</b><i style="display:inline-block;height:12px;width:${Math.min(120, Math.abs(v) / 2).toFixed(0)}px;background:${v >= 0 ? "#2a5fc4" : "#f5b301"};border-radius:3px"></i>${Math.round(v)}</span>` : "";
+  return `<span>ずれ <b>${TERM.e.toFixed(1)}</b>°</span>${G.I != null ? `<span>ためたずれ <b>${TERM.sum.toFixed(1)}</b></span>` : ""}${G.D != null ? `<span>ずれの速さ <b>${TERM.de.toFixed(0)}</b></span>` : ""}
+    <span style="flex-basis:100%;display:grid;gap:2px">${bar("P", TERM.p, true)}${bar("I", TERM.i, G.I != null)}${bar("D", TERM.d, G.D != null)}<span><b>出力</b> ${S.u}（0〜255 に切る）</span></span>`;
+}
+const KTXT = {
+  kP: { sym: "Kp", f: "P の出力 ＝ Kp × ずれ", ex: "ずれ 20° のとき、Kp 8 なら 8 × 20 ＝ 160。ずれが小さくなるほど、力も小さくなります。",
+    q: { q: "Kp をどんなに大きくしても、50° ぴったりには届きませんでした。なぜですか。", o: ["50° に近づくとずれが 0 に近づき、P の力も 0 に近づく。腕の重さを支える力が足りなくなるから", "Kp が大きいとモーターがこわれるから", "角度センサが 50° をはかれないから"], a: 0,
+      ex: "腕を支えるには、いつも力が要ります。P はずれがないと力を出せないので、少しずれた所でつり合って止まります。この残ったずれを<b>定常偏差</b>（オフセット）といいます。Kp を大きくすると小さくはなりますが、0 にはなりません。そこで次の I を使います。" } },
+  kI: { sym: "Ki", f: "I の出力 ＝ Ki × ためたずれ（ずれを毎回たし算した合計）", ex: "ずれが残っている間、合計はふえ続けるので、I の力もふえ続けます。ずれが 0 になって、はじめてふえるのが止まります。",
+    q: { q: "Ki を大きくしすぎると、どうなりましたか。", o: ["ためたずれが大きくなりすぎて、50° を大きく行き過ぎ、ゆれる", "50° に届かなくなる", "まったく動かなくなる"], a: 0,
+      ex: "I は「過去のずれのたまり」で動くので、50° に着いてもすぐには止まれません。大きすぎると行き過ぎ（<b>オーバーシュート</b>）てゆれます。小さすぎると、届くまでに時間がかかります。" } },
+  kD: { sym: "Kd", f: "D の出力 ＝ Kd × ずれの変わる速さ", ex: "腕が 50° へ速く近づいているとき、ずれは速く小さくなります。D はそれを見て、先回りして力を弱めます（ブレーキ）。",
+    q: { q: "D（微分）の役目として正しいものはどれですか。", o: ["ずれの変わる速さを見て先回りしてブレーキをかけ、行き過ぎを減らす", "残ったずれをためて、50° まで押し上げる", "いまのずれに比例した力を出す"], a: 0,
+      ex: "P＝いまのずれ、I＝これまでのずれのたまり（過去）、D＝ずれの変わる速さ（これから）。3つを足したのが <b>PID 制御</b>です。D も大きすぎると、ブレーキが強すぎてかえって乱れます。" } },
+};
+const KQA = {};
+function kPage(k) {
+  const T = KTXT[k], G = gainsOf(k), dis = busy(), done = passed >= pg, logK = Object.keys(KLOG[k]).map(Number).sort((a, b) => a - b);
+  const B = { P: G.P != null ? "P " + G.P : null, I: G.I != null ? "I " + G.I : null, D: G.D != null ? "D " + G.D : null };
+  let h = `<p class="big" style="margin:2px 0"><b>${esc(T.f)}</b></p><p class="hint">${esc(T.ex)}</p>
+    ${diagram("b2", false, B)}
+    <div class="opts"><b>${T.sym} を えらぶ：</b>${KOPT[k].map(v => `<button data-k="${v}" class="${KSEL[k] === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${v}</button>`).join("")}</div>`;
+  if (logK.length) h += `<table class="ktab"><tr><th>${T.sym}</th>${logK.map(v => `<td>${v}</td>`).join("")}</tr>
+    <tr><th>いちばん高い</th>${logK.map(v => `<td>${KLOG[k][v].top.toFixed(1)}°</td>`).join("")}</tr>
+    <tr><th>8秒後から</th>${logK.map(v => `<td>${KLOG[k][v].mn.toFixed(1)}〜${KLOG[k][v].mx.toFixed(1)}°</td>`).join("")}</tr></table>`;
+  if (done) { const Q = T.q, a = KQA[k];
+    h += `<p style="margin-top:8px"><b>考えよう</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, i) => `<button data-kq="${i}" class="${a == null ? "" : i === Q.a ? "ok" : i === a ? "ng" : ""}" ${a != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+    if (a != null) h += `<div class="res ${a === Q.a ? "ok" : "ng"}"><b>${a === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${Q.ex}</div>`; }
+  return h;
+}
+function judgeK(k, G) {
+  const Sx = simulate(loop2(G)), [mn, mx] = rangeAfter(Sx, 8), top = Math.max(...Sx.out.map(p => p.y));
+  const ok = k === "kP" ? true : k === "kI" ? mn >= 49 && mx <= 51 : mn >= 49 && mx <= 51 && top <= 55;
+  return { ok, mn, mx, top };
+}
 function progText(kind, F) {
   const q = v => v == null ? "？" : v;
   if (kind === "b1") return `<pre class="code">void loop() {
@@ -294,7 +341,7 @@ function progText(kind, F) {
   int e = 50 ${F.sg ? (F.sg === "-" ? "-" : "+") : "？"} θ;              ${C("// 比較：ずれ")}
   if (e &gt; 0) ${q(F.act && NAME[F.act])}(255); else ${q(F.act && NAME[F.act])}(0);  ${C("// 調節部→操作部")}
 }</pre>`;
-  const t = [B2.P && "8*e", B2.I && "6*合計", B2.D && "3*変化"].filter(Boolean);
+  const G = gainsOf(PAGES[pg - 1].k), t = [G.P != null && `${G.P}*e`, G.I != null && `${G.I}*合計`, G.D != null && `${G.D}*変化`].filter(Boolean);
   return `<pre class="code">void loop() {
   int e = 50 - 角度センサ();    ${C("// ずれ")}
   合計 = 合計 + e;  変化 = e - 前のe; ${C("// I と D に使う")}
@@ -354,10 +401,7 @@ function body(P) {
     case "b1": return `<p class="hint">ラダー図の代わりに、フィードバック制御では<b>ブロック線図</b>（制御のしくみを箱と矢印で表す図）で組み立てます。黄色い <b>？</b> を押して、下の部品箱から部品をえらびます。輪がつながったら動かします。</p>
       ${diagram("b1", passed < pg && !dis, F1)}
       ${sel && passed < pg ? `<div class="opts"><b>${SLOT1[sel][0]}：</b>${SLOT1[sel][1].map(([v, n]) => `<button data-o="${v}" class="${F1[sel] === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${n}</button>`).join("")}</div>` : ""}`;
-    case "b2": return `<p class="hint">組む1は、調節部が「オン・オフ」だったので、ゆれ続けました。調節部を、<b>P・I・D の3つのブロック</b>に組みかえます。黄色い <b>？</b> を押すと、ブロックを入れたり外したりできます。<b>P → P＋I → P＋I＋D</b> の順に1つずつ足して、そのたびに動かしてみましょう。</p>
-      ${diagram("b2", passed < pg && !dis, B2)}
-      <div class="opts">${["P", "I", "D"].map(k => `<span class="hint" style="margin-right:10px"><b>${BLK[k][0]}</b>＝${BLK[k][1]}${B2[k] ? "（入っている）" : ""}</span>`).join("")}</div>
-      ${runs2.length ? `<p class="hint">ためした組み方：${runs2.map(r => `${r.n}（${r.txt}）`).join("　")}</p>` : ""}`;
+    case "kP": case "kI": case "kD": return kPage(P.k);
     case "real": return `<p>今日は、ブロック線図で輪を組み、調節部を P・I・D に組みかえました。組んだ図は、マイコンのプログラムとして動きます。実際の現場では、作るものによって使い分けます。</p>
       <div class="tri">
         <div><b>① マイコン＋プログラム</b>家電・ドローン・ロボットなど、同じものを何万台も作る製品。今日のように C言語などで書き、組みこみます。</div>
@@ -387,8 +431,8 @@ function render() {
   const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
-  if ((P.k === "b1" || P.k === "b2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒分を早送り）</button></div>`;
-  if (P.k === "b1" || P.k === "b2") h += `<p class="hint" style="margin:8px 0 0">組んだブロック線図は、マイコンの中ではこんなプログラムになります。</p>` + progText(P.k, P.k === "b1" ? F1 : B2);
+  if ((P.k === "b1" || isK(P.k)) && (passed < pg || isK(P.k))) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒分を早送り）</button></div>`;
+  if (P.k === "b1" || isK(P.k)) h += `<p class="hint" style="margin:8px 0 0">組んだブロック線図は、マイコンの中ではこんなプログラムになります。</p>` + progText(P.k === "b1" ? "b1" : "b2", F1);
   h += nav(passed >= pg);
   $("q").innerHTML = h;
   bind();
@@ -399,6 +443,8 @@ function bind() {
   q.querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { if (busy()) return; const k = b.dataset.sl;
     if (PAGES[pg - 1].k === "b2") { B2[k] = !B2[k]; res = null; render(); return; }
     sel = k; res = null; render(); });
+  q.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { KSEL[PAGES[pg - 1].k] = +b.dataset.k; res = null; render(); });
+  q.querySelectorAll("[data-kq]").forEach(b => b.onclick = () => { KQA[PAGES[pg - 1].k] = +b.dataset.kq; render(); });
   q.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { F1[sel] = b.dataset.o; const nx = ["sg", "act", "sen"].find(k => F1[k] == null); sel = nx || sel; res = null; render(); });
   q.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => { PS[b.dataset.ps] = b.dataset.v; if (PS.s && PS.a) passed = Math.max(passed, pg); render(); });
   q.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { RQ = +b.dataset.rq; passed = Math.max(passed, pg); render(); });
@@ -462,13 +508,16 @@ function check() {
       render();
     });
   } else {
-    const key = (B2.P ? "P" : "") + (B2.I ? "I" : "") + (B2.D ? "D" : "") || "none", j = judge2(B2);
-    res = { cls: "run", html: `${key === "none" ? "ブロックなし" : key.split("").join("＋")} で動かしています。` }; render();
-    start(loop2(B2), () => {
-      const n = key === "none" ? "なし" : key.split("").join("＋");
-      runs2.push({ n, txt: j.txt });
-      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ぴたっと止まりました！</b>${n}：${j.txt}。<br>P（いまのずれ）・I（ためたずれ）・D（ずれの変わる速さ）の3つを足したのが <b>PID 制御</b>です。エアコン・ドローン・工場の温度など、多くのフィードバック制御がこの形で動いています。` }; }
-      else res = { cls: "ng", html: `${n}：${j.txt}。<br>${MEAN2[key] || "組み方を変えてみましょう。"}` };
+    const G = gainsOf(k), T = KTXT[k], v = KSEL[k], j = judgeK(k, G);
+    res = { cls: "run", html: `${T.sym} ＝ ${v} で動かしています。` }; render();
+    start(loop2(G, true), () => {
+      KLOG[k][v] = j;
+      const n = Object.keys(KLOG[k]).length, txt = `${T.sym} ${v}：いちばん高い ${j.top.toFixed(1)}°、8秒後から ${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}°。`;
+      if (k === "kP") {
+        if (n >= 3) { passed = Math.max(passed, pg); res = { cls: "ok", html: `${txt}<br><b>表ができました。</b>Kp を大きくすると、止まる角度は 50° に近づきます。でも、50° には届きません。下の「考えよう」に答えましょう。` }; }
+        else res = { cls: "run", html: `${txt}<br>表に記録しました。ほかの Kp も ためしましょう（あと ${3 - n} つ）。` };
+      } else if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>${k === "kI" ? "50° に届きました！" : "ぴたりと止まりました！"}</b>${txt}<br>${k === "kI" ? "I が残ったずれをためて、50° まで押し上げました。ほかの Ki もためして、表でくらべてみましょう。" : "行き過ぎを D がおさえました。P・I・D の3つがそろいました。"}` }; }
+      else res = { cls: "ng", html: `${txt}<br>${k === "kI" ? (j.mx < 49 ? "まだ 50° に届いていません。ためる力（Ki）が小さすぎます。" : "50° を行き過ぎてゆれています。Ki が大きすぎます。") : (j.top > 55 ? "55° をこえて行き過ぎました。" + (v >= 6 ? "Kd が大きすぎて、ブレーキがかえって乱れています。" : "ブレーキ（Kd）が足りません。") : "8秒後もゆれています。")}` };
       render();
     });
   }
@@ -487,17 +536,17 @@ function renderList() {
     <p>フィードバック制御4回の2回目です。工場のロボットアームが、重い荷物を持った腕をモーターで 50度 に止め続ける装置を、<b>ブロック線図を部品で組み立てて</b>制御します（組んだ図はマイコンのプログラムとしても表示）。設計の5ステップ（仕様→センサ→動かす部品→組む→調整）を体験します。スライドのように1ページずつ進み、大画面に映してもそのまま使えます。判定は動作で行います（生徒のプログラムで20秒動かし、腕の角度で見る）。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
     <div class="row"><b>授業の流れ（45分）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
-      <tr><td>0〜5</td><td>導入スライド</td><td>重い荷物を持った腕を、ぴたりと 50度 に止められる？ → 今日は「エンジニアの作り方」を体験</td></tr>
-      <tr><td>5〜11</td><td>1 ゲーム</td><td>指で止めろ（10秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
-      <tr><td>11〜15</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
-      <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
-      <tr><td>18〜21</td><td>4 部品</td><td>センサと動かす部品をえらぶ（角度をはかるセンサ。ポテンショメータ＝回すと抵抗が変わる部品）</td></tr>
-      <tr><td>21〜23</td><td>5 loop</td><td>読む→くらべる→出す を1秒に20回。PWM（0〜255）</td></tr>
-      <tr><td>23〜26</td><td>6 ブロック線図の見方</td><td>「次をたどる」で目標→比較→調節部→モーター→腕→角度センサ→もどる、を7段で指でたどる。箱＝部品・矢印＝値の流れ・丸＝比較（＋−）・もどる線＝フィードバック。ラダー図＝電気の通り道、ブロック線図＝値の流れ</td></tr>
-      <tr><td>26〜32</td><td>7 組む1</td><td>ブロック線図の？3つ（比較の符号・操作部・検出部）→ 輪がつながると上がるが、ゆれ続ける（オン・オフ＝二位置動作）。まちがいは動きで分かる（＋や温度センサ→上にはりつく、ヒーター→上がらない）</td></tr>
-      <tr><td>32〜38</td><td>8 組む2</td><td>調節部に P → P＋I → P＋I＋D と1つずつ足して動かす。P だけ＝50 に届かない（定常偏差）、＋I＝届くが行き過ぎ、＋D＝すっと止まる</td></tr>
-      <tr><td>38〜41</td><td>9 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
-      <tr><td>41〜45</td><td>10 確かめ</td><td>3問。板書「輪（ブロック線図）＝はかる→くらべる→直す」「二位置はゆれが残る」「P＝いまのずれ・I＝ためたずれ・D＝ずれの速さ」。次回は P・I・D の数の調整</td></tr></table></div>
+      <tr><td>0〜3</td><td>導入スライド</td><td>重い荷物を持った腕を、ぴたりと 50度 に止められる？ → 今日は「エンジニアの作り方」を体験</td></tr>
+      <tr><td>3〜7</td><td>1 ゲーム</td><td>指で止めろ（10秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
+      <tr><td>7〜10</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
+      <tr><td>10〜14</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
+      <tr><td>14〜16</td><td>4〜5 部品・loop</td><td>角度センサとモーター（PWM 0〜255）。読む→くらべる→出す を1秒に20回</td></tr>
+      <tr><td>16〜19</td><td>6 ブロック線図の見方</td><td>「次をたどる」で7段。箱＝部品・矢印＝値の流れ・丸＝比較（＋−）・もどる線＝フィードバック</td></tr>
+      <tr><td>19〜24</td><td>7 組む1</td><td>比較の符号・操作部・検出部を置いて輪をつなぐ → 上がるがゆれる（オン・オフ）</td></tr>
+      <tr><td>24〜30</td><td>8 P（比例）</td><td>Kp 4・8・16・30 をためして表に。大きくしても 50 に届かない（定常偏差）</td></tr>
+      <tr><td>30〜36</td><td>9 I（積分）</td><td>Ki 1・3・6・12。3 と 6 で届く。12 は行き過ぎてゆれる、1 は遅い</td></tr>
+      <tr><td>36〜41</td><td>10 D（微分）</td><td>Kd 0・1・3・6・10。1 と 3 で合格。大きすぎも乱れる</td></tr>
+      <tr><td>41〜45</td><td>11〜12 現場・確かめ</td><td>時間がなければ 11 は口で。板書「P＝いま・I＝過去のたまり・D＝これからの速さ」。次回は外乱に挑戦</td></tr></table></div>
     <div class="row"><b>1 ゲーム　指で止めろ</b><span>押している間だけモーター（255）。10秒で、40〜60度 のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
     <div class="row"><b>2〜6 スライドのページ</b>
       <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
@@ -507,11 +556,11 @@ function renderList() {
       ${diagram("b1", false, ANS1)}
       <span>正解：比較の符号 <span class="ans">−（目標 − いま）</span>・操作部 <span class="ans">モーター</span>・検出部 <span class="ans">角度センサ</span>。</span>
       <span class="hint">合格する組み合わせ（符号・操作部・検出部）：${c1.join("／")}（18通りのうちこれだけ）。正解で動かすと、4秒後から ${j1.mn.toFixed(0)}〜${j1.mx.toFixed(0)}度 を上下し、風は20秒で ${j1.S.sw} 回切りかわります。符号＋・温度センサ・明るさセンサ → 筒の上にはりつく。ヒーター・LED → 上がらない。</span></div>
-    <div class="row"><b>8 組む2　調節部に P・I・D を足す</b>
-      ${diagram("b2", false, { P: true, I: true, D: true })}
-      <span>正解：<span class="ans">P＋I＋D</span>（数は固定：P 8・I 6・D 3。式は u = 8×ずれ ＋ 6×ためたずれ ＋ 3×ずれの変わる速さ）。</span>
-      <table><tr><th>組み方</th><th>動き（20秒）</th><th>結果</th></tr>${rows2}</table>
-      <span class="hint">見せどころ：P だけで「止まったのに 50 に届かない」をグラフで指さす。I で届くが行き過ぎる。D で行き過ぎが消える。順に足すのがこつ。</span></div>
+    <div class="row"><b>8〜10 P・I・D を1つずつ（数をえらんで動かし、表にする）</b>
+      ${["kP", "kI", "kD"].map(k => { const T = KTXT[k]; return `<span><b>${esc(PAGES.find(P => P.k === k).t)}</b>　${esc(T.f)}（固定：${k === "kP" ? "なし" : k === "kI" ? "Kp 8" : "Kp 8・Ki 6"}）</span>
+        <table><tr><th>${T.sym}</th><th>いちばん高い</th><th>8秒後から</th><th>結果</th></tr>${KOPT[k].map(v => { const old = KSEL[k]; KSEL[k] = v; const j = judgeK(k, gainsOf(k)); KSEL[k] = old; return `<tr><td>${v}</td><td>${j.top.toFixed(1)}°</td><td>${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}°</td><td>${k === "kP" ? "（記録）" : j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("")}</table>
+        <span>考えよう：${esc(T.q.q)}<br>正解：<span class="ans">${esc(T.q.o[T.q.a])}</span>　<span class="hint">${T.q.ex}</span></span>`; }).join("")}
+      <span class="hint">P は3つ以上ためして表ができたら次へ（合否なし）。見せどころ：P は Kp を上げても 50 に届かない（定常偏差）→ I で届くが大きいと行き過ぎ → D でブレーキ、ただし大きすぎも乱れる。</span></div>
     <div class="row"><b>9 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
     <div class="row"><b>10 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
 }
