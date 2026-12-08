@@ -23,8 +23,11 @@ function run(ctl) {
   return { tr, sw };
 }
 const range = (r, t0) => { const ys = r.tr.filter(p => p.t >= t0 - 1e-9).map(p => p.y); return [Math.min(...ys), Math.max(...ys)]; };
-const p1ok = f => { const r = run(y => y < f.tg ? f.on : f.off), [m, M] = range(r, 4); return Math.max(...r.tr.map(p => p.y)) >= 1 && m >= 40 && M <= 60; };
-const p2ok = w => { const r = run(y => y < 45 ? 255 : y <= 55 ? w : 0), [m, M] = range(r, 8); return m >= 45 && M <= 55 && M - m <= 1; };
+// 組む1：検出部が距離センサ以外なら玉と関係ない数（温度25・明るさ30）、操作部が送風機以外なら風なし
+const b1ok = f => { const r = run(y => { const h = f.sen === 'dist' ? y : f.sen === 'temp' ? 25 : 30, e = f.sg === '-' ? 50 - h : 50 + h; return f.act === 'fan' && e > 0 ? 255 : 0; }), [m, M] = range(r, 4); return m >= 40 && M <= 60; };
+// 組む2：PID（P8・I6・D3、0.05秒ごと、0〜255 に切る）
+const pidRun = B => { let sum = 0, pe = null; return run(y => { const e = 50 - y; sum += e * 0.05; const de = pe == null ? 0 : (e - pe) / 0.05; pe = e; return Math.max(0, Math.min(255, Math.round((B.P ? 8 * e : 0) + (B.I ? 6 * sum : 0) + (B.D ? 3 * de : 0)))); }); };
+const b2ok = B => { const r = pidRun(B), [m, M] = range(r, 8); return m >= 49 && M <= 51 && Math.max(...r.tr.map(p => p.y)) <= 55; };
 
 (async () => {
   console.log('■0 禁止事項');
@@ -33,6 +36,7 @@ const p2ok = w => { const r = run(y => y < 45 ? 255 : y <= 55 ? w : 0), [m, M] =
   ok('ライトモード固定', /<meta name="color-scheme" content="light">/.test(html) && /:root\{color-scheme:light/.test(html));
   ok('VER がある', /const VER = "\d{4}-\d{2}-\d{2}[a-z]"/.test(html));
   ok('ラダー図の段階が残っていない', !/D0 K50|比較接点/.test(html));
+  ok('前の版のプログラム空欄・弱い風の調整が残っていない', !/prog1|prog2|data-w=/.test(html));
 
   const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => errs.push(e.message));
   const open = url => new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url, virtualConsole: vc }).window;
@@ -43,30 +47,26 @@ const p2ok = w => { const r = run(y => y < 45 ? 255 : y <= 55 ? w : 0), [m, M] =
   const one = run(y => y < 50 ? 255 : 0), [a1, b1] = range(one, 4);
   ok(`オン・オフ：浮いて 40〜60cm に入る（${a1.toFixed(1)}〜${b1.toFixed(1)}）が、ゆれが 5cm 以上残る`, a1 >= 40 && b1 <= 60 && b1 - a1 >= 5);
   ok(`オン・オフ：風の切りかえが 20回以上（${one.sw}回）`, one.sw >= 20);
-  const mine1 = w.eval('(()=>{const S=simulate(prog1(ANS1));return S.out.map(p=>p.y);})()');
+  const mine1 = w.eval('(()=>{const S=simulate(loop1(ANS1));return S.out.map(p=>p.y);})()');
   ok('オン・オフ：教材と独立の計算が同じ動き', mine1.length === one.tr.length && mine1.every((y, k) => Math.abs(y - one.tr[k].y) < 1e-6));
-  const three = run(y => y < 45 ? 255 : y <= 55 ? 139 : 0), [a3, b3] = range(three, 8);
-  ok(`3段（弱139）：8秒後から 45〜55cm・ふれ 1cm 以下（${a3.toFixed(1)}〜${b3.toFixed(1)}）`, a3 >= 45 && b3 <= 55 && b3 - a3 <= 1);
-  const mine3 = w.eval('(()=>{const S=simulate(prog2(139));return S.out.map(p=>p.y);})()');
-  ok('3段：教材と独立の計算が同じ動き', mine3.length === three.tr.length && mine3.every((y, k) => Math.abs(y - three.tr[k].y) < 1e-6));
+  const rP = pidRun({ P: 1 }), rPI = pidRun({ P: 1, I: 1 }), rPID = pidRun({ P: 1, I: 1, D: 1 });
+  ok(`P だけ：50 に届かず止まる（定常偏差。おわり ${rP.tr.at(-1).y.toFixed(1)}cm）`, rP.tr.at(-1).y < 40 && range(rP, 8)[1] - range(rP, 8)[0] < 0.5);
+  ok(`P＋I：50 に届くが 55 をこえて行き過ぎる（いちばん高い ${Math.max(...rPI.tr.map(p => p.y)).toFixed(1)}cm）`, Math.abs(rPI.tr.at(-1).y - 50) < 1 && Math.max(...rPI.tr.map(p => p.y)) > 55);
+  ok(`P＋I＋D：行き過ぎ 55 以下ですっと 50（いちばん高い ${Math.max(...rPID.tr.map(p => p.y)).toFixed(1)}cm）`, Math.abs(rPID.tr.at(-1).y - 50) < 0.5 && Math.max(...rPID.tr.map(p => p.y)) <= 55);
+  const mine3 = w.eval('(()=>{const S=simulate(loop2({P:true,I:true,D:true}));return S.out.map(p=>p.y);})()');
+  ok('PID：教材と独立の計算が同じ動き', mine3.length === rPID.tr.length && mine3.every((y, k) => Math.abs(y - rPID.tr[k].y) < 1e-6));
 
   console.log('■2 判定は動作で');
-  const OPT = { tg: [30, 50, 70], on: [0, 128, 255], off: [0, 128, 255] }, set1 = [];
-  let same1 = true;
-  for (const tg of OPT.tg) for (const on of OPT.on) for (const off of OPT.off) {
-    const f = { tg, on, off }, mine = w.eval(`judge1(${JSON.stringify(f)}).ok`), ind = p1ok(f);
-    if (mine !== ind) same1 = false; if (ind) set1.push(`${tg}/${on}/${off}`);
+  const set1 = []; let same1 = true;
+  for (const sg of ['-', '+']) for (const act of ['fan', 'heater', 'led']) for (const sen of ['dist', 'temp', 'light']) {
+    const f = { sg, act, sen }, ind = b1ok(f); if (w.eval(`judge1(${JSON.stringify(f)}).ok`) !== ind) same1 = false; if (ind) set1.push(`${sg}${act}${sen}`);
   }
-  ok('プログラム1：27通りすべて教材と独立の判定が同じ', same1);
-  ok('プログラム1：正解 50/255/0 は合格', set1.includes('50/255/0'), set1);
-  ok('プログラム1：目標30・70 はどれも不合格', set1.every(s => s.startsWith('50/')), set1);
-  ok('プログラム1：低いときに 0 や 128 は不合格（浮かない・上がらない）', set1.every(s => s.split('/')[1] === '255'), set1);
+  ok('組む1：18通りすべて教材と独立の判定が同じ', same1);
+  ok('組む1：合格は − ・送風機・距離センサだけ（別解なし）', set1.join() === '-fandist', set1);
   const set2 = []; let same2 = true;
-  for (let x = 0; x <= 255; x++) { const ind = p2ok(x); if (w.eval(`judge2(${x}).ok`) !== ind) same2 = false; if (ind) set2.push(x); }
-  ok('調整：0〜255 すべて教材と独立の判定が同じ', same2);
-  ok(`調整：合格は 139 をふくむ数個のつながった範囲（${set2.join(',')}）`, set2.includes(139) && set2.length >= 2 && set2.length <= 8 && set2[set2.length - 1] - set2[0] === set2.length - 1, set2);
-  ok('調整：はじめの 200 は不合格', !set2.includes(200));
-  ok('調整：200 は「下げる」、100 は「上げる」のヒント', /下げて/.test(w.eval('judge2(200).msg')) && /上げて/.test(w.eval('judge2(100).msg')));
+  for (let m = 0; m < 8; m++) { const B = { P: !!(m & 1), I: !!(m & 2), D: !!(m & 4) }, ind = b2ok(B); if (w.eval(`judge2(${JSON.stringify(B)}).ok`) !== ind) same2 = false; if (ind) set2.push(m); }
+  ok('組む2：8通りすべて教材と独立の判定が同じ', same2);
+  ok('組む2：合格は P＋I＋D だけ', set2.join() === '7', set2);
 
   console.log('■3 画面で最後まで進む');
   const d = w.document, click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })), q = () => d.getElementById('q').textContent;
@@ -88,23 +88,23 @@ const p2ok = w => { const r = run(y => y < 45 ? 255 : y <= 55 ? w : 0), [m, M] =
   click(d.getElementById('sNext'));
   ok('5 loop：読む・くらべる・出す', /読む/.test(q()) && /くらべる/.test(q()) && /出す/.test(q()));
   click(d.getElementById('sNext'));
-  ok('6 プログラム1：空欄3つ', d.querySelectorAll('[data-bl]').length === 3);
+  ok('6 組む1：ブロック線図に？が3つ', d.querySelectorAll('[data-sl]').length === 3 && !!d.querySelector('svg.dia'));
   click(d.getElementById('sGo'));
-  ok('6 空欄が残ると書きこめない', /3 こ残って/.test(q()));
-  const pick = (k, v) => { click(d.querySelector(`[data-bl="${k}"]`)); click(d.querySelector(`[data-o="${v}"]`)); };
-  pick('tg', 70); pick('on', 255); pick('off', 0); click(d.getElementById('sGo')); w.eval('finishNow()');
-  ok('6 目標70 は不合格（上がりすぎ）', !!d.querySelector('#q .res.ng'));
-  pick('tg', 50); click(d.getElementById('sGo')); w.eval('finishNow()');
-  ok('6 50/255/0 で合格・オン・オフ制御の説明', !!d.querySelector('#q .res.ok') && /二位置動作/.test(q()));
+  ok('6 ？が残ると動かせない', /3 こ残って/.test(q()));
+  const pick = (k, v) => { click(d.querySelector(`[data-sl="${k}"]`)); click(d.querySelector(`[data-o="${v}"]`)); };
+  pick('sg', '+'); pick('act', 'fan'); pick('sen', 'dist'); click(d.getElementById('sGo')); w.eval('finishNow()');
+  ok('6 符号＋は不合格（上にはりつく）', !!d.querySelector('#q .res.ng') && /はりついた/.test(q()));
+  pick('sg', '-'); click(d.getElementById('sGo')); w.eval('finishNow()');
+  ok('6 −・送風機・距離センサで合格・二位置動作の説明', !!d.querySelector('#q .res.ok') && /二位置動作/.test(q()));
   click(d.getElementById('sNext'));
-  ok('7 調整：はじめは 200', d.getElementById('wv').textContent === '200');
-  click(d.getElementById('sGo')); w.eval('finishNow()');
-  ok('7 200 は不合格・下げるヒント', !!d.querySelector('#q .res.ng') && /下げて/.test(q()));
-  for (let i = 0; i < 6; i++) click(d.querySelector('[data-w="-10"]'));
-  click(d.querySelector('[data-w="-1"]'));
-  ok('7 ボタンで 139 にできる', d.getElementById('wv').textContent === '139');
-  click(d.getElementById('sGo')); w.eval('finishNow()');
-  ok('7 139 で合格・三位置動作と調整（チューニング）', !!d.querySelector('#q .res.ok') && /三位置動作/.test(q()) && /チューニング/.test(q()));
+  ok('7 組む2：P・I・D の？が3つ', d.querySelectorAll('[data-sl]').length === 3);
+  const tog = k => click(d.querySelector(`[data-sl="${k}"]`)), goRun = () => { click(d.getElementById('sGo')); w.eval('finishNow()'); };
+  tog('P'); goRun();
+  ok('7 P だけ：届かない・定常偏差', !!d.querySelector('#q .res.ng') && /定常偏差/.test(q()));
+  tog('I'); goRun();
+  ok('7 P＋I：行き過ぎ（オーバーシュート）', !!d.querySelector('#q .res.ng') && /オーバーシュート/.test(q()));
+  tog('D'); goRun();
+  ok('7 P＋I＋D：合格・PID 制御の説明', !!d.querySelector('#q .res.ok') && /PID 制御/.test(q()) && /P＋I＋D/.test(q()));
   click(d.getElementById('sNext'));
   ok('8 現場の作り方：3つ', /温度調節器/.test(q()) && /PID/.test(q()) && /マイコン/.test(q()));
   click(d.querySelector('[data-rq="1"]'));
@@ -115,8 +115,8 @@ const p2ok = w => { const r = run(y => y < 45 ? 255 : y <= 55 ? w : 0), [m, M] =
 
   console.log('■4 先生用の確認ページ（sensei.html）');
   const t = open('https://example.org/feedback2/sensei.html'), tm = t.document.getElementById('main').textContent;
-  ok('一覧：流れ・ゲーム・スライド・プログラム1・調整・現場・確かめの7つ', t.document.querySelectorAll('.row').length === 7, t.document.querySelectorAll('.row').length);
-  ok('時間配分・正解のコード・調整の合格の数が見える', /0〜5/.test(tm) && /41〜45/.test(tm) && /fan\(255\)/.test(tm) && tm.includes(set2.join('・')) && (tm.match(/正解：/g) || []).length >= 5);
+  ok('一覧：流れ・ゲーム・スライド・組む1・組む2・現場・確かめの7つ', t.document.querySelectorAll('.row').length === 7, t.document.querySelectorAll('.row').length);
+  ok('時間配分・正解のブロック線図・P/PI/PID の結果が見える', /0〜5/.test(tm) && /41〜45/.test(tm) && t.document.querySelectorAll('.row svg.dia').length === 2 && /P＋I＋D/.test(tm) && /届かない/.test(tm) && (tm.match(/正解：/g) || []).length >= 5);
   ok('エラーなし', errs.length === 0, errs);
   console.log(`\n合格 ${pass} / 不合格 ${fail}`);
   process.exit(fail ? 1 : 0);

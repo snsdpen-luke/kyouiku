@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>玉を浮かせろ（フィードバック制御 第2回 マイコンで作るオン・オフ制御）</title>
+<title>玉を浮かせろ（フィードバック制御 第2回 ブロック線図で組むフィードバック制御）</title>
 <!--
   フィードバック制御 第2回（電子計測制御・3年・45分。12/9 1限）。スライドのように1ページずつ進む教材。
   2026-12-09 つよしさん（音声）：①アイスケース版は動きがなく制御している感覚がない → 動く題材に（ドローン・車以外）
   ②「現場ではフィードバック制御にラダー図は使ってないよね。マイコンでコンピュータでプログラム制御しているわけだよね。それを体験できる、45分ぐらい使う作り込んだスライドを」
-  → ラダー図の段階をやめ、マイコンのプログラムで作る流れにした。設計の5ステップ（仕様→センサ→動かす部品→プログラム→調整）を玉浮かせで体験する。
+  → ラダー図の段階をやめ、マイコンのプログラムで作る流れにした。設計の5ステップ（仕様→センサ→動かす部品→組む→調整）を玉浮かせで体験する。
   題材：透明な筒の下の送風機で、ピンポン玉を高さ 50cm に浮かせ続ける。上の距離センサで玉の高さをはかる。送風機の強さは PWM（0〜255）。
   ページ：ゲーム（押している間だけ風）→ 現場ではどう作る → 設計の5ステップ → 部品をえらぶ → マイコンの中（loop と PWM）
          → プログラム1 オン・オフ（空欄3つ）→ プログラム2 3段にして「弱」の数を実験で決める（調整）→ 現場の3つの作り方 → 確かめ3問。
@@ -69,6 +69,7 @@ pre.code .bl{display:inline-block;min-width:52px;text-align:center;border:2px da
 pre.code .bl.set{border-style:solid;border-color:var(--blue);background:var(--blue-soft)}
 pre.code .bl.selb{outline:3px solid var(--blue)}
 pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px solid var(--blue);background:var(--blue-soft);border-radius:6px;padding:0 6px;font-weight:800}
+svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid var(--line);border-radius:10px;background:#fff;margin:4px 0}
 .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700}
 .opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
@@ -105,7 +106,7 @@ pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px s
 </style>
 <body>
 <div class="app">
-<header><span class="ttl">玉を浮かせろ　フィードバック制御 第2回 マイコンで作るオン・オフ制御</span><span id="ver"></span></header>
+<header><span class="ttl">玉を浮かせろ　フィードバック制御 第2回 ブロック線図で組むフィードバック制御</span><span id="ver"></span></header>
 <main id="main">
   <div class="side">
     <div class="left"><div class="card" id="scene"></div><div><div class="card" id="graph"></div><div class="meters" id="meters"></div></div></div>
@@ -115,7 +116,7 @@ pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px s
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09b";
+const VER = "2026-12-09c";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -134,9 +135,13 @@ function step(S) {        // 0.01秒すすめる。loop() は 0.05秒ごと
   if (S.y >= 40 && S.y <= 60) S.inz += PH.dt;
   S.t += PH.dt; S.k++;
 }
-/* 生徒のプログラム → loop() の中身 */
-const prog1 = f => y => (y < f.tg ? f.on : f.off);
-const prog2 = w => y => (y < 45 ? 255 : y <= 55 ? w : 0);
+/* 生徒が組んだブロック線図 → loop() の中身（毎回あたらしく作る。I と D は前の値を覚える） */
+const READ = { dist: y => y, temp: () => 25, light: () => 30 };          // 検出部：温度・明るさは玉の高さと関係ない数
+const PUSH = { fan: 1, heater: 0, led: 0 };                               // 操作部：風を出せるのは送風機だけ
+const GAIN = { P: 8, I: 6, D: 3 };
+function loop1(f) { return y => { const h = READ[f.sen](y), e = f.sg === "-" ? 50 - h : 50 + h; return PUSH[f.act] && e > 0 ? 255 : 0; }; }
+function loop2(B) { let sum = 0, pe = null; return y => { const e = 50 - y; sum += e * 0.05; const de = pe == null ? 0 : (e - pe) / 0.05; pe = e;
+  const u = (B.P ? GAIN.P * e : 0) + (B.I ? GAIN.I * sum : 0) + (B.D ? GAIN.D * de : 0); return Math.max(0, Math.min(255, Math.round(u))); }; }
 function simulate(ctl) { const S = newRun(ctl); while (S.t < PH.dur - 1e-9) step(S); S.out.push({ t: PH.dur, y: S.y, u: S.u }); return S; }
 const rangeAfter = (S, t0) => { const ys = S.out.filter(p => p.t >= t0 - 1e-9).map(p => p.y); return [Math.min(...ys), Math.max(...ys)]; };
 
@@ -147,16 +152,20 @@ const PAGES = [
   { k: "flow", t: "フィードバック制御を作る5つのステップ" },
   { k: "parts", t: "ステップ2・3　部品をえらぶ" },
   { k: "loop", t: "ステップ4　マイコンの中では何が起きている？" },
-  { k: "p1", t: "プログラム1　オン・オフ制御を書く", sim: true, goal: "玉が上がって、4秒後からずっと 40〜60cm の間にいる。" },
-  { k: "p2", t: "ステップ5　調整：弱い風の数を実験で決める", sim: true, goal: "ゆれを止める。8秒後から、玉のふれ（いちばん高い−いちばん低い）が 1cm 以下で、45〜55cm にいる。" },
+  { k: "b1", t: "ステップ4　組む1：ブロック線図で輪を組む", sim: true, goal: "輪をつなげて、玉が上がり、4秒後からずっと 40〜60cm の間にいる。" },
+  { k: "b2", t: "ステップ5　組む2：調節部に P・I・D を足していく", sim: true, goal: "8秒後から 49〜51cm にぴたりと止まり、いちばん高くても 55cm をこえない。" },
   { k: "real", t: "工場や製品では、どう作っている？" },
   { k: "quiz", t: "確かめ" },
 ];
 const NP = PAGES.length;
 const SENSORS = [["dist", "超音波の距離センサ", "上から玉までの距離をはかる"], ["temp", "温度センサ", "空気の温度をはかる"], ["btn", "押しボタン", "押したかどうか"], ["light", "明るさセンサ", "まわりの明るさ"]];
 const ACTS = [["fan", "送風機（強さを 0〜255 で変えられる）", "風で玉を持ち上げる"], ["heater", "ヒーター", "温める"], ["buzzer", "ブザー", "音を出す"], ["led", "LED", "光る"]];
-const OPT1 = { tg: [30, 50, 70], on: [0, 128, 255], off: [0, 128, 255] };
-const ANS1 = { tg: 50, on: 255, off: 0 };
+const SLOT1 = { sg: ["比較の符号", [["-", "−（目標 − いま）"], ["+", "＋（目標 ＋ いま）"]]],
+  act: ["操作部", [["fan", "送風機"], ["heater", "ヒーター"], ["led", "LED"]]],
+  sen: ["検出部", [["dist", "距離センサ"], ["temp", "温度センサ"], ["light", "明るさセンサ"]]] };
+const ANS1 = { sg: "-", act: "fan", sen: "dist" };
+const NAME = Object.fromEntries(Object.values(SLOT1).flatMap(x => x[1]).map(([v, n]) => [v, n.replace(/（.*/, "")]));
+const BLK = { P: ["P 比例", "ずれに比例した風"], I: ["I 積分", "ずれをためて押し上げる"], D: ["D 微分", "動きの速さでブレーキ"] };
 const REALQ = { q: "パン工場のオーブンを 200℃ に保ちたい。工場で、いちばん手早く確かな作り方はどれですか。",
   o: ["温度調節器に目標 200℃ を数字で入れ、ヒーターを動かさせる", "マイコンを一から設計し、プログラムを書いて作る", "人が温度計を見て、ヒーターのスイッチを押す", "タイマで 10分ごとにヒーターを入り切りする"], a: 0,
   ex: "工場の温度は、温度調節器（温調器）が定番です。中にはマイコンが入っていて、オン・オフや PID のプログラムがもう書いてあります。使う人は目標（SV）を入れて、調整の数を決めるだけ。何万台も作る家電なら、マイコンにプログラムを書いて組みこみます。" };
@@ -164,15 +173,15 @@ const QUIZ = [
   { q: "マイコンの loop() の中で、くり返していることの順番として正しいものはどれですか。",
     o: ["センサで読む → 目標とくらべる → 出力（風の強さ）を決める", "出力を決める → 目標を決める → センサをつなぐ", "目標を決める → 時間を数える → 決めた順番で動かす", "センサで読む → 画面に出す → 人がボタンを押す"], a: 0,
     ex: "読む → くらべる → 出す、を1秒に何十回もくり返します。これがプログラムで作るフィードバック制御です。" },
-  { q: "プログラム1で、玉がいつまでも上下にゆれ続けたのはなぜですか。",
-    o: ["風が 255（全力）か 0 しかなく、ちょうどつり合う強さで止められないから", "距離センサが、玉の高さをまちがえてはかっていたから", "loop() が1回しか動かず、そのあと止まっていたから", "玉が軽すぎて、風の向きが毎回変わっていたから"], a: 0,
+  { q: "組む1（調節部がオン・オフ）で、玉がいつまでも上下にゆれ続けたのはなぜですか。",
+    o: ["風が 255（全力）か 0 しかなく、ちょうどつり合う強さで止められないから", "距離センサが、玉の高さをまちがえてはかっていたから", "輪（フィードバック）がつながっていなかったから", "玉が軽すぎて、風の向きが毎回変わっていたから"], a: 0,
     ex: "50cm より下では強すぎ、上では風なし。どちらでもつり合わないので、行き過ぎては戻る、をくり返します。このゆれを<b>ハンチング</b>ともいいます。" },
-  { q: "ステップ5「調整」で、弱い風の数を決めたやり方として正しいものはどれですか。",
-    o: ["動かして結果を見て、数を少しずつ変えることをくり返した", "教科書の式だけで計算し、一度も動かさずに決めた", "いちばん大きい 255 にすれば必ず止まるので、255 にした", "センサを別のものに取りかえて決めた"], a: 0,
-    ex: "現場でも、試して → 見て → 数を直す、をくり返して決めます（チューニング）。式で見当をつけてから、実物で合わせることも多いです。" },
+  { q: "組む2で、P だけのとき玉は 50cm に届かずに止まりました。50cm まで届くようになったのは、どのブロックを足したときですか。",
+    o: ["I（積分）：残ったずれをためて、風を足していく", "D（微分）：動きの速さでブレーキをかける", "比較の符号を＋にする", "検出部を温度センサにする"], a: 0,
+    ex: "P だけだと、ずれが小さくなるほど風も弱くなり、つり合う所で止まります（定常偏差）。I は残ったずれをため続けて風を足すので、ずれが 0 になるまで押し上げます。D は行き過ぎを減らす役です。" },
 ];
 let pg = 1, passed = 0, res = null, sel = null;
-let PS = {}, F1 = {}, W = 200, RQ = null, QA = [], handBest = null, tries2 = 0;
+let PS = {}, F1 = {}, B2 = {}, RQ = null, QA = [], handBest = null, runs2 = [];
 
 /* ===== 動かす ===== */
 let S = null, timer = null, runEnd = null, pressing = false;
@@ -191,7 +200,7 @@ function finishNow() { while (S.t < PH.dur - 1e-9) step(S); stop(); S.out.push({
 const TY = y => 330 - y * 2.8;
 function sceneSVG() {
   const k = PAGES[pg - 1].k, X = S || newRun(() => 0), y = X.y, u = X.u;
-  const zone = k === "p2" ? [45, 55] : [40, 60], spin = timer && u > 0, hf = Math.max(0, u) / 255;
+  const zone = k === "b2" ? [45, 55] : [40, 60], spin = timer && u > 0, hf = Math.max(0, u) / 255;
   return `<svg viewBox="0 0 300 420" role="img" aria-label="筒の中のピンポン玉と送風機">
     <rect x="96" y="${TY(zone[1])}" width="88" height="${TY(zone[0]) - TY(zone[1])}" fill="#fff6d6"/>
     <line x1="92" y1="${TY(50)}" x2="188" y2="${TY(50)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="6 4"/>
@@ -213,7 +222,7 @@ function sceneSVG() {
 }
 function graphSVG() {
   const k = PAGES[pg - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, gx = t => X0 + t / PH.dur * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
-  const zone = k === "p2" ? [45, 55] : [40, 60];
+  const zone = k === "b2" ? [45, 55] : [40, 60];
   let s = `<svg viewBox="0 0 320 190" role="img" aria-label="玉の高さの変わり方"><rect x="${X0}" y="${gy(zone[1])}" width="${X1 - X0}" height="${gy(zone[0]) - gy(zone[1])}" fill="#fff6d6"/>`;
   for (const v of [0, 50, 100]) s += `<text x="${X0 - 4}" y="${gy(v) + 4}" font-size="11" text-anchor="end" fill="#5d636b">${v}</text>`;
   for (let t = 0; t <= PH.dur; t += 5) s += `<text x="${gx(t)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${t === PH.dur ? t + "秒" : t}</text>`;
@@ -227,32 +236,52 @@ function graphSVG() {
 function draw() {
   $("scene").innerHTML = sceneSVG();
   $("graph").innerHTML = graphSVG();
-  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span><span>風の切りかえ <b>${S.sw}</b> 回</span>${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / PH.dur * 100)}</b>%</span>` : ""}` : "";
+  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span>${PAGES[pg - 1].k === "b2" ? `<span>送風機 <b>${S.u}</b></span>` : `<span>風の切りかえ <b>${S.sw}</b> 回</span>`}${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / PH.dur * 100)}</b>%</span>` : ""}` : "";
 }
 
 /* ===== ページの中身 ===== */
 const C = t => `<span class="cm">${esc(t)}</span>`;
-function code1(edit, F) {
-  const b = (key, val) => edit ? `<span class="bl ${val != null ? "set" : ""} ${sel === key ? "selb" : ""}" data-bl="${key}">${val != null ? val : "？"}</span>` : `<span class="fix">${val}</span>`;
-  return `<pre class="code">void loop() {
-  int h = readHeight();      ${C("// ① 読む：距離センサで玉の高さ(cm)")}
-  if (h &lt; ${b("tg", F.tg)}) {          ${C("// ② くらべる：目標より低い？")}
-    fan(${b("on", F.on)});              ${C("// ③ 出す：風の強さ 0〜255")}
-  } else {
-    fan(${b("off", F.off)});
-  }
-}</pre>`;
+function diagram(kind, edit, F) {
+  // kind "b1"：符号・操作部・検出部が空欄。kind "b2"：調節部に P・I・D の空欄
+  const slot = (key, x, y, w, h, val, label, ph) => {
+    const on = val != null, cur = sel === key && edit;
+    return `<g ${edit ? `data-sl="${key}" style="cursor:pointer"` : ""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${on ? "#e3ebfa" : "#fff6d6"}" stroke="${on ? "#2a5fc4" : "#f5b301"}" stroke-width="${cur ? 5 : 3}" ${on ? "" : 'stroke-dasharray="7 5"'}/>
+      <text x="${x + w / 2}" y="${y + h / 2 - (label ? 2 : -6)}" text-anchor="middle" font-size="17" font-weight="800" ${on ? "" : 'fill="#8a6100"'}>${on ? esc(val) : (ph || "？")}</text>${label ? `<text x="${x + w / 2}" y="${y + h / 2 + 17}" text-anchor="middle" font-size="12" fill="#5d636b">${label}</text>` : ""}</g>`;
+  };
+  const fx = (x, y, w, h, t, sub) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#1f2328" stroke-width="2"/><text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" font-size="16" font-weight="800">${t}</text><text x="${x + w / 2}" y="${y + h / 2 + 16}" text-anchor="middle" font-size="12" fill="#5d636b">${sub}</text>`;
+  const A = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2328" stroke-width="2.5" marker-end="url(#ar)"/>`;
+  const L = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f2328" stroke-width="2.5"/>`;
+  let ctl;
+  if (kind === "b1") ctl = fx(165, 40, 120, 64, "調節部", "オン・オフ");
+  else ctl = `<rect x="150" y="26" width="160" height="92" rx="10" fill="#fff" stroke="#1f2328" stroke-width="2"/><text x="230" y="44" text-anchor="middle" font-size="13" font-weight="700">調節部</text>` +
+    ["P", "I", "D"].map((k, i) => slot(k, 158 + i * 50, 54, 44, 54, F[k] ? k : null, "", k + "？")).join("");
+  const sg = kind === "b1" ? (F.sg ? (F.sg === "-" ? "−" : "＋") : null) : "−";
+  return `<svg class="dia" viewBox="0 0 640 250" role="img" aria-label="ブロック線図"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2328"/></marker></defs>
+    <text x="4" y="66" font-size="14" font-weight="700">目標値</text><text x="4" y="84" font-size="14" font-weight="700">50cm</text>
+    ${A(56, 72, 84, 72)}<circle cx="102" cy="72" r="18" fill="#fff" stroke="#1f2328" stroke-width="2.5"/><text x="102" y="78" text-anchor="middle" font-size="14">比較</text>
+    ${kind === "b1" ? slot("sg", 74, 100, 56, 40, sg, "") : `<text x="112" y="112" font-size="20" font-weight="800">−</text>`}
+    ${A(120, 72, kind === "b1" ? 165 : 150, 72)}<text x="124" y="64" font-size="12" fill="#5d636b">ずれ</text>
+    ${ctl}${A(kind === "b1" ? 285 : 310, 72, 330, 72)}
+    ${kind === "b1" ? slot("act", 330, 40, 110, 64, F.act ? NAME[F.act] : null, "操作部") : fx(330, 40, 110, 64, "送風機", "操作部")}
+    ${A(440, 72, 470, 72)}${fx(470, 40, 90, 64, "玉", "制御対象")}
+    ${L(560, 72, 612, 72)}<text x="566" y="64" font-size="12" fill="#5d636b">高さ</text>${L(612, 72, 612, 200)}${A(612, 200, 420, 200)}
+    ${kind === "b1" ? slot("sen", 290, 168, 130, 64, F.sen ? NAME[F.sen] : null, "検出部") : fx(290, 168, 130, 64, "距離センサ", "検出部")}
+    ${L(290, 200, 102, 200)}${A(102, 200, 102, kind === "b1" ? 142 : 92)}<text x="112" y="222" font-size="13" fill="#2a5fc4" font-weight="700">フィードバック（結果をもどす）</text>
+  </svg>`;
 }
-function code2(w) {
+function progText(kind, F) {
+  const q = v => v == null ? "？" : v;
+  if (kind === "b1") return `<pre class="code">void loop() {
+  int h = ${q(F.sen && NAME[F.sen])}();          ${C("// 検出部：はかる")}
+  int e = 50 ${F.sg ? (F.sg === "-" ? "-" : "+") : "？"} h;              ${C("// 比較：ずれ")}
+  if (e &gt; 0) ${q(F.act && NAME[F.act])}(255); else ${q(F.act && NAME[F.act])}(0);  ${C("// 調節部→操作部")}
+}</pre>`;
+  const t = [B2.P && "8*e", B2.I && "6*合計", B2.D && "3*変化"].filter(Boolean);
   return `<pre class="code">void loop() {
-  int h = readHeight();
-  if (h &lt; 45) {
-    fan(255);                ${C("// 低い：強い風")}
-  } else if (h &lt;= 55) {
-    fan(<span class="fix">${w}</span>);             ${C("// ちょうどよい：弱い風 ← この数を調整")}
-  } else {
-    fan(0);                  ${C("// 高い：風を止める")}
-  }
+  int e = 50 - 距離センサ();    ${C("// ずれ")}
+  合計 = 合計 + e;  変化 = e - 前のe; ${C("// I と D に使う")}
+  int u = ${t.length ? t.join(" + ") : "0"};
+  送風機(u);
 }</pre>`;
 }
 function nav(okNext) {
@@ -277,8 +306,8 @@ function body(P) {
         <div class="now"><b>1 仕様</b>何を・どこに・どれくらい正確に？<br><span class="hint">玉を 50cm に浮かせ続ける</span></div>
         <div><b>2 センサ</b>何をはかる？<br><span class="hint">次のページでえらぶ</span></div>
         <div><b>3 動かす部品</b>何で直す？<br><span class="hint">次のページでえらぶ</span></div>
-        <div><b>4 プログラム</b>読む・くらべる・出す<br><span class="hint">マイコンに書く</span></div>
-        <div><b>5 調整</b>動かして、数を直す<br><span class="hint">チューニング</span></div>
+        <div><b>4 組む</b>ブロック線図で輪にする<br><span class="hint">マイコンのプログラムになる</span></div>
+        <div><b>5 調整</b>動かして、組み方と数を直す<br><span class="hint">P・I・D</span></div>
       </div>
       <p class="hint">ラダー図で順番を組んだシーケンス制御とちがい、フィードバック制御は「数をくらべて、出す強さを決める」計算が中心です。だから、製品ではプログラムで書くことが多いのです。</p>`;
     case "parts": return `<p>仕様は「玉を 50cm に浮かせ続ける」。マイコンにつなぐ部品をえらびましょう。</p>
@@ -293,14 +322,14 @@ function body(P) {
       </div>
       <p>①②③が終わると、また①へ。出した結果（玉の高さ）を、また入口で読む。これが<b>フィードバック（結果を入口にもどす）</b>の正体です。</p>
       <p class="hint">fan(0) は止める、fan(255) は全力、fan(128) はだいたい半分の強さです。</p>`;
-    case "p1": return `<p class="hint">黄色い <b>？</b> を押して、下から数をえらびます。3つ入れたら、マイコンに書きこんで動かします。</p>
-      ${code1(passed < pg && !dis, F1)}
-      ${sel && passed < pg ? `<div class="opts"><b>${sel === "tg" ? "目標の高さ" : "風の強さ"}：</b>${OPT1[sel].map(v => `<button data-o="${v}" class="${F1[sel] === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${v}</button>`).join("")}</div>` : ""}`;
-    case "p2": return `<p class="hint">プログラム1は、風が 255 か 0 しかないので、玉がゆれ続けました。そこで「ちょうどよい高さ（45〜55）では弱い風」にします。<b>弱い風の数</b>は、計算ではなく、動かして決めましょう。</p>
-      ${code2(W)}
-      <div class="tune"><b>弱い風：</b><button class="btn" data-w="-10" ${dis || passed >= pg ? "disabled" : ""}>−10</button><button class="btn" data-w="-1" ${dis || passed >= pg ? "disabled" : ""}>−1</button><output id="wv">${W}</output><button class="btn" data-w="1" ${dis || passed >= pg ? "disabled" : ""}>＋1</button><button class="btn" data-w="10" ${dis || passed >= pg ? "disabled" : ""}>＋10</button>
-        <span class="hint">試した回数 ${tries2}</span></div>`;
-    case "real": return `<p>今日は、マイコンのプログラムを自分で書き、数を調整しました。実際の現場では、作るものによって使い分けます。</p>
+    case "b1": return `<p class="hint">ラダー図の代わりに、フィードバック制御では<b>ブロック線図</b>（制御のしくみを箱と矢印で表す図）で組み立てます。黄色い <b>？</b> を押して、下の部品箱から部品をえらびます。輪がつながったら動かします。</p>
+      ${diagram("b1", passed < pg && !dis, F1)}
+      ${sel && passed < pg ? `<div class="opts"><b>${SLOT1[sel][0]}：</b>${SLOT1[sel][1].map(([v, n]) => `<button data-o="${v}" class="${F1[sel] === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${n}</button>`).join("")}</div>` : ""}`;
+    case "b2": return `<p class="hint">組む1は、調節部が「オン・オフ」だったので、ゆれ続けました。調節部を、<b>P・I・D の3つのブロック</b>に組みかえます。黄色い <b>？</b> を押すと、ブロックを入れたり外したりできます。<b>P → P＋I → P＋I＋D</b> の順に1つずつ足して、そのたびに動かしてみましょう。</p>
+      ${diagram("b2", passed < pg && !dis, B2)}
+      <div class="opts">${["P", "I", "D"].map(k => `<span class="hint" style="margin-right:10px"><b>${BLK[k][0]}</b>＝${BLK[k][1]}${B2[k] ? "（入っている）" : ""}</span>`).join("")}</div>
+      ${runs2.length ? `<p class="hint">ためした組み方：${runs2.map(r => `${r.n}（${r.txt}）`).join("　")}</p>` : ""}`;
+    case "real": return `<p>今日は、ブロック線図で輪を組み、調節部を P・I・D に組みかえました。組んだ図は、マイコンのプログラムとして動きます。実際の現場では、作るものによって使い分けます。</p>
       <div class="tri">
         <div><b>① マイコン＋プログラム</b>家電・ドローン・ロボットなど、同じものを何万台も作る製品。今日のように C言語などで書き、組みこみます。</div>
         <div><b>② 温度調節器（温調器）</b>工場の炉・オーブン・成形機の温度。目標（SV）を入れると、いまの値（PV）を見ながら自分で制御します。
@@ -319,7 +348,7 @@ function quiz() {
   if (answered) h += `<div class="res ${QA[i] === Q.a ? "ok" : "ng"}"><b>${QA[i] === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${Q.ex}</div>`;
   if (answered && !allDone) h += `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="qNext">次の問題 →</button></div>`;
   if (allDone) h += `<div class="res ok"><div class="done-big">第2回クリア！</div>確かめ ${QA.filter((a, k) => a === QUIZ[k].a).length} / ${QUIZ.length} 問正解。<br>
-    <span class="hint">今日は「強・弱・切」の3段でした。段をもっと細かくして、ずれの大きさに<b>比例</b>した強さを出したら？ 次回は、プログラムで<b>比例制御</b>を書きます。</span></div>`;
+    <span class="hint">今日は、ブロック線図で輪を組み、P・I・D を順に足しました。次回は、P・I・D の<b>数</b>を自分で調整して、ドローンや外乱（横風・重い荷物）に挑戦します。</span></div>`;
   return h;
 }
 function render() {
@@ -329,7 +358,8 @@ function render() {
   const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
-  if ((P.k === "p1" || P.k === "p2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>書きこんで動かす（20秒）</button></div>`;
+  if ((P.k === "b1" || P.k === "b2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒）</button></div>`;
+  if (P.k === "b1" || P.k === "b2") h += `<p class="hint" style="margin:8px 0 0">組んだブロック線図は、マイコンの中ではこんなプログラムになります。</p>` + progText(P.k, P.k === "b1" ? F1 : B2);
   h += nav(passed >= pg);
   $("q").innerHTML = h;
   bind();
@@ -337,9 +367,10 @@ function render() {
 }
 function bind() {
   const q = $("q");
-  q.querySelectorAll("[data-bl]").forEach(b => b.onclick = () => { if (busy()) return; sel = b.dataset.bl; res = null; render(); });
-  q.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { F1[sel] = +b.dataset.o; const nx = ["tg", "on", "off"].find(k => F1[k] == null); sel = nx || sel; res = null; render(); });
-  q.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { W = Math.max(0, Math.min(255, W + +b.dataset.w)); res = null; render(); });
+  q.querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { if (busy()) return; const k = b.dataset.sl;
+    if (PAGES[pg - 1].k === "b2") { B2[k] = !B2[k]; res = null; render(); return; }
+    sel = k; res = null; render(); });
+  q.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { F1[sel] = b.dataset.o; const nx = ["sg", "act", "sen"].find(k => F1[k] == null); sel = nx || sel; res = null; render(); });
   q.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => { PS[b.dataset.ps] = b.dataset.v; if (PS.s && PS.a) passed = Math.max(passed, pg); render(); });
   q.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { RQ = +b.dataset.rq; passed = Math.max(passed, pg); render(); });
   q.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { QA.push(+b.dataset.qa); if (QA.length === QUIZ.length) passed = Math.max(passed, NP); render(); });
@@ -358,7 +389,7 @@ function bind() {
 }
 addEventListener("keydown", e => { if (e.code === "Space" && $("blow")) { e.preventDefault(); pressing = true; } });
 addEventListener("keyup", e => { if (e.code === "Space") pressing = false; });
-function go(n) { pg = n; res = null; sel = PAGES[n - 1].k === "p1" && passed < n ? (["tg", "on", "off"].find(k => F1[k] == null) || "tg") : null; idle(); render(); }
+function go(n) { pg = n; res = null; sel = PAGES[n - 1].k === "b1" && passed < n ? (["sg", "act", "sen"].find(k => F1[k] == null) || "sg") : null; idle(); render(); }
 
 /* ===== ゲーム・判定 ===== */
 function handStart() {
@@ -372,38 +403,42 @@ function handStart() {
   render();
 }
 function judge1(f) {
-  const Sx = simulate(prog1(f)), [mn, mx] = rangeAfter(Sx, 4), top = Math.max(...Sx.out.map(p => p.y));
-  if (top < 1) return { ok: false, S: Sx, mn, mx, msg: "玉が浮きません。低いときに風が出ていますか？" };
+  const Sx = simulate(loop1(f)), [mn, mx] = rangeAfter(Sx, 4), top = Math.max(...Sx.out.map(p => p.y));
   if (mn >= 40 && mx <= 60) return { ok: true, S: Sx, mn, mx };
-  return { ok: false, S: Sx, mn, mx, msg: mx < 40 ? `玉が ${mx.toFixed(0)}cm より上に行けません。風が弱すぎるか、目標がちがいます。` : mx > 60 ? `玉が ${mx.toFixed(0)}cm まで上がってしまいました。目標の数を見直しましょう。` : `玉が ${mn.toFixed(0)}cm まで下がってしまいました。` };
+  const msg = top < 1 ? `玉が浮きません。${PUSH[f.act] ? "" : NAME[f.act] + "では風が出ません。操作部を見直しましょう。"}`
+    : mn > 90 ? `玉が筒のいちばん上にはりついたままです。${f.sg === "+" ? "比較の符号が＋だと、ずれがいつもプラスになり、風が止まりません。" : NAME[f.sen] + "では玉の高さがはかれず、いつも「低い」と思いこんでいます。"}`
+    : `4秒後から ${mn.toFixed(0)}〜${mx.toFixed(0)}cm でした。`;
+  return { ok: false, S: Sx, mn, mx, msg };
 }
-function judge2(w) {
-  const Sx = simulate(prog2(w)), [mn, mx] = rangeAfter(Sx, 8);
-  if (mn >= 45 && mx <= 55 && mx - mn <= 1) return { ok: true, S: Sx, mn, mx };
-  const hint = mx - mn > 1 && mn + mx > 100 ? "55cm の近くでゆれています。弱い風が<b>強すぎ</b>て、55 をこえては風が止まっています。数を下げてみましょう。"
-    : mx - mn > 1 ? "45cm の近くでゆれています。弱い風が<b>弱すぎ</b>て、45 を下回っては全力になっています。数を上げてみましょう。"
-    : "止まりましたが、ゾーンの外です。";
-  return { ok: false, S: Sx, mn, mx, msg: `8秒後からの高さ ${mn.toFixed(1)}〜${mx.toFixed(1)}cm。${hint}` };
+function judge2(B) {
+  const Sx = simulate(loop2(B)), [mn, mx] = rangeAfter(Sx, 8), top = Math.max(...Sx.out.map(p => p.y));
+  const ok = mn >= 49 && mx <= 51 && top <= 55;
+  const txt = top < 1 ? "浮かない" : mx < 49 ? `${mx.toFixed(0)}cm で止まり、50 に届かない` : top > 55 && mn >= 49 && mx <= 51 ? `${top.toFixed(0)}cm まで行き過ぎてから 50 に` : ok ? `すっと 50 に止まる（いちばん高くて ${top.toFixed(0)}cm）` : `${mn.toFixed(0)}〜${mx.toFixed(0)}cm でゆれる`;
+  return { ok, S: Sx, mn, mx, top, txt };
 }
+const MEAN2 = { P: "P だけだと、50 に近づくほど風が弱くなり、玉の重さとつり合う所（50 より下）で止まります。このずれを<b>定常偏差</b>（残りのずれ）といいます。次は I を足してみましょう。",
+  PI: "I が、残ったずれをためて風を足し、50 まで押し上げました。でも、ためすぎて行き過ぎます（<b>オーバーシュート</b>）。次は D を足してみましょう。",
+  PID: "", I: "I だけだと、ずれがたまるまで動き出さず、大きくゆれます。P も入れましょう。", D: "D は動きの速さにブレーキをかけるだけなので、それだけでは浮きません。", none: "ブロックが1つもないと、風は出ません。" };
 function check() {
   const k = PAGES[pg - 1].k;
-  if (k === "p1") {
-    const miss = ["tg", "on", "off"].filter(x => F1[x] == null).length;
+  if (k === "b1") {
+    const miss = ["sg", "act", "sen"].filter(x => F1[x] == null).length;
     if (miss) { res = { cls: "ng", html: `まだ <b>？</b> が ${miss} こ残っています。` }; render(); return; }
     const j = judge1(F1);
-    res = { cls: "run", html: "マイコンに書きこんで、動かしています。" }; sel = null; render();
-    start(prog1(F1), () => {
-      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>浮きました！</b>でも、玉は ${j.mn.toFixed(0)}〜${j.mx.toFixed(0)}cm を上下にゆれ続けています（風の切りかえ ${j.S.sw} 回）。風が 255 か 0 の2つだけ＝<b>オン・オフ制御（二位置動作）</b>だからです。` }; }
-      else { res = { cls: "ng", html: `${esc(j.msg)}<br>？の数を見直して、もう一度書きこみましょう。` }; sel = "tg"; }
+    res = { cls: "run", html: "組んだ輪で動かしています。" }; sel = null; render();
+    start(loop1(F1), () => {
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>輪がつながって、浮きました！</b>でも玉は ${j.mn.toFixed(0)}〜${j.mx.toFixed(0)}cm を上下にゆれ続けています（風の切りかえ ${j.S.sw} 回）。調節部が「オン・オフ」＝風が 255 か 0 の2つだけ（<b>二位置動作</b>）だからです。` }; }
+      else { res = { cls: "ng", html: `${esc(j.msg)}<br>？を押して部品を見直しましょう。` }; sel = "sg"; }
       render();
     });
   } else {
-    tries2++;
-    const j = judge2(W);
-    res = { cls: "run", html: `弱い風 ${W} で動かしています。` }; render();
-    start(prog2(W), () => {
-      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ぴたっと止まりました！</b>弱い風 ${W}（${tries2}回目）。8秒後から ${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm。<br>強・弱・切の3段＝<b>三位置動作</b>。そして、動かして数を直す作業が<b>調整（チューニング）</b>です。現場でも、最後はこうして数を決めます。` }; }
-      else res = { cls: "ng", html: j.msg };
+    const key = (B2.P ? "P" : "") + (B2.I ? "I" : "") + (B2.D ? "D" : "") || "none", j = judge2(B2);
+    res = { cls: "run", html: `${key === "none" ? "ブロックなし" : key.split("").join("＋")} で動かしています。` }; render();
+    start(loop2(B2), () => {
+      const n = key === "none" ? "なし" : key.split("").join("＋");
+      runs2.push({ n, txt: j.txt });
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ぴたっと止まりました！</b>${n}：${j.txt}。<br>P（いまのずれ）・I（ためたずれ）・D（ずれの変わる速さ）の3つを足したのが <b>PID 制御</b>です。エアコン・ドローン・工場の温度など、多くのフィードバック制御がこの形で動いています。` }; }
+      else res = { cls: "ng", html: `${n}：${j.txt}。<br>${MEAN2[key] || "組み方を変えてみましょう。"}` };
       render();
     });
   }
@@ -415,38 +450,37 @@ function renderList() {
   $("main").className = "list";
   document.querySelector("header .ttl").textContent = "先生用の確認ページ　玉を浮かせろ（フィードバック制御 第2回）";
   const j1 = judge1(ANS1), c1 = [];
-  for (const tg of OPT1.tg) for (const on of OPT1.on) for (const off of OPT1.off) if (judge1({ tg, on, off }).ok) c1.push(`${tg}・${on}・${off}`);
-  const pass2 = []; for (let w = 0; w <= 255; w++) if (judge2(w).ok) pass2.push(w);
-  const rows2 = [100, 120, 130, 135, pass2[0], HOVER, pass2[pass2.length - 1], 145, 150, 170, 200].filter((v, i, a) => v != null && a.indexOf(v) === i).sort((a, b) => a - b)
-    .map(w => { const j = judge2(w); return `<tr><td>${w}</td><td>${j.mn.toFixed(1)}〜${j.mx.toFixed(1)}cm</td><td>${j.ok ? '<span class="ans">合格</span>' : j.mn + j.mx > 100 ? "55 の近くでゆれる（強すぎ）" : "45 の近くでゆれる（弱すぎ）"}</td></tr>`; }).join("");
+  for (const [sg] of SLOT1.sg[1]) for (const [act] of SLOT1.act[1]) for (const [sen] of SLOT1.sen[1]) if (judge1({ sg, act, sen }).ok) c1.push(`${sg === "-" ? "−" : "＋"}・${NAME[act]}・${NAME[sen]}`);
+  const combos = [["P"], ["P", "I"], ["P", "I", "D"], ["I"], ["D"], ["P", "D"], ["I", "D"]];
+  const rows2 = combos.map(c => { const B = Object.fromEntries(c.map(k => [k, true])), j = judge2(B); return `<tr><td>${c.join("＋")}</td><td>${j.txt}</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("");
   $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
-    <p>フィードバック制御4回の2回目です。筒の中のピンポン玉を送風機の風で 50cm に浮かせ続ける装置を、<b>マイコンのプログラム</b>で制御します。設計の5ステップ（仕様→センサ→動かす部品→プログラム→調整）を体験します。スライドのように1ページずつ進み、大画面に映してもそのまま使えます。判定は動作で行います（生徒のプログラムで20秒動かし、玉の高さで見る）。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
+    <p>フィードバック制御4回の2回目です。筒の中のピンポン玉を送風機の風で 50cm に浮かせ続ける装置を、<b>ブロック線図を部品で組み立てて</b>制御します（組んだ図はマイコンのプログラムとしても表示）。設計の5ステップ（仕様→センサ→動かす部品→組む→調整）を体験します。スライドのように1ページずつ進み、大画面に映してもそのまま使えます。判定は動作で行います（生徒のプログラムで20秒動かし、玉の高さで見る）。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
     <div class="row"><b>授業の流れ（45分）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
       <tr><td>0〜5</td><td>導入スライド</td><td>玉を風で止めておける？ → 今日は「エンジニアの作り方」を体験</td></tr>
       <tr><td>5〜11</td><td>1 ゲーム</td><td>指で浮かせろ（20秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
       <tr><td>11〜15</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
-      <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→プログラム→調整</td></tr>
+      <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
       <tr><td>18〜21</td><td>4 部品</td><td>センサと動かす部品をえらぶ（距離センサの授業とつなぐ）</td></tr>
       <tr><td>21〜24</td><td>5 loop</td><td>読む→くらべる→出す を1秒に20回。PWM（0〜255）</td></tr>
-      <tr><td>24〜30</td><td>6 プログラム1</td><td>空欄3つ → 浮くがゆれ続ける（オン・オフ＝二位置動作）</td></tr>
-      <tr><td>30〜38</td><td>7 調整</td><td>弱い風の数を実験で決める（チューニング）。何回で止められたかをくらべる</td></tr>
+      <tr><td>24〜31</td><td>6 組む1</td><td>ブロック線図の？3つ（比較の符号・操作部・検出部）→ 輪がつながると浮くが、ゆれ続ける（オン・オフ＝二位置動作）。まちがいは動きで分かる（＋や温度センサ→上にはりつく、ヒーター→浮かない）</td></tr>
+      <tr><td>31〜38</td><td>7 組む2</td><td>調節部に P → P＋I → P＋I＋D と1つずつ足して動かす。P だけ＝50 に届かない（定常偏差）、＋I＝届くが行き過ぎ、＋D＝すっと止まる</td></tr>
       <tr><td>38〜41</td><td>8 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
-      <tr><td>41〜45</td><td>9 確かめ</td><td>3問。板書「読む→くらべる→出す」「二位置はゆれが残る」「調整＝動かして数を直す」。次回は比例制御をプログラムで</td></tr></table></div>
+      <tr><td>41〜45</td><td>9 確かめ</td><td>3問。板書「輪（ブロック線図）＝はかる→くらべる→直す」「二位置はゆれが残る」「P＝いまのずれ・I＝ためたずれ・D＝ずれの速さ」。次回は P・I・D の数の調整</td></tr></table></div>
     <div class="row"><b>1 ゲーム　指で浮かせろ</b><span>押している間だけ風（255）。20秒で、40〜60cm のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
     <div class="row"><b>2〜5 スライドのページ</b>
       <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
       <span>4 部品：正解は <span class="ans">超音波の距離センサ</span> と <span class="ans">送風機（PWM で 0〜255）</span>。</span>
       <span>5 loop：readHeight() → if でくらべる → fan() で出す、を1秒に20回くり返す。</span></div>
-    <div class="row"><b>6 プログラム1　オン・オフ制御</b>
-      ${code1(false, ANS1)}
-      <span>正解：目標 <span class="ans">50</span>・低いとき <span class="ans">255</span>・それ以外 <span class="ans">0</span>。</span>
-      <span class="hint">合格する組み合わせ（目標・低いとき・それ以外）：${c1.join("／")}。正解で動かすと、4秒後から ${j1.mn.toFixed(0)}〜${j1.mx.toFixed(0)}cm を上下し、風は20秒で ${j1.S.sw} 回切りかわります。</span></div>
-    <div class="row"><b>7 調整　弱い風の数</b>
-      ${code2(HOVER)}
-      <span>合格：<span class="ans">${pass2.join("・")}</span>（はじめは 200）。つり合いの計算では ${HOVER}（50cm で風の力＝玉の重さ）。</span>
-      <table><tr><th>弱い風</th><th>8秒後からの高さ</th><th>結果</th></tr>${rows2}</table>
-      <span class="hint">200 から始めると「55 の近くでゆれる」→ 数を下げる、をくり返して見つけます。±10 で近づけ、±1 で合わせるのがこつ。見つからない生徒には「55 の近くでゆれる→下げる／45 の近くでゆれる→上げる」とだけ言う。</span></div>
+    <div class="row"><b>6 組む1　ブロック線図で輪を組む</b>
+      ${diagram("b1", false, ANS1)}
+      <span>正解：比較の符号 <span class="ans">−（目標 − いま）</span>・操作部 <span class="ans">送風機</span>・検出部 <span class="ans">距離センサ</span>。</span>
+      <span class="hint">合格する組み合わせ（符号・操作部・検出部）：${c1.join("／")}（18通りのうちこれだけ）。正解で動かすと、4秒後から ${j1.mn.toFixed(0)}〜${j1.mx.toFixed(0)}cm を上下し、風は20秒で ${j1.S.sw} 回切りかわります。符号＋・温度センサ・明るさセンサ → 筒の上にはりつく。ヒーター・LED → 浮かない。</span></div>
+    <div class="row"><b>7 組む2　調節部に P・I・D を足す</b>
+      ${diagram("b2", false, { P: true, I: true, D: true })}
+      <span>正解：<span class="ans">P＋I＋D</span>（数は固定：P 8・I 6・D 3。式は u = 8×ずれ ＋ 6×ためたずれ ＋ 3×ずれの変わる速さ）。</span>
+      <table><tr><th>組み方</th><th>動き（20秒）</th><th>結果</th></tr>${rows2}</table>
+      <span class="hint">見せどころ：P だけで「止まったのに 50 に届かない」をグラフで指さす。I で届くが行き過ぎる。D で行き過ぎが消える。順に足すのがこつ。</span></div>
     <div class="row"><b>8 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
     <div class="row"><b>9 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
 }
