@@ -1,9 +1,9 @@
-// フィードバック制御 第2回（玉を浮かせろ.html・マイコンのプログラム版）の確認スクリプト（jsdom）
-//   node regression-feedback2.js 玉を浮かせろ.html
+// フィードバック制御 第2回（玉を浮かせろ.html。題材はロボットアーム）の確認スクリプト（jsdom）
+//   node regression-feedback2.js 玉を浮かせろ.html（ロボットアーム版）
 // 玉の動きを教材のコードを使わずに計算し直し、正解で合格・よくあるまちがいで不合格になるか、画面で最後まで進めるかを見る。
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const file = process.argv[2] || '玉を浮かせろ.html';
+const file = process.argv[2] || '玉を浮かせろ.html（ロボットアーム版）';
 const html = fs.readFileSync(file, 'utf8');
 let pass = 0, fail = 0;
 const ok = (name, c, info) => { if (c) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('  NG  ' + name + (info !== undefined ? '　→ ' + JSON.stringify(info).slice(0, 300) : '')); } };
@@ -93,7 +93,7 @@ const b2ok = B => { const r = pidRun(B), [m, M] = range(r, 8); return m >= 49 &&
   ok('6 ？が残ると動かせない', /3 こ残って/.test(q()));
   const pick = (k, v) => { click(d.querySelector(`[data-sl="${k}"]`)); click(d.querySelector(`[data-o="${v}"]`)); };
   pick('sg', '+'); pick('act', 'fan'); pick('sen', 'dist'); click(d.getElementById('sGo')); w.eval('finishNow()');
-  ok('6 符号＋は不合格（上にはりつく）', !!d.querySelector('#q .res.ng') && /はりついた/.test(q()));
+  ok('6 符号＋は不合格（いちばん上までふり上がる）', !!d.querySelector('#q .res.ng') && /ふり上がった/.test(q()));
   pick('sg', '-'); click(d.getElementById('sGo')); w.eval('finishNow()');
   ok('6 −・送風機・距離センサで合格・二位置動作の説明', !!d.querySelector('#q .res.ok') && /二位置動作/.test(q()));
   click(d.getElementById('sNext'));
