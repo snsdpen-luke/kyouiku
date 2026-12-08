@@ -126,6 +126,9 @@ body.list #list{display:block}
 .ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
 .ch button.ng{border-color:var(--sub);color:var(--sub);text-decoration:line-through}
 .ex{margin-top:6px;font-size:17px;line-height:1.5;background:var(--yellow-soft);border-radius:6px;padding:6px 10px}
+.reveal{margin-top:10px;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:6px 16px;cursor:pointer;align-self:flex-start}
+.kotae{margin-top:8px;border:2px solid var(--blue);background:var(--blue-soft);border-radius:10px;padding:10px 16px;font-size:21px;line-height:1.5}
+.kotae b{color:var(--blue);margin-right:8px}
 .score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
 #list table{border-collapse:collapse;width:100%;font-size:15px}
 #list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
@@ -143,7 +146,7 @@ body.list #list{display:block}
   <div class="bar"></div>
 </section>
 
-<section class="slide" data-tm="1〜3分" data-note="手を挙げてもらいます。今日いちばん開いたアプリはどれですか。次に問いです。どれも使うのは0円なのに、会社は何兆円も売り上げています。予想をノートに1行書いてください。答えはスライド03で出します。" data-ans="答えはスライド03（Meta の売上の約98%が広告）で出す。ここでは予想だけ聞く。">
+<section class="slide" data-tm="1〜3分" data-note="手を挙げてもらいます。今日いちばん開いたアプリはどれですか。次に問いです。どれも使うのは0円なのに、会社は何兆円も売り上げています。予想をノートに1行書いてください。答えはスライド03で出します。" data-ans="広告を出す会社がお金を払うからです。たくさんの人が毎日使うので、そこに広告を出したい会社が集まります（くわしくはスライド03。Meta は売上の約98%が広告）。">
   <h2><span class="no">01</span>今日いちばん開いたアプリは？</h2>
   <div class="apps"><div>LINE</div><div>Instagram</div><div>TikTok</div><div>YouTube</div><div>X</div><div>ChatGPT</div></div>
   <p class="small">手を挙げてください。</p>
@@ -315,7 +318,7 @@ body.list #list{display:block}
 <div id="list"></div>
 
 <script>
-const VER = "2026-12-08f";
+const VER = "2026-12-08g";
 (()=>{
 const $=id=>document.getElementById(id);
 $('ver').textContent='版 '+VER;
@@ -373,6 +376,12 @@ if(LIST){
   $('list').innerHTML=h;
   return;
 }
+
+/* 前半の問い：「答えを見る」で答えを出す */
+slides.forEach((s,i)=>{if(i>10||!s.dataset.ans)return;const a=s.querySelector('.ask');if(!a)return;
+  const b=document.createElement('button');b.className='reveal';b.textContent='答えを見る';
+  const k=document.createElement('div');k.className='kotae';k.hidden=true;k.innerHTML='<b>答え</b>'+esc(s.dataset.ans);
+  b.onclick=()=>{k.hidden=!k.hidden;b.textContent=k.hidden?'答えを見る':'答えをかくす'};a.after(b,k);});
 
 /* 選択問題：選ぶとすぐ○×と解説 */
 let got=0,done=0;
