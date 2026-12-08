@@ -129,6 +129,13 @@ body.list #list{display:block}
 .reveal{position:absolute;right:28px;bottom:62px;z-index:3;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:6px 16px;cursor:pointer}
 .kotae{position:absolute;left:28px;right:28px;bottom:108px;z-index:3;border:2px solid var(--blue);background:#f3f7fe;box-shadow:0 4px 16px #0002;border-radius:10px;padding:12px 18px;font-size:22px;line-height:1.55}
 .kotae b{color:var(--blue);margin-right:8px}
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.kbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:16px;color:var(--sub)}
+.mohan{font:inherit;font-size:17px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:5px 14px;cursor:pointer}
+.mohanbox{margin-top:8px;background:var(--yellow-soft);border-left:6px solid var(--yellow);border-radius:0 8px 8px 0;padding:10px 14px;font-size:19px;line-height:1.6}
+.mohanbox>b,.kanten b{color:var(--blue);margin-right:8px}
+.kanten{margin-top:6px;font-size:17px}
 .score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
 #list table{border-collapse:collapse;width:100%;font-size:15px}
 #list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
@@ -306,7 +313,7 @@ body.list #list{display:block}
   <div class="score" id="score"></div>
 </section>
 
-<section class="slide scroll" data-tm="39〜45分（記述）" data-note="学年末考査の記述の形です。問14〜17は、2つの言葉を必ず使って、ノートに書きます。1問1分半が目安です。問18は持ち帰って、Classroom に出してください。" data-ans="このページの上の「問14」〜「問18」の模範解答を見る。">
+<section class="slide scroll" data-tm="39〜45分（記述）" data-note="学年末考査の記述の形です。問14〜17は、2つの言葉を必ず使って書きます。自分のタブで開いている人は、問いの下の欄に書けます（この端末に残ります）。ノートでもかまいません。書き終えたら「模範解答を見る」で確かめ、採点の観点で自分の答えに○をつけます。1問1分半が目安です。問18は持ち帰って、Classroom に出してください。" data-ans="このページの上の「問14」〜「問18」の模範解答を見る。">
   <h2><span class="no">14</span>記述問題（学年末考査の範囲）</h2>
   <div id="kj"></div>
 </section>
@@ -318,7 +325,7 @@ body.list #list{display:block}
 <div id="list"></div>
 
 <script>
-const VER = "2026-12-08h";
+const VER = "2026-12-08i";
 (()=>{
 const $=id=>document.getElementById(id);
 $('ver').textContent='版 '+VER;
@@ -391,8 +398,16 @@ $('qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[q[2]].classList.add('ok');
   const ex=d.querySelector('.ex');ex.hidden=false;ex.textContent=(ok?'○ 正解。':'× 正解は '+'アイウエ'[q[2]]+'。')+q[3];
   $('score').textContent=done+' 問答えて、'+got+' 問正解';});
-/* 記述 */
-$('kj').innerHTML=KIJU.map(k=>'<div class="q"><span class="n">'+k[0]+'</span>'+esc(k[1]).replace(/「([^」]+)」「([^」]+)」/,'<span class="w">$1</span> <span class="w">$2</span> ')+'</div>').join('');
+/* 記述：書く欄（この端末に保存）と模範解答 */
+const KEY='futari-kijutsu-v1';let memo={};try{memo=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+$('kj').innerHTML=KIJU.map((k,i)=>'<div class="q" data-i="'+i+'"><span class="n">'+k[0]+'</span>'+esc(k[1]).replace(/「([^」]+)」「([^」]+)」/,'<span class="w">$1</span> <span class="w">$2</span> ')+
+  '<textarea class="kakiran" rows="'+(i===4?6:3)+'" placeholder="ここに答えを書きます"></textarea><div class="kbar"><span class="moji">0 字</span><button class="mohan">模範解答を見る</button></div>'+
+  '<div class="mohanbox" hidden><b>模範解答</b>'+esc(k[2])+'<div class="kanten"><b>採点の観点</b>（各1点）'+k[3].map((t,j)=>'<br>'+(j+1)+'．'+esc(t)).join('')+'</div></div></div>').join('');
+$('kj').querySelectorAll('.q').forEach(d=>{const i=d.dataset.i,ta=d.querySelector('textarea'),m=d.querySelector('.moji');
+  ta.value=memo[i]||'';const cnt=()=>m.textContent=ta.value.replace(/\s/g,'').length+' 字';cnt();
+  ta.addEventListener('input',()=>{cnt();memo[i]=ta.value;try{localStorage.setItem(KEY,JSON.stringify(memo))}catch(e){}});
+  ta.addEventListener('keydown',e=>e.stopPropagation());
+  d.querySelector('.mohan').onclick=e=>{const box=d.querySelector('.mohanbox');box.hidden=!box.hidden;e.target.textContent=box.hidden?'模範解答を見る':'模範解答をかくす'};});
 
 /* ワーク1：カードを押すと選ぶ（3枚まで） */
 const feed=[...document.querySelectorAll('#feed button')];
