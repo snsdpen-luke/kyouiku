@@ -116,15 +116,16 @@ svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid va
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09c";
+const VER = "2026-12-09d";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ===== 動きの模型（cm・秒）。u = PWM（0〜255） ===== */
+const HAND = 10;   // ゲームは10秒（つよしさん「20秒は長い」）
 const PH = { g: 300, c: 2.5, full: 650, fall: 0.003, dt: 0.01, dur: 20 };
 const force = (u, y) => PH.full * (u / 255) * (1 - PH.fall * y);
 const HOVER = Math.round(PH.g * 255 / (PH.full * (1 - PH.fall * 50)));   // 50cm でつり合う PWM（138）
-function newRun(ctl) { return { ctl, y: 0, v: 0, u: 0, t: 0, k: 0, sw: 0, out: [], inz: 0 }; }
+function newRun(ctl) { return { ctl, y: 0, v: 0, u: 0, t: 0, k: 0, sw: 0, out: [], inz: 0, end: PH.dur, spd: 1 }; }
 function step(S) {        // 0.01秒すすめる。loop() は 0.05秒ごと
   if (S.k % 5 === 0) { const n = S.ctl(S.y); if (n !== S.u) S.sw++; S.u = n; }
   if (S.k % 10 === 0) S.out.push({ t: +S.t.toFixed(2), y: S.y, u: S.u });
@@ -147,7 +148,7 @@ const rangeAfter = (S, t0) => { const ys = S.out.filter(p => p.t >= t0 - 1e-9).m
 
 /* ===== ページ ===== */
 const PAGES = [
-  { k: "hand", t: "指で浮かせろ（あなたが制御する）", sim: true, goal: "20秒間、玉を黄色いゾーン（40〜60cm）にできるだけ長く浮かせる。" },
+  { k: "hand", t: "指で浮かせろ（あなたが制御する）", sim: true, goal: "10秒間、玉を黄色いゾーン（40〜60cm）にできるだけ長く浮かせる。" },
   { k: "genba", t: "現場では、だれが制御している？" },
   { k: "flow", t: "フィードバック制御を作る5つのステップ" },
   { k: "parts", t: "ステップ2・3　部品をえらぶ" },
@@ -188,13 +189,13 @@ let S = null, timer = null, runEnd = null, pressing = false;
 const busy = () => !!runEnd;
 function stop() { clearInterval(timer); timer = null; }
 function idle() { stop(); runEnd = null; S = null; pressing = false; draw(); }
-function start(ctl, f) { stop(); S = newRun(ctl); runEnd = { f }; timer = setInterval(tick, 50); }
+function start(ctl, f, end, spd) { stop(); S = newRun(ctl); if (end) S.end = end; S.spd = spd || 4; runEnd = { f }; timer = setInterval(tick, 50); }   // 動かすときは4倍の早送り（20秒→5秒）
 function tick() {
-  for (let i = 0; i < 5 && S.t < PH.dur - 1e-9; i++) step(S);
+  for (let i = 0; i < 5 * S.spd && S.t < S.end - 1e-9; i++) step(S);
   draw();
-  if (S.t >= PH.dur - 1e-9) { stop(); S.out.push({ t: PH.dur, y: S.y, u: S.u }); const f = runEnd.f; runEnd = null; pressing = false; draw(); f(); }
+  if (S.t >= S.end - 1e-9) { stop(); S.out.push({ t: S.end, y: S.y, u: S.u }); const f = runEnd.f; runEnd = null; pressing = false; draw(); f(); }
 }
-function finishNow() { while (S.t < PH.dur - 1e-9) step(S); stop(); S.out.push({ t: PH.dur, y: S.y, u: S.u }); const f = runEnd.f; runEnd = null; pressing = false; draw(); f(); }
+function finishNow() { while (S.t < S.end - 1e-9) step(S); stop(); S.out.push({ t: S.end, y: S.y, u: S.u }); const f = runEnd.f; runEnd = null; pressing = false; draw(); f(); }
 
 /* ===== 絵 ===== */
 const TY = y => 330 - y * 2.8;
@@ -221,11 +222,11 @@ function sceneSVG() {
   </svg>`;
 }
 function graphSVG() {
-  const k = PAGES[pg - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, gx = t => X0 + t / PH.dur * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
+  const k = PAGES[pg - 1].k, X0 = 34, X1 = 312, Y0 = 10, Y1 = 150, DUR = k === "hand" ? HAND : PH.dur, gx = t => X0 + t / DUR * (X1 - X0), gy = v => Y1 - v / 100 * (Y1 - Y0);
   const zone = k === "b2" ? [45, 55] : [40, 60];
   let s = `<svg viewBox="0 0 320 190" role="img" aria-label="玉の高さの変わり方"><rect x="${X0}" y="${gy(zone[1])}" width="${X1 - X0}" height="${gy(zone[0]) - gy(zone[1])}" fill="#fff6d6"/>`;
   for (const v of [0, 50, 100]) s += `<text x="${X0 - 4}" y="${gy(v) + 4}" font-size="11" text-anchor="end" fill="#5d636b">${v}</text>`;
-  for (let t = 0; t <= PH.dur; t += 5) s += `<text x="${gx(t)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${t === PH.dur ? t + "秒" : t}</text>`;
+  for (let t = 0; t <= DUR; t += 5) s += `<text x="${gx(t)}" y="${Y1 + 14}" font-size="11" text-anchor="middle" fill="#5d636b">${t === DUR ? t + "秒" : t}</text>`;
   s += `<line x1="${X0}" y1="${gy(50)}" x2="${X1}" y2="${gy(50)}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
   if (S && S.out.length > 1) {
     s += `<polyline fill="none" stroke="#1f2328" stroke-width="2" points="${S.out.map(p => `${gx(p.t).toFixed(1)},${gy(p.y).toFixed(1)}`).join(" ")}"/>`;
@@ -236,7 +237,7 @@ function graphSVG() {
 function draw() {
   $("scene").innerHTML = sceneSVG();
   $("graph").innerHTML = graphSVG();
-  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span>${PAGES[pg - 1].k === "b2" ? `<span>送風機 <b>${S.u}</b></span>` : `<span>風の切りかえ <b>${S.sw}</b> 回</span>`}${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / PH.dur * 100)}</b>%</span>` : ""}` : "";
+  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span>${PAGES[pg - 1].k === "b2" ? `<span>送風機 <b>${S.u}</b></span>` : `<span>風の切りかえ <b>${S.sw}</b> 回</span>`}${PAGES[pg - 1].k === "hand" ? `<span>ゾーンの中 <b>${Math.round(S.inz / HAND * 100)}</b>%</span>` : ""}` : "";
 }
 
 /* ===== ページの中身 ===== */
@@ -293,7 +294,7 @@ function body(P) {
   const dis = busy();
   switch (P.k) {
     case "hand": return `<p class="hint">下のボタンを<b>押している間だけ</b>、送風機が全力（255）で回ります。玉を見ながら、押したりはなしたりして、黄色いゾーンに止めましょう。キーボードならスペースキー。</p>
-      ${dis ? `<button id="blow" class="${pressing ? "on" : ""}">押している間だけ 風</button>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="handGo">${S ? "もう一度あそぶ" : "スタート（20秒）"}</button></div>`}`;
+      ${dis ? `<button id="blow" class="${pressing ? "on" : ""}">押している間だけ 風</button>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="handGo">${S ? "もう一度あそぶ" : "スタート（10秒）"}</button></div>`}`;
     case "genba": return `<p class="big">いま、あなたの<b>目</b>（はかる）と<b>頭</b>（くらべる）と<b>指</b>（直す）が、玉を制御しました。<br>製品や工場では、これを<b>コンピュータ</b>がやります。</p>
       <div class="tri">
         <div><b>家電・ドローン・ロボットの中</b><b style="font-size:26px;color:var(--blue)">マイコン</b>指先ほどの小さなコンピュータ。エアコン・炊飯器・ドローンの中に入っていて、<strong>プログラム</strong>で制御します。今日はこれを体験します。</div>
@@ -358,7 +359,7 @@ function render() {
   const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
-  if ((P.k === "b1" || P.k === "b2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒）</button></div>`;
+  if ((P.k === "b1" || P.k === "b2") && passed < pg) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒分を早送り）</button></div>`;
   if (P.k === "b1" || P.k === "b2") h += `<p class="hint" style="margin:8px 0 0">組んだブロック線図は、マイコンの中ではこんなプログラムになります。</p>` + progText(P.k, P.k === "b1" ? F1 : B2);
   h += nav(passed >= pg);
   $("q").innerHTML = h;
@@ -395,11 +396,11 @@ function go(n) { pg = n; res = null; sel = PAGES[n - 1].k === "b1" && passed < n
 function handStart() {
   res = null;
   start(() => (pressing ? 255 : 0), () => {
-    const pct = Math.round(S.inz / PH.dur * 100); handBest = Math.max(handBest || 0, pct);
+    const pct = Math.round(S.inz / HAND * 100); handBest = Math.max(handBest || 0, pct);
     passed = Math.max(passed, pg);
     res = { cls: "ok", html: `<b>ゾーンの中にいた時間：${pct}%</b>（いままでの最高 ${handBest}%）<br>風は「全力」か「0」の2つだけ。ちょうどよい所で止めるのは、むずかしかったはずです。` };
     render();
-  });
+  }, HAND, 1);
   render();
 }
 function judge1(f) {
@@ -458,7 +459,7 @@ function renderList() {
     <div class="row"><b>授業の流れ（45分）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
       <tr><td>0〜5</td><td>導入スライド</td><td>玉を風で止めておける？ → 今日は「エンジニアの作り方」を体験</td></tr>
-      <tr><td>5〜11</td><td>1 ゲーム</td><td>指で浮かせろ（20秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
+      <tr><td>5〜11</td><td>1 ゲーム</td><td>指で浮かせろ（10秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
       <tr><td>11〜15</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
       <tr><td>15〜18</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
       <tr><td>18〜21</td><td>4 部品</td><td>センサと動かす部品をえらぶ（距離センサの授業とつなぐ）</td></tr>
@@ -467,7 +468,7 @@ function renderList() {
       <tr><td>31〜38</td><td>7 組む2</td><td>調節部に P → P＋I → P＋I＋D と1つずつ足して動かす。P だけ＝50 に届かない（定常偏差）、＋I＝届くが行き過ぎ、＋D＝すっと止まる</td></tr>
       <tr><td>38〜41</td><td>8 現場の作り方</td><td>マイコン・温度調節器・PLC の使い分け＋問1つ</td></tr>
       <tr><td>41〜45</td><td>9 確かめ</td><td>3問。板書「輪（ブロック線図）＝はかる→くらべる→直す」「二位置はゆれが残る」「P＝いまのずれ・I＝ためたずれ・D＝ずれの速さ」。次回は P・I・D の数の調整</td></tr></table></div>
-    <div class="row"><b>1 ゲーム　指で浮かせろ</b><span>押している間だけ風（255）。20秒で、40〜60cm のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
+    <div class="row"><b>1 ゲーム　指で浮かせろ</b><span>押している間だけ風（255）。10秒で、40〜60cm のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
     <div class="row"><b>2〜5 スライドのページ</b>
       <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
       <span>4 部品：正解は <span class="ans">超音波の距離センサ</span> と <span class="ans">送風機（PWM で 0〜255）</span>。</span>
