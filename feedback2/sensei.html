@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>アイスと雪だるまを守れ（フィードバック制御 第2回 オン・オフ制御）</title>
+<!--
+  フィードバック制御 第2回「オン・オフ制御」（電子計測制御・3年・45分。12/9 1限）。
+  第1回のゲーム「アイスを守れ」で生徒が指でやったことを、機械のルールにする。つよしさん「温度もおもしろい。雪だるまやアイスをとかさないように、ゲーム感覚で」。
+  5段階：組む1 ルール（−18℃より高い→入れる）→ 入り切りが多すぎる／組む2 すきま（ヒステリシス）を決める／組む3 すきまを広げすぎると？（予想）／
+         チャレンジ 雪だるまを守れ（星3つ）／確かめ3問。
+  判定は動作で：生徒のルールで60秒動かし、とけたか・冷やしすぎたか・入れた回数で見る。
+  温度の模型：毎秒 0.03×(外の温度−温度) ℃ 上がる＋ふた（ドア）が開くと上がる＋日差しで上がる − 冷やすと下がる。0.05秒きざみ、ルールは0.1秒ごとに見る。
+  色：白地・濃いグレー・差し色は青と黄。とける警告だけ赤、合格の枠だけ緑（第1回と同じ）。冷やしているは青。
+  先生用の確認ページ：同じ本体を build.py が sensei.html にも写す。URL が sensei.html なら答えの一覧になる。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --mute:#5d636b; --line:#d0d7de; --soft:#f6f8fa; --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6;
+  --red:#c62828; --red-soft:#fdecea; --grn:#1a7f37; --grn-soft:#e6f4ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+button{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100dvh;min-height:100%}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+header .ttl{font-weight:700;flex:1}
+#ver{font-size:14px;color:var(--mute)}
+main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(300px,46%) 1fr;gap:12px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff}
+#scene svg{display:block;width:100%;height:auto;max-height:38vh}
+#graph svg{display:block;width:100%;height:auto;max-height:26vh}
+.meters{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.meters span{border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.meters span b{font-size:18px}
+.meters span.bad{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.btn{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.q h2{font-size:18px;margin:0 0 4px;line-height:1.4}
+.q .no{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:6px}
+.q p{margin:4px 0}
+.goal{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:6px 10px;margin:4px 0}
+.goal b{display:block;font-size:14px;color:#8a6100}
+.hint{color:var(--mute);font-size:15px}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:8px 0}
+.rule .lb{font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 10px;cursor:pointer;font-size:16px;font-weight:700}
+.opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opts button.q{border:2px dashed var(--yel);background:var(--yel-soft)}
+.opts button:disabled{opacity:.45;cursor:default}
+.ch{display:grid;gap:6px;margin:6px 0}
+.ch button{min-height:44px;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px;cursor:pointer;font-size:16px}
+.ch button.ok{border-color:var(--grn);background:var(--grn-soft)}
+.ch button.ng{border-color:var(--red);background:var(--red-soft)}
+.ch button:disabled{cursor:default}
+.res{border-radius:10px;padding:6px 10px;margin-top:6px}
+.res.ok{border:2px solid var(--grn);background:var(--grn-soft)}
+.res.ng{border:2px solid var(--red);background:var(--red-soft)}
+.res.run{border:2px solid var(--blue);background:var(--blue-soft)}
+.done-big{font-size:26px;font-weight:800;color:var(--grn);margin:2px 0}
+.stars{font-size:26px;letter-spacing:4px;color:#b07d00}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.nav .btn{white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)} .dots i.done{background:var(--grn)}
+.list{max-width:1100px;margin:0 auto;display:block}
+.list .row{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.list table{border-collapse:collapse;width:auto}
+.list td,.list th{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top;font-size:15px}
+.list th{background:var(--soft)}
+.list td:first-child{white-space:nowrap}
+.ans{color:var(--grn);font-weight:700}
+@media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:48% 1fr} .q h2{font-size:17px} .hint{font-size:14px} }
+@media (max-width:900px){ main{grid-template-columns:1fr} #scene svg,#graph svg{max-height:none} .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<div class="app">
+<header><span class="ttl">アイスと雪だるまを守れ　フィードバック制御 第2回 オン・オフ制御</span><span id="ver"></span></header>
+<main id="main">
+  <div class="side">
+    <div class="card" id="scene"></div>
+    <div class="card" id="graph" style="margin-top:6px"></div>
+    <div class="meters" id="meters"></div>
+  </div>
+  <div class="card q" id="q"></div>
+</main>
+</div>
+<script>
+"use strict";
+const VER = "2026-12-08a";
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ===== 温度の模型 ===== */
+const DUR = 60, DT = 0.05;
+const ICE = { name: "アイスケース", start: -18, amb: 25, leak: 0.03, cool: 2.6, door: 2.0, doors: [[15, 17], [35, 37], [50, 52]], sun: null, sunR: 0,
+  hi: -14, cold: -23, melt: 2, lo: -30, top: 0, maxOn: 10 };
+const SNOW = { name: "雪だるまケース", start: -5, amb: 30, leak: 0.03, cool: 3.2, door: 2.5, doors: [[10, 12], [28, 30], [47, 49]], sun: [20, 40], sunR: 1.0,
+  hi: -1, cold: -9, melt: 3, lo: -12, top: 3, maxOn: 10 };
+/* rule = {mode:"one", above:"入"/"切", below:"入"/"切"}（−18℃ だけでくらべる）か {mode:"two", on:温度, off:温度}（すきまあり） */
+function newRun(P, rule) { return { P, rule, T: P.start, t: 0, on: false, ons: 0, melt: 0, coolT: 0, minT: 99, maxT: -99, k: 0, out: [] }; }
+const doorAt = (P, t) => P.doors.some(([a, b]) => t >= a - 1e-9 && t < b - 1e-9);
+const sunAt = (P, t) => !!P.sun && t >= P.sun[0] - 1e-9 && t < P.sun[1] - 1e-9;
+function decide(S) {
+  const r = S.rule, T = S.T;
+  if (r.mode === "one") return (T > -18 ? r.above : r.below) === "入";
+  if (T > r.on) return true;
+  if (T < r.off) return false;
+  return S.on;                                   // すきまの中では、いまのまま
+}
+function step(S) {                               // 0.05秒すすめる
+  const P = S.P;
+  if (S.k % 2 === 0) { const n = decide(S); if (n && !S.on) S.ons++; S.on = n; }   // ルールは0.1秒ごとに見る
+  S.out.push({ t: +S.t.toFixed(2), T: S.T, on: S.on });
+  S.T += (P.leak * (P.amb - S.T) + (doorAt(P, S.t) ? P.door : 0) + (sunAt(P, S.t) ? P.sunR : 0) - (S.on ? P.cool : 0)) * DT;
+  if (S.T > P.hi) S.melt = Math.min(100, S.melt + (S.T - P.hi) * P.melt * DT);
+  if (S.on) S.coolT += DT;
+  S.t += DT; S.k++;
+  if (S.t > 3) { S.minT = Math.min(S.minT, S.T); S.maxT = Math.max(S.maxT, S.T); }
+}
+function simulate(P, rule) { const S = newRun(P, rule); while (S.t < DUR - 1e-9) step(S); return S; }
+/* できばえ：とけた（溶け>0）・冷やしすぎ（cold より下）・入れた回数 */
+function grade(S) { return { melt: S.melt > 0.001, cold: S.minT < S.P.cold, many: S.ons > S.P.maxOn, ons: S.ons, minT: S.minT, maxT: S.maxT, meltPct: S.melt }; }
+function stars(g) { if (g.melt) return 0; return 1 + (g.ons <= SNOW.maxOn ? 1 : 0) + (!g.cold ? 1 : 0); }
+
+/* ===== 段階 ===== */
+const ON_OPTS = [-20, -18, -16, -14, -12], OFF_OPTS = [-26, -24, -22, -20, -18];
+const SN_ON = [-6, -4, -3, -2, -1, 0], SN_OFF = [-10, -8, -7, -6, -5, -4];
+const STAGES = [
+  { k: "one", t: "ルールを組む", P: ICE, goal: "60秒間、アイスがとけない（−14℃を超えない）。冷やしすぎない（−23℃より下がらない）。" },
+  { k: "two", t: "すきまをつける（入り切りを減らす）", P: ICE, goal: "とけない・冷やしすぎない、に加えて、冷やすを入れる回数を 10回以下 にする。" },
+  { k: "wide", t: "すきまを広げすぎると？", P: ICE, goal: "入れる温度 −12℃・切る温度 −24℃ にします。どうなるか、先に予想します。" },
+  { k: "snow", t: "チャレンジ　雪だるまを守れ", P: SNOW, goal: "夏祭りで雪だるまを展示します。外は30℃、日差しとドアの開け閉めもあります。★を3つ集めよう。" },
+  { k: "quiz", t: "確かめ" },
+];
+const NST = STAGES.length;
+const WIDE = { on: -12, off: -24 };
+const YOSOU = { q: "すきまを −12℃〜−24℃ に広げました。どうなるでしょう。",
+  o: ["入り切りは減るが、温度の上がり下がりが大きくなり、アイスがとける", "入り切りが、もっと増える", "温度が −18℃ ぴったりで止まる", "すきまを広げても、何も変わらない"], a: 0,
+  ex: "すきまを広げると、入れる回数は減ります。でも、温度が −12℃ まで上がるのを待つので、アイスがとけます。−24℃ まで冷やすので、冷やしすぎにもなります。<b>すきまは、せますぎても広すぎてもだめ</b>。ちょうどよい幅を決めるのが、エンジニアの仕事です。" };
+const QUIZ = [
+  { q: "オン・オフ制御の説明として正しいものはどれですか。",
+    o: ["目標より高いか低いかで、操作を「入れる」か「切る」かの2つだけで決める", "目標とのずれの大きさに合わせて、操作の強さを少しずつ変える", "決めた時間がたったら、決めた順番で操作を切りかえる", "人が温度計を見て、ボタンを押して操作を切りかえる"], a: 0,
+    ex: "入れる・切るの2つだけで決めるのがオン・オフ制御です。ずれの大きさで強さを変えるのは、次回の比例制御です。" },
+  { q: "入れる温度と切る温度の間に「すきま」をつけるのは、何のためですか。",
+    o: ["入り切りの回数を減らし、機械が傷むのを防ぐため", "温度を目標にぴったり合わせて、ふれをなくすため", "冷やす機械の力を強くして、早く冷やすため", "センサがはかる回数を減らして、電気を使わないため"], a: 0,
+    ex: "目標ぴったりで切りかえると、1分に何百回も入り切りします。すきま（ヒステリシス）をつけると回数が減ります。そのかわり、温度は少し上下します。" },
+  { q: "すきまを広くしすぎると、どうなりますか。",
+    o: ["温度の上がり下がり（ふれ）が大きくなる", "入り切りの回数が増える", "温度が目標にぴったり合う", "センサが温度をはかれなくなる"], a: 0,
+    ex: "すきまが広いほど、入り切りは減りますが、温度のふれは大きくなります。どちらを大事にするかで、ちょうどよい幅を決めます。" },
+];
+let stage = 1, passed = 0, res = null;
+let R1 = {}, R2 = {}, YO = null, RS = {}, QA = [], best = 0;
+
+/* ===== 動かす ===== */
+let S = null, timer = null, runEnd = null;
+const busy = () => !!runEnd;
+function stop() { clearInterval(timer); timer = null; }
+function idle() { stop(); runEnd = null; S = null; draw(); }
+function start(P, rule, f) {
+  stop(); S = newRun(P, rule); runEnd = { f };
+  timer = setInterval(tick, 50);               // 0.05秒ごとに 0.15秒すすめる（3倍の速さ。60秒が20秒）
+}
+function tick() {
+  for (let i = 0; i < 3 && S.t < DUR - 1e-9; i++) step(S);
+  draw();
+  if (S.t >= DUR - 1e-9) { stop(); const f = runEnd.f; runEnd = null; draw(); f(); }
+}
+function finishNow() { while (S.t < DUR - 1e-9) step(S); stop(); const f = runEnd.f; runEnd = null; draw(); f(); }
+
+/* ===== 絵 ===== */
+function curP() { const st = STAGES[stage - 1]; return st.P || (S && S.P) || ICE; }
+function sceneSVG() {
+  const P = S ? S.P : curP(), X = S || newRun(P, { mode: "two", on: 0, off: -99 }), T = X.T, d = S && doorAt(P, X.t), sun = S && sunAt(P, X.t);
+  const mf = X.melt / 100, hot = T > P.hi, cold = T < P.cold, snow = P === SNOW;
+  const ty = v => 290 - (v - P.lo) / (P.top - P.lo) * 230;
+  let inner;
+  if (snow) {
+    const r = 1 - mf * 0.5;
+    inner = `<ellipse cx="205" cy="284" rx="${50 + mf * 90}" ry="${5 + mf * 4}" fill="#e3ebfa" stroke="#9db4dc"/>
+      <circle cx="205" cy="${282 - 44 * r}" r="${44 * r}" fill="#fff" stroke="#5d636b" stroke-width="2"/>
+      <circle cx="205" cy="${282 - 88 * r - 30 * r}" r="${30 * r}" fill="#fff" stroke="#5d636b" stroke-width="2"/>
+      <circle cx="195" cy="${282 - 88 * r - 34 * r}" r="3" fill="#1f2328"/><circle cx="215" cy="${282 - 88 * r - 34 * r}" r="3" fill="#1f2328"/>
+      <path d="M205 ${282 - 88 * r - 28 * r} l14 4 l-14 3 z" fill="#f5b301"/>
+      <rect x="${205 - 26 * r}" y="${282 - 88 * r - 66 * r}" width="${52 * r}" height="${10 * r}" fill="#2a5fc4"/>`;
+  } else {
+    const r = 24 * (1 - mf * 0.55);
+    inner = [110, 205, 300].map(x => `<path d="M${x - 16} 210 L${x} 262 L${x + 16} 210 z" fill="#d9a55b" stroke="#8a5a1c" stroke-width="2"/>
+      <circle cx="${x}" cy="${210 - r * 0.7}" r="${r}" fill="#fff3c4" stroke="#b07d00" stroke-width="2"/>`).join("")
+      + (mf > 0.05 ? `<ellipse cx="205" cy="282" rx="${40 + mf * 110}" ry="${4 + mf * 5}" fill="#fff3c4" stroke="#b07d00"/>` : "");
+  }
+  return `<svg viewBox="0 0 520 330" role="img" aria-label="${P.name}と温度計">
+    ${sun ? `<circle cx="40" cy="40" r="22" fill="#f5b301"/><text x="70" y="46" font-size="15" font-weight="700" fill="#8a6100">日差し</text>` : ""}
+    <rect x="40" y="${d ? 70 : 120}" width="330" height="14" rx="4" fill="#cfe0f5" stroke="#5d636b" stroke-width="2" ${d ? 'transform="rotate(-12 40 84)"' : ""}/>
+    <rect x="40" y="130" width="330" height="160" rx="10" fill="#f4f8ff" stroke="#5d636b" stroke-width="3"/>
+    ${inner}
+    ${d ? `<rect x="150" y="30" width="190" height="34" rx="8" fill="#fff6d6" stroke="#f5b301" stroke-width="2"/><text x="245" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#8a6100">${snow ? "ドアが開いた！" : "ふたが開いた！"}</text>` : ""}
+    ${S && S.on ? `<text x="62" y="162" font-size="26" fill="#2a5fc4">❄</text><text x="330" y="162" font-size="26" fill="#2a5fc4">❄</text><text x="205" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#2a5fc4">冷やしています</text>` : ""}
+    <rect x="420" y="${ty(P.top)}" width="30" height="230" rx="14" fill="#fff" stroke="#5d636b" stroke-width="2"/>
+    <rect x="420" y="${ty(P.hi)}" width="30" height="${ty(P.cold) - ty(P.hi)}" fill="#fff6d6"/>
+    <rect x="428" y="${ty(Math.max(P.lo, Math.min(P.top, T)))}" width="14" height="${290 - ty(Math.max(P.lo, Math.min(P.top, T)))}" rx="6" fill="${hot ? "#c62828" : cold ? "#2a5fc4" : "#1f2328"}"/>
+    ${[P.top, P.hi, P.cold, P.lo].map(v => `<text x="464" y="${ty(v) + 5}" font-size="12" fill="#5d636b">${v}℃</text>`).join("")}
+    <text x="435" y="318" text-anchor="middle" font-size="18" font-weight="800" fill="${hot ? "#c62828" : "#1f2328"}">${T.toFixed(1)}℃</text>
+    <text x="40" y="112" font-size="15" font-weight="700">${P.name}</text>
+    ${hot ? `<text x="200" y="112" font-size="16" font-weight="700" fill="#c62828">⚠ とけはじめている</text>` : cold ? `<text x="200" y="112" font-size="16" font-weight="700" fill="#2a5fc4">冷やしすぎ</text>` : ""}
+  </svg>`;
+}
+function graphSVG() {
+  const P = S ? S.P : curP(), X0 = 44, X1 = 508, Y0 = 12, Y1 = 146, gx = t => X0 + t / DUR * (X1 - X0), gy = v => Y1 - (Math.max(P.lo, Math.min(P.top, v)) - P.lo) / (P.top - P.lo) * (Y1 - Y0);
+  let s = `<svg viewBox="0 0 520 190" role="img" aria-label="温度の変わり方のグラフ">`;
+  s += P.doors.map(([a, b]) => `<rect x="${gx(a)}" y="${Y0}" width="${gx(b) - gx(a)}" height="${Y1 - Y0}" fill="#eef0f3"/>`).join("");
+  if (P.sun) s += `<rect x="${gx(P.sun[0])}" y="${Y1 - 10}" width="${gx(P.sun[1]) - gx(P.sun[0])}" height="10" fill="#fff6d6" stroke="#f5b301"/><text x="${(gx(P.sun[0]) + gx(P.sun[1])) / 2}" y="${Y1 - 13}" text-anchor="middle" font-size="11" fill="#8a6100">日差し</text>`;
+  s += `<rect x="${X0}" y="${gy(P.hi)}" width="${X1 - X0}" height="${gy(P.cold) - gy(P.hi)}" fill="#fff6d6" opacity=".7"/>`;
+  for (const v of [P.top, P.hi, P.cold, P.lo]) s += `<text x="${X0 - 6}" y="${gy(v) + 4}" font-size="11" text-anchor="end" fill="#5d636b">${v}℃</text>`;
+  for (let k = 0; k <= DUR; k += 10) s += `<text x="${gx(k)}" y="${Y1 + 15}" font-size="12" text-anchor="middle" fill="#5d636b">${k === DUR ? k + "秒" : k}</text>`;
+  const r = S ? S.rule : null;
+  if (r && r.mode === "two") s += `<line x1="${X0}" y1="${gy(r.on)}" x2="${X1}" y2="${gy(r.on)}" stroke="#c62828" stroke-width="1.5" stroke-dasharray="6 4"/><line x1="${X0}" y1="${gy(r.off)}" x2="${X1}" y2="${gy(r.off)}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  if (r && r.mode === "one") s += `<line x1="${X0}" y1="${gy(-18)}" x2="${X1}" y2="${gy(-18)}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  s += `<line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#5d636b"/><line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" stroke="#5d636b"/>`;
+  if (S && S.out.length > 1) {
+    const pts = S.out.filter((_, i) => i % 2 === 0);
+    s += `<polyline fill="none" stroke="#1f2328" stroke-width="2" points="${pts.map(p => `${gx(p.t).toFixed(1)},${gy(p.T).toFixed(1)}`).join(" ")}"/>`;
+    s += pts.map(p => p.on ? `<rect x="${gx(p.t).toFixed(1)}" y="${Y1 + 19}" width="${((X1 - X0) / DUR * 0.1 + 0.4).toFixed(1)}" height="6" fill="#2a5fc4"/>` : "").join("");
+  }
+  s += `<text x="${X0}" y="${Y1 + 38}" font-size="12" fill="#5d636b">青＝冷やしている　灰色＝${P === SNOW ? "ドア" : "ふた"}が開いた${r && r.mode === "two" ? "　赤の点線＝入れる・青の点線＝切る" : ""}</text></svg>`;
+  return s;
+}
+function draw() {
+  $("scene").innerHTML = sceneSVG();
+  $("graph").innerHTML = graphSVG();
+  const P = S ? S.P : curP(), lim = STAGES[stage - 1].k === "one" ? null : P.maxOn;
+  $("meters").innerHTML = S ? `<span>${S.t.toFixed(1)} 秒</span><span class="${lim != null && S.ons > lim ? "bad" : ""}">冷やすを入れた回数 <b>${S.ons}</b> 回</span><span class="${S.melt > 0 ? "bad" : ""}">とけた <b>${Math.round(S.melt)}</b>%</span>` : "";
+}
+
+/* ===== 画面 ===== */
+function nav(okNext) {
+  return `<div class="nav"><button class="btn" id="sPrev" ${stage > 1 && !busy() ? "" : "disabled"}>← 前へ</button>
+    <span class="dots">${STAGES.map((_, k) => `<i class="${k + 1 === stage ? "on" : k < passed ? "done" : ""}"></i>`).join("")}</span>
+    <button class="btn ${okNext ? "pri" : ""}" id="sNext" ${okNext && stage < NST && !busy() ? "" : "disabled"}>次へ →</button></div>`;
+}
+const optRow = (key, vals, cur, fmt, dis) => `<span class="opts">${vals.map(v => `<button data-k="${key}" data-v="${v}" class="${cur === v ? "sel" : cur == null ? "q" : ""}" ${dis ? "disabled" : ""}>${fmt(v)}</button>`).join("")}</span>`;
+function drawStage() {
+  const S0 = STAGES[stage - 1], done = passed >= stage, dis = busy();
+  const lab = S0.k === "snow" ? "チャレンジ" : S0.k === "quiz" ? "確かめ" : `組む ${stage} / 3`;
+  let h = `<h2><span class="no">${lab}</span>${esc(S0.t)}</h2>${S0.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(S0.goal)}</div>` : ""}`;
+  if (S0.k === "one") {
+    h += `<p class="hint">前回、あなたが指でやったことを、機械のルールにします。目標は −18℃。温度センサではかって、冷やす機械を入れるか切るかを決めます。</p>
+      <div class="rule"><span class="lb">−18℃ より高いとき</span>${optRow("above", ["入", "切"], R1.above, v => `冷やすを${v === "入" ? "入れる" : "切る"}`, dis)}
+      <span class="lb">−18℃ より低いとき</span>${optRow("below", ["入", "切"], R1.below, v => `冷やすを${v === "入" ? "入れる" : "切る"}`, dis)}</div>`;
+  } else if (S0.k === "two") {
+    h += `<p class="hint">入れる温度と切る温度を<b>別々に</b>します。間の温度では、いまのまま（入っていれば入ったまま、切れていれば切れたまま）です。</p>
+      <div class="rule"><span class="lb">この温度より上がったら<br>冷やすを入れる</span>${optRow("on", ON_OPTS, R2.on, v => `${v}℃`, dis)}
+      <span class="lb">この温度より下がったら<br>冷やすを切る</span>${optRow("off", OFF_OPTS, R2.off, v => `${v}℃`, dis)}</div>`;
+  } else if (S0.k === "wide") {
+    h += `<p>${esc(YOSOU.q)}</p><div class="ch">${YOSOU.o.map((o, i) => `<button data-yo="${i}" class="${YO == null ? "" : i === YOSOU.a && done ? "ok" : i === YO ? (YO === YOSOU.a ? "ok" : done ? "ng" : "") : ""}" ${YO != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  } else if (S0.k === "snow") {
+    h += `<p class="hint">雪だるまは −1℃ を超えるととけます。<b>★1</b> とけない　<b>★2</b> 冷やすを入れるのは 10回以下　<b>★3</b> −9℃ より冷やさない（冷やしすぎは電気のむだ）</p>
+      <div class="rule"><span class="lb">この温度より上がったら<br>冷やすを入れる</span>${optRow("son", SN_ON, RS.on, v => `${v}℃`, dis)}
+      <span class="lb">この温度より下がったら<br>冷やすを切る</span>${optRow("soff", SN_OFF, RS.off, v => `${v}℃`, dis)}</div>
+      ${best ? `<p>いままでの最高：<span class="stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span></p>` : ""}`;
+  } else {
+    h += drawQuiz();
+  }
+  if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
+  if (["one", "two", "snow"].includes(S0.k) && (!done || S0.k === "snow")) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${dis ? "disabled" : ""}>動かして確かめる（60秒）</button></div>`;
+  h += nav(done);
+  $("q").innerHTML = h;
+  bind();
+}
+function drawQuiz() {
+  const i = Math.min(QA.length, QUIZ.length - 1), answered = QA.length > i, Q = QUIZ[i], allDone = QA.length === QUIZ.length;
+  let h = `<p><b>問 ${i + 1} / ${QUIZ.length}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-qa="${k}" class="${answered ? (k === Q.a ? "ok" : k === QA[i] ? "ng" : "") : ""}" ${answered ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  if (answered) h += `<div class="res ${QA[i] === Q.a ? "ok" : "ng"}"><b>${QA[i] === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${esc(Q.ex)}</div>`;
+  if (answered && !allDone) h += `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="qNext">次の問題 →</button></div>`;
+  if (allDone) {
+    const sc = QA.filter((a, k) => a === QUIZ[k].a).length;
+    h += `<div class="res ok"><div class="done-big">第2回クリア！</div>確かめ ${sc} / ${QUIZ.length} 問正解。雪だるまチャレンジ <span class="stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span><br>
+      <span class="hint">オン・オフ制御は「入れる・切る」の2つだけなので、温度はいつも少し上下します。次回は、ずれの大きさに合わせて強さを変える<b>比例制御</b>で、ドローンをなめらかに止めます。</span></div>`;
+  }
+  return h;
+}
+function bind() {
+  const q = $("q");
+  q.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, v = b.dataset.v, n = Number(v);
+    if (k === "above" || k === "below") R1[k] = v;
+    if (k === "on" || k === "off") R2[k] = n;
+    if (k === "son") RS.on = n; if (k === "soff") RS.off = n;
+    res = null; drawStage();
+  });
+  q.querySelectorAll("[data-yo]").forEach(b => b.onclick = () => yosou(+b.dataset.yo));
+  q.querySelectorAll("[data-qa]").forEach(b => b.onclick = () => { QA.push(+b.dataset.qa); if (QA.length === QUIZ.length) passed = Math.max(passed, NST); drawStage(); });
+  if ($("qNext")) $("qNext").onclick = drawStage;
+  if ($("sPrev")) $("sPrev").onclick = () => go(stage - 1);
+  if ($("sNext")) $("sNext").onclick = () => go(stage + 1);
+  if ($("sGo")) $("sGo").onclick = check;
+}
+function go(n) { stage = n; res = null; idle(); drawStage(); }
+function finish(ok, html) { res = { cls: ok ? "ok" : "ng", html }; if (ok) passed = Math.max(passed, stage); drawStage(); }
+
+/* ===== 判定（動作で） ===== */
+function judge(k, rule) {
+  const P = k === "snow" ? SNOW : ICE, g = grade(simulate(P, rule));
+  if (k === "snow") { const st = stars(g); return { ok: st > 0, g, st }; }
+  const why = [];
+  if (g.melt) why.push(`温度が ${g.maxT.toFixed(1)}℃ まで上がり、アイスが ${Math.round(g.meltPct)}% とけました`);
+  if (g.cold) why.push(`温度が ${g.minT.toFixed(1)}℃ まで下がり、冷やしすぎです`);
+  if (k === "two" && g.many) why.push(`冷やすを ${g.ons} 回入れました（10回まで）`);
+  return { ok: why.length === 0, g, why };
+}
+function check() {
+  const k = STAGES[stage - 1].k;
+  let rule;
+  if (k === "one") { if (!R1.above || !R1.below) return need(); rule = { mode: "one", ...R1 }; }
+  if (k === "two") { if (R2.on == null || R2.off == null) return need(); if (R2.off >= R2.on) return bad("切る温度は、入れる温度より低くします。"); rule = { mode: "two", ...R2 }; }
+  if (k === "snow") { if (RS.on == null || RS.off == null) return need(); if (RS.off >= RS.on) return bad("切る温度は、入れる温度より低くします。"); rule = { mode: "two", ...RS }; }
+  const j = judge(k, rule);
+  res = { cls: "run", html: "60秒ぶん動かしています（3倍の速さ）。温度と、入れた回数を見ていてください。" }; drawStage();
+  start(k === "snow" ? SNOW : ICE, rule, () => {
+    if (k === "one") finish(j.ok, j.ok
+      ? `<b>アイスを守れました。</b>でも、左の「冷やすを入れた回数」を見てください。<b>${j.g.ons}回</b>！ 1秒に何回もカチカチ入り切りしています。本物の冷やす機械（コンプレッサー）は、こんなに入り切りすると傷みます。次でこれを直します。`
+      : `${j.why.join("。")}。<br>${R1.above === R1.below ? "どちらも同じにすると、温度を見ていないのと同じです。" : "高いときと低いときを、逆にしていませんか。"}`);
+    if (k === "two") finish(j.ok, j.ok
+      ? `<b>できました。</b>入れた回数は ${j.g.ons} 回。入れる温度と切る温度の間の<b>すきま</b>を<b>ヒステリシス</b>といいます。すきまの中では「いまのまま」なので、入り切りが減ります。`
+      : `${j.why.join("。")}。<br>温度をえらび直しましょう。${j.g.many ? "すきまがせまいと、入り切りが増えます。" : ""}`);
+    if (k === "snow") {
+      best = Math.max(best, j.st);
+      finish(j.ok, j.ok
+        ? `<span class="stars">${"★".repeat(j.st)}${"☆".repeat(3 - j.st)}</span>　入れた回数 ${j.g.ons} 回・いちばん低い温度 ${j.g.minT.toFixed(1)}℃<br>${j.st === 3 ? "<b>パーフェクト！</b>" : "★3つをねらって、温度を変えてもう一度やってみましょう。"}`
+        : `雪だるまがとけました（いちばん高い温度 ${j.g.maxT.toFixed(1)}℃）。日差しやドアで温度が上がっても −1℃ を超えないように、入れる温度を考え直しましょう。`);
+    }
+  });
+}
+function need() { res = { cls: "ng", html: "まだえらんでいない所があります（黄色い点線のボタン）。" }; drawStage(); }
+function bad(m) { res = { cls: "ng", html: m }; drawStage(); }
+function yosou(i) {
+  if (YO != null || busy()) return;
+  YO = i; res = { cls: "run", html: "入れる −12℃・切る −24℃ で動かします。" }; drawStage();
+  start(ICE, { mode: "two", ...WIDE }, () => finish(true, `${YO === YOSOU.a ? "<b>予想どおり。</b>" : "<b>予想とちがいました。</b>"}入れた回数は ${S.ons} 回に減りました。でも、アイスは ${Math.round(S.melt)}% とけました。${YOSOU.ex}`));
+}
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+function renderList() {
+  $("main").className = "list";
+  document.querySelector("header .ttl").textContent = "先生用の確認ページ　アイスと雪だるまを守れ（フィードバック制御 第2回）";
+  const one = [["入", "切"], ["切", "入"], ["入", "入"], ["切", "切"]].map(([a, b]) => { const j = judge("one", { mode: "one", above: a, below: b }); return `<tr><td>高い→${a === "入" ? "入れる" : "切る"}・低い→${b === "入" ? "入れる" : "切る"}</td><td>${j.g.ons}回</td><td>${j.ok ? '<span class="ans">合格</span>' : esc(j.why.join("。"))}</td></tr>`; }).join("");
+  const two = ON_OPTS.flatMap(on => OFF_OPTS.filter(off => off < on).map(off => { const j = judge("two", { mode: "two", on, off }); return `<tr><td>${on}℃</td><td>${off}℃</td><td>${j.g.ons}回</td><td>${j.g.minT.toFixed(1)}〜${j.g.maxT.toFixed(1)}℃</td><td>${j.ok ? '<span class="ans">合格</span>' : esc(j.why.join("。"))}</td></tr>`; })).join("");
+  const sn = SN_ON.flatMap(on => SN_OFF.filter(off => off < on).map(off => { const j = judge("snow", { mode: "two", on, off }); return `<tr><td>${on}℃</td><td>${off}℃</td><td>${j.g.ons}回</td><td>${j.g.minT.toFixed(1)}〜${j.g.maxT.toFixed(1)}℃</td><td>${j.st ? `<span class="ans">${"★".repeat(j.st)}</span>` : "とける"}</td></tr>`; })).join("");
+  const w = judge("two", { mode: "two", ...WIDE });
+  $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
+    <p>フィードバック制御4回の2回目（オン・オフ制御）です。前回のゲーム「アイスを守れ」で指でやったことを、機械のルールにします。判定は動作で行います（生徒のルールで60秒動かし、とけたか・冷やしすぎたか・入れた回数で見る）。点数は取りません。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
+    <div class="row"><b>授業の流れ（45分）</b>
+      <table><tr><th>分</th><th>すること</th></tr>
+      <tr><td>0〜7</td><td>導入スライド（前回のふり返り → 冷蔵庫の「ブーン」→ オン・オフ制御 → すきま）</td></tr>
+      <tr><td>7〜13</td><td>組む1 ルールを組む（入れた回数が何百回にもなることに気づかせる）</td></tr>
+      <tr><td>13〜21</td><td>組む2 すきまをつける（合格の組み合わせは3つ。近くの人とくらべさせる）</td></tr>
+      <tr><td>21〜25</td><td>組む3 すきまを広げすぎると？（予想 → 確かめ）</td></tr>
+      <tr><td>25〜36</td><td>チャレンジ 雪だるまを守れ（★3つをねらう。何回やってもよい）</td></tr>
+      <tr><td>36〜40</td><td>確かめ3問</td></tr>
+      <tr><td>40〜45</td><td>まとめ：板書「オン・オフ制御＝入れる・切るの2つだけ」「すきま（ヒステリシス）：せまい→入り切りが多い／広い→温度のふれが大きい」。次回は比例制御（ドローン）</td></tr></table></div>
+    <div class="row"><b>組む1　ルールを組む</b>
+      <span>正解：−18℃ より高いとき <span class="ans">冷やすを入れる</span>、低いとき <span class="ans">冷やすを切る</span></span>
+      <table><tr><th>えらんだルール</th><th>入れた回数</th><th>判定</th></tr>${one}</table>
+      <span class="hint">合格しても、入れた回数が 250回をこえる（ほぼ0.1秒ごとに入り切り）。ここが今日の問題提起です。</span></div>
+    <div class="row"><b>組む2　すきまをつける</b>
+      <span>条件：とけない（−14℃ を超えない）・冷やしすぎない（−23℃ より下がらない）・入れる回数 10回以下。合格は <span class="ans">入れる−18・切る−22</span>／<span class="ans">入れる−16・切る−22</span>／<span class="ans">入れる−16・切る−20</span> の3つ。</span>
+      <table><tr><th>入れる</th><th>切る</th><th>入れた回数</th><th>温度の幅</th><th>判定</th></tr>${two}</table></div>
+    <div class="row"><b>組む3　すきまを広げすぎると？（予想）</b>
+      <span>${esc(YOSOU.q)}</span><span>正解：<span class="ans">${esc(YOSOU.o[YOSOU.a])}</span>（入れた回数 ${w.g.ons}回・とけた ${Math.round(w.g.meltPct)}%・いちばん低い ${w.g.minT.toFixed(1)}℃）</span>
+      <span>${YOSOU.ex}</span></div>
+    <div class="row"><b>チャレンジ　雪だるまを守れ</b>
+      <span>外は30℃、20〜40秒は日差し、10・28・47秒にドアが2秒開く。★1 とけない（−1℃ を超えない）★2 入れる回数 10回以下 ★3 −9℃ より下がらない。合格は★1以上。</span>
+      <table><tr><th>入れる</th><th>切る</th><th>入れた回数</th><th>温度の幅</th><th>結果</th></tr>${sn}</table>
+      <span class="hint">ドアが開く時刻と入り切りの重なり方で、となりの組み合わせでも結果が変わることがあります（入れる −2℃ は、ぎりぎり）。「なぜとけたか」をグラフで説明させるとよい。</span></div>
+    <div class="row"><b>確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${esc(Q.ex)}</span></span>`).join("")}</div>`;
+}
+
+$("ver").textContent = "版 " + VER;
+if (LIST) renderList();
+else go(1);
+</script>
+</body>
+</html>

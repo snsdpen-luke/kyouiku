@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>フィードバック制御 第2回 導入（オン・オフ制御）</title>
+<style>
+/* フィードバック制御 第2回（オン・オフ制御）の導入（5枚）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
+   白地・ほぼ黒の文字・差し色は青と黄。まちがいの動きだけ赤（インターロック練習盤と同じ使い方） */
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --sub:#5d636b; --line:#d0d7de; --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6; --red:#c62828; --red-soft:#fdecea}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#eef1f4;color:var(--ink);font-family:var(--f-body)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.no{font-weight:700;color:var(--blue);font-size:20px}
+h2{margin:4px 0 18px;font-size:40px;line-height:1.3}
+.msg{font-size:30px;line-height:1.5;margin:0}
+.big{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.lad{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+.lad svg{display:block;width:100%;height:auto}
+.bad{border:3px solid var(--red);background:var(--red-soft);border-radius:12px;padding:12px 18px;font-size:28px;font-weight:700;color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:auto 0}
+.card{border:2px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:330px}
+.card b.t{font-size:32px}
+.card p{font-size:26px;margin:0;line-height:1.45}
+.step{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center}
+.step div{display:flex;gap:18px;align-items:baseline;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:12px 18px}
+.step div b{font-size:34px;flex:0 0 250px;white-space:nowrap}
+.step div span{font-size:28px;line-height:1.4}
+.loop3{display:flex;align-items:center;justify-content:center;gap:14px;flex:1}
+.loop3 div{border:3px solid var(--blue);background:var(--blue-soft);border-radius:16px;padding:22px 26px;font-size:40px;font-weight:800;text-align:center}
+.loop3 div small{display:block;font-size:22px;font-weight:400;color:var(--sub)}
+.loop3 span{font-size:44px;color:var(--sub)}
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:auto 0}
+.tags div{border:2px solid var(--line);border-radius:14px;padding:16px 20px;font-size:28px}
+.tags div small{display:block;font-size:22px;color:var(--sub)}
+.url{font-size:30px;font-weight:700;color:var(--blue);word-break:break-all}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#ver{font-size:14px;color:var(--sub)}
+#note{position:absolute;left:16px;right:16px;bottom:64px;background:#1f2328f2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<section class="slide on" data-note="前回のふり返り。アイスを守れのゲームで、みんなは温度計を見て、−18℃とくらべて、冷やすボタンを押しました。はかる→くらべる→直す。これがフィードバック制御でした。でも30秒ずっと見ていないといけなかった。今日は、これを機械にやらせます。">
+  <span class="no">01</span><h2>前回、あなたの指がしたこと</h2>
+  <div class="loop3" style="gap:10px"><div style="font-size:30px;padding:22px 18px">温度計を見る<small>はかる</small></div><span>→</span><div style="font-size:30px;padding:22px 18px">−18℃とくらべる<small>くらべる</small></div><span>→</span><div style="font-size:30px;padding:22px 18px">冷やすを押す<small>直す</small></div></div>
+  <p class="msg" style="text-align:center;margin-bottom:24px">今日は、これを<b>機械</b>にやらせる</p>
+</section>
+
+<section class="slide" data-note="問いかけ。家の冷蔵庫、夜に静かにしていると「ブーン」と鳴ったり、止まったりしますね。なぜ鳴ったり止まったりするのか、10秒考えさせる。→ 中が冷えたら冷やす機械（コンプレッサー）を止め、温まったらまた動かしている。入れるか切るかの2つだけ。">
+  <span class="no">02</span><h2>冷蔵庫は、ときどき「ブーン」と鳴る。なぜ？</h2>
+  <div class="big">
+    <svg viewBox="0 0 900 330" role="img" aria-label="冷蔵庫と、鳴ったり止まったりする音">
+      <rect x="330" y="10" width="200" height="310" rx="16" fill="#f4f8ff" stroke="#5d636b" stroke-width="5"/>
+      <line x1="330" y1="120" x2="530" y2="120" stroke="#5d636b" stroke-width="5"/>
+      <rect x="500" y="50" width="10" height="45" rx="4" fill="#5d636b"/><rect x="500" y="150" width="10" height="70" rx="4" fill="#5d636b"/>
+      <text x="610" y="120" font-size="44" font-weight="800" fill="#2a5fc4">ブーン…</text>
+      <text x="610" y="220" font-size="44" font-weight="800" fill="#aab1ba">しーん</text>
+      <text x="610" y="310" font-size="44" font-weight="800" fill="#2a5fc4">ブーン…</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide" data-note="オン・オフ制御は、操作を「入れる」か「切る」かの2つだけで決めるフィードバック制御です。中くらいはありません。冷蔵庫、こたつ、電気ポット、アイロンなど、身の回りにたくさんあります。いちばん簡単で安く作れるのが良いところ。">
+  <span class="no">03</span><h2>オン・オフ制御＝「入れる」か「切る」の2つだけ</h2>
+  <div class="two">
+    <div class="card"><b class="t">温度が高い</b><p style="font-size:34px;font-weight:800;color:#2a5fc4">冷やすを入れる</p></div>
+    <div class="card"><b class="t">温度が低い</b><p style="font-size:34px;font-weight:800">冷やすを切る</p></div>
+  </div>
+  <p class="msg" style="color:#5d636b;font-size:26px">冷蔵庫・こたつ・電気ポット・アイロン</p>
+</section>
+
+<section class="slide" data-note="ここは予告だけ。−18℃ぴったりで入れたり切ったりすると、どうなるか。今日の組む1でやってみます。答えは言わない。グラフの形（細かいギザギザと、ゆったりした三角）を見せて、どちらが機械にやさしいかだけ聞く。">
+  <span class="no">04</span><h2>どちらが、機械にやさしい？</h2>
+  <div class="two">
+    <div class="card"><b class="t">A</b>
+      <svg viewBox="0 0 400 160" role="img" aria-label="細かくギザギザの温度"><line x1="10" y1="80" x2="390" y2="80" stroke="#2a5fc4" stroke-width="3" stroke-dasharray="10 6"/>
+      <polyline fill="none" stroke="#1f2328" stroke-width="3" points="10,86 20,74 30,86 40,74 50,86 60,74 70,86 80,74 90,86 100,74 110,86 120,74 130,86 140,74 150,86 160,74 170,86 180,74 190,86 200,74 210,86 220,74 230,86 240,74 250,86 260,74 270,86 280,74 290,86 300,74 310,86 320,74 330,86 340,74 350,86 360,74 370,86 380,74 390,86"/></svg></div>
+    <div class="card"><b class="t">B</b>
+      <svg viewBox="0 0 400 160" role="img" aria-label="ゆったりした三角の温度"><line x1="10" y1="80" x2="390" y2="80" stroke="#2a5fc4" stroke-width="3" stroke-dasharray="10 6"/>
+      <polyline fill="none" stroke="#1f2328" stroke-width="3" points="10,50 80,110 150,50 220,110 290,50 360,110 390,85"/></svg></div>
+  </div>
+</section>
+
+<section class="slide" data-note="今日の流れ。組む1でルールを作り、組む2で入れる温度と切る温度を分けます。組む3は予想。チャレンジは雪だるま。★3つを目指して何回でもやってよい。最後に確かめ3問。Classroom のリンクから開きます。">
+  <span class="no">05</span><h2>今日やること</h2>
+  <div class="step">
+    <div><b>① 組む</b><span>アイスケースを自動で守るルール（3段階）</span></div>
+    <div><b>② チャレンジ</b><span>雪だるまを守れ（★3つをねらう）</span></div>
+    <div><b>③ 確かめ</b><span>3問</span></div>
+  </div>
+  <p class="url" style="font-size:26px">snsdpen-luke.github.io/kyouiku/feedback2/</p>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+(()=>{
+const VER="2026-12-08a";
+const $=id=>document.getElementById(id);
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('ver').textContent='版 '+VER;
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>
