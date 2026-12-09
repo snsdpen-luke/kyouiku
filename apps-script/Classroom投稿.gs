@@ -6,6 +6,8 @@
  * - 載せられるのは kyouiku の教材の URL（https://snsdpen-luke.github.io/kyouiku/…）だけ。合言葉が漏れても、ほかの物は載らない
  * - 既定は「下書き」。生徒に出すのは、剛さんが Classroom で「投稿」を押したとき（publish:true のときだけ、すぐ出す）
  * - 同じ URL の資料がもうそのクラスにあれば、二重に載せない
+ * - 予約の列（pollQueue）：AI が repo の classroom/queue.json に1行足して push すると、10分ごとにここが読んで
+ *   「日付＋題」で、そのクラスのトピックに載せる。合言葉は要らない（queue.json を書けるのは repo の持ち主だけ）。手順は README-Classroom.md の「予約の列」
  * - 提出物のリンク集め（action: works / collect）：課題に出されたファイルのリンクを、剛さんの Drive の
  *   スプレッドシート「Classroom 提出リンク集」に書く。生徒の氏名はそのシートにだけ書き、返事（AI に届く物）には
  *   数とシートの URL しか入れない
@@ -86,6 +88,7 @@ function post(req) {
     description: String(req.description || '').slice(0, 2000),
     materials: [{ link: { url: url } }],
     state: req.publish === true ? 'PUBLISHED' : 'DRAFT',
+    topicId: req.topicId ? String(req.topicId) : undefined,
   }, courseId);
   return { ok: true, dup: false, state: m.state, link: m.alternateLink, title: m.title };
 }
@@ -159,6 +162,116 @@ function collect(req) {
 
   return { ok: true, course: course.name, work: work.title, students: subs.length, turnedIn: turnedIn,
     withFile: withFile, rows: rows.length, roster: roster.length, unmatched: unmatched, sheet: tab, url: ss.getUrl() + '#gid=' + sh.getSheetId() };
+}
+
+// ===================== 予約の列（queue.json → Classroom） =====================
+// クラウドの AI（ターミナルの合言葉を持たない）でも Classroom に載せられるようにする。
+// AI は repo の classroom/queue.json に1件足して push するだけ。ここが10分ごとに公開ページの queue.json を読み、
+// まだ載せていない件を「12/9 題」の形で、そのクラス（名前に「class」の文字が入るクラス全部）のトピックに載せる。
+// 載せた記録は剛さんの Drive のスプレッドシート「Classroom 投稿の記録」に1行ずつ書く。
+const QUEUE_URL = ALLOWED + 'classroom/queue.json';
+
+/** 最初に1回だけ実行する。10分ごとに pollQueue を動かす時計を付け、クラスとトピックの一覧を記録のシートに書く。 */
+function setupQueue() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'pollQueue').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('pollQueue').timeBased().everyMinutes(10).create();
+  const ss = logBook();
+  const sh = ss.getSheetByName('クラス一覧') || ss.insertSheet('クラス一覧');
+  sh.clear();
+  const rows = courses().map(c => [c.name, c.section, all(t => Classroom.Courses.Topics.list(c.id, { pageToken: t }), 'topic').map(x => x.name).join(' ／ ')]);
+  sh.getRange(1, 1, 1, 3).setValues([['クラス名', 'セクション', 'トピック']]).setFontWeight('bold');
+  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  sh.autoResizeColumns(1, 3);
+  pollQueue();
+  Logger.log('10分ごとの見回りを付けた。記録のシート: ' + ss.getUrl());
+}
+
+/** 見回りを止める */
+function stopQueue() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'pollQueue').forEach(t => ScriptApp.deleteTrigger(t));
+  Logger.log('見回りを止めた');
+}
+
+/** queue.json を読み、まだの件を載せる（時計から10分ごとに呼ばれる。手で実行してもよい） */
+function pollQueue() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const res = UrlFetchApp.fetch(QUEUE_URL + '?t=' + Date.now(), { muteHttpExceptions: true, headers: { 'Cache-Control': 'no-cache' } });
+    if (res.getResponseCode() !== 200) { Logger.log('queue.json が読めない: ' + res.getResponseCode()); return; }
+    const q = JSON.parse(res.getContentText());
+    const p = PropertiesService.getScriptProperties();
+    const done = JSON.parse(p.getProperty('QUEUE_DONE') || '[]');
+    const fail = JSON.parse(p.getProperty('QUEUE_FAIL') || '{}');
+    const items = (q.items || []).filter(it => it && it.id && done.indexOf(String(it.id)) < 0);
+    if (!items.length) return;
+    const list = courses();
+    items.forEach(it => {
+      const id = String(it.id);
+      const title = titleOf(it);
+      const targets = matchCourses(list, String(it['class'] || ''), q.classes || {});
+      let ok = targets.length > 0;
+      if (!targets.length) logRow([it['class'], it.topic || '', title, 'クラスが見つからない', String(it['class'] || '')]);
+      targets.forEach(c => {
+        try {
+          const topicId = it.topic ? topicIdFor(c.id, String(it.topic)) : '';
+          const r = post({ courseId: c.id, url: String(it.url || ''), title: title, description: it.desc || '', publish: it.publish === true, topicId: topicId });
+          if (!r.ok) { ok = false; logRow([c.name, it.topic || '', title, 'だめ', r.err]); return; }
+          logRow([c.name, it.topic || '', title, r.dup ? 'もうあった' : (r.state === 'PUBLISHED' ? '公開' : '下書き'), r.link]);
+        } catch (e) {
+          ok = false;
+          logRow([c.name, it.topic || '', title, 'だめ', String(e && e.message || e)]);
+        }
+      });
+      if (ok) { done.push(id); delete fail[id]; }
+      else if ((fail[id] = (fail[id] || 0) + 1) >= 3) { done.push(id); delete fail[id]; logRow([it['class'], it.topic || '', title, '3回だめなのでやめた', '']); }
+    });
+    p.setProperty('QUEUE_DONE', JSON.stringify(done.slice(-500)));
+    p.setProperty('QUEUE_FAIL', JSON.stringify(fail));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 「2026-12-09」と「フィードバック制御 第2回」→「12/9 フィードバック制御 第2回」 */
+function titleOf(it) {
+  const m = String(it.date || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const d = m ? (+m[2]) + '/' + (+m[3]) : Utilities.formatDate(new Date(), 'Asia/Tokyo', 'M/d');
+  return (d + ' ' + String(it.title || '')).trim().slice(0, 200);
+}
+
+/** 「電子計測制御」→ 名前かセクションにその文字が入る受け持ちのクラス全部。queue.json の classes で言いかえられる */
+function matchCourses(list, cls, aliases) {
+  if (!cls) return [];
+  const words = Array.isArray(aliases[cls]) ? aliases[cls] : [cls];
+  const norm = x => String(x).replace(/[\s　]/g, '');
+  return list.filter(c => words.some(w => c.id === String(w) || norm(c.name + c.section).indexOf(norm(w)) >= 0));
+}
+
+/** トピックの id。同じ名前（空白は無視）がなければ作る */
+function topicIdFor(courseId, name) {
+  const norm = x => String(x).replace(/[\s　]/g, '');
+  const hit = all(t => Classroom.Courses.Topics.list(courseId, { pageToken: t }), 'topic').find(x => norm(x.name) === norm(name));
+  if (hit) return hit.topicId;
+  return Classroom.Courses.Topics.create({ name: name }, courseId).topicId;
+}
+
+function logBook() {
+  const p = PropertiesService.getScriptProperties();
+  const sid = p.getProperty('LOG_SHEET_ID');
+  if (sid) { try { return SpreadsheetApp.openById(sid); } catch (e) { /* 消されていたら作り直す */ } }
+  const ss = SpreadsheetApp.create('Classroom 投稿の記録');
+  p.setProperty('LOG_SHEET_ID', ss.getId());
+  const sh = ss.getSheets()[0].setName('記録');
+  sh.getRange(1, 1, 1, 6).setValues([['日時', 'クラス', 'トピック', '題', '結果', 'リンク・理由']]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  return ss;
+}
+
+function logRow(r) {
+  const ss = logBook();
+  const sh = ss.getSheetByName('記録') || ss.insertSheet('記録');
+  sh.appendRow([Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm')].concat(r.map(x => String(x == null ? '' : x))));
 }
 
 function out(o) {

@@ -55,7 +55,9 @@ bash .claude/skills/koukai/kakunin-koukai.sh <フォルダ> <VER>
 
 ## 4. Classroom に載せる（公開ページの ok が出たあと）
 
-受け口の準備は `apps-script/README-Classroom.md`（剛さんが1回）。準備ができているかは `node .claude/skills/koukai/classroom.mjs status`（終わりのコード 3 なら未準備 → この章は飛ばし、報告に「Classroom には手で貼る」と書く）。
+受け口の準備は `apps-script/README-Classroom.md`（剛さんが1回）。準備ができているかは `node .claude/skills/koukai/classroom.mjs status`。
+**終わりのコード 3（この手元に合言葉がない。クラウドのスレッドなど）なら、予約の列で載せる**：
+`node .claude/skills/koukai/queue.mjs add <科目> <フォルダ> --topic <トピック> --date <授業の日 YYYY-MM-DD>` → queue.json もいっしょにコミットして push。10分以内に Apps Script が「12/9 題」の形で、そのトピックに下書きで載せる。報告には「Classroom に下書きで予約した（10分以内）」と書く。科目・トピック・授業の日が分からなければ聞く。
 
 | いつ | すること |
 |---|---|
