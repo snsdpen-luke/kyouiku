@@ -132,13 +132,25 @@ const b2ok = B => { const r = pidRun(B), [m, M] = range(r, 8); return m >= 49 &&
   click(d.querySelector('[data-rq="1"]'));
   ok('8 まちがえても正解と説明が出て次へ', /正解は/.test(q()) && !d.getElementById('sNext').disabled);
   click(d.getElementById('sNext'));
-  for (let i = 0; i < 3; i++) { click(d.querySelector('[data-qa="0"]')); if (d.getElementById('qNext')) click(d.getElementById('qNext')); }
-  ok('9 確かめ3問 → 第2回クリア', /第2回クリア/.test(q()) && /3 \/ 3/.test(q()));
+  ok('12 確認テスト：出席番号から', /出席番号/.test(q()) && !!d.getElementById('tStart'));
+  d.getElementById('tno').value = '12'; click(d.getElementById('tStart'));
+  ok('12 4けたでないと始まらない', /4けた/.test(d.getElementById('tmsg').textContent));
+  d.getElementById('tno').value = '０１０２'; click(d.getElementById('tStart'));
+  const TCa = w.eval('TC.map(q=>q.a)');
+  ok('12 選択9問・記述3問、正解がア〜エに散らばる', d.querySelectorAll('[data-ta]').length === 36 && d.querySelectorAll('[data-tw]').length === 3 && new Set(TCa).size >= 3);
+  let posted = null; w.fetch = async (u, o) => { posted = JSON.parse(o.body); return { json: async () => ({ ok: true }) }; };
+  TCa.forEach((a, i) => { if (i < 8) click(d.querySelector(`[data-ta="${i}:${a}"]`)); });
+  click(d.querySelector('[data-ta="8:' + ((TCa[8] + 1) % 4) + '"]'));
+  const ta = d.querySelector('[data-tw="1"]'); ta.value = 'P はいまのずれ'; ta.dispatchEvent(new w.Event('input'));
+  click(d.getElementById('tSubmit'));
+  await new Promise(r => setTimeout(r, 50));
+  ok('12 提出：受け口へ feedback2・出席番号0102・選択32点・記述が入る', posted && posted.k === 'feedback2' && posted.who === '0102' && posted.data['選択の点'] === '32 / 36' && posted.data['記述2'] === 'P はいまのずれ' && /^× /.test(posted.data['選択9']), posted);
+  ok('12 提出後：送信しました・模範解答・選択は押せない', /先生に送信しました/.test(q()) && (q().match(/模範解答/g) || []).length === 3 && d.querySelector('[data-ta]').disabled);
 
   console.log('■4 先生用の確認ページ（sensei.html）');
   const t = open('https://example.org/feedback2/sensei.html'), tm = t.document.getElementById('main').textContent;
-  ok('一覧：流れ・ゲーム・スライド・組む1・P/I/D・現場・確かめの7つ', t.document.querySelectorAll('.row').length === 7, t.document.querySelectorAll('.row').length);
-  ok('時間配分・正解のブロック線図・P/PI/PID の結果が見える', /0〜3/.test(tm) && /41〜45/.test(tm) && t.document.querySelectorAll('.row svg.dia').length >= 1 && /Kp × ずれ/.test(tm) && /定常偏差/.test(tm) && t.document.querySelectorAll('.row table').length === 4 && (tm.match(/正解：/g) || []).length >= 5);
+  ok('一覧：流れ・ゲーム・スライド・組む1・P/I/D・現場・確認テストの7つ', t.document.querySelectorAll('.row').length === 7, t.document.querySelectorAll('.row').length);
+  ok('時間配分・正解のブロック線図・P/PI/PID の結果が見える', /0〜2/.test(tm) && /30〜45/.test(tm) && t.document.querySelectorAll('.row svg.dia').length >= 1 && /Kp × ずれ/.test(tm) && /定常偏差/.test(tm) && t.document.querySelectorAll('.row table').length === 4 && (tm.match(/正解：/g) || []).length >= 10 && (tm.match(/採点の観点/g) || []).length >= 3);
   ok('エラーなし', errs.length === 0, errs);
   console.log(`\n合格 ${pass} / 不合格 ${fail}`);
   process.exit(fail ? 1 : 0);

@@ -72,6 +72,8 @@ pre.code .bl.selb{outline:3px solid var(--blue)}
 pre.code .fix{display:inline-block;min-width:52px;text-align:center;border:2px solid var(--blue);background:var(--blue-soft);border-radius:6px;padding:0 6px;font-weight:800}
 svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid var(--line);border-radius:10px;background:#fff;margin:4px 0}
 .ktab{border-collapse:collapse;margin:6px 0;font-size:15px}.ktab th,.ktab td{border:1px solid var(--line);padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}.ktab th{background:var(--soft);text-align:left}
+.tq{border-top:1px solid var(--line);padding:6px 0}
+.ch button.selc{border-color:var(--blue);background:var(--blue-soft)}
 .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700}
 .opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
@@ -118,7 +120,7 @@ svg.dia{display:block;width:100%;height:auto;max-height:30vh;border:1px solid va
 </div>
 <script>
 "use strict";
-const VER = "2026-12-09g";
+const VER = "2026-12-09h";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -165,7 +167,7 @@ const PAGES = [
   { k: "kI", t: "ステップ5-2　I（積分）：残ったずれをためて押し上げる", sim: true, goal: "Kp は 8 のまま。Ki をえらんで、8秒後からずっと 49〜51° に入れる。" },
   { k: "kD", t: "ステップ5-3　D（微分）：動きの速さでブレーキ", sim: true, goal: "Kp 8・Ki 6 のまま。Kd をえらんで、いちばん高くても 55° をこえず、8秒後から 49〜51° に止める。" },
   { k: "real", t: "工場や製品では、どう作っている？" },
-  { k: "quiz", t: "確かめ" },
+  { k: "test", t: "確認テスト（15分）" },
 ];
 const NP = PAGES.length;
 // [強調する四角 x,y,w,h, 説明]
@@ -200,6 +202,81 @@ const QUIZ = [
 ];
 let TR = 0;   // ブロック線図の見方：たどっている段
 let pg = 1, passed = 0, res = null, sel = null;
+/* ===== 確認テスト（選択9問＋記述3問・50点・15分）。提出は共通の受け口（剛さんの判断 2026-12-09） ===== */
+const TC = [
+  { q: "ブロック線図の丸（比較）が出すものはどれですか。", o: ["ずれ（目標値 − いまの値）", "モーターの強さ（0〜255）", "目標値そのもの", "腕の重さ"], a: 0, ex: "＋が目標値、−がいまの値。引き算した「ずれ」が調節部へ行きます。" },
+  { q: "ロボットアームの制御で「検出部」にあたるものはどれですか。", o: ["角度センサ", "モーター", "腕と荷物", "マイコンの調節部"], a: 0, ex: "検出部は、制御したい量（腕の角度）をはかってもどす部品です。モーターは操作部、腕は制御対象です。" },
+  { q: "オン・オフ制御（二位置動作）で、腕がいつまでも上下にゆれ続けたのはなぜですか。", o: ["力が全力か 0 の2つしかなく、つり合う強さで止められないから", "角度センサがまちがった角度をはかったから", "フィードバックの線がつながっていなかったから", "目標値が毎回変わったから"], a: 0, ex: "低いと全力、高いと 0。どちらでもつり合わないので、行き過ぎては戻ります（ハンチング）。" },
+  { q: "P（比例）だけのとき、腕は 50° の少し下で止まりました。この残ったずれを何といいますか。", o: ["定常偏差（オフセット）", "オーバーシュート", "ハンチング", "外乱"], a: 0, ex: "P はずれがないと力を出せないので、少しずれた所で腕の重さとつり合って止まります。" },
+  { q: "P の Kp を大きくしたとき、止まる角度はどうなりましたか。", o: ["50° に近づくが、ぴったり 50° にはならない", "ぴったり 50° になる", "50° から遠ざかる", "まったく変わらない"], a: 0, ex: "Kp 4 → 19°、8 → 34°、16 → 42°、30 → 45°。近づきますが届きません。" },
+  { q: "残ったずれ（定常偏差）をなくすはたらきをするのはどれですか。", o: ["I（積分）：ずれをためて力を足していく", "D（微分）：ずれの変わる速さでブレーキ", "P の Kp を 0 にする", "比較の符号を＋にする"], a: 0, ex: "I はずれが残っている間ずっとたまり続けるので、ずれが 0 になるまで押し上げます。" },
+  { q: "Ki を大きくしすぎると、どうなりましたか。", o: ["50° を大きく行き過ぎ、ゆれる", "50° に届かなくなる", "まったく動かなくなる", "ずれの速さが 0 になる"], a: 0, ex: "Ki 12 では 77° まで行き過ぎてゆれました。たまったずれは、すぐには減らないからです。" },
+  { q: "行き過ぎ（オーバーシュート）を減らすはたらきをするのはどれですか。", o: ["D（微分）：ずれの変わる速さを見て先回りでブレーキ", "I（積分）：ずれをためる", "オン・オフ：全力か 0", "検出部を温度センサにかえる"], a: 0, ex: "腕が速く近づくと、ずれが速く小さくなります。D はそれを見て力を弱めます。大きすぎるとかえって乱れます。" },
+  { q: "パン工場のオーブンを 200℃ に保つとき、現場でいちばんよく使われるのはどれですか。", o: ["温度調節器（目標 SV を入れると、PV を見ながら PID などで制御する）", "人が温度計を見てスイッチを押す", "タイマで 10分ごとに入り切りする", "ラダー図の自己保持だけで組む"], a: 0, ex: "工場の温度は温度調節器が定番です。中にはマイコンと PID のプログラムが入っています。" },
+];
+// 正解がいつもアにならないように、選択肢を問題ごとに回す（正解は元の先頭）
+[1, 3, 0, 2, 1, 2, 3, 0, 2].forEach((r, i) => { const Q = TC[i], n = Q.o.length; Q.o = Q.o.map((_, j) => Q.o[(j + r) % n]); Q.a = (n - r) % n; });
+const TW = [
+  { q: "組む1で、比較の符号を「＋」にして動かすと、腕はどう動きますか。また、それはなぜですか。", pt: 4,
+    model: "腕はいちばん上（100°）までふり上がったまま止まらない。ずれ＝目標＋いまの角度 となり、いつもプラスなので、モーターがずっと全力で回るから。", view: "動き（上まで行って止まらない）2点／理由（ずれがいつもプラス・モーターが止まらない）2点" },
+  { q: "P・I・D は、それぞれ何を見て力を決めますか。1つずつ短く書きなさい。", pt: 6,
+    model: "P：いまのずれの大きさ。I：これまでのずれをためた合計（過去）。D：ずれの変わる速さ（これから）。", view: "P・I・D 各2点。I は「ため（合計・積み重ね）」、D は「速さ（変化）」が入っていればよい" },
+  { q: "エアコンの冷房で、部屋を 26℃ に保つ制御をブロック線図で考えます。①目標値 ②操作部 ③制御対象 ④検出部 にあたるものを書きなさい。", pt: 4,
+    model: "①設定温度 26℃ ②コンプレッサー（冷やす装置・室外機）や送風ファン ③部屋の空気（部屋の温度） ④温度センサ", view: "各1点。②は冷やす・風を送る装置ならよい" },
+];
+const TMIN = 15, TKEY = "feedback2-test-v1";
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K = "feedback2";
+let TS = null;   // { no, sid, ans:{}, w:{}, t0, sent, net, sending }
+try { TS = JSON.parse(localStorage.getItem(TKEY) || "null"); } catch (e) { TS = null; }
+const tSave = () => { try { localStorage.setItem(TKEY, JSON.stringify(TS)); } catch (e) {} };
+const tScore = () => TC.filter((Q, i) => TS.ans[i] === Q.a).length * 4;
+function tData() {
+  const d = { "テスト": "フィードバック制御 第2回 確認テスト", "出席番号": TS.no, "選択の点": tScore() + " / 36" };
+  TC.forEach((Q, i) => { const a = TS.ans[i]; d["選択" + (i + 1)] = (a === Q.a ? "○ " : "× ") + (a == null ? "未回答" : Q.o[a]); });
+  TW.forEach((W, i) => { d["記述" + (i + 1)] = (TS.w[i] || "").slice(0, 600); });
+  return d;
+}
+async function tSend() {
+  if (!SUBMIT_URL) return "none";
+  try {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15000);
+    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify({ k: SUBMIT_K, t: "フィードバック制御 第2回 確認テスト", v: VER, id: TS.sid + "-" + TS.no, who: TS.no, data: tData() }), redirect: "follow", signal: ctl ? ctl.signal : undefined });
+    clearTimeout(tm); const j = await r.json(); return j && j.ok ? "ok" : "ng";
+  } catch (e) { return "ng"; }
+}
+function tCopyText() { const d = tData(); return Object.entries(d).map(([k, v]) => k + "：" + v).join("\n"); }
+function testPage() {
+  if (!TS) return `<p>選択9問（各4点）と記述3問（14点）、あわせて50点です。目安は <b>${TMIN}分</b>。終わったら「提出する」を押します。提出すると、答え合わせと記述の模範解答が出ます。</p>
+    <div class="goal"><b>出席番号（4けた）</b><input id="tno" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:22px;width:120px;padding:4px 8px;border:2px solid var(--line);border-radius:8px"> <span id="tmsg" class="hint"></span></div>
+    <div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tStart">はじめる</button></div>`;
+  const sent = !!TS.sent, left = Math.max(0, TMIN * 60 - Math.floor((Date.now() - TS.t0) / 1000));
+  let h = `<p class="hint">出席番号 <b>${esc(TS.no)}</b>　${sent ? `提出しました（${esc(TS.sent)}）` : `のこり時間の目安 <b id="tleft">${Math.floor(left / 60)}分${String(left % 60).padStart(2, "0")}秒</b>（0 になっても書けます）`}</p>`;
+  TC.forEach((Q, i) => { const a = TS.ans[i];
+    h += `<div class="tq"><p><b>問${i + 1}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-ta="${i}:${k}" class="${sent ? (k === Q.a ? "ok" : k === a ? "ng" : "") : a === k ? "selc" : ""}" ${sent ? "disabled" : ""}>${"アイウエ"[k]}　${esc(o)}</button>`).join("")}</div>
+    ${sent ? `<p class="hint">${a === Q.a ? "○ 正解。" : "× 正解は " + "アイウエ"[Q.a] + "。"}${esc(Q.ex)}</p>` : ""}</div>`; });
+  TW.forEach((W, i) => {
+    h += `<div class="tq"><p><b>問${TC.length + i + 1}（記述・${W.pt}点）</b>　${esc(W.q)}</p><textarea data-tw="${i}" rows="3" ${sent ? "disabled" : ""} style="width:100%;font:inherit;font-size:16px;padding:6px;border:2px solid var(--line);border-radius:8px">${esc(TS.w[i] || "")}</textarea>
+    ${sent ? `<div class="res ok"><b>模範解答</b>　${esc(W.model)}</div>` : ""}</div>`; });
+  const nA = Object.keys(TS.ans).length, nW = TW.filter((W, i) => (TS.w[i] || "").trim()).length;
+  if (!sent) h += `<div class="res run">答えた数：選択 ${nA} / ${TC.length}・記述 ${nW} / ${TW.length}</div><div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tSubmit" ${TS.sending ? "disabled" : ""}>${TS.sending ? "送っています…" : "提出する"}</button></div>`;
+  else h = h.replace(/^(<p class="hint">[\s\S]*?<\/p>)/, "$1" + `<div class="res ${TS.net === "ok" ? "ok" : "ng"}"><div class="done-big" style="color:inherit">選択 ${tScore()} / 36 点</div>${TS.net === "ok" ? "先生に送信しました。記述（14点）は先生が採点します。" : "送信できませんでした。下の「答えをコピー」を押して、Classroom に貼って提出してください。"}
+    <div class="nav" style="justify-content:flex-start">${TS.net !== "ok" ? '<button class="btn" id="tResend">もう一度送る</button>' : ""}<button class="btn" id="tCopy">答えをコピー</button><span id="tcmsg" class="hint"></span></div></div>`);
+  return h;
+}
+function tBind() {
+  const q = $("q");
+  if ($("tStart")) $("tStart").onclick = () => { const v = ($("tno").value || "").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).trim();
+    if (!/^\d{4}$/.test(v)) { $("tmsg").textContent = "4けたの数字で入れてください（例：0101）。"; return; }
+    TS = { no: v, sid: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ans: {}, w: {}, t0: Date.now(), sent: null }; tSave(); render(); };
+  q.querySelectorAll("[data-ta]").forEach(b => b.onclick = () => { const [i, k] = b.dataset.ta.split(":").map(Number); TS.ans[i] = k; tSave(); const y = $("main").scrollTop; render(); $("main").scrollTop = y; });
+  q.querySelectorAll("[data-tw]").forEach(t => t.oninput = () => { TS.w[+t.dataset.tw] = t.value; tSave(); });
+  const send = () => { TS.sending = true; tSave(); render(); tSend().then(net => { TS.sending = false; TS.net = net; TS.sent = new Date().toLocaleString("ja-JP"); passed = Math.max(passed, NP); tSave(); render(); $("main").scrollTop = 0; }); };
+  if ($("tSubmit")) $("tSubmit").onclick = () => { const nA = Object.keys(TS.ans).length; if (nA < TC.length && !$("tSubmit").dataset.sure) { $("tSubmit").dataset.sure = "1"; $("tSubmit").textContent = `選択があと ${TC.length - nA} 問。このまま提出する`; return; } send(); };
+  if ($("tResend")) $("tResend").onclick = send;
+  if ($("tCopy")) $("tCopy").onclick = () => { const t = tCopyText(), ok = () => { $("tcmsg").textContent = "コピーしました。"; };
+    try { navigator.clipboard.writeText(t).then(ok, () => { $("tcmsg").textContent = "コピーできませんでした。"; }); } catch (e) { $("tcmsg").textContent = "コピーできませんでした。"; } };
+}
+setInterval(() => { if (TS && !TS.sent && $("tleft")) { const left = Math.max(0, TMIN * 60 - Math.floor((Date.now() - TS.t0) / 1000)); $("tleft").textContent = Math.floor(left / 60) + "分" + String(left % 60).padStart(2, "0") + "秒"; } }, 1000);
 let PS = {}, F1 = {}, B2 = {}, RQ = null, QA = [], handBest = null, runs2 = [];
 const KOPT = { kP: [4, 8, 16, 30], kI: [1, 3, 6, 12], kD: [0, 1, 3, 6, 10] }, KSEL = { kP: 8, kI: 1, kD: 0 }, KLOG = { kP: {}, kI: {}, kD: {} };
 const gainsOf = k => k === "kP" ? { P: KSEL.kP } : k === "kI" ? { P: 8, I: KSEL.kI } : { P: 8, I: 6, D: KSEL.kD };
@@ -411,7 +488,7 @@ function body(P) {
       </div>
       <p><b>問</b>　${esc(REALQ.q)}</p><div class="ch">${REALQ.o.map((o, i) => `<button data-rq="${i}" class="${RQ == null ? "" : i === REALQ.a ? "ok" : i === RQ ? "ng" : ""}" ${RQ != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
       ${RQ != null ? `<div class="res ${RQ === REALQ.a ? "ok" : "ng"}"><b>${RQ === REALQ.a ? "正解です。" : "正解は「" + esc(REALQ.o[REALQ.a]) + "」です。"}</b>${esc(REALQ.ex)}</div>` : ""}`;
-    case "quiz": return quiz();
+    case "test": return testPage();
   }
   return "";
 }
@@ -428,7 +505,7 @@ function render() {
   const P = PAGES[pg - 1];
   if (["genba", "flow", "loop", "mikata"].includes(P.k)) passed = Math.max(passed, pg);
   $("main").className = P.sim ? "" : "full";
-  const lab = P.k === "hand" ? "ゲーム" : P.k === "quiz" ? "確かめ" : P.sim ? "やってみる" : "スライド";
+  const lab = P.k === "hand" ? "ゲーム" : P.k === "test" ? "テスト" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
   if ((P.k === "b1" || isK(P.k)) && (passed < pg || isK(P.k))) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>この組み方で動かす（20秒分を早送り）</button></div>`;
@@ -454,6 +531,7 @@ function bind() {
   if ($("sNext")) $("sNext").onclick = () => go(pg + 1);
   if ($("sGo")) $("sGo").onclick = check;
   if ($("handGo")) $("handGo").onclick = handStart;
+  tBind();
   if ($("trNext")) $("trNext").onclick = () => { TR = (TR + 1) % TRACE.length; render(); };
   const B = $("blow");
   if (B) {
@@ -536,17 +614,17 @@ function renderList() {
     <p>フィードバック制御4回の2回目です。工場のロボットアームが、重い荷物を持った腕をモーターで 50度 に止め続ける装置を、<b>ブロック線図を部品で組み立てて</b>制御します（組んだ図はマイコンのプログラムとしても表示）。設計の5ステップ（仕様→センサ→動かす部品→組む→調整）を体験します。スライドのように1ページずつ進み、大画面に映してもそのまま使えます。判定は動作で行います（生徒のプログラムで20秒動かし、腕の角度で見る）。<a href="./">生徒用を開く</a>　<a href="intro.html">導入スライド</a></p>
     <div class="row"><b>授業の流れ（45分）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
-      <tr><td>0〜3</td><td>導入スライド</td><td>重い荷物を持った腕を、ぴたりと 50度 に止められる？ → 今日は「エンジニアの作り方」を体験</td></tr>
-      <tr><td>3〜7</td><td>1 ゲーム</td><td>指で止めろ（10秒。何回でも。ゾーンの％を近くの人と競う）</td></tr>
-      <tr><td>7〜10</td><td>2 現場</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC</td></tr>
-      <tr><td>10〜14</td><td>3 5ステップ</td><td>仕様→センサ→動かす部品→組む→調整</td></tr>
-      <tr><td>14〜16</td><td>4〜5 部品・loop</td><td>角度センサとモーター（PWM 0〜255）。読む→くらべる→出す を1秒に20回</td></tr>
-      <tr><td>16〜19</td><td>6 ブロック線図の見方</td><td>「次をたどる」で7段。箱＝部品・矢印＝値の流れ・丸＝比較（＋−）・もどる線＝フィードバック</td></tr>
-      <tr><td>19〜24</td><td>7 組む1</td><td>比較の符号・操作部・検出部を置いて輪をつなぐ → 上がるがゆれる（オン・オフ）</td></tr>
-      <tr><td>24〜30</td><td>8 P（比例）</td><td>Kp 4・8・16・30 をためして表に。大きくしても 50 に届かない（定常偏差）</td></tr>
-      <tr><td>30〜36</td><td>9 I（積分）</td><td>Ki 1・3・6・12。3 と 6 で届く。12 は行き過ぎてゆれる、1 は遅い</td></tr>
-      <tr><td>36〜41</td><td>10 D（微分）</td><td>Kd 0・1・3・6・10。1 と 3 で合格。大きすぎも乱れる</td></tr>
-      <tr><td>41〜45</td><td>11〜12 現場・確かめ</td><td>時間がなければ 11 は口で。板書「P＝いま・I＝過去のたまり・D＝これからの速さ」。次回は外乱に挑戦</td></tr></table></div>
+      <tr><td>0〜2</td><td>導入スライド</td><td>荷物を持った腕を 50° でぴたり止められる？（スライドは 1・3・7 だけでもよい）</td></tr>
+      <tr><td>2〜5</td><td>1 ゲーム</td><td>指で止めろ（10秒）。1〜2回で次へ</td></tr>
+      <tr><td>5〜8</td><td>2〜3 現場・5ステップ</td><td>製品＝マイコン、工場の温度＝温度調節器、ライン＝PLC。仕様→センサ→動かす部品→組む→調整</td></tr>
+      <tr><td>8〜10</td><td>4〜5 部品・loop</td><td>角度センサとモーター（PWM 0〜255）。読む→くらべる→出す</td></tr>
+      <tr><td>10〜12</td><td>6 ブロック線図の見方</td><td>「次をたどる」で7段。箱・矢印・丸（＋−）・もどる線</td></tr>
+      <tr><td>12〜16</td><td>7 組む1</td><td>比較の符号・操作部・検出部を置いて輪をつなぐ → 上がるがゆれる（オン・オフ）</td></tr>
+      <tr><td>16〜20</td><td>8 P（比例）</td><td>Kp を3つ以上ためして表に。大きくしても 50 に届かない（定常偏差）</td></tr>
+      <tr><td>20〜24</td><td>9 I（積分）</td><td>Ki 3 と 6 で届く。12 は行き過ぎ、1 は遅い</td></tr>
+      <tr><td>24〜28</td><td>10 D（微分）</td><td>Kd 1 と 3 で合格。大きすぎも乱れる</td></tr>
+      <tr><td>28〜30</td><td>11 現場の作り方</td><td>時間がなければ口で1分。板書「P＝いま・I＝過去のたまり・D＝これからの速さ」</td></tr>
+      <tr><td>30〜45</td><td>12 確認テスト</td><td>選択9問＋記述3問（50点）。提出はスプレッドシートへ</td></tr></table></div>
     <div class="row"><b>1 ゲーム　指で止めろ</b><span>押している間だけモーター（255）。10秒で、40〜60度 のゾーンにいた時間の％が出ます。勝ち負けはなく、1回やれば次へ。</span></div>
     <div class="row"><b>2〜6 スライドのページ</b>
       <span>2 現場：製品はマイコン（プログラム）、工場の温度は温度調節器（中身はマイコン、プログラムは入っている）、工場のラインは PLC（順番はラダー図、フィードバックは PID 命令などの専用命令）。</span>
@@ -562,7 +640,9 @@ function renderList() {
         <span>考えよう：${esc(T.q.q)}<br>正解：<span class="ans">${esc(T.q.o[T.q.a])}</span>　<span class="hint">${T.q.ex}</span></span>`; }).join("")}
       <span class="hint">P は3つ以上ためして表ができたら次へ（合否なし）。見せどころ：P は Kp を上げても 50 に届かない（定常偏差）→ I で届くが大きいと行き過ぎ → D でブレーキ、ただし大きすぎも乱れる。</span></div>
     <div class="row"><b>9 現場の作り方</b><span>問：${esc(REALQ.q)}<br>正解：<span class="ans">${esc(REALQ.o[REALQ.a])}</span>　<span class="hint">${esc(REALQ.ex)}</span></span></div>
-    <div class="row"><b>10 確かめ3問</b>${QUIZ.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span>`).join("")}</div>`;
+    <div class="row"><b>12 確認テスト（15分・50点）</b><span>選択9問（各4点）＋記述3問（14点）。出席番号4けたで始め、「提出する」で共通の受け口（スプレッドシート「kyouiku 提出」の <b>feedback2</b> シート）に入る。送れないときは「答えをコピー」→ Classroom。同じ端末から送り直すと同じ行に上書き。提出後に選択の○×・解説と記述の模範解答が出る（採点の観点は出さない）。</span>
+      ${TC.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${"アイウエ"[Q.a]}　${esc(Q.o[Q.a])}</span>　<span class="hint">${esc(Q.ex)}</span></span>`).join("")}
+      ${TW.map((W, i) => `<span>問${TC.length + i + 1}（記述・${W.pt}点）　${esc(W.q)}<br>模範解答：<span class="ans">${esc(W.model)}</span><br><span class="hint">採点の観点：${esc(W.view)}</span></span>`).join("")}</div>`;
 }
 
 $("ver").textContent = "版 " + VER;
