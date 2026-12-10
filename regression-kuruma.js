@@ -140,6 +140,22 @@ ok('荷物200kg で重さが増える', w.eval('spec(SAMPLES[0],{people:1,load:2
   ok('電池2倍で 0→100km/h はおそくなる', d(2, { batt2: true }) > d(2));
 }
 
+// アニメーション用の記録が、結果の数と食いちがわないか
+{
+  ok('全ミッションに「どんな勝負？」「見るところ」の説明', w.eval('MISSIONS.every(m=>m.what && m.what.length>30 && m.look && m.look.length>20)'));
+  for (const id of ['city', 'hill']) {
+    const r = w.eval(`runMission('${id}', spec(SAMPLES[2],{people:1}), {people:1})`);
+    const e = r.tr[r.tr.length - 1];
+    ok(`${id}：記録の最後が結果と同じ（距離・取りもどし・上り）`, r.tr.length === r.time && Math.abs(e[0] / 1000 - r.km) < 1e-9 && Math.abs(e[2] - r.regen - r.capRec) < 1e-12 && Math.abs(e[3] - r.up) < 1e-12);
+  }
+  const c = w.eval(`runMission('city', spec(SAMPLES[0],{people:1}), {people:1}).tr.map(q=>q[4])`);
+  ok('街なか：止まっている秒が 15秒×10回（先頭の1秒をのぞく）', c.filter(x => x === 2).length === 150 - 10 || c.filter(x => x === 2).length === 150, c.filter(x => x === 2).length);
+  ok('街なか：ブレーキの秒がある・加速の秒がある', c.includes(-1) && c.includes(1));
+  // ダッシュ：100km/h に届いたあとは同じ速さで走りつづける → 速い車ほど前にいる
+  const d = w.eval(`(()=>{const a=runDash(spec(SAMPLES[3],{}),{}),b=runDash(spec(SAMPLES[0],{}),{});const T=Math.max(a.time,b.time);return [dashAt(a,T).x,dashAt(b,T).x,dashAt(a,a.time).x-a.dist,dashAt(a,a.time/2).v]})()`);
+  ok('ダッシュ：おそい車が届いた時、速い車のほうが前にいる', d[0] > d[1] && Math.abs(d[2]) < 1e-9 && d[3] > 0 && d[3] < 100 / 3.6, d);
+}
+
 console.log('2 通しで使う');
 {
   const w = open();

@@ -57,6 +57,8 @@ p{margin:6px 0}
 .mlist button small{display:block;color:var(--sub);font-size:13px}
 .mlist button .done{float:right;color:var(--blue);font-weight:700}
 .cond label{display:block;margin:6px 0 2px;font-size:14px;color:var(--sub)}
+.what{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:6px 0;background:#fafbfc}
+.what p{margin:4px 0}
 .stage svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:5px 8px;text-align:right}
@@ -110,7 +112,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11a";
+const VER = "2026-12-11b";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -256,6 +258,7 @@ function profileHwy(kmh){
 
 /* 予定表どおりに走らせて、使ったエネルギーを数える（1秒きざみ）。返す量の単位は kWh */
 function runCycle(p, prof, cond){
+  const tr = [];   // 1秒ごとの記録 [走った距離 m, 使ったエネルギー, 取りもどし kWh, 上りで使った kWh, 状態（1加速・0一定・-1ブレーキ・2停止）]
   const cold = cond && cond.cold, hot = cond && cond.hot, wind = (cond && cond.windNow) || 0;
   let prevV = 0, src=0, brake=0, regen=0, capRec=0, dist=0, cap=0, wheelPos=0, up=0;
   const capKWh = MODEL.capKWh;
@@ -295,12 +298,13 @@ function runCycle(p, prof, cond){
       if (cap > 0){ const use = Math.min(cap, need); cap -= use; need -= use; capRec += use; }
       src += need/(MODEL.altEff*MODEL.gasPeak);
     }
+    tr.push([dist, src, regen+capRec, up, v===0 && prevV===0 ? 2 : Pw<0 ? -1 : a>0 ? 1 : 0]);
     prevV = v;
   }
   if (p.type!=="ev" && cold) src *= MODEL.coldFuel;
   src = Math.max(src, 0);
   const km = dist/1000;
-  const res = {km, src, brake, regen, capRec, wheelPos, up, time:prof.length};
+  const res = {km, src, brake, regen, capRec, wheelPos, up, time:prof.length, tr};
   if (p.type==="ev"){ res.kwh = src; res.yen = src*PRICE.elec; res.per = km/src; }
   else { res.L = src/MODEL.fuelKWh; res.yen = res.L*PRICE.gas; res.per = km/res.L; }
   return res;
@@ -312,15 +316,25 @@ function range(p, r, cond){
 }
 
 const MISSIONS = [
-  {id:"dash", name:"ダッシュ", sub:"0→100 km/h", ask:"0→100 km/h がいちばん速いのは、どの車？", best:"min",
+  {id:"dash", name:"ダッシュ", sub:"時速0kmから100kmまで何秒？", ask:"時速100kmにいちばん早く届くのは、どの車？", best:"min",
+   what:"止まっている車（時速0km）が、「よーい、スタート！」でアクセルをいっぱいにふみます。速さが時速100km（高速道路を走る速さ）に届くまでに、何秒かかるかを比べます。",
+   look:"秒が短いほど、加速がよい車です。ふつうの車は10秒前後、スポーツカーは5秒を切るものもあります。右の青いメーターが速さです。",
    eye:"モーターは、電流を流したしゅんかんから大きな回す力（トルク）が出ます。トルクのもとは、コイルの電流と磁石の磁界がつくる電磁力です。エンジンは回転が上がるまで力が出きりません。それでも、タイヤがすべる力より強くは押せないので、雨や雪の日や、駆動輪が2つだけの車は、出だしに上限があります。"},
-  {id:"city", name:"街なか", sub:"信号で止まって進む×10回（約4km）", ask:"お金がいちばんかからないのは、どの車？", best:"min",
+  {id:"city", name:"街なか", sub:"信号10回の道（約4km）でいくらかかる？", ask:"お金がいちばんかからないのは、どの車？", best:"min",
+   what:"信号が10回ある街の道（約4km）を、3台が同じ走り方で走ります。発進して時速40kmまで上げ、赤信号で止まる、を10回くり返します。使ったガソリン代・電気代を比べます。",
+   look:"お金が少ないほど、街なかに向いた車です。ブレーキのときと、赤信号で止まっているときに、車の下に出る文字を見てください。",
    eye:"ブレーキのとき、モーターを車輪で回すと発電機になり、電気が電池にもどります（回生ブレーキ）。ガソリン車は、ブレーキで熱にして捨てます。止まって進むが多いほど差がつきます。"},
-  {id:"hill", name:"峠", sub:"6%の坂を5km上って5km下る", ask:"下り坂で取りもどすエネルギーがいちばん多いのは、どの車？", best:"max",
+  {id:"hill", name:"峠", sub:"山を5km上って5km下る。どれだけ取りもどせる？", ask:"下り坂で取りもどすエネルギーがいちばん多いのは、どの車？", best:"max",
+   what:"高さ300mの山を、5km上って5km下ります（100m進むと6m上がる坂）。上りではエネルギーをたくさん使います。下りではブレーキをかけ続けます。そのブレーキで、電気をどれだけ取りもどせるかを比べます。",
+   look:"灰色のメーターが上りで使ったエネルギー、青いメーターが下りで取りもどした電気です。単位の kWh は電気の量です（1kWh で、ドライヤーを約1時間使えます）。",
    eye:"上りで使ったエネルギーは、高い所にいるエネルギー（mgh）になっています。下りで回生ブレーキを使うと、その一部を電気で取りもどせます。ただし電池が一度に受け取れる電力には上限があります。"},
-  {id:"hwy", name:"高速道路", sub:"同じ速さで100km", ask:"満タン（満充電）でいちばん遠くまで行けるのは、どの車？", best:"max",
+  {id:"hwy", name:"高速道路", sub:"満タンでどこまで行ける？", ask:"満タン（満充電）でいちばん遠くまで行けるのは、どの車？", best:"max",
+   what:"ガソリンを満タン（電気自動車は電池を満充電）にして、高速道路を同じ速さで走り続けます。燃料や電池が空っぽになるまでに、何km走れるかを比べます。",
+   look:"青いメーターが燃料・電池の残りです。先に空っぽになった車は、そこで止まります。東京から大阪までが約500kmです。",
    eye:"速く走るほど、空気の抵抗が速さの2乗で増えます。向かい風も同じです。ここでは回生はほとんど働きません。効くのは形（空気抵抗係数×前から見た面積）と、エネルギーをどれだけ積めるか（タンクの L・電池の kWh）です。"},
   {id:"cost", name:"5年間のお金", sub:"買う値段＋5年分の燃料・電気代", ask:"5年間でいちばんお金がかからないのは、どの車？", best:"min",
+   what:"車を買って5年間乗ったとき、全部でいくらかかるかを比べます。買う値段に、5年分のガソリン代・電気代を足します。",
+   look:"灰色が買う値段、青が走るためのお金です。1年に走る距離を変えると、順位が変わることがあります。",
    eye:"電気自動車は、モーターの効率がよく回生もあるので、1kmあたりの電気代が安くなります。その代わり、電池が高いので買う値段が高くなりがちです。たくさん走る人ほど、1kmあたりの差が大きく効いてきます。"}
 ];
 
@@ -473,9 +487,10 @@ function renderMis(){
   const M = MISSIONS.find(m=>m.id===S.mis);
   let h = `<div class="mlay"><div><div class="mlist">${MISSIONS.map((m,k)=>`<button data-m="${m.id}" class="${m.id===S.mis?"on":""}"><span class="done">${S.ran[m.id]?"済":""}</span><b>${k+1}. ${m.name}</b><small>${m.sub}</small></button>`).join("")}</div>${condHTML(M.id)}</div>
   <div><div class="card"><h2>${M.name} ― ${M.sub}</h2>
+   <div class="what"><p><b>どんな勝負？</b>　${M.what}</p><p><b>見るところ</b>　${M.look}</p></div>
    <div class="do"><b>予想：</b>${M.ask}</div>
    <div class="pred">${rc.map(o=>`<button data-p="${o.i}" class="${S.pred[M.id]==o.i?"on":""}">${chip(o.i)} ${esc(carName(o.i))}</button>`).join("")}
-   <button class="btn" id="run" ${S.pred[M.id]==null?"disabled":""}>走らせる</button></div>
+   <button class="btn" id="run" ${S.pred[M.id]==null?"disabled":""}>${S.ran[M.id]?"もう一度走らせる":"走らせる"}</button></div>
    <div class="stage" style="margin-top:8px">${stageSVG(M.id, rc)}</div>
    <div id="res"></div></div></div></div>`;
   $("#main").innerHTML = h;
@@ -500,21 +515,36 @@ function carSVG(shape, col){
     minivan:"M2 26 L2 6 Q3 2 9 2 L42 2 Q47 3 50 10 L56 14 Q58 16 58 26 Z"}[shape] || "";
   return `<path d="${body}" fill="${col}" stroke="#26292e" stroke-width="1.5"/><circle cx="14" cy="27" r="6" fill="#26292e"/><circle cx="46" cy="27" r="6" fill="#26292e"/><circle cx="14" cy="27" r="2.5" fill="#fff"/><circle cx="46" cy="27" r="2.5" fill="#fff"/>`;
 }
+/* 舞台の寸法。広い画面はメーターを右に、せまい画面（スマホ）は道の下に置く */
+function geo(){ return window.innerWidth < 640 ? {W:360,TX:350,mx:20,mdy:74,mw:320,lane:128} : {W:800,TX:540,mx:560,mdy:22,mw:220,lane:84}; }
+const Y0 = 28;
 function stageSVG(id, rc){
-  const W=800, lane=64, H=30+lane*rc.length;
-  let s = `<svg viewBox="0 0 ${W} ${H}" id="svg" role="img" aria-label="${id}のコース">`;
-  if (id==="hill"){
-    s += `<polygon points="20,${H-6} 400,16 780,${H-6}" fill="#eef1f4" stroke="#c4cbd3"/>`;
-    s += `<text x="400" y="${H-12}" text-anchor="middle" font-size="14" fill="#5d636b">上り 5km ・ 下り 5km（高さ 300m）</text>`;
-  }
+  const G = geo(), H = Y0 + G.lane*rc.length + 6;
+  let s = `<svg viewBox="0 0 ${G.W} ${H}" id="svg" role="img" aria-label="${id}のコース">`;
+  s += `<text id="clock" x="${G.W/2}" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#26292e"></text>`;
+  let sig = [];
+  if (id==="city"){ const pr = profileCity(); let d=0, prev=0, tot=0; pr.forEach(q=>{tot+=(q[0]+prev)/2; prev=q[0];}); prev=0; pr.forEach(q=>{ d+=(q[0]+prev)/2; if (q[0]===0 && prev>0) sig.push(d/tot); prev=q[0]; }); }
   rc.forEach((o,k)=>{
-    const y = 24 + k*lane;
-    s += `<line x1="20" y1="${y+40}" x2="780" y2="${y+40}" stroke="#c4cbd3" stroke-width="2"/>`;
-    s += `<text x="24" y="${y+8}" font-size="14" fill="#26292e">${esc(carName(o.i))}</text>`;
-    s += `<g id="car${k}" transform="translate(20 ${y+6})">${carSVG(S.cars[o.i].shape, COLORS[o.i])}</g>`;
-    s += `<text id="lab${k}" x="780" y="${y+8}" text-anchor="end" font-size="14" font-weight="700" fill="#1a5fd0"></text>`;
+    const y = Y0 + k*G.lane;
+    s += `<text x="22" y="${y+12}" font-size="14" fill="#26292e">${esc(carName(o.i))}</text>`;
+    s += `<text id="lab${k}" x="${G.W-20}" y="${y+12}" text-anchor="end" font-size="14" font-weight="700" fill="#1a5fd0"></text>`;
+    if (id==="hill"){
+      const xm = 50 + (G.TX-80)/2;
+      s += `<polygon points="20,${y+53} ${xm},${y+19} ${G.TX},${y+53}" fill="#eef1f4" stroke="#c4cbd3" stroke-width="2"/>`;
+    } else if (id==="cost"){
+      s += `<rect id="cb${k}" x="20" y="${y+24}" width="0" height="28" fill="#9aa3ad"/><rect id="cr${k}" x="20" y="${y+24}" width="0" height="28" fill="${COLORS[0]}"/>`;
+    } else {
+      s += `<line x1="20" y1="${y+53}" x2="${G.TX}" y2="${y+53}" stroke="#c4cbd3" stroke-width="2"/>`;
+      sig.forEach(f=>{ const x = 82 + f*(G.TX-80); s += `<line x1="${x}" y1="${y+53}" x2="${x}" y2="${y+34}" stroke="#6b7280" stroke-width="2"/><circle cx="${x}" cy="${y+31}" r="4" fill="#f2c200" stroke="#26292e"/>`; });
+    }
+    if (id!=="cost") s += `<g id="car${k}" transform="translate(20 ${y+20})">${carSVG(S.cars[o.i].shape, COLORS[o.i])}</g>`;
+    s += `<text id="fx${k}" x="22" y="${y+68}" font-size="12" fill="#5d636b"></text>`;
+    if (id!=="cost"){
+      s += `<rect x="${G.mx}" y="${y+G.mdy}" width="${G.mw}" height="14" rx="3" fill="#eef1f4"/><rect id="m${k}" x="${G.mx}" y="${y+G.mdy}" width="0" height="14" rx="3" fill="${id==="hill"?"#6b7280":"#1a5fd0"}"/>`;
+      if (id==="hill") s += `<rect x="${G.mx}" y="${y+G.mdy+18}" width="${G.mw}" height="14" rx="3" fill="#eef1f4"/><rect id="n${k}" x="${G.mx}" y="${y+G.mdy+18}" width="0" height="14" rx="3" fill="#1a5fd0"/>`;
+      s += `<text id="mt${k}" x="${G.mx}" y="${y+G.mdy+(id==="hill"?48:31)}" font-size="13" fill="#26292e"></text>`;
+    }
   });
-  if (id!=="hill") s += `<text x="780" y="${H-4}" text-anchor="end" font-size="13" fill="#5d636b">${id==="dash"?"100 km/h になった所で止まる":id==="city"?"信号10回":id==="cost"?"5年間":"100 km"}</text>`;
   return s + `</svg>`;
 }
 function results(M, rc){
@@ -524,31 +554,92 @@ function winner(M, rs){
   let b = null; rs.forEach(x=>{ const v=score(M.id,x.r); if (!isFinite(v)) return; if (b===null || (M.best==="min"? v<score(M.id,b.r) : v>score(M.id,b.r))) b=x; });
   return b;
 }
+/* 0→100 のとちゅうの位置と速さ。100km/h になったあとは、その速さのまま走りつづける */
+function dashAt(r, tt){
+  const V = 100/3.6;
+  if (tt >= r.time) return {x: r.dist + (tt-r.time)*V, v: V};
+  let q = r.trace[0] || [0,0,0];
+  for (const e of r.trace){ if (e[0] > tt) break; q = e; }
+  return {x:q[1], v:q[2]};
+}
+const DUR = {dash:6000, city:9000, hill:8000, hwy:8000, cost:5000};
 function showResult(M, rc, play){
   stopAnim();
-  const rs = results(M, rc), win = winner(M, rs);
-  const dur = 4000, t0 = performance.now();
-  const maxX = Math.max(...rs.map(x=>x.r.dist||1));
-  const step = now=>{
-    const u = (play && now!==Infinity) ? Math.min(1,(now-t0)/dur) : 1;
+  const rs = results(M, rc), win = winner(M, rs), G = geo(), id = M.id;
+  const el = n => document.getElementById(n);
+  const txt = (n, t) => { const e = el(n); if (e && e.textContent !== t) e.textContent = t; };
+  const wid = (n, w) => { const e = el(n); if (e) e.setAttribute("width", Math.max(0, w)); };
+  const car = (k, X, dy, rot) => { const e = el("car"+k); if (e) e.setAttribute("transform", `translate(${X} ${Y0+k*G.lane+20+(dy||0)})${rot?` rotate(${rot} 30 30)`:""}`); const f = el("fx"+k); if (f && G.W>500 && id!=="cost") f.setAttribute("x", Math.min(X, G.TX-250)); };
+  const span = G.TX - 80;
+  // ミッションごとに、先に決めておく数
+  const T = id==="dash" ? Math.max(...rs.map(x=>x.r.time)) : 0;
+  const maxX = id==="dash" ? Math.max(...rs.map(x=>dashAt(x.r, T).x)) : 1;
+  const maxYen = id==="city" ? Math.max(...rs.map(x=>x.r.yen)) : 1;
+  const maxUp = id==="hill" ? Math.max(...rs.map(x=>x.r.up)) : 1;
+  const maxR = id==="hwy" ? Math.max(...rs.map(x=>x.r.range)) : 1;
+  const maxT = id==="cost" ? Math.max(...rs.map(x=>(x.r.noPrice?0:x.r.buy)+x.r.run)) : 1;
+  const frame = u => {
     rs.forEach((x,k)=>{
-      const g = document.getElementById("car"+k), lab=document.getElementById("lab"+k); if (!g) return;
-      let pos;
-      if (M.id==="dash"){ const T = Math.max(...rs.map(y=>y.r.time)); const tt=u*T; const tr=x.r.trace; let xx=x.r.dist; for (const q of tr){ if (q[0]>=tt){ xx=q[1]; break; } } pos = Math.min(1, xx/maxX); lab.textContent = tt>=x.r.time? f1(x.r.time)+" 秒":""; }
-      else { pos = u; lab.textContent = u>=1 ? (M.id==="hill"? "取りもどし "+f2(x.r.regen+x.r.capRec)+" kWh" : M.id==="hwy"? f0(x.r.range)+" km 走れる" : M.id==="cost"? (x.r.noPrice? "価格を入れてください" : "合計 "+f0(x.r.total/10000)+" 万円") : f0(x.r.yen)+" 円") : ""; }
-      g.setAttribute("transform", `translate(${20 + pos*560} ${24+k*64+6})`);
+      const r = x.r, gas = x.p.type==="gas";
+      if (id==="dash"){
+        const tt = u*T, a = dashAt(r, tt), done = tt >= r.time - 1e-9;
+        car(k, 20 + a.x/maxX*span);
+        wid("m"+k, G.mw*Math.min(1, a.v/(100/3.6)));
+        txt("mt"+k, done ? "時速100km に到達！" : `時速 ${f0(a.v*3.6)} km`);
+        txt("lab"+k, done ? f1(r.time)+" 秒" : "");
+        txt("fx"+k, done ? "" : tt < 0.05 ? "よーい…" : "アクセル全開！");
+      } else if (id==="city" || id==="hill"){
+        const tr = r.tr, n = tr.length, q = tr[Math.min(n-1, Math.floor(u*(n-1)))], end = tr[n-1], f = q[0]/end[0];
+        if (id==="city"){
+          const money = end[1] > 0 ? r.yen*Math.max(0,q[1])/end[1] : 0;
+          car(k, 20 + f*span);
+          wid("m"+k, G.mw*money/maxYen);
+          txt("mt"+k, `ここまでのお金 ${f0(money)} 円`);
+          txt("fx"+k, u>=1 ? "" : q[4]===-1 ? (gas?"ブレーキ：熱になって消える":"ブレーキ：発電して電池へもどす") : q[4]===2 ? (gas?"赤信号：止まっていても燃料を使う":"赤信号：ほとんど使わない") : q[4]===1 ? "発進：たくさん使う" : "");
+          txt("lab"+k, u>=1 ? f0(r.yen)+" 円" : "");
+        } else {
+          car(k, 20 + f*span, -34*(1-Math.abs(2*f-1)), u>=1 ? 0 : f<0.5 ? -7 : 7);
+          wid("m"+k, G.mw*q[3]/maxUp); wid("n"+k, G.mw*q[2]/maxUp);
+          txt("mt"+k, `使った ${f2(q[3])}・もどした ${f2(q[2])} kWh`);
+          txt("fx"+k, u>=1 ? "" : f<0.5 ? "上り：エネルギーを使って高さをかせぐ" : (gas?"下り：ブレーキの熱で捨てる":"下り：発電して電池へもどす"));
+          txt("lab"+k, u>=1 ? "取りもどし "+f2(r.regen+r.capRec)+" kWh" : "");
+        }
+      } else if (id==="hwy"){
+        const km = u*maxR, out = km >= r.range - 1e-9, left = Math.max(0, 1 - km/r.range);
+        car(k, 20 + Math.min(km, r.range)/maxR*span);
+        wid("m"+k, G.mw*left); const m = el("m"+k); if (m) m.setAttribute("fill", left < 0.2 ? "#f2c200" : "#1a5fd0");
+        txt("mt"+k, `${x.p.type==="ev"?"電池":"燃料"}の残り ${f0(left*100)}%`);
+        txt("fx"+k, out ? "ここで空っぽ" : "");
+        txt("lab"+k, out ? f0(r.range)+" km 走れた" : "");
+      } else if (id==="cost"){
+        const buy = r.noPrice ? 0 : r.buy, wb = buy/maxT*(G.TX-40), wr = r.run*u/maxT*(G.TX-40);
+        wid("cb"+k, wb); wid("cr"+k, wr); const c = el("cr"+k); if (c) c.setAttribute("x", 20+wb);
+        txt("fx"+k, `灰：買う値段 ${r.noPrice?"―":f0(buy/10000)} 万円　青：燃料・電気代 ${f1(r.run*u/10000)} 万円`);
+        txt("lab"+k, r.noPrice ? "価格を入れてください" : "合計 "+f0((buy+r.run*u)/10000)+" 万円");
+      }
     });
+    txt("clock", id==="dash" ? (u<=0 ? "よーい、スタート！" : `スタートから ${f1(u*T)} 秒`)
+      : id==="city" ? `信号 ${Math.min(10, Math.floor(u*10)+1)} 回目 / 10回`
+      : id==="hill" ? (u<0.5 ? `上り ${f1(u*10)} km` : `下り ${f1(u*10-5)} km`)
+      : id==="hwy" ? `走った距離 ${f0(u*maxR)} km`
+      : (u>=1 ? `${MODEL.years}年たちました` : `${Math.floor(u*MODEL.years)+1}年目`));
+  };
+  const dur = DUR[id], t0 = performance.now();
+  const step = now => {
+    const u = now===Infinity ? 1 : Math.min(1, (now-t0)/dur);
+    frame(u);
     if (u<1) anim = requestAnimationFrame(step); else { anim=null; drawTable(M, rs, win); }
   };
-  if (play && !matchMedia("(prefers-reduced-motion: reduce)").matches){ $("#res").innerHTML = `<p class="sub">走っています…</p>`; anim = requestAnimationFrame(step); }
+  if (play && !matchMedia("(prefers-reduced-motion: reduce)").matches){ $("#res").innerHTML = `<p class="sub">走っています…</p>`; frame(0); anim = requestAnimationFrame(step); }
   else step(Infinity);
 }
+
 function drawTable(M, rs, win){
   const pred = S.pred[M.id], hit = win && pred===win.i;
   let h = win ? `<p style="font-size:18px"><b>1位：${chip(win.i)} ${esc(carName(win.i))}</b>　${pred==null?"":hit?"<span class='up'>予想どおり！</span>":"<span class='down'>予想とちがいました。どの数がちがいを生んだか、表で探します。</span>"}</p>`
     : `<p class="down">車両価格が入っていないので、比べられません。① の「車両価格」を入れてください。</p>`;
   if (M.id==="dash"){
-    h += `<table><tr><th class="l">車</th><th>0→100km/h</th><th>重さ（人・荷物こみ）</th><th>出力</th><th>1kWで運ぶ重さ</th><th>駆動方式</th><th>出だしを決めたもの</th></tr>`;
+    h += `<table><tr><th class="l">車</th><th>時速100kmまで</th><th>重さ（人・荷物こみ）</th><th>出力</th><th>1kWで運ぶ重さ</th><th>駆動方式</th><th>出だしを決めたもの</th></tr>`;
     rs.forEach(x=>{
       h += `<tr><td class="l">${chip(x.i)} ${esc(carName(x.i))}<br><small>${TYPE_NAME[x.p.type]}</small></td><td class="${x===win?"win":""}">${f1(x.r.time)} 秒</td><td>${f0(x.p.m)} kg</td><td>${f0(x.p.kw)} kW</td><td>${f1(x.p.m/x.p.kw)} kg</td><td>${DRIVES.find(d=>d[0]===x.p.drive)[1].split(" ")[1]}</td><td>${x.r.limit}</td></tr>`; });
     h += `</table><p class="sub">「出だしを決めたもの」：タイヤ＝それ以上押すとすべる、トルク＝回す力が足りない、パワー＝出力が足りない。路面を雪にすると変わります。</p>`;
@@ -614,7 +705,7 @@ function compareRows(c, o){
 }
 function compareHTML(c, o){
   const unit = {dash:"秒", city:"円", hill:"kWh", hwy:"km", cost:"万円"};
-  const lab = {dash:"0→100km/h", city:"街なかのお金", hill:"峠の取りもどし", hwy:"高速で走れる距離", cost:"5年分の燃料・電気代"};
+  const lab = {dash:"時速100kmまでの時間", city:"街なかのお金", hill:"峠の取りもどし", hwy:"高速で走れる距離", cost:"5年分の燃料・電気代"};
   let h = `<table><tr><th class="l">ミッション</th><th>変える前</th><th>変えた後</th><th>変化</th></tr>`;
   compareRows(c,o).forEach(x=>{
     const d = x.after - x.before, pc = x.before ? d/x.before*100 : 0;
@@ -698,7 +789,7 @@ function renderRep(){
 function isSensei(){ return /sensei\.html$/.test(location.pathname) || location.hash==="#sensei"; }
 function senseiTable(cond){
   const cs = SAMPLES.map(s=>({s, p:spec(s, cond)}));
-  let h = `<table><tr><th>見本の車</th><th>0→100km/h</th><th>街なか（お金・km/L等）</th><th>街なかの回生</th><th>峠の取りもどし</th><th>高速100km/hで走れる距離</th><th>5年間のお金（1年1万km）</th></tr>`;
+  let h = `<table><tr><th>見本の車</th><th>時速0→100km</th><th>街なか（お金・km/L等）</th><th>街なかの回生</th><th>峠の取りもどし</th><th>高速100km/hで走れる距離</th><th>5年間のお金（1年1万km）</th></tr>`;
   cs.forEach(({s,p})=>{
     const d=runMission("dash",p,cond), c=runMission("city",p,cond), hl=runMission("hill",p,cond), w=runMission("hwy",p,Object.assign({},cond,{speed:100})), co=runMission("cost",p,Object.assign({},cond,{annual:10000}));
     h += `<tr><td>${s.name}<br><small>${TYPE_NAME[s.type]}・${s.mass}kg・${s.kw}kW・${DRIVES.find(x=>x[0]===s.drive)[1].split(" ")[1]}</small></td><td class="n">${f1(d.time)} 秒<br><small>${d.limit}</small></td><td class="n">${f0(c.yen)} 円・${f1(c.per)} km<br><small>カタログ ${s.cat}</small></td><td class="n">${f2(c.regen)} kWh<br><small>ブレーキ ${f2(c.brake)}</small></td><td class="n">${f2(hl.regen)} kWh<br><small>上りで使った ${f2(hl.up)}</small></td><td class="n">${f0(w.range)} km</td><td class="n">${f0(co.total/10000)} 万円<br><small>1km ${f1(co.perKm)} 円・価格 ${s.price}万円</small></td></tr>`;
