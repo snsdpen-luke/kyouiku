@@ -210,6 +210,18 @@ console.log('2 通しで使う');
   ok('kuruma-v1 に保存', !!saved && JSON.parse(saved).rep.kou);
 }
 
+console.log('2b アニメーション：最初のコマの時刻がスタートより前でも止まらない（2026-12-11 街なか・峠が走らなかった）');
+for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
+  const w = open(); const d = w.document;
+  click(w, '#sample'); click(w, '.tabs button[data-t="mis"]'); click(w, `.mlist button[data-m="${id}"]`); click(w, '.pred button[data-p="0"]');
+  w.matchMedia = () => ({ matches: false });
+  const q = []; w.requestAnimationFrame = cb => { q.push(cb); return q.length; };
+  click(w, '#run');
+  let err = null;
+  try { q.shift()(w.performance.now() - 50); q.shift()(w.performance.now() + 2000); q.shift()(w.performance.now() + 1e6); } catch (e) { err = e.message; }
+  ok(`${id}：負の時刻のコマでも最後まで進んで表が出る`, !err && !!d.querySelector('#res table'), err);
+}
+
 console.log('3 先生用');
 for (const o of [{ path: 'sensei.html' }, { hash: '#sensei' }]) {
   const w = open(o); const t = w.document.querySelector('#main').textContent;

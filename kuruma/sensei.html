@@ -112,7 +112,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11b";
+const VER = "2026-12-11c";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -626,7 +626,7 @@ function showResult(M, rc, play){
   };
   const dur = DUR[id], t0 = performance.now();
   const step = now => {
-    const u = now===Infinity ? 1 : Math.min(1, (now-t0)/dur);
+    const u = now===Infinity ? 1 : Math.max(0, Math.min(1, (now-t0)/dur));   // 最初のコマは now が t0 より前のことがある（負にしない）
     frame(u);
     if (u<1) anim = requestAnimationFrame(step); else { anim=null; drawTable(M, rs, win); }
   };
