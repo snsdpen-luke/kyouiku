@@ -43,6 +43,8 @@ p{margin:6px 0}
 .car .unit{display:flex;gap:6px;align-items:center}
 .car .unit span{font-size:14px;color:var(--sub);white-space:nowrap}
 .car .ok{font-size:14px;margin-top:6px}
+.car details{border:1px dashed var(--line);border-radius:8px;padding:2px 8px;margin:6px 0}
+.car summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--blue);cursor:pointer}
 .car .ok.ng{color:#a15c00}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg button{min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:15px}
@@ -108,7 +110,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-10a";
+const VER = "2026-12-11a";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -118,7 +120,6 @@ const MODEL = {
   rho: 1.2,           // 空気の密度 kg/m³（20℃）
   crr: 0.010,         // タイヤの転がり抵抗係数（乗用車の舗装路の目安）
   mu: 0.9,            // タイヤと乾いた路面の摩擦係数
-  driveShare: 0.6,    // 加速のとき駆動輪にかかる重さの割合（目安）
   person: 60,         // 1人の重さ kg
   fuelKWh: 8.9,       // ガソリン1Lのエネルギー kWh（約32MJ）
   gasPeak: 0.30,      // ガソリンエンジンのいちばん良い効率
@@ -137,7 +138,13 @@ const MODEL = {
   battKgPerKWh: 6.5,  // 電池1kWhあたりの重さ kg（電池パック）
   capF: 120, capVmax: 25, capVmin: 12, capKg: 10, // キャパシタ（大容量コンデンサ）の例
   altEff: 0.55,       // ガソリン車の発電（エンジン→オルタネータ）の効率
-  CD: {kei:0.36, sedan:0.28, sport:0.30, suv:0.36, minivan:0.33}
+  CD: {kei:0.36, sedan:0.28, sport:0.30, suv:0.36, minivan:0.33},
+  ROAD: {dry:0.9, wet:0.6, snow:0.3},      // 路面ごとの摩擦係数（乾いた・雨・雪）
+  DRIVE: {ff:0.55, fr:0.6, awd:1.0},       // 加速のとき駆動輪にかかる重さの割合（前輪・後輪・4輪駆動）
+  RATIO: {gas:13, hv:9, ev:9},             // 発進のときのギアの倍率（1速×最終減速比の目安）
+  tireR: 0.31,        // タイヤの半径 m（サイズがないとき）
+  ac: 1.5,            // 夏のエアコン kW
+  years: 5            // 「5年間のお金」の年数
 };
 MODEL.capKWh = 0.5 * MODEL.capF * (MODEL.capVmax**2 - MODEL.capVmin**2) / 3.6e6; // W=½C(V1²−V2²)
 const SHAPES = [["kei","軽・背の高い形"],["sedan","セダン・ハッチバック"],["sport","スポーツカー"],["suv","SUV"],["minivan","ミニバン"]];
@@ -148,25 +155,39 @@ const PRICE = {gas:160, elec:31}; // 円/L・円/kWh（仮の値。条件で変�
 
 /* 見本の4台（実在の車ではなく、よくある数のつくりもの） */
 const SAMPLES = [
-  {name:"見本 軽自動車", type:"gas", mass:870, kw:38, width:1.475, height:1.78, shape:"kei", tank:27, batt:0, cat:21, src:"見本（つくりもの）"},
-  {name:"見本 ハイブリッド", type:"hv", mass:1380, kw:103, width:1.78, height:1.43, shape:"sedan", tank:43, batt:0, cat:30, src:"見本（つくりもの）"},
-  {name:"見本 電気SUV", type:"ev", mass:1900, kw:160, width:1.85, height:1.62, shape:"suv", tank:0, batt:70, cat:6.5, src:"見本（つくりもの）"},
-  {name:"見本 スポーツカー", type:"gas", mass:1500, kw:280, width:1.88, height:1.30, shape:"sport", tank:60, batt:0, cat:10, src:"見本（つくりもの）"}
+  {name:"見本 軽自動車", type:"gas", mass:870, kw:38, width:1.475, height:1.78, shape:"kei", tank:27, batt:0, cat:21, src:"見本（つくりもの）",
+   drive:"ff", torque:60, tire:"155/65R14", cdv:"", volt:"", motor:"", cc:658, seats:4, price:150, year:2025},
+  {name:"見本 ハイブリッド", type:"hv", mass:1380, kw:103, width:1.78, height:1.43, shape:"sedan", tank:43, batt:0, cat:30, src:"見本（つくりもの）",
+   drive:"ff", torque:190, tire:"195/65R15", cdv:"", volt:200, motor:"pm", cc:1797, seats:5, price:300, year:2025},
+  {name:"見本 電気SUV", type:"ev", mass:1900, kw:160, width:1.85, height:1.62, shape:"suv", tank:0, batt:70, cat:6.5, src:"見本（つくりもの）",
+   drive:"awd", torque:350, tire:"235/55R19", cdv:"", volt:355, motor:"pm", cc:"", seats:5, price:500, year:2025},
+  {name:"見本 スポーツカー", type:"gas", mass:1500, kw:280, width:1.88, height:1.30, shape:"sport", tank:60, batt:0, cat:10, src:"見本（つくりもの）",
+   drive:"fr", torque:470, tire:"255/35R19", cdv:"", volt:"", motor:"", cc:2998, seats:2, price:550, year:2025}
 ];
 
-function blankCar(){return {name:"",type:"gas",mass:"",kw:"",ps:"",unit:"ps",width:"",height:"",shape:"sedan",tank:"",batt:"",cat:"",src:""}}
+function blankCar(){return {name:"",type:"gas",mass:"",kw:"",ps:"",unit:"ps",width:"",height:"",shape:"sedan",tank:"",batt:"",cat:"",src:"",
+  drive:"ff",torque:"",tire:"",cdv:"",volt:"",motor:"",cc:"",seats:"",price:"",year:""}}
+const DRIVES = [["ff","前輪駆動 FF"],["fr","後輪駆動 FR"],["awd","4輪駆動 4WD"]];
+const MOTORS = [["","わからない"],["pm","永久磁石モーター"],["im","誘導モーター（磁石なし）"]];
+/* タイヤサイズ「205/55R16」→ 半径 m ＝（ホイールの直径÷2）＋ 幅×扁平率 */
+function tireRadius(t){
+  const m = String(t||"").replace(/\s/g,"").match(/(\d{3})\/(\d{2})Z?R(\d{2})/i);
+  if (!m) return 0;
+  return (+m[3]*25.4/2 + +m[1]*(+m[2]/100))/1000;
+}
 
 /* 車の数をモデル用にまとめる。mods：改造（light, aero, power, batt2, cap） */
 function spec(c, cond, mods){
   mods = mods || {};
-  const p = {type:c.type, kw:+c.kw, width:+c.width, height:+c.height, cd:MODEL.CD[c.shape]||0.30,
-             tank:+c.tank||0, batt:+c.batt||0, cat:+c.cat||0};
-  let mass = +c.mass;
+  const p = {type:c.type, kw:+c.kw, width:+c.width, height:+c.height, cd:(+c.cdv>0 && +c.cdv<1)? +c.cdv : (MODEL.CD[c.shape]||0.30),
+             tank:+c.tank||0, batt:+c.batt||0, cat:+c.cat||0, drive:MODEL.DRIVE[c.drive]?c.drive:"ff",
+             torque:+c.torque||0, r:tireRadius(c.tire)||MODEL.tireR, volt:+c.volt||0, price:+c.price||0};
+  let mass = +c.mass + ((cond && +cond.load) || 0);
   if (mods.light) mass *= 0.85;
   if (mods.batt2 && p.type==="ev"){ mass += p.batt*MODEL.battKgPerKWh; p.batt *= 2; }
   if (mods.cap) mass += MODEL.capKg;
   if (mods.aero) p.cd *= 0.8;
-  if (mods.power) p.kw *= 1.3;
+  if (mods.power){ p.kw *= 1.3; p.torque *= 1.3; }
   p.cap = !!mods.cap;
   p.m = mass + MODEL.person * ((cond && cond.people) || 1);
   p.area = 0.85 * p.width * p.height;   // 前から見た面積の目安 m²
@@ -191,8 +212,14 @@ function wheelPower(p, v){
 }
 
 /* ミッション1：0→100km/h。dt 0.01 s で進める */
-function runDash(p){
-  const dt=0.01, F_trac = MODEL.mu*p.m*MODEL.g*MODEL.driveShare;
+function startLimits(p, cond){
+  const mu = MODEL.ROAD[(cond && cond.road) || "dry"] || MODEL.mu;
+  const trac = mu*p.m*MODEL.g*MODEL.DRIVE[p.drive];                       // タイヤがすべらない力の上限 N
+  const tq = p.torque>0 ? p.torque*MODEL.RATIO[p.type]/p.r : Infinity;   // トルク×ギア÷タイヤの半径 N
+  return {trac, tq};
+}
+function runDash(p, cond){
+  const dt=0.01, L = startLimits(p, cond), F_trac = Math.min(L.trac, L.tq);
   let v=0, x=0, t=0; const trace=[];
   while (v < 100/3.6 && t < 60){
     const Fp = wheelPower(p,v)*1000/Math.max(v,0.5);
@@ -200,7 +227,8 @@ function runDash(p){
     v += F/p.m*dt; x += v*dt; t += dt;
     if (Math.round(t*100)%10===0) trace.push([t,x,v]);
   }
-  return {time:t, dist:x, trace, slip: F_trac < wheelPower(p,1)*1000/1};
+  const pw1 = wheelPower(p,1)*1000;
+  return {time:t, dist:x, trace, limit: (L.trac<=L.tq && L.trac<pw1) ? "タイヤ（すべる上限）" : (L.tq<pw1 ? "トルク" : "パワー")};
 }
 
 /* 速さの予定表（1秒ごと）。[v m/s, 坂の傾き sinθ] */
@@ -228,14 +256,15 @@ function profileHwy(kmh){
 
 /* 予定表どおりに走らせて、使ったエネルギーを数える（1秒きざみ）。返す量の単位は kWh */
 function runCycle(p, prof, cond){
-  const cold = cond && cond.cold;
+  const cold = cond && cond.cold, hot = cond && cond.hot, wind = (cond && cond.windNow) || 0;
   let prevV = 0, src=0, brake=0, regen=0, capRec=0, dist=0, cap=0, wheelPos=0, up=0;
   const capKWh = MODEL.capKWh;
   const regenKW = p.type==="ev" ? Math.min(p.kw, p.batt*MODEL.evRegenPerKWh) : p.type==="hv" ? MODEL.hvRegenKW : 0;
   for (const [v, sn] of prof){
     const a = v - prevV, vm = (v+prevV)/2;   // 1秒あたりの速さの変化＝加速度
     const cs = Math.sqrt(1-sn*sn);
-    const F = p.m*a + MODEL.crr*p.m*MODEL.g*cs + p.m*MODEL.g*sn + 0.5*MODEL.rho*p.cdA*vm*vm;
+    const va = vm + wind;   // 空気に対する速さ（向かい風の分だけ速い）
+    const F = p.m*a + MODEL.crr*p.m*MODEL.g*cs + p.m*MODEL.g*sn + 0.5*MODEL.rho*p.cdA*va*Math.abs(va);
     const Pw = F*vm/1000;     // 車輪のパワー kW
     const h = 1/3600;          // 1秒＝1/3600時間
     dist += vm;
@@ -257,6 +286,7 @@ function runCycle(p, prof, cond){
       if (p.cap){ const rest = (b - r)*0.9*h; cap = Math.min(capKWh, cap + rest); }
     }
     // いつもかかる分
+    if (hot){ src += (p.type==="ev" ? MODEL.ac : p.type==="hv" ? MODEL.ac/(MODEL.hvEng*0.9) : MODEL.ac/(MODEL.gasPeak*0.8))*h; } // 夏のエアコン
     if (p.type==="ev") src += (MODEL.aux + (cold?MODEL.heater:0))*h;
     else if (p.type==="hv") src += MODEL.aux/(MODEL.hvEng*0.9)*h;
     else if (v===0) src += MODEL.idleLph*MODEL.fuelKWh*h;
@@ -283,23 +313,35 @@ function range(p, r, cond){
 
 const MISSIONS = [
   {id:"dash", name:"ダッシュ", sub:"0→100 km/h", ask:"0→100 km/h がいちばん速いのは、どの車？", best:"min",
-   eye:"モーターは、電流を流したしゅんかんから大きな力（電磁力）が出ます。エンジンは回転が上がるまで力が出きりません。それでも、タイヤがすべる力より強くは押せないので、どんなに強いモーターでも出だしには上限があります。"},
+   eye:"モーターは、電流を流したしゅんかんから大きな回す力（トルク）が出ます。トルクのもとは、コイルの電流と磁石の磁界がつくる電磁力です。エンジンは回転が上がるまで力が出きりません。それでも、タイヤがすべる力より強くは押せないので、雨や雪の日や、駆動輪が2つだけの車は、出だしに上限があります。"},
   {id:"city", name:"街なか", sub:"信号で止まって進む×10回（約4km）", ask:"お金がいちばんかからないのは、どの車？", best:"min",
    eye:"ブレーキのとき、モーターを車輪で回すと発電機になり、電気が電池にもどります（回生ブレーキ）。ガソリン車は、ブレーキで熱にして捨てます。止まって進むが多いほど差がつきます。"},
   {id:"hill", name:"峠", sub:"6%の坂を5km上って5km下る", ask:"下り坂で取りもどすエネルギーがいちばん多いのは、どの車？", best:"max",
    eye:"上りで使ったエネルギーは、高い所にいるエネルギー（mgh）になっています。下りで回生ブレーキを使うと、その一部を電気で取りもどせます。ただし電池が一度に受け取れる電力には上限があります。"},
   {id:"hwy", name:"高速道路", sub:"同じ速さで100km", ask:"満タン（満充電）でいちばん遠くまで行けるのは、どの車？", best:"max",
-   eye:"速く走るほど、空気の抵抗が速さの2乗で増えます。ここでは回生はほとんど働きません。効くのは形（空気抵抗係数×前から見た面積）と、エネルギーをどれだけ積めるか（タンクの L・電池の kWh）です。"}
+   eye:"速く走るほど、空気の抵抗が速さの2乗で増えます。向かい風も同じです。ここでは回生はほとんど働きません。効くのは形（空気抵抗係数×前から見た面積）と、エネルギーをどれだけ積めるか（タンクの L・電池の kWh）です。"},
+  {id:"cost", name:"5年間のお金", sub:"買う値段＋5年分の燃料・電気代", ask:"5年間でいちばんお金がかからないのは、どの車？", best:"min",
+   eye:"電気自動車は、モーターの効率がよく回生もあるので、1kmあたりの電気代が安くなります。その代わり、電池が高いので買う値段が高くなりがちです。たくさん走る人ほど、1kmあたりの差が大きく効いてきます。"}
 ];
 
 function runMission(id, p, cond){
-  if (id==="dash") return runDash(p);
+  cond = cond || {};
+  if (id==="dash") return runDash(p, cond);
+  if (id==="cost"){
+    // 半分は街なか、半分は高速道路（100km/h・風なし）を走るとして、1kmあたりのお金を出す
+    const c = runCycle(p, profileCity(), Object.assign({}, cond, {windNow:0}));
+    const w = runCycle(p, profileHwy(100), Object.assign({}, cond, {windNow:0}));
+    const perKm = 0.5*c.yen/c.km + 0.5*w.yen/w.km;
+    const yearly = +cond.annual || 10000;
+    const run = perKm*yearly*MODEL.years;
+    return {perKm, run, buy: p.price*10000, total: p.price>0 ? p.price*10000 + run : NaN, noPrice: !(p.price>0), yearly};
+  }
   const prof = id==="city"?profileCity(): id==="hill"?profileHill(): profileHwy(cond.speed||100);
-  const r = runCycle(p, prof, cond);
+  const r = runCycle(p, prof, Object.assign({}, cond, {windNow: id==="hwy" ? (+cond.wind||0) : 0}));
   if (id==="hwy") r.range = range(p, r, cond);
   return r;
 }
-function score(id, r){ return id==="dash"?r.time: id==="city"?r.yen: id==="hill"?r.regen+r.capRec*(r.capRec?1:0): r.range; }
+function score(id, r){ return id==="dash"?r.time: id==="city"?r.yen: id==="hill"?r.regen+r.capRec: id==="cost"? r.total : r.range; }
 
 /* ============ 状態と保存 ============ */
 const store = {
@@ -308,7 +350,7 @@ const store = {
 };
 let S = store.get() || {};
 S.cars = S.cars || [blankCar(), blankCar(), blankCar()];
-S.cond = S.cond || {people:1, cold:false, speed:100, gas:160, elec:31};
+S.cond = Object.assign({people:1, cold:false, hot:false, speed:100, gas:160, elec:31, load:0, road:"dry", wind:0, annual:10000}, S.cond || {});
 S.pred = S.pred || {}; S.ran = S.ran || {}; S.memo = S.memo || {};
 S.mod = S.mod || {car:0, opts:{}}; S.rep = S.rep || {}; S.tab = S.tab || "cars"; S.mis = S.mis || "dash";
 function save(){ store.set(S); }
@@ -340,31 +382,49 @@ function renderTabs(){
 function render(){ renderTabs(); ({cars:renderCars, mis:renderMis, mod:renderMod, rep:renderRep})[S.tab](); window.scrollTo(0,0); }
 
 /* ---------- ① 3台をそろえる ---------- */
+function okText(c){
+  if (!carOK(c)) return "名前・重量・出力・全幅・全高と、タンク（電気自動車は電池）を入れると走らせられます";
+  let t = `そろいました。1kWあたり ${f1(+c.mass/+c.kw)} kg を運びます（パワーウェイトレシオ）。`;
+  if (+c.volt>0 && c.type!=="gas") t += ` 全力のときの電流は 約 ${f0(+c.kw*1000/+c.volt)} A（出力÷電圧）。`;
+  if (+c.torque>0){ const r = tireRadius(c.tire)||MODEL.tireR; t += ` 発進の力は 約 ${f0(+c.torque*MODEL.RATIO[c.type]/r)} N（トルク×ギア÷タイヤの半径）。`; }
+  return t;
+}
+const openDet = [false,false,false];
 function renderCars(){
   let h = `<div class="card"><h2>あなたの3台のスペックを入れます</h2>
   <p>メーカーの公式サイトの「主要諸元」「スペック」のページで調べます。どこで調べたか（出典）もレポートに使います。</p>
-  <div class="do">わからない数があるときは、近い車の数で仮に入れて、出典の欄に「仮」と書きます。調べ終わらない人は「見本を入れる」で始めてもかまいません。</div>
+  <div class="do">上の段は<b>必ず</b>入れます。下の「くわしいスペック」は、わかるだけ入れます。入れた数はシミュレーションに使われ、入れないときは目安の数で走ります。調べ終わらない人は「見本を入れる」で始めてもかまいません。</div>
   <button class="btn ghost" id="sample">空いている所に見本を入れる</button></div><div class="cars">`;
   S.cars.forEach((c,i)=>{
-    const ev = c.type==="ev";
+    const ev = c.type==="ev", gas = c.type==="gas";
+    const num = (k, lab, unit, ph) => `<label>${lab}<span class="unit"><input data-k="${k}" inputmode="decimal" value="${esc(c[k])}" ${ph?`placeholder="${ph}"`:""}>${unit?`<span>${unit}</span>`:""}</span></label>`;
     h += `<div class="car" data-i="${i}"><div class="hd">${chip(i)}<b>車${i+1}</b></div>
     <label>車の名前<input data-k="name" value="${esc(c.name)}" placeholder="例：〇〇 2025年型"></label>
     <label>動かし方<span class="seg" data-k="type">${TYPES.map(([k,n])=>`<button data-v="${k}" class="${c.type===k?"on":""}">${n}</button>`).join("")}</span></label>
-    <label>車両重量<span class="unit"><input data-k="mass" inputmode="decimal" value="${esc(c.mass)}"><span>kg</span></span></label>
+    ${num("mass","車両重量","kg")}
     <label>${ev?"モーター最高出力":c.type==="hv"?"システム最高出力":"エンジン最高出力"}<span class="unit"><input data-k="pw" inputmode="decimal" value="${esc(c.unit==="kw"?c.kw:c.ps)}"><span class="seg" data-k="unit"><button data-v="ps" class="${c.unit!=="kw"?"on":""}">PS</button><button data-v="kw" class="${c.unit==="kw"?"on":""}">kW</button></span></span></label>
-    <label>全幅<span class="unit"><input data-k="width" inputmode="decimal" value="${esc(c.width)}"><span>m</span></span></label>
-    <label>全高<span class="unit"><input data-k="height" inputmode="decimal" value="${esc(c.height)}"><span>m</span></span></label>
+    ${num("width","全幅","m")}${num("height","全高","m")}
     <label>形<select data-k="shape">${SHAPES.map(([k,n])=>`<option value="${k}" ${c.shape===k?"selected":""}>${n}</option>`).join("")}</select></label>
-    ${ev?`<label>電池の容量<span class="unit"><input data-k="batt" inputmode="decimal" value="${esc(c.batt)}"><span>kWh</span></span></label>
-    <label>カタログ電費<span class="unit"><input data-k="cat" inputmode="decimal" value="${esc(c.cat)}"><span>km/kWh</span></span></label>`
-    :`<label>燃料タンク<span class="unit"><input data-k="tank" inputmode="decimal" value="${esc(c.tank)}"><span>L</span></span></label>
-    <label>カタログ燃費<span class="unit"><input data-k="cat" inputmode="decimal" value="${esc(c.cat)}"><span>km/L</span></span></label>`}
+    ${ev? num("batt","電池の容量","kWh") + num("cat","カタログ電費","km/kWh") : num("tank","燃料タンク","L") + num("cat","カタログ燃費","km/L")}
+    <label>駆動方式<span class="seg" data-k="drive">${DRIVES.map(([k,n])=>`<button data-v="${k}" class="${(c.drive||"ff")===k?"on":""}">${n.split(" ")[1]}</button>`).join("")}</span></label>
+    ${num("price","車両価格","万円","5年間のお金で使う")}
+    <details data-i="${i}" ${openDet[i]?"open":""}><summary>くわしいスペック（わかれば）</summary>
+    ${num("torque", ev?"モーター最大トルク":c.type==="hv"?"モーター最大トルク":"エンジン最大トルク","N·m","kgf·m は ×9.8")}
+    <label>タイヤサイズ<input data-k="tire" value="${esc(c.tire)}" placeholder="例：205/55R16"></label>
+    ${num("cdv","空気抵抗係数 Cd","","例：0.28（わかれば）")}
+    ${gas? "" : num("volt","電池の電圧","V")}
+    ${gas? "" : `<label>モーターの種類<select data-k="motor">${MOTORS.map(([k,n])=>`<option value="${k}" ${(c.motor||"")===k?"selected":""}>${n}</option>`).join("")}</select></label>`}
+    ${ev? "" : num("cc","排気量","cc")}
+    ${num("seats","乗車定員","人")}
+    ${num("year","発売の年","年")}
+    </details>
     <label>出典<input data-k="src" value="${esc(c.src)}" placeholder="サイトの名前・URL"></label>
-    <div class="ok ${carOK(c)?"":"ng"}">${carOK(c)?`そろいました。 1kWあたり ${f1(+c.mass/+c.kw)} kg を運びます（パワーウェイトレシオ）`:"名前・重量・出力・全幅・全高と、タンク（電気自動車は電池）を入れると走らせられます"}</div></div>`;
+    <div class="ok ${carOK(c)?"":"ng"}">${okText(c)}</div></div>`;
   });
-  h += `</div><div class="card"><p class="sub">全幅・全高は mm で書いてあることが多いので、1000 でわって m にします（1,695 mm → 1.695 m）。1 PS ＝ 0.7355 kW です。</p>
+  h += `</div><div class="card"><p class="sub">全幅・全高は mm で書いてあることが多いので、1000 でわって m にします（1,695 mm → 1.695 m）。1 PS ＝ 0.7355 kW、1 kgf·m ＝ 9.8 N·m です。タイヤサイズは「205/55R16」のような書き方で、タイヤの大きさ（半径）がわかります。</p>
   <button class="btn" id="go">② 走らせる へ</button></div>`;
   $("#main").innerHTML = h;
+  document.querySelectorAll(".car details").forEach(d=>d.addEventListener("toggle",()=>{ openDet[+d.dataset.i] = d.open; }));
   document.querySelectorAll(".car").forEach(el=>{
     const i = +el.dataset.i, c = S.cars[i];
     el.querySelectorAll("input,select").forEach(inp=>{
@@ -373,9 +433,8 @@ function renderCars(){
         if (k==="pw"){ if (c.unit==="kw"){ c.kw = inp.value; c.ps = inp.value? f1(+inp.value/0.7355):""; } else { c.ps = inp.value; c.kw = inp.value? String(Math.round(+inp.value*0.7355*10)/10):""; } }
         else c[k] = inp.value;
         save();
-        const ok = el.querySelector(".ok"); ok.className = "ok "+(carOK(c)?"":"ng");
-        ok.textContent = carOK(c) ? `そろいました。 1kWあたり ${f1(+c.mass/+c.kw)} kg を運びます（パワーウェイトレシオ）` : "名前・重量・出力・全幅・全高と、タンク（電気自動車は電池）を入れると走らせられます";
-        if (inp.tagName==="SELECT") renderCars();
+        const ok = el.querySelector(".ok"); ok.className = "ok "+(carOK(c)?"":"ng"); ok.textContent = okText(c);
+        if (inp.tagName==="SELECT" && k==="shape") renderCars();
       };
     });
     el.querySelectorAll(".seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
@@ -390,16 +449,21 @@ function renderCars(){
   $("#go").onclick = ()=>{ S.tab="mis"; save(); render(); };
 }
 
+
 /* ---------- ② 走らせる ---------- */
 let anim = null;
 function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim=null; } }
 function condHTML(id){
   const c = S.cond;
   return `<div class="cond card"><b>条件</b>
-   <label>乗る人数</label><span class="seg" data-c="people">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${c.people==n?"on":""}">${n}人</button>`).join("")}</span>
-   <label>季節</label><span class="seg" data-c="cold"><button data-v="0" class="${!c.cold?"on":""}">ふつう（20℃）</button><button data-v="1" class="${c.cold?"on":""}">冬の朝（−5℃）</button></span>
+   <label>乗る人数（1人 60kg）</label><span class="seg" data-c="people">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${c.people==n?"on":""}">${n}人</button>`).join("")}</span>
+   <label>荷物</label><span class="seg" data-c="load">${[0,100,200,400].map(n=>`<button data-v="${n}" class="${c.load==n?"on":""}">${n?n+"kg":"なし"}</button>`).join("")}</span>
+   ${id==="dash"?`<label>路面</label><span class="seg" data-c="road">${[["dry","乾いた道"],["wet","雨の道"],["snow","雪の道"]].map(([k,n])=>`<button data-v="${k}" class="${c.road===k?"on":""}">${n}</button>`).join("")}</span>`
+   :`<label>季節</label><span class="seg" data-c="season"><button data-v="normal" class="${!c.cold&&!c.hot?"on":""}">ふつう（20℃）</button><button data-v="hot" class="${c.hot?"on":""}">夏の昼（35℃）</button><button data-v="cold" class="${c.cold?"on":""}">冬の朝（−5℃）</button></span>`}
+   ${id==="hwy"?`<label>向かい風</label><span class="seg" data-c="wind">${[0,5,10].map(n=>`<button data-v="${n}" class="${c.wind==n?"on":""}">${n?n+"m/s":"なし"}</button>`).join("")}</span>`:""}
+   ${id==="cost"?`<label>1年に走る距離</label><span class="seg" data-c="annual">${[3000,10000,20000].map(n=>`<button data-v="${n}" class="${c.annual==n?"on":""}">${f0(n)}km</button>`).join("")}</span>`:""}
    ${id==="hwy"?`<label>高速の速さ</label><span class="seg" data-c="speed">${[80,100,120].map(n=>`<button data-v="${n}" class="${c.speed==n?"on":""}">${n}km/h</button>`).join("")}</span>`:""}
-   ${id==="city"?`<label>値段（仮の値）</label><div class="price">ガソリン<input id="pg" inputmode="decimal" value="${c.gas}">円/L 電気<input id="pe" inputmode="decimal" value="${c.elec}">円/kWh</div>`:""}
+   ${id==="city"||id==="cost"?`<label>値段（仮の値）</label><div class="price"><span>ガソリン</span><input id="pg" inputmode="decimal" value="${c.gas}"><span>円/L</span><span>電気</span><input id="pe" inputmode="decimal" value="${c.elec}"><span>円/kWh</span></div>`:""}
   </div>`;
 }
 function renderMis(){
@@ -418,7 +482,10 @@ function renderMis(){
   document.querySelectorAll(".mlist button").forEach(b=>b.onclick=()=>{S.mis=b.dataset.m; save(); renderMis();});
   document.querySelectorAll(".pred button[data-p]").forEach(b=>b.onclick=()=>{S.pred[M.id]=+b.dataset.p; save(); renderMis();});
   document.querySelectorAll(".cond .seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    const k = sg.dataset.c; S.cond[k] = k==="cold" ? b.dataset.v==="1" : +b.dataset.v; save(); renderMis();
+    const k = sg.dataset.c, v = b.dataset.v;
+    if (k==="season"){ S.cond.cold = v==="cold"; S.cond.hot = v==="hot"; }
+    else S.cond[k] = k==="road" ? v : +v;
+    save(); renderMis();
   }));
   ["pg","pe"].forEach(id=>{ const el=$("#"+id); if (el) el.onchange=()=>{ S.cond[id==="pg"?"gas":"elec"]=+el.value||0; applyPrice(); save(); if (S.ran[M.id]) showResult(M, rc, false); }; });
   $("#run").onclick = ()=>{ S.ran[M.id]=true; save(); showResult(M, rc, true); document.querySelector(`.mlist button[data-m="${M.id}"] .done`).textContent="済"; };
@@ -447,14 +514,14 @@ function stageSVG(id, rc){
     s += `<g id="car${k}" transform="translate(20 ${y+6})">${carSVG(S.cars[o.i].shape, COLORS[o.i])}</g>`;
     s += `<text id="lab${k}" x="780" y="${y+8}" text-anchor="end" font-size="14" font-weight="700" fill="#1a5fd0"></text>`;
   });
-  if (id==="dash" || id==="city" || id==="hwy") s += `<text x="780" y="${H-4}" text-anchor="end" font-size="13" fill="#5d636b">${id==="dash"?"100 km/h になった所で止まる":id==="city"?"信号10回":"100 km"}</text>`;
+  if (id!=="hill") s += `<text x="780" y="${H-4}" text-anchor="end" font-size="13" fill="#5d636b">${id==="dash"?"100 km/h になった所で止まる":id==="city"?"信号10回":id==="cost"?"5年間":"100 km"}</text>`;
   return s + `</svg>`;
 }
 function results(M, rc){
   return rc.map(o=>{ const p = spec(S.cars[o.i], S.cond); return {i:o.i, p, r:runMission(M.id, p, S.cond)}; });
 }
 function winner(M, rs){
-  let b = null; rs.forEach(x=>{ const v=score(M.id,x.r); if (b===null || (M.best==="min"? v<score(M.id,b.r) : v>score(M.id,b.r))) b=x; });
+  let b = null; rs.forEach(x=>{ const v=score(M.id,x.r); if (!isFinite(v)) return; if (b===null || (M.best==="min"? v<score(M.id,b.r) : v>score(M.id,b.r))) b=x; });
   return b;
 }
 function showResult(M, rc, play){
@@ -468,7 +535,7 @@ function showResult(M, rc, play){
       const g = document.getElementById("car"+k), lab=document.getElementById("lab"+k); if (!g) return;
       let pos;
       if (M.id==="dash"){ const T = Math.max(...rs.map(y=>y.r.time)); const tt=u*T; const tr=x.r.trace; let xx=x.r.dist; for (const q of tr){ if (q[0]>=tt){ xx=q[1]; break; } } pos = Math.min(1, xx/maxX); lab.textContent = tt>=x.r.time? f1(x.r.time)+" 秒":""; }
-      else { pos = u; lab.textContent = u>=1 ? (M.id==="hill"? "取りもどし "+f2(x.r.regen+x.r.capRec)+" kWh" : M.id==="hwy"? f0(x.r.range)+" km 走れる" : f0(x.r.yen)+" 円") : ""; }
+      else { pos = u; lab.textContent = u>=1 ? (M.id==="hill"? "取りもどし "+f2(x.r.regen+x.r.capRec)+" kWh" : M.id==="hwy"? f0(x.r.range)+" km 走れる" : M.id==="cost"? (x.r.noPrice? "価格を入れてください" : "合計 "+f0(x.r.total/10000)+" 万円") : f0(x.r.yen)+" 円") : ""; }
       g.setAttribute("transform", `translate(${20 + pos*560} ${24+k*64+6})`);
     });
     if (u<1) anim = requestAnimationFrame(step); else { anim=null; drawTable(M, rs, win); }
@@ -478,12 +545,18 @@ function showResult(M, rc, play){
 }
 function drawTable(M, rs, win){
   const pred = S.pred[M.id], hit = win && pred===win.i;
-  let h = `<p style="font-size:18px"><b>1位：${chip(win.i)} ${esc(carName(win.i))}</b>　${pred==null?"":hit?"<span class='up'>予想どおり！</span>":"<span class='down'>予想とちがいました。どの数がちがいを生んだか、表で探します。</span>"}</p>`;
+  let h = win ? `<p style="font-size:18px"><b>1位：${chip(win.i)} ${esc(carName(win.i))}</b>　${pred==null?"":hit?"<span class='up'>予想どおり！</span>":"<span class='down'>予想とちがいました。どの数がちがいを生んだか、表で探します。</span>"}</p>`
+    : `<p class="down">車両価格が入っていないので、比べられません。① の「車両価格」を入れてください。</p>`;
   if (M.id==="dash"){
-    h += `<table><tr><th class="l">車</th><th>0→100km/h</th><th>重さ（人こみ）</th><th>出力</th><th>1kWで運ぶ重さ</th><th>出だしの力の上限</th></tr>`;
-    rs.forEach(x=>{ const F_trac=MODEL.mu*x.p.m*MODEL.g*MODEL.driveShare; const F0 = wheelPower(x.p,5)*1000/5;
-      h += `<tr><td class="l">${chip(x.i)} ${esc(carName(x.i))}<br><small>${TYPE_NAME[x.p.type]}</small></td><td class="${x===win?"win":""}">${f1(x.r.time)} 秒</td><td>${f0(x.p.m)} kg</td><td>${f0(x.p.kw)} kW</td><td>${f1(x.p.m/x.p.kw)} kg</td><td>${F0>F_trac?"タイヤがすべる所まで":"パワーで決まる"}</td></tr>`; });
-    h += `</table>`;
+    h += `<table><tr><th class="l">車</th><th>0→100km/h</th><th>重さ（人・荷物こみ）</th><th>出力</th><th>1kWで運ぶ重さ</th><th>駆動方式</th><th>出だしを決めたもの</th></tr>`;
+    rs.forEach(x=>{
+      h += `<tr><td class="l">${chip(x.i)} ${esc(carName(x.i))}<br><small>${TYPE_NAME[x.p.type]}</small></td><td class="${x===win?"win":""}">${f1(x.r.time)} 秒</td><td>${f0(x.p.m)} kg</td><td>${f0(x.p.kw)} kW</td><td>${f1(x.p.m/x.p.kw)} kg</td><td>${DRIVES.find(d=>d[0]===x.p.drive)[1].split(" ")[1]}</td><td>${x.r.limit}</td></tr>`; });
+    h += `</table><p class="sub">「出だしを決めたもの」：タイヤ＝それ以上押すとすべる、トルク＝回す力が足りない、パワー＝出力が足りない。路面を雪にすると変わります。</p>`;
+  } else if (M.id==="cost"){
+    h += `<table><tr><th class="l">車</th><th>買う値段</th><th>1kmあたり</th><th>${MODEL.years}年分の燃料・電気代</th><th>合計</th></tr>`;
+    rs.forEach(x=>{ const r=x.r;
+      h += `<tr><td class="l">${chip(x.i)} ${esc(carName(x.i))}<br><small>${TYPE_NAME[x.p.type]}</small></td><td>${r.noPrice?"―":f0(r.buy/10000)+" 万円"}</td><td>${f1(r.perKm)} 円</td><td>${f1(r.run/10000)} 万円</td><td class="${x===win?"win":""}">${r.noPrice?"―":f0(r.total/10000)+" 万円"}</td></tr>`; });
+    h += `</table><p class="sub">1年に ${f0(rs[0].r.yearly)} km、半分は街なか・半分は高速道路を走るとして計算しています。税金・保険・修理代は入れていません。</p>`;
   } else {
     h += `<table><tr><th class="l">車</th><th>使った量</th><th>お金</th><th>1L・1kWh で</th><th>ブレーキのエネルギー</th><th>回生で取りもどし</th>${M.id==="hwy"?"<th>満タン・満充電で</th>":""}</tr>`;
     rs.forEach(x=>{ const r=x.r; const used = x.p.type==="ev"? f1(r.kwh)+" kWh" : f2(r.L)+" L";
@@ -496,7 +569,7 @@ function drawTable(M, rs, win){
   <textarea id="memo" placeholder="例：〇〇は出力が大きいのに、重いので…">${esc(S.memo[M.id]||"")}</textarea>`;
   $("#res").innerHTML = h;
   $("#memo").oninput = e=>{ S.memo[M.id]=e.target.value; save(); };
-  S.last = S.last || {}; S.last[M.id] = {cond:Object.assign({},S.cond), rows:rs.map(x=>({i:x.i, v:score(M.id,x.r), yen:x.r.yen, time:x.r.time, regen:(x.r.regen||0)+(x.r.capRec||0), range:x.r.range, per:x.r.per}))}; save();
+  S.last = S.last || {}; S.last[M.id] = {cond:Object.assign({},S.cond), rows:rs.map(x=>({i:x.i, v:score(M.id,x.r), yen:x.r.yen, time:x.r.time, regen:(x.r.regen||0)+(x.r.capRec||0), range:x.r.range, per:x.r.per, total:x.r.total, perKm:x.r.perKm}))}; save();
 }
 
 /* ---------- ③ 1つ変えて比べる ---------- */
@@ -535,18 +608,18 @@ function compareRows(c, o){
   const a = spec(c, S.cond, {}), b = spec(c, S.cond, o);
   return MISSIONS.map(M=>{
     const ra = runMission(M.id, a, S.cond), rb = runMission(M.id, b, S.cond);
-    const pick = r => M.id==="dash"?r.time : M.id==="hwy"?r.range : M.id==="hill"? r.regen+r.capRec : r.yen;
+    const pick = r => M.id==="dash"?r.time : M.id==="hwy"?r.range : M.id==="hill"? r.regen+r.capRec : M.id==="cost"? r.run/10000 : r.yen;
     return {M, before:pick(ra), after:pick(rb)};
   });
 }
 function compareHTML(c, o){
-  const unit = {dash:"秒", city:"円", hill:"kWh", hwy:"km"};
-  const lab = {dash:"0→100km/h", city:"街なかのお金", hill:"峠の取りもどし", hwy:"高速で走れる距離"};
+  const unit = {dash:"秒", city:"円", hill:"kWh", hwy:"km", cost:"万円"};
+  const lab = {dash:"0→100km/h", city:"街なかのお金", hill:"峠の取りもどし", hwy:"高速で走れる距離", cost:"5年分の燃料・電気代"};
   let h = `<table><tr><th class="l">ミッション</th><th>変える前</th><th>変えた後</th><th>変化</th></tr>`;
   compareRows(c,o).forEach(x=>{
     const d = x.after - x.before, pc = x.before ? d/x.before*100 : 0;
     const good = x.M.best==="min" ? d < -1e-9 : d > 1e-9, same = Math.abs(pc) < 0.5;
-    const fm = v => x.M.id==="hill"? f2(v) : x.M.id==="dash"? f1(v) : f0(v);
+    const fm = v => x.M.id==="hill"? f2(v) : (x.M.id==="dash"||x.M.id==="cost")? f1(v) : f0(v);
     h += `<tr><td class="l">${lab[x.M.id]}</td><td>${fm(x.before)} ${unit[x.M.id]}</td><td>${fm(x.after)} ${unit[x.M.id]}</td><td class="${same?"":good?"up":"down"}">${same?"ほぼ同じ":(d>0?"+":"")+f1(pc)+"%"+(good?" よくなった":" わるくなった")}</td></tr>`;
   });
   return h + `</table>`;
@@ -560,15 +633,21 @@ const REP_Q = [
   ["mod","4. 1つ変えた実験","③で何を変え、何がどれだけ変わったか。なぜそうなったか。（③で書いたものがここに入ります）"],
   ["kou","5. 考察：車にとって何が大事か","あなたが車をつくる人なら、何をいちばん大事にしますか。「どんな人が・どんな道で使うか」によって答えが変わることを、結果を2つ以上使って書きます。最後に、3台のうちどれを、どんな人にすすめるかを書きます。"]
 ];
+function condText(id, cd){
+  const a = [`${cd.people}人`];
+  if (+cd.load) a.push(`荷物${cd.load}kg`);
+  if (id==="dash") a.push({dry:"乾いた道",wet:"雨の道",snow:"雪の道"}[cd.road||"dry"]);
+  else a.push(cd.cold?"冬の朝":cd.hot?"夏の昼":"ふつう");
+  if (id==="hwy"){ a.push(cd.speed+"km/h"); if (+cd.wind) a.push(`向かい風${cd.wind}m/s`); }
+  if (id==="cost") a.push(`1年${f0(cd.annual||10000)}km`);
+  return a.join("・");
+}
 function resultLines(){
   const rc = readyCars(), lines=[];
   MISSIONS.forEach(M=>{
     const L = S.last && S.last[M.id];
     if (!L){ lines.push(`【${M.name}】まだ走らせていません`); return; }
-    const cd = L.cond, cs = `${cd.people}人・${cd.cold?"冬の朝":"ふつう"}${M.id==="hwy"?"・"+cd.speed+"km/h":""}`;
-    const txt = L.rows.map(r=>`${carName(r.i)}：${M.id==="dash"?f1(r.time)+"秒": M.id==="city"?f0(r.yen)+"円（"+f1(r.per)+"km/L・kWh）": M.id==="hill"?f2(r.regen)+"kWh": f0(r.range)+"km"}`).join("、");
-    const p = S.pred[M.id]; const best = L.rows.reduce((a,b)=> (M.best==="min"? b.v<a.v : b.v>a.v) ? b : a);
-    lines.push(`【${M.name}（${cs}）】${txt}　予想：${p==null?"なし":carName(p)} → 1位：${carName(best.i)}`);
+    lines.push(`【${M.name}（${condText(M.id, L.cond)}）】${L.rows.map(r=>`${carName(r.i)}：${M.id==="dash"?f1(r.time)+"秒": M.id==="city"?f0(r.yen)+"円（"+f1(r.per)+"km/L・kWh）": M.id==="hill"?f2(r.regen)+"kWh": M.id==="cost"?(isFinite(r.total)?f0(r.total/10000)+"万円（1km "+f1(r.perKm)+"円）":"価格なし"): f0(r.range)+"km"}`).join("、")}　予想：${S.pred[M.id]==null?"なし":carName(S.pred[M.id])} → 1位：${(()=>{const ok=L.rows.filter(r=>isFinite(r.v)); if(!ok.length) return "―"; return carName(ok.reduce((a,b)=> (M.best==="min"? b.v<a.v : b.v>a.v) ? b : a).i);})()}`);
   });
   return lines;
 }
@@ -579,7 +658,18 @@ function reportText(){
   t.push("");
   t.push("■ 3台のスペック");
   rc.forEach(({c,i})=>{
-    t.push(`車${i+1} ${c.name}（${TYPE_NAME[c.type]}）車両重量 ${c.mass}kg、出力 ${c.kw}kW、全幅 ${c.width}m×全高 ${c.height}m、${c.type==="ev"?"電池 "+c.batt+"kWh、カタログ電費 "+(c.cat||"―")+"km/kWh":"タンク "+c.tank+"L、カタログ燃費 "+(c.cat||"―")+"km/L"}　出典：${c.src||"（未記入）"}`);
+    const more = [];
+    more.push(DRIVES.find(d=>d[0]===(c.drive||"ff"))[1]);
+    if (+c.price) more.push(`車両価格 ${c.price}万円`);
+    if (+c.torque) more.push(`最大トルク ${c.torque}N·m`);
+    if (c.tire) more.push(`タイヤ ${c.tire}`);
+    if (+c.cdv) more.push(`Cd ${c.cdv}`);
+    if (+c.volt && c.type!=="gas") more.push(`電池の電圧 ${c.volt}V（全力で約${f0(+c.kw*1000/+c.volt)}A）`);
+    if (c.motor && c.type!=="gas") more.push(MOTORS.find(m=>m[0]===c.motor)[1]);
+    if (+c.cc && c.type!=="ev") more.push(`排気量 ${c.cc}cc`);
+    if (+c.seats) more.push(`定員 ${c.seats}人`);
+    if (+c.year) more.push(`${c.year}年`);
+    t.push(`車${i+1} ${c.name}（${TYPE_NAME[c.type]}）車両重量 ${c.mass}kg、出力 ${c.kw}kW、全幅 ${c.width}m×全高 ${c.height}m、${c.type==="ev"?"電池 "+c.batt+"kWh、カタログ電費 "+(c.cat||"―")+"km/kWh":"タンク "+c.tank+"L、カタログ燃費 "+(c.cat||"―")+"km/L"}、${more.join("、")}　出典：${c.src||"（未記入）"}`);
   });
   t.push(""); t.push("■ 実験の結果"); resultLines().forEach(l=>t.push(l));
   MISSIONS.forEach(M=>{ if (S.memo[M.id]) t.push(`（${M.name}で気づいたこと）${S.memo[M.id]}`); });
@@ -608,17 +698,17 @@ function renderRep(){
 function isSensei(){ return /sensei\.html$/.test(location.pathname) || location.hash==="#sensei"; }
 function senseiTable(cond){
   const cs = SAMPLES.map(s=>({s, p:spec(s, cond)}));
-  let h = `<table><tr><th>見本の車</th><th>0→100km/h</th><th>街なか（お金・km/L等）</th><th>街なかの回生</th><th>峠の取りもどし</th><th>高速100km/hで走れる距離</th></tr>`;
+  let h = `<table><tr><th>見本の車</th><th>0→100km/h</th><th>街なか（お金・km/L等）</th><th>街なかの回生</th><th>峠の取りもどし</th><th>高速100km/hで走れる距離</th><th>5年間のお金（1年1万km）</th></tr>`;
   cs.forEach(({s,p})=>{
-    const d=runMission("dash",p,cond), c=runMission("city",p,cond), hl=runMission("hill",p,cond), w=runMission("hwy",p,Object.assign({},cond,{speed:100}));
-    h += `<tr><td>${s.name}<br><small>${TYPE_NAME[s.type]}・${s.mass}kg・${s.kw}kW</small></td><td class="n">${f1(d.time)} 秒</td><td class="n">${f0(c.yen)} 円・${f1(c.per)} km<br><small>カタログ ${s.cat}</small></td><td class="n">${f2(c.regen)} kWh<br><small>ブレーキ ${f2(c.brake)}</small></td><td class="n">${f2(hl.regen)} kWh<br><small>上りで使った ${f2(hl.up)}</small></td><td class="n">${f0(w.range)} km</td></tr>`;
+    const d=runMission("dash",p,cond), c=runMission("city",p,cond), hl=runMission("hill",p,cond), w=runMission("hwy",p,Object.assign({},cond,{speed:100})), co=runMission("cost",p,Object.assign({},cond,{annual:10000}));
+    h += `<tr><td>${s.name}<br><small>${TYPE_NAME[s.type]}・${s.mass}kg・${s.kw}kW・${DRIVES.find(x=>x[0]===s.drive)[1].split(" ")[1]}</small></td><td class="n">${f1(d.time)} 秒<br><small>${d.limit}</small></td><td class="n">${f0(c.yen)} 円・${f1(c.per)} km<br><small>カタログ ${s.cat}</small></td><td class="n">${f2(c.regen)} kWh<br><small>ブレーキ ${f2(c.brake)}</small></td><td class="n">${f2(hl.regen)} kWh<br><small>上りで使った ${f2(hl.up)}</small></td><td class="n">${f0(w.range)} km</td><td class="n">${f0(co.total/10000)} 万円<br><small>1km ${f1(co.perKm)} 円・価格 ${s.price}万円</small></td></tr>`;
   });
   return h + `</table>`;
 }
 function renderSensei(){
   document.title = "先生用｜クルマ電気ラボ";
   $("#tabs").innerHTML = `<a class="btn ghost" href="./" style="text-decoration:none;display:inline-flex;align-items:center">生徒の画面を開く</a>`;
-  const base = {people:1, cold:false, speed:100};
+  const base = {people:1, cold:false, hot:false, speed:100, load:0, road:"dry", wind:0, annual:10000};
   let h = `<div class="sensei">
   <div class="card"><h2>先生用の確認ページ：クルマ電気ラボ（電気回路α・2年）</h2>
    <p>生徒用：<b>/kyouiku/kuruma/</b>　導入スライド：<b>/kyouiku/kuruma/intro.html</b>　このページ：/kyouiku/kuruma/sensei.html</p>
@@ -628,8 +718,8 @@ function renderSensei(){
    <h3>1コマ目 12/11（金）2限：調べて、走らせる</h3>
    <table><tr><th>分</th><th>すること</th><th>先生が言うこと・見る所</th></tr>
    <tr><td>0–5</td><td>導入スライド（intro.html 5枚）</td><td>「好きな3台を、電気の目で走らせて、勝負させます」。車の中の電気4つ（モーター・回生・キャパシタ・コイル）を見せる。</td></tr>
-   <tr><td>5–17</td><td>① 3台をそろえる</td><td>公式サイトの「主要諸元」で調べる。mm→m、PS→kW に注意。間に合わない人は「見本を入れる」で先に進ませ、あとで差しかえさせる。</td></tr>
-   <tr><td>17–35</td><td>② 走らせる（4ミッション）</td><td>走らせる前に必ず1位を予想させる（ボタンが押せない）。結果のあと「どの数が勝ち負けを決めた？」を聞いて回る。条件（人数・冬・速さ）を1つだけ変えて順位が変わるか試させる。</td></tr>
+   <tr><td>5–17</td><td>① 3台をそろえる</td><td>公式サイトの「主要諸元」で調べる。上の段（重量・出力・寸法・タンクか電池・駆動方式・価格）は必ず、「くわしいスペック」（トルク・タイヤサイズ・Cd・電池の電圧・モーターの種類・排気量・定員・年）はわかるだけ。mm→m、PS→kW、kgf·m→N·m に注意。間に合わない人は「見本を入れる」で先に進ませ、あとで差しかえさせる。</td></tr>
+   <tr><td>17–35</td><td>② 走らせる（5ミッション）</td><td>走らせる前に必ず1位を予想させる（ボタンが押せない）。結果のあと「どの数が勝ち負けを決めた？」を聞いて回る。条件（人数・荷物・路面・季節・向かい風・1年に走る距離）を1つだけ変えて順位が変わるか試させる。</td></tr>
    <tr><td>35–43</td><td>③ 1つ変えて比べる</td><td>変えるのは1つだけ、と強く言う（2つ選ぶと「変えたものの数：2」と出る）。キャパシタを選んだ生徒には W＝½CV² の計算を見せる。</td></tr>
    <tr><td>43–45</td><td>次回の予告</td><td>「次は結果を使ってレポートを書きます。入れた数は Chromebook に残ります」</td></tr></table>
    <h3>2コマ目：分析して、考察を書く</h3>
@@ -648,7 +738,7 @@ function renderSensei(){
    <tr><td>5. 考察</td><td>車にとって何が大事か・だれにどれをすすめるか</td><td>生徒</td></tr></table></div>
 
   <div class="card"><h2>見本4台の結果（ふつう・1人）</h2>${senseiTable(base)}
-   <h3>冬の朝（−5℃）・4人</h3>${senseiTable({people:4, cold:true, speed:100})}
+   <h3>冬の朝（−5℃）・4人・雪の道</h3>${senseiTable(Object.assign({},base,{people:4, cold:true, road:"snow"}))}
    <p class="sub">値段は ガソリン ${PRICE.gas}円/L・電気 ${PRICE.elec}円/kWh（仮の値。生徒は②の街なかで変えられる）。</p></div>
 
   <div class="card"><h2>各ミッションで見えること（答えの目安）</h2>
@@ -656,7 +746,20 @@ function renderSensei(){
    <tr><td>ダッシュ</td><td><span class="ans">1kWで運ぶ重さ（重さ÷出力）</span>が小さいほど速い。ただし強い車は<b>タイヤがすべる上限</b>（摩擦係数×重さ）で頭打ちになる。電気自動車は出だしから全部の力が出る。</td><td>モーターの力は電流に比例（F＝BIl）。回り始めから大きな電流を流せる。エンジンは回転が上がらないと力が出ない。</td></tr>
    <tr><td>街なか</td><td><span class="ans">回生の有無と重さ</span>。止まるたびに ½mv² を捨てるか取りもどすか。大きいエンジンは軽い力で回すと効率が悪く、アイドリングもある。</td><td>モーターを車輪で回すと発電機になる（電磁誘導）。電池にもどす。</td></tr>
    <tr><td>峠</td><td>上りの <span class="ans">mgh（重いほど大きい）</span>と、下りで取りもどす量。重い車ほど取りもどす量も多い。ガソリン車は0。</td><td>電池が一度に受け取れる電力の上限（ハイブリッドは小さい）。キャパシタで上限を補える。</td></tr>
-   <tr><td>高速道路</td><td><span class="ans">空気抵抗（Cd×前面の面積×速さの2乗）</span>と、積めるエネルギー（タンクL・電池kWh）。120km/h にすると距離が大きく減る。</td><td>回生はほとんど効かない。電池の容量（kWh）がそのまま距離になる。冬は電池が8割・暖房で減る。</td></tr></table></div>
+   <tr><td>高速道路</td><td><span class="ans">空気抵抗（Cd×前面の面積×速さの2乗）</span>と、積めるエネルギー（タンクL・電池kWh）。120km/h や向かい風10m/s で距離が大きく減る。</td><td>回生はほとんど効かない。電池の容量（kWh）がそのまま距離になる。冬は電池が8割・暖房で減る。夏はエアコン。</td></tr>
+   <tr><td>5年間のお金</td><td><span class="ans">買う値段</span>と<span class="ans">1kmあたりのお金×走る距離</span>。1年3,000km だと買う値段の安い車、20,000km だと1kmあたりが安い車が有利になりやすい。</td><td>電気自動車は効率と回生で1kmあたりが安いが、電池が高いので買う値段が高い。</td></tr></table>
+   <h3>くわしいスペックと条件がどこに効くか</h3>
+   <table><tr><th>入れる数・条件</th><th>効く所</th></tr>
+   <tr><td>駆動方式</td><td>タイヤがすべらない力の上限＝摩擦係数×重さ×g×駆動輪の割合（FF ${MODEL.DRIVE.ff}・FR ${MODEL.DRIVE.fr}・4WD ${MODEL.DRIVE.awd}）。雪の道で差が出る。</td></tr>
+   <tr><td>最大トルク・タイヤサイズ</td><td>発進の力＝トルク×ギアの倍率（ガソリン ${MODEL.RATIO.gas}・HV ${MODEL.RATIO.hv}・EV ${MODEL.RATIO.ev}）÷タイヤの半径。半径は「205/55R16」から（16×25.4÷2＋205×0.55）mm。</td></tr>
+   <tr><td>空気抵抗係数 Cd</td><td>入れれば形の目安の値の代わりに使う。高速・向かい風で効く。</td></tr>
+   <tr><td>電池の電圧</td><td>全力のときの電流＝出力÷電圧（例：160kW÷355V＝約${f0(160000/355)}A）。シミュレーションの結果は変わらないが、電気の目で使う。</td></tr>
+   <tr><td>モーターの種類・排気量・定員・年</td><td>レポートの3台の紹介に入る（結果は変わらない）。永久磁石のモーターは磁石の磁界、誘導モーターはコイルがつくる磁界で回る、と磁気の授業につなげられる。</td></tr>
+   <tr><td>車両価格</td><td>5年間のお金。</td></tr>
+   <tr><td>荷物・人数</td><td>重さに足される。全部のミッションで効く。</td></tr>
+   <tr><td>路面（ダッシュ）</td><td>摩擦係数 乾いた ${MODEL.ROAD.dry}・雨 ${MODEL.ROAD.wet}・雪 ${MODEL.ROAD.snow}。</td></tr>
+   <tr><td>季節</td><td>夏はエアコン ${MODEL.ac}kW、冬は電気自動車の電池が${MODEL.coldBatt*100}%・暖房 ${MODEL.heater}kW、エンジン車は燃料${Math.round((MODEL.coldFuel-1)*100)}%増し。</td></tr>
+   <tr><td>向かい風（高速）</td><td>空気に対する速さ＝車の速さ＋風。抵抗は（速さ＋風）の2乗。</td></tr></table></div>
 
   <div class="card"><h2>レポートの問いの模範解答の例（見本の車で）</h2>
    <p><b>1. 予想と結果：</b>${(()=>{const sp=spec(SAMPLES[3],base), ev=spec(SAMPLES[2],base); const ts=runDash(sp).time, te=runDash(ev).time; return `「ダッシュはスポーツカーが ${f1(ts)} 秒で1位、電気SUVは ${f1(te)} 秒だった。スポーツカーの出力は電気SUVの ${f1(sp.kw/ev.kw)} 倍、1kWで運ぶ重さは ${f1(sp.m/sp.kw)} kg と ${f1(ev.m/ev.kw)} kg なのに、時間の差は ${f1(te-ts)} 秒しかない。出だしはタイヤがすべる上限で決まり、エンジンは回転が上がるまで力が出きらないが、モーターは0から全部の力が出るからだ。」`})()}</p>
@@ -675,14 +778,15 @@ function renderSensei(){
 
   <div class="card"><h2>モデルの式と仮定（生徒に聞かれたとき）</h2>
    <p>車を動かす力 ＝ 加速する力 m·a ＋ 転がり抵抗 ${MODEL.crr}·m·g ＋ 坂 m·g·sinθ ＋ 空気抵抗 ½·${MODEL.rho}·Cd·A·v²。パワー ＝ 力 × 速さ。前から見た面積 A ≈ 0.85 × 全幅 × 全高。</p>
-   <p>出だしの上限 ＝ 摩擦係数 ${MODEL.mu} × 重さ × g × 駆動輪の割合 ${MODEL.driveShare}。車輪で使える最大パワー：電気自動車は出力×${MODEL.evDrive}（0から全部）、ハイブリッドは出だし55%から、ガソリンは出だし35%から 100km/h で100%。</p>
+   <p>出だしの上限 ＝ 「摩擦係数（路面）× 重さ × g × 駆動輪の割合（駆動方式）」と「トルク × ギアの倍率 ÷ タイヤの半径」の小さいほう。車輪で使える最大パワー：電気自動車は出力×${MODEL.evDrive}（0から全部）、ハイブリッドは出だし55%から、ガソリンは出だし35%から 100km/h で100%。</p>
    <p>効率：ガソリンエンジンは最大 ${MODEL.gasPeak*100}% で、軽い力のときは下がる。ハイブリッド ${MODEL.hvEng*100}%。電気 ${MODEL.evDrive*100}%。回生は電気自動車 ${MODEL.evRegen*100}%（受け取れる電力＝電池kWh×2 kW）、ハイブリッド ${MODEL.hvRegen*100}%（${MODEL.hvRegenKW}kWまで）。ガソリン1L＝${MODEL.fuelKWh}kWh。アイドリング ${MODEL.idleLph}L/時。冬：電池 ${MODEL.coldBatt*100}%・暖房 ${MODEL.heater}kW（電気自動車）、エンジン車は燃料 ${Math.round((MODEL.coldFuel-1)*100)}%増し。</p>
    <p>キャパシタ：${MODEL.capF}F・${MODEL.capVmin}〜${MODEL.capVmax}V で W＝½C(V₁²−V₂²)＝${f0(0.5*MODEL.capF*(MODEL.capVmax**2-MODEL.capVmin**2))} J。電池が受け取れなかった分を止まるたびに受け止め、次に走るときに使う。値は例で、実在の製品の値ではありません。</p>
    <p class="sub">どれも「傾向をつかむ」ための単純なモデルです。カタログ値とずれるのは自然で、そのずれをレポートの2で考えさせます。</p></div>
 
   <div class="card"><h2>よくあるつまずき</h2>
    <ul><li>全幅・全高を mm のまま入れる（1695 m の車になる）→ 0→100km/h やお金が極端になる。</li>
-   <li>PS と kW の取りちがえ。</li>
+   <li>PS と kW、kgf·m と N·m の取りちがえ。</li>
+   <li>エンジンとモーターの両方のトルクが書いてあるハイブリッド：出だしはモーターのトルクを入れる。</li>
    <li>プラグインハイブリッド：このモデルでは「ハイブリッド」として入れる。電池だけで走る分は扱わない。</li>
    <li>電気自動車とガソリン車の「使った量」は単位がちがう（kWh と L）。くらべるときは「お金」か「km」を使う。</li></ul></div>
   </div>`;

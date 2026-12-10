@@ -66,18 +66,50 @@ for (const s of cars) {
   ok('空気抵抗は速さの2乗（120km/h で 1.44倍）', Math.abs(r120 - 1.44) < 1e-9, r120);
 }
 // 0→100km/h：別の方法（細かいきざみ 0.0005 s・中点）で積分して突き合わせる
-function dash(s) {
+// タイヤの半径：205/55R16 → ホイール 16インチ×25.4mm÷2 ＋ 幅205mm×扁平率55%
+const tireR = t => { const m = t.match(/(\d+)\/(\d+)R(\d+)/); return (m[3] * 25.4 / 2 + m[1] * m[2] / 100) / 1000; };
+function dash(s, road) {
   const m = s.mass + 60, A = 0.85 * s.width * s.height, cd = { kei: .36, sedan: .28, sport: .30, suv: .36, minivan: .33 }[s.shape];
-  const Ftr = 0.9 * m * g * 0.6;
+  const mu = { dry: 0.9, wet: 0.6, snow: 0.3 }[road || 'dry'], share = { ff: 0.55, fr: 0.6, awd: 1.0 }[s.drive];
+  const gear = { gas: 13, hv: 9, ev: 9 }[s.type];
+  const Ftr = Math.min(mu * m * g * share, s.torque * gear / tireR(s.tire));
   const Pw = v => { const k = Math.min(1, v / (100 / 3.6)); return s.type === 'ev' ? s.kw * 0.88 : s.type === 'hv' ? s.kw * 0.9 * (0.55 + 0.45 * k) : s.kw * 0.9 * (0.35 + 0.65 * k); };
   const acc = v => (Math.min(Ftr, Pw(v) * 1000 / Math.max(v, 0.5)) - crr * m * g - 0.5 * rho * cd * A * v * v) / m;
   let v = 0, t = 0; const dt = 0.0005;
   while (v < 100 / 3.6) { const vm = v + acc(v) * dt / 2; v += acc(vm) * dt; t += dt; }
   return t;
 }
-for (const s of cars) {
-  const t = dash(s), act = w.eval(`runDash(spec(SAMPLES[${cars.indexOf(s)}],{people:1})).time`);
-  ok(`0→100km/h ${s.name}：${t.toFixed(2)} 秒（差0.1秒まで）`, Math.abs(act - t) < 0.1, act);
+for (const s of cars) for (const road of ['dry', 'snow']) {
+  const t = dash(s, road), act = w.eval(`runDash(spec(SAMPLES[${cars.indexOf(s)}],{people:1}),{road:'${road}'}).time`);
+  ok(`0→100km/h ${s.name}・${road}：${t.toFixed(2)} 秒（差0.1秒まで）`, Math.abs(act - t) < 0.1, act);
+}
+ok('タイヤ 205/55R16 の半径 0.316 m', Math.abs(w.eval('tireRadius("205/55R16")') - (16 * 25.4 / 2 + 205 * 0.55) / 1000) < 1e-12);
+ok('タイヤ 255/35ZR19 も読める', Math.abs(w.eval('tireRadius("255/35ZR19")') - (19 * 25.4 / 2 + 255 * 0.35) / 1000) < 1e-12);
+ok('タイヤが読めないときは 0（目安 0.31m を使う）', w.eval('tireRadius("わからない")') === 0 && w.eval('spec(Object.assign({},SAMPLES[0],{tire:""}),{}).r') === 0.31);
+ok('雪の道では 4WD のほうが FF より速い（同じ車で）', w.eval('runDash(spec(Object.assign({},SAMPLES[2],{drive:"awd"}),{}),{road:"snow"}).time < runDash(spec(Object.assign({},SAMPLES[2],{drive:"ff"}),{}),{road:"snow"}).time'));
+ok('Cd を入れるとその値を使う', w.eval('spec(Object.assign({},SAMPLES[1],{cdv:"0.24"}),{}).cd') === 0.24);
+ok('荷物200kg で重さが増える', w.eval('spec(SAMPLES[0],{people:1,load:200}).m') === 870 + 60 + 200);
+// 向かい風 10m/s：空気の抵抗は (v+10)² になる → 高速の距離が減る
+{
+  const a = w.eval(`runMission('hwy', spec(SAMPLES[2],{people:1}), {people:1,speed:100}).range`), b = w.eval(`runMission('hwy', spec(SAMPLES[2],{people:1}), {people:1,speed:100,wind:10}).range`);
+  const s = cars[2], m = s.mass + 60, v = 100 / 3.6, A = 0.85 * s.width * s.height, n = Math.round(100000 / v);
+  const F = crr * m * g + 0.5 * rho * 0.36 * A * (v + 10) ** 2;
+  const first = (m * v + crr * m * g + 0.5 * rho * 0.36 * A * (v / 2 + 10) ** 2) * (v / 2) - F * v;
+  const E = ((F * v * n + first) / 0.88 / 3.6e6) + 0.4 * n / 3600, km = (v * (n - 1) + v / 2) / 1000;
+  ok(`向かい風10m/s の航続 ${(70 / E * km).toFixed(0)} km（風なし ${a.toFixed(0)} km）`, Math.abs(b - 70 / E * km) < 1e-6, b);
+}
+// 夏のエアコン 1.5kW：電気自動車は電池から 1.5kW×時間
+{
+  const a = w.eval(`runMission('city', spec(SAMPLES[2],{people:1}), {people:1})`), b = w.eval(`runMission('city', spec(SAMPLES[2],{people:1}), {people:1,hot:true})`);
+  ok('夏：電気自動車の街なかの電気がエアコン 1.5kW×時間だけ増える', Math.abs((b.kwh - a.kwh) - 1.5 * a.time / 3600) < 1e-9, b.kwh - a.kwh);
+}
+// 5年間のお金 = 価格 + 5年 ×1年の距離 ×（街なかと高速の1kmあたりの平均）
+{
+  const c = w.eval(`runMission('city', spec(SAMPLES[2],{people:1}), {people:1})`), h = w.eval(`runMission('hwy', spec(SAMPLES[2],{people:1}), {people:1,speed:100})`);
+  const perKm = 0.5 * c.yen / c.km + 0.5 * h.yen / h.km, total = 500e4 + 5 * 10000 * perKm;
+  const act = w.eval(`runMission('cost', spec(SAMPLES[2],{people:1}), {people:1,annual:10000,wind:10,speed:120})`);
+  ok(`5年間のお金 電気SUV ${(total / 1e4).toFixed(1)} 万円（高速の速さ・風に左右されない）`, Math.abs(act.total - total) < 1e-6, act.total);
+  ok('価格がないと比べない', w.eval(`isNaN(runMission('cost', spec(Object.assign({},SAMPLES[0],{price:""}),{}), {}).total)`));
 }
 // 街なか：1回 = 加速 0→40km/h（1.2m/s²）＋30秒＋減速（1.5m/s²）＋15秒止まる、を10回
 {
@@ -119,9 +151,16 @@ console.log('2 通しで使う');
   w.eval('S.cars[0].unit="ps";renderCars()');
   const inp = d.querySelector('.car[data-i="0"] input[data-k="pw"]'); inp.value = '100'; inp.dispatchEvent(new w.Event('input'));
   ok('100 PS → 73.6 kW', Math.abs(+w.eval('S.cars[0].kw') - 73.6) < 0.05, w.eval('S.cars[0].kw'));
+  // くわしいスペックの欄に入れる
+  const tq = d.querySelector('.car[data-i="0"] input[data-k="torque"]'); tq.value = '65'; tq.dispatchEvent(new w.Event('input'));
+  ok('トルクを入れると保存され、発進の力が出る', w.eval('S.cars[0].torque') === '65' && /発進の力/.test(d.querySelector('.car[data-i="0"] .ok').textContent));
+  click(w, '.car[data-i="0"] .seg[data-k="drive"] button[data-v="awd"]');
+  ok('駆動方式を 4WD に', w.eval('S.cars[0].drive') === 'awd');
+  ok('電気自動車には電池の電圧の欄と電流の表示', !!d.querySelector('.car[data-i="2"] input[data-k="volt"]') && /電流は 約 451 A/.test(d.querySelector('.car[data-i="2"] .ok').textContent), d.querySelector('.car[data-i="2"] .ok').textContent);
+  ok('ガソリン車には電圧の欄がない', !d.querySelector('.car[data-i="1"] input[data-k="volt"]') || w.eval('S.cars[1].type') !== 'gas');
   click(w, '.tabs button[data-t="mis"]');
   ok('予想する前は「走らせる」が押せない', d.querySelector('#run').disabled);
-  for (const id of ['dash', 'city', 'hill', 'hwy']) {
+  for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
     click(w, `.mlist button[data-m="${id}"]`);
     click(w, '.pred button[data-p="1"]');
     w.matchMedia = () => ({ matches: true });  // アニメーションなしで結果
@@ -137,7 +176,7 @@ console.log('2 通しで使う');
   ok('ダッシュ1位の表示 = 最小の時間の車', d.querySelector('#res').textContent.includes('1位：') && d.querySelector('#res').textContent.includes(w.eval(`carName(${best.i})`)));
   click(w, '.tabs button[data-t="mod"]');
   click(w, '.mods button[data-k="light"]');
-  ok('③ 比べる表が4行', d.querySelectorAll('#cmp tr').length === 5);
+  ok('③ 比べる表が5行', d.querySelectorAll('#cmp tr').length === 6);
   ok('③ 変えたものの数 1', /変えたものの数：1/.test(d.querySelector('#main').textContent));
   click(w, '.mods button[data-k="aero"]');
   ok('③ 2つ選ぶと 2 と出る', /変えたものの数：2/.test(d.querySelector('#main').textContent));
@@ -146,7 +185,8 @@ console.log('2 通しで使う');
   d.querySelectorAll('.rep textarea').forEach((t, k) => { if (t.dataset.k !== 'mod') { t.value = '答え' + k; t.dispatchEvent(new w.Event('input')); } });
   const txt = w.eval('reportText()');
   ok('レポートに3台の出典', (txt.match(/出典：/g) || []).length === 3);
-  ok('レポートに4ミッションの結果', ['ダッシュ', '街なか', '峠', '高速道路'].every(n => txt.includes('【' + n)));
+  ok('レポートに5ミッションの結果', ['ダッシュ', '街なか', '峠', '高速道路', '5年間のお金'].every(n => txt.includes('【' + n)));
+  ok('レポートにくわしいスペック（駆動方式・価格・トルク）', /4輪駆動 4WD/.test(txt) && /車両価格 150万円/.test(txt) && /最大トルク 65N·m/.test(txt));
   ok('レポートにメモと③の文', txt.includes('cityのメモ') && txt.includes('軽くしたら速くなった'));
   ok('レポートに未記入が残らない', !txt.includes('（未記入）'), txt);
   // 保存されて、開き直しても残る
@@ -159,6 +199,18 @@ for (const o of [{ path: 'sensei.html' }, { hash: '#sensei' }]) {
   const w = open(o); const t = w.document.querySelector('#main').textContent;
   ok(`先生用（${o.path || o.hash}）：授業の流れ・評価・見本の結果`, /授業の流れ/.test(t) && /評価の目安/.test(t) && /見本4台の結果/.test(t) && w.document.querySelectorAll('.sensei table').length >= 6);
   ok('先生用：NaN や undefined が出ない', !/NaN|undefined|Infinity/.test(t));
+}
+
+console.log('3b 前の版の保存（条件が少ない）でも動く');
+{
+  const old = JSON.stringify({ cars: [Object.assign({ unit: 'kw', ps: '' }, { name: 'A', type: 'gas', mass: '1000', kw: '70', width: '1.7', height: '1.5', shape: 'sedan', tank: '40', batt: '', cat: '20', src: 'x' })], cond: { people: 2, cold: true, speed: 100, gas: 160, elec: 31 }, pred: {}, ran: {}, memo: {}, tab: 'mis', mis: 'cost' });
+  const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => errs.push(e.message));
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/kyouiku/kuruma/', virtualConsole: vc, beforeParse(w) { w.localStorage.setItem('kuruma-v1', old); w.scrollTo = () => {}; } });
+  const w = dom.window;
+  ok('前の保存の車が残る・条件に新しい項目が足される', w.eval('S.cars[0].name') === 'A' && w.eval('S.cond.road') === 'dry' && w.eval('S.cond.people') === 2 && w.eval('S.cond.annual') === 10000);
+  ok('前の保存の車（価格・駆動方式なし）でも走る', (() => { w.eval('S.pred.dash=0;S.mis="dash";render()'); w.matchMedia = () => ({ matches: true }); w.document.querySelector('#run').click(); return /1位/.test(w.document.querySelector('#res').textContent); })());
+  ok('価格がないとき「5年間のお金」は入れてくださいと出る', (() => { w.eval('S.pred.cost=0;S.mis="cost";render()'); w.document.querySelector('#run').click(); return /車両価格が入っていない/.test(w.document.querySelector('#res').textContent); })());
+  ok('前の保存でエラーなし', errs.length === 0, errs);
 }
 
 console.log('4 保存が使えなくても動く');
