@@ -242,13 +242,29 @@ console.log('2a2 峠：回生ブレーキの説明の図');
 {
   const w = open(); const d = w.document;
   click(w, '#sample'); click(w, '.tabs button[data-t="mis"]'); click(w, '.mlist button[data-m="hill"]');
-  ok('峠に回生ブレーキの説明（最初は回生ブレーキの図）', !!d.querySelector('.regen svg') && /発電機/.test(d.querySelector('.regen').textContent) && /自転車のライト/.test(d.querySelector('.regen').textContent));
+  ok('峠に回生ブレーキの説明（最初は回生ブレーキの図）', !!d.querySelector('.regen.rg svg') && /発電機/.test(d.querySelector('.regen.rg').textContent) && /自転車のライト/.test(d.querySelector('.regen.rg').textContent));
   click(w, '#rgseg button[data-v="1"]');
-  ok('「ふつうのブレーキ」に切りかえると熱の説明', /熱になって/.test(d.querySelector('.regen').textContent) && d.querySelector('#rgseg button.on').textContent === 'ふつうのブレーキ');
+  ok('「ふつうのブレーキ」に切りかえると熱の説明', /熱になって/.test(d.querySelector('.regen.rg').textContent) && d.querySelector('#rgseg button.on').textContent === 'ふつうのブレーキ');
   click(w, '#rgseg button[data-v="0"]');
-  ok('「走るとき」は電池→モーター→タイヤ', /電池の電気でモーターを回し/.test(d.querySelector('.regen').textContent));
+  ok('「走るとき」は電池→モーター→タイヤ', /電池の電気でモーターを回し/.test(d.querySelector('.regen.rg').textContent));
   click(w, '.mlist button[data-m="dash"]');
-  ok('ほかのミッションには出ない', !d.querySelector('.regen'));
+  ok('ほかのミッションには出ない', !d.querySelector('.regen.rg'));
+}
+
+console.log('2a3 走らせる前の説明（目的・知っておくこと）');
+{
+  const w = open(); const d = w.document;
+  click(w, '#sample'); click(w, '.tabs button[data-t="mis"]');
+  for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
+    click(w, `.mlist button[data-m="${id}"]`);
+    const t = d.querySelector('.regen') ? d.querySelector('.regen').textContent : '';
+    ok(`${id}：目的がある${id === 'hill' ? '' : '・知っておくことが3つ'}`, /このミッションの目的/.test(t) && (id === 'hill' || d.querySelectorAll('.regen ol li').length === 3));
+  }
+  click(w, '.mlist button[data-m="hwy"]');
+  // 空気の抵抗は速さの2乗：60→36、80→64、120→144
+  ok('高速の図：36・64・100・144', [...d.querySelectorAll('.pv')].map(e => e.textContent).join(',') === [60, 80, 100, 120].map(v => Math.round(v * v / 100)).join(','), [...d.querySelectorAll('.pv')].map(e => e.textContent));
+  click(w, '.mlist button[data-m="city"]');
+  ok('街なかの図：電気自動車の回生はモデルと同じ 70%', /約70% 電気にもどる/.test(d.querySelector('.pbars').textContent) && w.eval('MODEL.evRegen') === 0.7);
 }
 
 console.log('2b アニメーション：最初のコマの時刻がスタートより前でも止まらない（2026-12-11 街なか・峠が走らなかった）');

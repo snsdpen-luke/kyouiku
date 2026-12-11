@@ -62,6 +62,15 @@ p{margin:6px 0}
 .regen{border:2px solid var(--blue);border-radius:10px;padding:8px 12px;margin:8px 0}
 .regen .seg{margin:6px 0}
 .regen .seg button{min-height:44px}
+.regen ol{margin:6px 0;padding-left:1.4em}
+.regen li{margin:3px 0}
+.pbars{max-width:640px;margin:4px auto}
+.pr{display:grid;grid-template-columns:6.5em 1fr auto;gap:8px;align-items:center;margin:4px 0;font-size:15px}
+.pb{display:flex;height:26px;background:#eef1f4;border-radius:5px;overflow:hidden}
+.pb i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.pv{font-weight:700;min-width:2.5em;text-align:right}
+.eq{text-align:center;font-size:17px;font-weight:700;line-height:2.2}
+.eq span{border:2px solid var(--blue);border-radius:8px;padding:4px 8px;background:var(--blue-soft);white-space:nowrap}
 .rgfig svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
 .flow{animation:flow 0.8s linear infinite}
 .flow.rev{animation-direction:reverse}
@@ -134,7 +143,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11e";
+const VER = "2026-12-11f";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -542,8 +551,47 @@ function regenSVG(m){
   if (m===2){ s += flow(390,486,-1,"#6b7280") + flow(176,266,-1,blue); s += `<text x="212" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="${blue}">電気がもどる</text><text x="428" y="112" text-anchor="middle" font-size="15" fill="#5d636b">タイヤが回す</text>`; }
   return s + `</svg>`;
 }
+/* 走らせる前の説明：目的と、知っておくこと（つよしさん 2026-12-11）。図は数をモデルから計算して描く */
+const PREP = {
+  dash: {aim:"交差点での発進や、高速道路に入るときの合流で、すばやく速さを上げられるかを見ます。加速のよさは、運転のしやすさと安全につながります。",
+    title:"知っておくこと：加速を決める3つ",
+    know:["<b>押す力</b>：モーターやエンジンがタイヤを回す力です。出力（kW・PS）やトルク（N·m）が大きいほど強く押せます。",
+          "<b>重さ</b>：同じ力で押しても、重い車ほど速さが上がりにくくなります。自転車の2人乗りがこぎ出しにくいのと同じです。",
+          "<b>タイヤのふんばり</b>：どんなに強く回しても、タイヤがすべると前に進みません。雨や雪の道はすべりやすく、4つのタイヤ全部で押す4WDはすべりにくくなります。"],
+    fig(){ return `<svg viewBox="0 0 640 190" role="img" aria-label="モーターとエンジンの力の出方">
+      <line x1="60" y1="150" x2="610" y2="150" stroke="#26292e" stroke-width="2"/><line x1="60" y1="150" x2="60" y2="16" stroke="#26292e" stroke-width="2"/>
+      <text x="335" y="180" text-anchor="middle" font-size="15" fill="#5d636b">回る速さ（左が発進、右ほど速く回っている）</text><text x="20" y="90" font-size="15" fill="#5d636b" transform="rotate(-90 20 90)" text-anchor="middle">回す力</text>
+      <path d="M60 40 L300 40 Q470 70 600 118" fill="none" stroke="#1a5fd0" stroke-width="5"/><text x="70" y="30" font-size="16" font-weight="700" fill="#1a5fd0">モーター：発進のしゅんかんから、いちばん強い</text>
+      <path d="M60 128 Q230 120 400 66 Q500 52 600 84" fill="none" stroke="#6b7280" stroke-width="5"/><text x="150" y="142" font-size="16" font-weight="700" fill="#5d636b">エンジン：回転が上がってから強くなる</text></svg>`; }},
+  city: {aim:"通学の送りむかえや買い物など、毎日の街の道を走るときのお金を見ます。街では「発進して、すぐ止まる」を何度もくり返します。",
+    title:"知っておくこと：止まるたびに、エネルギーはどこへ行く？",
+    know:["<b>発進にはエネルギーがたくさんいる</b>：止まっている重い物を動かすからです。重い車ほどたくさん使います。",
+          "<b>止まるとき</b>：せっかく使ったエネルギーを、ふつうのブレーキは熱にして捨てます。電気自動車とハイブリッドは、回生ブレーキで一部を電気にもどします（くわしくは「3. 峠」）。",
+          "<b>止まっている間</b>：ガソリン車はエンジンが回ったまま（アイドリング）なので、進んでいなくても燃料を使います。"],
+    fig(){ const g = Math.round(MODEL.evRegen*100); return `<div class="pbars"><div class="pr"><span>ガソリン車</span><span class="pb"><i style="width:100%;background:#f2c200">全部、熱になって消える</i></span></div>
+      <div class="pr"><span>電気自動車</span><span class="pb"><i style="width:${g}%;background:#1a5fd0;color:#fff">約${g}% 電気にもどる</i><i style="width:${100-g}%;background:#f2c200">熱</i></span></div></div><p class="sub">ブレーキで止めたエネルギーの行き先（この教材のモデルでの目安）</p>`; }},
+  hwy: {aim:"旅行や帰省など、遠くへ出かけるときに、とちゅうで給油や充電をせずにどこまで行けるかを見ます。",
+    title:"知っておくこと：速いほど、空気がじゃまをする",
+    know:["<b>空気の抵抗</b>：自転車で速くこぐほど、風が強く当たるのと同じです。抵抗は速さの2乗で増えます。速さが2倍なら4倍です。",
+          "<b>車の形</b>：前から見て大きい車、角ばった車ほど、空気を多く押しのけます。低くてなめらかな形は有利です。",
+          "<b>積めるエネルギー</b>：ガソリンはタンクの大きさ（L）、電気自動車は電池の大きさ（kWh）で決まります。同じ重さなら、ガソリンのほうがずっと多くのエネルギーを積めます。"],
+    fig(){ return `<div class="pbars">${[60,80,100,120].map(v=>{ const k = Math.round((v/100)**2*100); return `<div class="pr"><span>時速${v}km</span><span class="pb"><i style="width:${k/1.44}%;background:#1a5fd0"></i></span><span class="pv">${k}</span></div>`; }).join("")}</div><p class="sub">空気の抵抗の大きさ（時速100kmのときを100とする）</p>`; }},
+  cost: {aim:"車は、買ったあとも走るたびにお金がかかります。買う値段だけでなく、5年間の合計で見ると、どの車が得かが変わることがあります。",
+    title:"知っておくこと：合計は、2つのお金の足し算",
+    know:["<b>買う値段</b>：電気自動車は電池が高いので、同じ大きさのガソリン車より高くなりがちです。",
+          "<b>走るためのお金</b>：1km 走るのにかかるお金 × 走った距離です。電気自動車はモーターの効率がよく、回生もあるので、1km あたりが安くなります。",
+          "<b>たくさん走る人ほど</b>、走るためのお金の差が大きく効いてきます。あまり走らない人は、買う値段の差のほうが大きく残ります。"],
+    fig(){ return `<p class="eq"><span>5年間の合計</span> ＝ <span>買う値段</span> ＋ <span>1kmあたりのお金 × 5年間に走る距離</span></p>`; }},
+  hill: {aim:"下り坂でブレーキをかけ続けるとき、捨てるはずのエネルギーをどれだけ電気として取りもどせるかを見ます。回生ブレーキは、電気で走る車のいちばんの強みです。"}
+};
+function prepHTML(id){
+  const P = PREP[id]; if (!P) return "";
+  let h = `<div class="regen"><p><b>このミッションの目的</b>　${P.aim}</p>`;
+  if (P.title) h += `<p><b>${P.title}</b></p><div class="rgfig">${P.fig()}</div><ol>${P.know.map(k=>`<li>${k}</li>`).join("")}</ol>`;
+  return h + `</div>`;
+}
 function regenHTML(){
-  return `<div class="regen"><b>回生ブレーキって何？</b>
+  return `<div class="regen rg"><b>回生ブレーキって何？</b>
    <div class="seg" id="rgseg">${REGEN.map((x,k)=>`<button data-v="${k}" class="${k===regenMode?"on":""}">${x[0]}</button>`).join("")}</div>
    <div class="rgfig">${regenSVG(regenMode)}</div>
    <p>${REGEN[regenMode][1]}</p>
@@ -559,7 +607,7 @@ function renderMis(){
   let h = `<div class="mlay"><div><div class="mlist">${MISSIONS.map((m,k)=>`<button data-m="${m.id}" class="${m.id===S.mis?"on":""}"><span class="done">${S.ran[m.id]?"済":""}</span><b>${k+1}. ${m.name}</b><small>${m.sub}</small></button>`).join("")}</div></div>
   <div><div class="card"><h2>${M.name} ― ${M.sub}</h2>
    <div class="what"><p><b>どんな勝負？</b>　${M.what}</p><p><b>見るところ</b>　${M.look}</p></div>
-   ${M.id==="hill" ? regenHTML() : ""}
+   ${prepHTML(M.id)}${M.id==="hill" ? regenHTML() : ""}
    <div class="do"><b>予想：</b>${M.ask}</div>
    <div class="pred">${rc.map(o=>`<button data-p="${o.i}" class="${S.pred[M.id]==o.i?"on":""}">${chip(o.i)} ${esc(carName(o.i))}</button>`).join("")}
    <button class="btn" id="run" ${S.pred[M.id]==null?"disabled":""}>${S.ran[M.id]?"もう一度走らせる":"走らせる"}</button></div>
