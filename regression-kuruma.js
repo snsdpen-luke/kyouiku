@@ -23,7 +23,8 @@ console.log('0 禁止事項');
 ok('confirm/alert/prompt を使っていない', !/\b(confirm|alert|prompt)\s*\(/.test(html.replace(/w\.(confirm|alert|prompt)/g, '')));
 ok('外から読まない（http の src/href・@import・url(http)）', !/(src|href)\s*=\s*["']https?:|@import|url\(\s*["']?https?:/.test(html));
 ok('ライトモード固定', /<meta name="color-scheme" content="light">/.test(html) && /color-scheme:light/.test(html));
-ok('fetch・XMLHttpRequest なし（通信なし）', !/fetch\(|XMLHttpRequest|sendBeacon/.test(html));
+ok('通信は提出の1か所だけ（fetch は SUBMIT_URL へ1回・ほかの通信なし）', (html.match(/fetch\(/g) || []).length === 1 && /fetch\(SUBMIT_URL,/.test(html) && !/XMLHttpRequest|sendBeacon/.test(html));
+ok('提出先は共通の受け口・シート名 kuruma', /const SUBMIT_URL = "https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec"/.test(html) && /const SUBMIT_K = "kuruma"/.test(html));
 ok('VER がある', /const VER = "\d{4}-\d{2}-\d{2}[a-z]"/.test(html));
 ok('300KB 以下', Buffer.byteLength(html) < 300 * 1024, Buffer.byteLength(html));
 
@@ -196,10 +197,13 @@ console.log('2 通しで使う');
   ok('ダッシュ1位の表示 = 最小の時間の車', d.querySelector('#res').textContent.includes('1位：') && d.querySelector('#res').textContent.includes(w.eval(`carName(${best.i})`)));
   click(w, '.tabs button[data-t="mod"]');
   click(w, '.mods button[data-k="light"]');
-  ok('③ 比べる表が5行', d.querySelectorAll('#cmp tr').length === 6);
-  ok('③ 変えたものの数 1', /変えたものの数：1/.test(d.querySelector('#main').textContent));
+  ok('③ 前と後のグラフが5ミッション分', d.querySelectorAll('#cmp .cmpc').length === 5 && d.querySelectorAll('#cmp .cmpc .row').length === 10);
+  ok('③ よくなった・わるくなった・変わらないの数が合計5', (() => { const m = d.querySelector('#cmp .sum').textContent.match(/\d+/g).map(Number); return m[0] + m[1] + m[2] === 5 && m[0] >= 1; })());
   click(w, '.mods button[data-k="aero"]');
-  ok('③ 2つ選ぶと 2 と出る', /変えたものの数：2/.test(d.querySelector('#main').textContent));
+  ok('③ 改造は1つだけ（別のを押すと入れかわる）', w.eval('Object.keys(S.mod.opts).join()') === 'aero' && d.querySelectorAll('.mods button.on').length === 1);
+  ok('③ 形をなめらかに：高速はよくなり、峠の取りもどしはほぼ変わらない', (() => { const r = w.eval('compareRows(S.cars[S.mod.car], S.mod.opts).map(x=>[x.M.id,x.good,x.same])'); return r.find(x => x[0] === 'hwy')[1] === true; })());
+  click(w, '#frame');
+  ok('③ 書き出しが入る', /改造しました/.test(d.querySelector('#mmemo').value));
   const mm = d.querySelector('#mmemo'); mm.value = '軽くしたら速くなった'; mm.dispatchEvent(new w.Event('input'));
   click(w, '.tabs button[data-t="rep"]');
   d.querySelectorAll('.rep textarea').forEach((t, k) => { if (t.dataset.k !== 'mod') { t.value = '答え' + k; t.dispatchEvent(new w.Event('input')); } });
@@ -208,6 +212,7 @@ console.log('2 通しで使う');
   ok('レポートに5ミッションの結果', ['ダッシュ', '街なか', '峠', '高速道路', '5年間のお金'].every(n => txt.includes('【' + n)));
   ok('レポートにくわしいスペック（駆動方式・価格・トルク）', /4輪駆動 4WD/.test(txt) && /車両価格 150万円/.test(txt) && /最大トルク 65N·m/.test(txt));
   ok('レポートに場面ごとの結果（雪の道・夏の昼・時速120km・1年に2万km）', ['【ダッシュ・雪の道】', '【街なか・夏の昼（エアコン）】', '【高速道路・時速120km】', '【5年間のお金・1年に2万km走る】'].every(n => txt.includes(n)), txt);
+  ok('レポートに改造の前と後の数が自動で入る', /改造：.+を「形をなめらかにする」/.test(txt) && /高速道路：走れる距離　[\d,]+ km → [\d,]+ km（よくなった/.test(txt), txt.slice(txt.indexOf('■ 4.'), txt.indexOf('■ 4.') + 300));
   ok('レポートにメモと③の文', txt.includes('cityのメモ') && txt.includes('軽くしたら速くなった'));
   ok('レポートに未記入が残らない', !txt.includes('（未記入）'), txt);
   // 保存されて、開き直しても残る
@@ -305,6 +310,34 @@ for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
   ok(`${id}：負の時刻のコマでも最後まで進んで表が出る`, !err && !!d.querySelector('#res table'), err);
 }
 
+console.log('2c 提出（スプレッドシートへ送信）');
+(async () => {
+  const w = open(); const d = w.document;
+  click(w, '#sample'); click(w, '.tabs button[data-t="mis"]'); click(w, '.pred button[data-p="0"]'); w.matchMedia = () => ({ matches: true }); click(w, '#run');
+  click(w, '.tabs button[data-t="mod"]'); click(w, '.mods button[data-k="light"]');
+  click(w, '.tabs button[data-t="rep"]');
+  const sent = []; let reply = { ok: true };
+  w.fetch = (url, opt) => { sent.push({ url, opt }); return reply === 'fail' ? Promise.reject(new Error('net')) : Promise.resolve({ json: () => Promise.resolve(reply) }); };
+  click(w, '#send');
+  ok('名前がないと送らない', sent.length === 0 && /出席番号と名前/.test(d.querySelector('#sendMsg').textContent));
+  const who = d.querySelector('#who'); who.value = '99 テスト'; who.dispatchEvent(new w.Event('input'));
+  const ta = d.querySelector('.rep textarea[data-k="kou"]'); ta.value = '軽さが大事'; ta.dispatchEvent(new w.Event('input'));
+  click(w, '#send'); await new Promise(r => setTimeout(r, 20));
+  const b = JSON.parse(sent[0].opt.body);
+  ok('送る先・形（k・t・v・id・who・data）', sent.length === 1 && sent[0].url === w.eval('SUBMIT_URL') && b.k === 'kuruma' && b.t === 'クルマ電気ラボ' && b.v === w.eval('VER') && /^s[a-z0-9]+$/.test(b.id) && b.who === '99 テスト');
+  ok('ヘッダを付けずに POST（事前確認なしで送れる）', sent[0].opt.method === 'POST' && !sent[0].opt.headers);
+  ok('中身：車3台・考察・改造の前と後・結果・正解数', /見本/.test(b.data['車1']) && b.data['5. 考察：車にとって何が大事か'] === '軽さが大事' && /改造：.+軽くする/.test(b.data['改造の前と後']) && /【ダッシュ・雪の道】/.test(b.data['実験の結果']) && b.data['確かめ問題 正解数'] === '0' && /出典/.test(b.data['3台のスペック']), Object.keys(b.data));
+  ok('中身は1段の表（値は文字か数）', Object.values(b.data).every(v => typeof v === 'string' || typeof v === 'number'));
+  ok('送れたら「送信しました」', /送信しました/.test(d.querySelector('#sendMsg').textContent) && !!w.eval('S.sentAt'));
+  click(w, '#send'); await new Promise(r => setTimeout(r, 20));
+  ok('送り直しは同じ提出ID（同じ行に上書き）', JSON.parse(sent[1].opt.body).id === b.id);
+  reply = 'fail'; click(w, '#send'); await new Promise(r => setTimeout(r, 20));
+  ok('送れないときはコピーで提出の案内', /送れませんでした/.test(d.querySelector('#sendMsg').textContent) && !d.querySelector('#send').disabled);
+  reply = { ok: false, error: 'big' }; click(w, '#send'); await new Promise(r => setTimeout(r, 20));
+  ok('受け口が断ったときも「送れませんでした」', /送れませんでした.*big/.test(d.querySelector('#sendMsg').textContent));
+  tail();
+})();
+function tail() {
 console.log('3 先生用');
 for (const o of [{ path: 'sensei.html' }, { hash: '#sensei' }]) {
   const w = open(o); const t = w.document.querySelector('#main').textContent;
@@ -336,3 +369,4 @@ console.log('5 エラー');
 ok('ページのエラーなし', errors.length === 0, errors);
 console.log(`\n合格 ${pass} / 不合格 ${fail}`);
 process.exit(fail ? 1 : 0);
+}

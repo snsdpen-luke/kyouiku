@@ -88,6 +88,16 @@ p{margin:6px 0}
 .furi li{margin:3px 0}
 #frame{margin-bottom:6px}
 @media (max-width:700px){.qo{grid-template-columns:1fr}}
+.sum{font-weight:700;font-size:17px}
+.cmpc .ct{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}
+.cmpc .ct small{color:var(--sub);white-space:nowrap}
+.cmpc .row{grid-template-columns:5em 1fr 5.5em}
+.cmpc .vd{margin:4px 0 0;text-align:right;font-weight:700}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.who input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;min-width:14em;font-weight:400}
+.sendmsg{border-radius:8px;padding:8px 12px;background:#f0f3f6;font-weight:700}
+.sendmsg.ok{background:var(--blue-soft);color:var(--blue)}
+.sendmsg.ng{background:#fff3e0;color:#a15c00}
 .scname{margin:8px 0 2px;font-weight:700;color:var(--blue)}
 .scns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0}
 .scn{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
@@ -155,9 +165,12 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11g";
+const VER = "2026-12-11i";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
+/* 提出：共通の受け口（apps-script/提出の受け口.gs）へ送り、スプレッドシート「kyouiku 提出」のシート kuruma に入る（つよしさん 2026-12-11「スプレッドシートに送れるようにして」）。URL は鍵ではない */
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec";
+const SUBMIT_K = "kuruma";
 
 /* ============ モデル（物理の式と仮定）。数は先生用ページにも同じものが出る ============ */
 const MODEL = {
@@ -431,7 +444,7 @@ function carName(i){ return S.cars[i].name || ("車"+(i+1)); }
 function chip(i){ return `<span class="chip" style="background:${COLORS[i]}"></span>`; }
 
 /* ============ タブ ============ */
-const TABS = [["cars","① 3台をそろえる"],["mis","② 走らせる"],["mod","③ 1つ変えて比べる"],["rep","④ レポート"]];
+const TABS = [["cars","① 3台をそろえる"],["mis","② 走らせる"],["mod","③ 改造する"],["rep","④ レポート"]];
 function renderTabs(){
   $("#tabs").innerHTML = TABS.map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${n}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t; save(); render();});
@@ -803,65 +816,90 @@ function drawTable(M, rs, win){
   S.last = S.last || {}; S.last[M.id] = {scenes: sc}; save();
 }
 
-/* ---------- ③ 1つ変えて比べる ---------- */
+/* ---------- ③ 改造する（1か所だけ変えて、前と後をくらべる） ---------- */
 const MODS = [
-  ["light","軽くする","車重を 15% へらす（アルミ・炭素繊維）"],
-  ["aero","形をなめらかに","空気抵抗係数を 20% へらす"],
-  ["power","出力アップ","モーター・エンジンを 30% 強く"],
-  ["batt2","電池を2倍に","電気自動車だけ。電池1kWhで 6.5kg 重くなる"],
-  ["cap","キャパシタを積む","大容量コンデンサ 120F・25V（+10kg）"]
+  ["light","軽くする","車体をアルミや炭素繊維にして、重さを15%へらします。"],
+  ["aero","形をなめらかにする","車体の形を変えて、空気の抵抗を20%へらします。"],
+  ["power","パワーを上げる","モーターやエンジンを強くして、出力を30%上げます。"],
+  ["batt2","電池を2倍にする","電気自動車だけ。電気をたくさん積めますが、電池の分だけ重くなります。"],
+  ["cap","キャパシタを積む","大きなコンデンサです。ブレーキのときの電気を一気にためて、すぐ使います（10kg 重くなります）。"]
 ];
+const MOD_FRAME = "（　　）を「（　　）」に改造しました。いちばんよくなったのは（　　）で、（　　）%変わりました。理由は（　　）だと思います。わるくなった・変わらなかったのは（　　）でした。わたしが車をつくるなら（　　）の改造をえらびます。（　　）な人のための車にしたいからです。";
+function modKey(){ return Object.keys(S.mod.opts).find(k=>S.mod.opts[k]) || ""; }
 function renderMod(){
   stopAnim();
   const rc = readyCars();
   if (!rc.length){ S.tab="cars"; save(); render(); return; }
   if (!rc.find(o=>o.i===S.mod.car)) S.mod.car = rc[0].i;
-  const i = S.mod.car, c = S.cars[i], o = S.mod.opts;
+  const i = S.mod.car, c = S.cars[i];
   const isEV = c.type==="ev";
-  let h = `<div class="card"><h2>1つだけ変えて、何が変わるかを確かめます</h2>
-   <p>実験では、変えるのは<b>1つだけ</b>にします。2つ同時に変えると、どちらが効いたのかわかりません。</p>
-   <div class="pred">${rc.map(x=>`<button data-c="${x.i}" class="${x.i===i?"on":""}">${chip(x.i)} ${esc(carName(x.i))}</button>`).join("")}</div></div>
-   <div class="card"><div class="mods">${MODS.map(([k,n,d])=>{ const dis = k==="batt2" && !isEV; return `<button data-k="${k}" class="${o[k]?"on":""}" ${dis?"disabled style='opacity:.45'":""}><b>${n}</b><small>${d}</small></button>`; }).join("")}</div>
-   <p class="sub">変えたものの数：<b>${Object.values(o).filter(Boolean).length}</b>（1つのとき、くらべる意味があります）</p>
-   <div id="cmp"></div>
+  if (S.mod.opts.batt2 && !isEV) S.mod.opts = {};
+  { const k = modKey(); S.mod.opts = k ? {[k]:true} : {}; }   // 改造は1つだけ
+  const o = S.mod.opts, cur = modKey();
+  let h = `<div class="card"><h2>あなたの車を改造するなら？</h2>
+   <p>②では、3台は重さもパワーも形もちがいました。だから「なぜ勝ったのか」を1つに決められません。</p>
+   <p>ここでは、あなたの車を1台えらんで、<b>1か所だけ</b>改造します。ほかは何も変えないので、結果が変わったら、それはその改造のせいだと言えます。何がよくなり、何がわるくなるかを確かめましょう。</p>
+   <ol class="furi"><li>改造する車をえらびます。</li><li>改造を1つえらびます。押す前に「どのミッションがよくなるか」を予想しましょう。</li><li>前と後のグラフをくらべます。</li><li>ほかの改造も試して、あなたならどれをえらぶかを決めます。</li></ol>
+   <p class="q">1. 改造する車</p>
+   <div class="pred">${rc.map(x=>`<button data-c="${x.i}" class="${x.i===i?"on":""}">${chip(x.i)} ${esc(carName(x.i))}</button>`).join("")}</div>
+   <p class="q">2. 改造を1つえらぶ</p>
+   <div class="mods">${MODS.map(([k,n,d])=>{ const dis = k==="batt2" && !isEV; return `<button data-k="${k}" class="${o[k]?"on":""}" ${dis?"disabled style='opacity:.45'":""}><b>${n}</b><small>${d}</small></button>`; }).join("")}</div></div>
+   <div class="card"><div id="cmp">${cur ? compareHTML(c, o) : `<p class="sub">改造を1つえらぶと、ここに前と後のグラフが出ます。</p>`}</div>
    <div class="eye" id="capEye" ${o.cap?"":"hidden"}><b class="t">キャパシタの電気</b><br>
      W ＝ ½ C V² の式で、120F を 12V から 25V まで充電すると、½ × 120 × (25² − 12²) ＝ ${f0(0.5*120*(625-144))} J（約 ${f0(MODEL.capKWh*1000*10)/10} Wh）ためられます。
      電池は化学変化で電気をためるので、急に大きな電力を受け取れません。キャパシタは板に電荷をためるだけなので、短い時間に一気に受け取れます。実際に、減速の電気をキャパシタで受け止める車もあります。</div>
-   <p class="q"><b>わかったこと</b>（何を変えたら、どのミッションの何が、どれだけ変わった？ それはなぜ？）</p>
-   <textarea id="mmemo">${esc(S.rep.mod||"")}</textarea></div>`;
+   <h3>ふりかえり（グラフを見て、文で書きます）</h3>
+   <ol class="furi"><li>この改造で、いちばんよくなったミッションはどれですか。何%変わりましたか。</li>
+   <li>わるくなったミッション、変わらなかったミッションはありましたか。それはなぜだと思いますか。</li>
+   <li>あなたが車をつくる会社の人なら、どの改造をえらびますか。だれのための車にするかを決めて、理由を書きましょう。</li></ol>
+   <button class="btn ghost" id="frame">書き出しを入れる</button>
+   <textarea id="mmemo" style="min-height:110px" placeholder="①〜③の答えを、文で書きます。ここに書いた文は、④レポートの「4. 改造の実験」に入ります。">${esc(S.rep.mod||"")}</textarea></div>`;
   $("#main").innerHTML = h;
   document.querySelectorAll(".card .pred button").forEach(b=>b.onclick=()=>{S.mod.car=+b.dataset.c; save(); renderMod();});
-  document.querySelectorAll(".mods button").forEach(b=>b.onclick=()=>{ if (b.disabled) return; const k=b.dataset.k; o[k]=!o[k]; save(); renderMod(); });
+  document.querySelectorAll(".mods button").forEach(b=>b.onclick=()=>{ if (b.disabled) return; const k=b.dataset.k; S.mod.opts = o[k] ? {} : {[k]:true}; save(); renderMod(); });
   $("#mmemo").oninput = e=>{ S.rep.mod = e.target.value; save(); };
-  $("#cmp").innerHTML = compareHTML(c, o);
+  $("#frame").onclick = ()=>{ const ta=$("#mmemo"); if (ta.value.includes(MOD_FRAME)) return; ta.value = (ta.value ? ta.value+"\n" : "") + MOD_FRAME; S.rep.mod = ta.value; save(); ta.focus(); };
 }
+const CMP_UNIT = {dash:"秒", city:"円", hill:"kWh", hwy:"km", cost:"万円"};
+const CMP_LAB = {dash:"ダッシュ：時速100kmまでの時間", city:"街なか：かかるお金", hill:"峠：取りもどした電気", hwy:"高速道路：走れる距離", cost:"5年分の燃料・電気代"};
 function compareRows(c, o){
   const a = spec(c, BASE, {}), b = spec(c, BASE, o);
   return MISSIONS.map(M=>{
     const ra = runMission(M.id, a, BASE), rb = runMission(M.id, b, BASE);
     const pick = r => M.id==="dash"?r.time : M.id==="hwy"?r.range : M.id==="hill"? r.regen+r.capRec : M.id==="cost"? r.run/10000 : r.yen;
-    return {M, before:pick(ra), after:pick(rb)};
+    const before = pick(ra), after = pick(rb), d = after - before, pc = before ? d/before*100 : (d ? 100 : 0);
+    const same = Math.abs(pc) < 0.5 && Math.abs(d) < 0.005, good = !same && (M.best==="min" ? d < 0 : d > 0);
+    return {M, before, after, pc, same, good};
   });
 }
+function cmpFmt(id, v){ return (id==="hill" ? f2(v) : (id==="dash"||id==="cost") ? f1(v) : f0(v)) + " " + CMP_UNIT[id]; }
 function compareHTML(c, o){
-  const unit = {dash:"秒", city:"円", hill:"kWh", hwy:"km", cost:"万円"};
-  const lab = {dash:"時速100kmまでの時間", city:"街なかのお金", hill:"峠の取りもどし", hwy:"高速で走れる距離", cost:"5年分の燃料・電気代"};
-  let h = `<table><tr><th class="l">ミッション</th><th>変える前</th><th>変えた後</th><th>変化</th></tr>`;
-  compareRows(c,o).forEach(x=>{
-    const d = x.after - x.before, pc = x.before ? d/x.before*100 : 0;
-    const good = x.M.best==="min" ? d < -1e-9 : d > 1e-9, same = Math.abs(pc) < 0.5;
-    const fm = v => x.M.id==="hill"? f2(v) : (x.M.id==="dash"||x.M.id==="cost")? f1(v) : f0(v);
-    h += `<tr><td class="l">${lab[x.M.id]}</td><td>${fm(x.before)} ${unit[x.M.id]}</td><td>${fm(x.after)} ${unit[x.M.id]}</td><td class="${same?"":good?"up":"down"}">${same?"ほぼ同じ":(d>0?"+":"")+f1(pc)+"%"+(good?" よくなった":" わるくなった")}</td></tr>`;
+  const rows = compareRows(c, o), name = MODS.find(m=>o[m[0]])[1];
+  const n = {g:rows.filter(x=>x.good).length, s:rows.filter(x=>x.same).length}; n.b = rows.length - n.g - n.s;
+  let h = `<h3>3. 改造の前と後（${esc(c.name)}：${name}）</h3>
+   <p class="sum"><span class="up">よくなった ${n.g}</span>　<span class="down">わるくなった ${n.b}</span>　<span>変わらない ${n.s}</span></p><div class="scns">`;
+  rows.forEach(x=>{
+    const max = Math.max(x.before, x.after, 1e-9), id = x.M.id;
+    h += `<div class="scn cmpc"><div class="ct"><b>${CMP_LAB[id]}</b><small>${x.M.best==="min"?"小さいほどよい":"大きいほどよい"}</small></div>
+     <div class="row"><span class="nm">改造の前</span><span class="bar"><i style="width:${x.before/max*100}%;background:#9aa3ad"></i></span><span class="v">${cmpFmt(id, x.before)}</span></div>
+     <div class="row"><span class="nm">改造の後</span><span class="bar"><i style="width:${x.after/max*100}%;background:#1a5fd0"></i></span><span class="v">${cmpFmt(id, x.after)}</span></div>
+     <p class="vd ${x.same?"":x.good?"up":"down"}">${x.same ? "変わらない" : (x.good?"よくなった":"わるくなった")+"（"+(x.pc>0?"+":"")+f1(x.pc)+"%）"}</p></div>`;
   });
-  return h + `</table>`;
+  return h + `</div>`;
 }
+function modLines(){
+  const k = modKey(), c = S.cars[S.mod.car];
+  if (!k || !c || !carOK(c)) return [];
+  return [`改造：${c.name} を「${MODS.find(m=>m[0]===k)[1]}」`].concat(compareRows(c, S.mod.opts).map(x=>`${CMP_LAB[x.M.id]}　${cmpFmt(x.M.id, x.before)} → ${cmpFmt(x.M.id, x.after)}（${x.same?"変わらない":(x.good?"よくなった":"わるくなった")+" "+(x.pc>0?"+":"")+f1(x.pc)+"%"}）`));
+}
+
 
 /* ---------- ④ レポート ---------- */
 const REP_Q = [
   ["why","1. 予想と結果","予想が外れたミッションを1つ選びます（全部当たった人は、差がいちばん大きかったミッション）。「なぜその車が1位だったのか」を、グラフや表の数を1つ以上使って書きます。例：「〇〇は△△より 300kg 軽いので、時速100kmまで 2秒速かった」"],
   ["cat","2. カタログとのちがい","②の「くわしい数の表を見る」にある「1L・1kWh で走れる km」と、カタログの燃費・電費をくらべます。同じでしたか、ちがいましたか。ちがったなら、理由を1つ考えて書きます（走り方がちがう、季節がちがう、など）。"],
   ["eye","3. 電気の目で説明する","モーター・回生ブレーキ・キャパシタから1つ選びます。まず「それは何をするものか」を自分の言葉で説明します。次に、あなたの3台の結果のどこにそれが表れていたかを書きます。"],
-  ["mod","4. 1つ変えた実験","③で何を変えましたか。どのミッションの数が、どれだけ変わりましたか。なぜそうなったと思いますか。（③で書いたものがここに入ります）"],
+  ["mod","4. 改造の実験","③でどの車をどう改造しましたか。どのミッションの数が、どれだけ変わりましたか。なぜそうなったと思いますか。（③で書いたものがここに入ります）"],
   ["kou","5. 考察：車にとって何が大事か","よい車は「どんな人が、どんな道で使うか」で変わります。場面のグラフから例を2つ挙げて説明します。次に「わたしが車をつくるなら、いちばん大事にするのは〇〇。理由は…」と書きます。最後に、3台のうちどれを、どんな人にすすめるかを書きます。"]
 ];
 /* ふりかえりの問い（ミッションごと）。答えやすいように、具体的な問い2つと書き出し（つよしさん 2026-12-11） */
@@ -946,20 +984,60 @@ function reportText(){
   t.push(""); t.push("■ 実験の結果"); resultLines().forEach(l=>t.push(l));
   MISSIONS.forEach(M=>{ if (S.memo[M.id]) t.push(`（${M.name}のふりかえり）${S.memo[M.id]}`); });
   { const z = quizScore(); t.push(""); t.push(`■ 確かめ問題：${z.all}問のうち ${z.done}問に答えて、正解 ${z.right}問`); }
-  REP_Q.forEach(([k,n])=>{ t.push(""); t.push("■ "+n); t.push(S.rep[k]||"（未記入）"); });
+  REP_Q.forEach(([k,n])=>{ t.push(""); t.push("■ "+n); if (k==="mod") modLines().forEach(l=>t.push(l)); t.push(S.rep[k]||"（未記入）"); });
   return t.join("\n");
+}
+/* スプレッドシートに入る1行（見出し：中身）。見出しの順が列の順になる */
+function subData(){
+  const d = {}, rc = readyCars(), sp = reportText().split("\n");
+  const cut = (from, to) => { const a = sp.indexOf(from), b = to ? sp.indexOf(to) : sp.length; return a<0 ? "" : sp.slice(a+1, b<0?sp.length:b).join("\n").trim(); };
+  [0,1,2].forEach(i=>{ const c = S.cars[i]; d[`車${i+1}`] = carOK(c) ? `${c.name}（${TYPE_NAME[c.type]}）` : ""; });
+  d["3台のスペック"] = cut("■ 3台のスペック", "■ 実験の結果");
+  const z = quizScore();
+  d["確かめ問題 正解数"] = String(z.right); d["確かめ問題 答えた数"] = String(z.done);
+  MISSIONS.forEach(M=>{ d[`ふりかえり ${M.name}`] = (S.memo[M.id]||"").trim(); });
+  REP_Q.forEach(([k,n])=>{ d[n] = (S.rep[k]||"").trim(); });
+  d["改造の前と後"] = modLines().join("\n");
+  d["実験の結果"] = resultLines().join("\n");
+  return d;
+}
+let subBusy = false;
+function subMsg(t, cls){ const m = $("#sendMsg"); if (!m) return; m.hidden = !t; m.textContent = t||""; m.className = "sendmsg" + (cls?" "+cls:""); }
+async function sendReport(){
+  if (subBusy) return;
+  if (!(S.who||"").trim()){ subMsg("先に「出席番号と名前」を書いてください。", "ng"); $("#who").focus(); return; }
+  if (!S.sid){ S.sid = "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); save(); }
+  subBusy = true; $("#send").disabled = true; subMsg("送信しています…");
+  const body = JSON.stringify({k:SUBMIT_K, t:"クルマ電気ラボ", v:VER, id:S.sid, who:S.who.trim(), data:subData()});
+  let ok = false, why = "";
+  try {
+    const ctl = typeof AbortController==="function" ? new AbortController() : null;
+    const tm = setTimeout(()=>ctl && ctl.abort(), 20000);
+    const r = await fetch(SUBMIT_URL, {method:"POST", body, redirect:"follow", signal: ctl ? ctl.signal : undefined});   // ヘッダを付けない（text/plain のまま送る）
+    clearTimeout(tm);
+    const j = await r.json(); ok = !!(j && j.ok); if (!ok) why = String((j && j.error) || "");
+  } catch(e){ why = ""; }
+  subBusy = false; const b = $("#send"); if (b) b.disabled = false;
+  if (ok){ S.sentAt = new Date().toLocaleString("ja-JP"); save(); subMsg(`送信しました（${S.sentAt}）。書き直したら、もう一度送信してください。前の提出に上書きされます。`, "ok"); }
+  else subMsg("送れませんでした。ネットにつながっているか確かめて、もう一度押してください。だめなときは「文章をコピー」で提出してください。"+(why?`（${why}）`:""), "ng");
 }
 function renderRep(){
   stopAnim();
   let h = `<div class="card rep"><h2>レポートの下書き</h2>
-  <p>表と結果は、①〜③から自動で入ります。あなたが書くのは 1〜5 です。書き終えたら「文章をコピー」して、Classroom の課題に貼りつけて提出します。</p>
+  <p>表と結果は、①〜③から自動で入ります。あなたが書くのは 1〜5 です。書き終えたら、いちばん下で名前を書いて「先生に送信する」を押します。</p>
   <div class="do">よいレポートは、<b>数を使って</b>理由を書いています。「速かった」ではなく「1kWで運ぶ重さが 9kg と 15kg で、9kg のほうが 4秒速かった」のように書きます。</div>
   <h3>自動で入る：実験の結果</h3><ul>${resultLines().map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
   REP_Q.forEach(([k,n,d])=>{ h += `<p class="q">${n}</p><p class="hint">${d}</p><textarea data-k="${k}" style="min-height:96px">${esc(S.rep[k]||"")}</textarea>`; });
-  h += `<p style="margin-top:12px"><button class="btn" id="copy">文章をコピー</button> <button class="btn ghost" id="show">全文を見る</button></p><pre id="out" hidden></pre></div>`;
+  h += `<h3>提出する</h3>
+  <label class="who">出席番号と名前 <input id="who" value="${esc(S.who||"")}" placeholder="例：12 山田"></label>
+  <p style="margin-top:8px"><button class="btn" id="send">先生に送信する</button> <button class="btn ghost" id="copy">文章をコピー</button> <button class="btn ghost" id="show">全文を見る</button></p>
+  <p id="sendMsg" class="sendmsg" ${S.sentAt?"":"hidden"}>${S.sentAt?`送信しました（${esc(S.sentAt)}）。書き直したら、もう一度送信してください。前の提出に上書きされます。`:""}</p>
+  <p class="sub">送信できないときは「文章をコピー」を押して、Classroom の課題に貼りつけて提出します。</p><pre id="out" hidden></pre></div>`;
   $("#main").innerHTML = h;
   document.querySelectorAll(".rep textarea").forEach(ta=>ta.oninput=()=>{ S.rep[ta.dataset.k]=ta.value; save(); });
   $("#show").onclick = ()=>{ const o=$("#out"); o.hidden=!o.hidden; o.textContent=reportText(); };
+  $("#who").oninput = e=>{ S.who = e.target.value; save(); };
+  $("#send").onclick = sendReport;
   $("#copy").onclick = async ()=>{
     const txt = reportText();
     try { await navigator.clipboard.writeText(txt); tell("コピーしました。Classroom の課題に貼りつけて提出してください。"); }
@@ -993,21 +1071,21 @@ function renderSensei(){
    <tr><td>0–5</td><td>導入スライド（intro.html 5枚）</td><td>「好きな3台を、電気の目で走らせて、勝負させます」。車の中の電気4つ（モーター・回生・キャパシタ・コイル）を見せる。</td></tr>
    <tr><td>5–17</td><td>① 3台をそろえる</td><td>公式サイトの「主要諸元」で調べる。上の段（重量・出力・寸法・タンクか電池・駆動方式・価格）は必ず、「くわしいスペック」（トルク・タイヤサイズ・Cd・電池の電圧・モーターの種類・排気量・定員・年）はわかるだけ。mm→m、PS→kW、kgf·m→N·m に注意。間に合わない人は「見本を入れる」で先に進ませ、あとで差しかえさせる。</td></tr>
    <tr><td>17–35</td><td>② 走らせる（5ミッション）</td><td>走らせる前に必ず1位を予想させる（ボタンが押せない）。結果のあと「どの数が勝ち負けを決めた？」を聞いて回る。条件は生徒に決めさせない。走らせると、決まった場面（雨・雪・夏・冬・4人と荷物・速さ・向かい風・1年の距離）が自動で全部走り、場面ごとの棒グラフが出る。「順位が入れかわった場面」の知らせを読ませ、なぜかを書かせる。場面を押すとその走りを見られる。</td></tr>
-   <tr><td>35–43</td><td>③ 1つ変えて比べる</td><td>変えるのは1つだけ、と強く言う（2つ選ぶと「変えたものの数：2」と出る）。キャパシタを選んだ生徒には W＝½CV² の計算を見せる。</td></tr>
+   <tr><td>35–43</td><td>③ 改造する</td><td>「あなたの車を改造するなら？」。1台えらび、改造を1つだけえらぶ（2つは同時にえらべない）。押す前に、どのミッションがよくなるかを予想させる。前と後の棒グラフで「よくなった・わるくなった・変わらない」を数えさせる。ねらいは「全部がよくなる改造はほとんどない」に気づくこと。キャパシタをえらんだ生徒には W＝½CV² の計算を見せる。</td></tr>
    <tr><td>43–45</td><td>次回の予告</td><td>「次は結果を使ってレポートを書きます。入れた数は Chromebook に残ります」</td></tr></table>
    <h3>2コマ目：分析して、考察を書く</h3>
-   <p>④ レポートの1〜5を書く（30分）→ 2〜3人に「車にとって何が大事か」を発表させる（10分）→「文章をコピー」して Classroom に提出。終わらなければ家で仕上げ。</p>
+   <p>④ レポートの1〜5を書く（30分）→ 2〜3人に「車にとって何が大事か」を発表させる（10分）→ 出席番号と名前を書いて「先生に送信する」。スプレッドシート「kyouiku 提出」のシート「kuruma」に1人1行で入る（送り直すと同じ行に上書き）。送れないときは「文章をコピー」で Classroom に提出。終わらなければ家で仕上げ。</p>
    <p class="sub">記録はその端末のブラウザに残ります（保存名 kuruma-v1）。別の端末では続きになりません。</p></div>
 
   <div class="card"><h2>レポートの形（提案）：「開発会議レポート」</h2>
-   <p>調べて書くだけで終わらないように、<b>予想 → 実験 → 1つ変えて確かめる → 考察</b>の実験レポートの形にしました。表は自動で入るので、生徒は「理由」と「考察」に時間を使えます。</p>
+   <p>調べて書くだけで終わらないように、<b>予想 → 実験 → 改造して確かめる → 考察</b>の実験レポートの形にしました。表は自動で入るので、生徒は「理由」と「考察」に時間を使えます。</p>
    <table><tr><th>章</th><th>中身</th><th>だれが書く</th></tr>
    <tr><td>3台のスペック</td><td>重量・出力・寸法・タンクか電池・カタログ燃費、出典</td><td>自動（①の入力）</td></tr>
    <tr><td>実験の結果</td><td>4ミッションの数・予想・1位・条件</td><td>自動（②）＋ふりかえり・確かめ問題の正解数</td></tr>
    <tr><td>1. 予想と結果</td><td>外れた予想を数で説明</td><td>生徒</td></tr>
    <tr><td>2. カタログとのちがい</td><td>シミュとカタログの差の理由</td><td>生徒</td></tr>
    <tr><td>3. 電気の目で説明する</td><td>モーター／回生／キャパシタから1つ</td><td>生徒</td></tr>
-   <tr><td>4. 1つ変えた実験</td><td>何を変え、何がどれだけ変わったか</td><td>生徒（③で書く）</td></tr>
+   <tr><td>4. 改造の実験</td><td>どの車をどう改造し、何がどれだけ変わったか（前と後の数は自動で入る）</td><td>自動（③）＋生徒（③で書く）</td></tr>
    <tr><td>5. 考察</td><td>車にとって何が大事か・だれにどれをすすめるか</td><td>生徒</td></tr></table></div>
 
   <div class="card"><h2>見本4台の結果（ふつう・1人）</h2>${senseiTable(base)}
