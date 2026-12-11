@@ -238,6 +238,19 @@ console.log('2a 場面：自動で走る場面の数が、条件を直接わた�
   ok('信号機：10本×3台に青と赤の灯', (() => { click(w, '.mlist button[data-m="city"]'); return d.querySelectorAll('[id^="sgR"]').length === 30 && d.querySelectorAll('[id^="sgG"]').length === 30; })());
 }
 
+console.log('2a2 峠：回生ブレーキの説明の図');
+{
+  const w = open(); const d = w.document;
+  click(w, '#sample'); click(w, '.tabs button[data-t="mis"]'); click(w, '.mlist button[data-m="hill"]');
+  ok('峠に回生ブレーキの説明（最初は回生ブレーキの図）', !!d.querySelector('.regen svg') && /発電機/.test(d.querySelector('.regen').textContent) && /自転車のライト/.test(d.querySelector('.regen').textContent));
+  click(w, '#rgseg button[data-v="1"]');
+  ok('「ふつうのブレーキ」に切りかえると熱の説明', /熱になって/.test(d.querySelector('.regen').textContent) && d.querySelector('#rgseg button.on').textContent === 'ふつうのブレーキ');
+  click(w, '#rgseg button[data-v="0"]');
+  ok('「走るとき」は電池→モーター→タイヤ', /電池の電気でモーターを回し/.test(d.querySelector('.regen').textContent));
+  click(w, '.mlist button[data-m="dash"]');
+  ok('ほかのミッションには出ない', !d.querySelector('.regen'));
+}
+
 console.log('2b アニメーション：最初のコマの時刻がスタートより前でも止まらない（2026-12-11 街なか・峠が走らなかった）');
 for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
   const w = open(); const d = w.document;

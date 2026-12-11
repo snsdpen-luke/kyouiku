@@ -59,6 +59,14 @@ p{margin:6px 0}
 .cond label{display:block;margin:6px 0 2px;font-size:14px;color:var(--sub)}
 .what{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:6px 0;background:#fafbfc}
 .what p{margin:4px 0}
+.regen{border:2px solid var(--blue);border-radius:10px;padding:8px 12px;margin:8px 0}
+.regen .seg{margin:6px 0}
+.regen .seg button{min-height:44px}
+.rgfig svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
+.flow{animation:flow 0.8s linear infinite}
+.flow.rev{animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
 .scname{margin:8px 0 2px;font-weight:700;color:var(--blue)}
 .scns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0}
 .scn{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
@@ -126,7 +134,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11d";
+const VER = "2026-12-11e";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -341,7 +349,7 @@ const MISSIONS = [
   {id:"hill", name:"峠", sub:"山を5km上って5km下る。どれだけ取りもどせる？", ask:"下り坂で取りもどすエネルギーがいちばん多いのは、どの車？", best:"max",
    what:"高さ300mの山を、5km上って5km下ります（100m進むと6m上がる坂）。上りではエネルギーをたくさん使います。下りではブレーキをかけ続けます。そのブレーキで、電気をどれだけ取りもどせるかを比べます。",
    look:"灰色のメーターが上りで使ったエネルギー、青いメーターが下りで取りもどした電気です。単位の kWh は電気の量です（1kWh で、ドライヤーを約1時間使えます）。",
-   eye:"上りで使ったエネルギーは、高い所にいるエネルギー（mgh）になっています。下りで回生ブレーキを使うと、その一部を電気で取りもどせます。ただし電池が一度に受け取れる電力には上限があります。"},
+   eye:"上りで使ったエネルギーは、高い所にいるエネルギー（mgh）になっています。下りで回生ブレーキを使うと、その一部を電気で取りもどせます。モーターを外から回すと電気が生まれるのは、磁石の近くでコイルが動くと電流が流れるからです（電磁誘導。次の授業でくわしくやります）。全部は取りもどせません。空気やタイヤの抵抗で減り、電気に変えるときにも熱になります。電池が一度に受け取れる電力にも上限があります。"},
   {id:"hwy", name:"高速道路", sub:"満タンでどこまで行ける？", ask:"満タン（満充電）でいちばん遠くまで行けるのは、どの車？", best:"max",
    what:"ガソリンを満タン（電気自動車は電池を満充電）にして、高速道路を同じ速さで走り続けます。燃料や電池が空っぽになるまでに、何km走れるかを比べます。",
    look:"青いメーターが燃料・電池の残りです。先に空っぽになった車は、そこで止まります。東京から大阪までが約500kmです。",
@@ -515,6 +523,33 @@ function sceneGraphHTML(M, sc, cur){
                  : `<div class="do">どの場面でも1位は同じ車でした。では、差がいちばん縮まった場面・広がった場面はどれですか。なぜそうなったのかを考えて、下に書きましょう。</div>`;
   return h;
 }
+/* 峠：回生ブレーキのしくみ。3つの場面をボタンで切りかえる図 */
+const REGEN = [
+  ["走るとき", "電池の電気でモーターを回し、モーターがタイヤを回します。電気のエネルギーが、車の動きのエネルギーに変わります。"],
+  ["ふつうのブレーキ", "ブレーキパッドをタイヤの円盤に押しつけ、こすって止めます。動きのエネルギーは熱になって、空気ににげます。もう取りもどせません。ガソリン車は、ほとんどこれだけです。"],
+  ["回生ブレーキ", "電気を流すのをやめると、こんどはタイヤがモーターを回します。モーターは、外から回されると電気を生む発電機になります。生まれた電気は電池にもどり、次に走るときにまた使えます。電気を生むときモーターは回りにくくなるので、それがブレーキの力になります。"]
+];
+let regenMode = 2;
+function regenSVG(m){
+  const flow = (x1,x2,dir,col) => `<line class="flow ${dir<0?"rev":""}" x1="${x1}" y1="62" x2="${x2}" y2="62" stroke="${col}" stroke-width="7" stroke-dasharray="14 10"/><polygon points="${dir>0?`${x2+16},62 ${x2},50 ${x2},74`:`${x1-16},62 ${x1},50 ${x1},74`}" fill="${col}"/>`;
+  const blue = "#1a5fd0";
+  let s = `<svg viewBox="0 0 640 150" role="img" aria-label="${REGEN[m][0]}のエネルギーの流れ">`;
+  s += `<rect x="20" y="30" width="120" height="64" rx="8" fill="#fff" stroke="#26292e" stroke-width="3"/><rect x="140" y="50" width="8" height="24" fill="#26292e"/><text x="80" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#26292e">電池</text>`;
+  s += `<circle cx="320" cy="62" r="42" fill="${m===2?"#e3ebfa":"#fff"}" stroke="#26292e" stroke-width="3"/><text x="320" y="${m===2?58:69}" text-anchor="middle" font-size="19" font-weight="700" fill="#26292e">モーター</text>${m===2?`<text x="320" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="${blue}">＝発電機</text>`:""}`;
+  s += `<circle cx="540" cy="62" r="46" fill="#26292e"/><circle cx="540" cy="62" r="22" fill="#fff"/><text x="540" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#26292e">タイヤ</text>`;
+  if (m===0){ s += flow(160,250,1,blue) + flow(374,470,1,"#6b7280"); s += `<text x="212" y="112" text-anchor="middle" font-size="15" fill="${blue}">電気</text><text x="428" y="112" text-anchor="middle" font-size="15" fill="#5d636b">回す力</text>`; }
+  if (m===1){ s += `<rect x="528" y="4" width="24" height="14" fill="#f2c200" stroke="#26292e" stroke-width="2"/><g stroke="#f2c200" stroke-width="4" fill="none"><path d="M595 30 q10 -8 0 -16"/><path d="M612 40 q10 -8 0 -16"/><path d="M470 30 q-10 -8 0 -16"/></g><text x="540" y="136" text-anchor="middle" font-size="16" font-weight="700" fill="#a15c00">熱になってにげる</text><text x="100" y="120" text-anchor="middle" font-size="15" fill="#5d636b">電池には何ももどらない</text>`; }
+  if (m===2){ s += flow(390,486,-1,"#6b7280") + flow(176,266,-1,blue); s += `<text x="212" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="${blue}">電気がもどる</text><text x="428" y="112" text-anchor="middle" font-size="15" fill="#5d636b">タイヤが回す</text>`; }
+  return s + `</svg>`;
+}
+function regenHTML(){
+  return `<div class="regen"><b>回生ブレーキって何？</b>
+   <div class="seg" id="rgseg">${REGEN.map((x,k)=>`<button data-v="${k}" class="${k===regenMode?"on":""}">${x[0]}</button>`).join("")}</div>
+   <div class="rgfig">${regenSVG(regenMode)}</div>
+   <p>${REGEN[regenMode][1]}</p>
+   <p class="sub"><b>身近な例：</b>自転車のライト（タイヤで回す発電機）をつけると、ペダルが重くなります。電気を生む分だけ、回すのに力がいるからです。回生ブレーキは、この「重くなる」をブレーキとして使っています。</p>
+   <p class="sub"><b>なぜガソリン車はできない？</b>　走るための大きなモーターと大きな電池がないので、生んだ電気をためる所がありません。ハイブリッドは電池が小さいので、一度に受け取れる電気に上限があります。</p></div>`;
+}
 const SCN = {};   // いま見ている場面（ミッションごと。0＝基本の場面）
 function renderMis(){
   stopAnim();
@@ -524,6 +559,7 @@ function renderMis(){
   let h = `<div class="mlay"><div><div class="mlist">${MISSIONS.map((m,k)=>`<button data-m="${m.id}" class="${m.id===S.mis?"on":""}"><span class="done">${S.ran[m.id]?"済":""}</span><b>${k+1}. ${m.name}</b><small>${m.sub}</small></button>`).join("")}</div></div>
   <div><div class="card"><h2>${M.name} ― ${M.sub}</h2>
    <div class="what"><p><b>どんな勝負？</b>　${M.what}</p><p><b>見るところ</b>　${M.look}</p></div>
+   ${M.id==="hill" ? regenHTML() : ""}
    <div class="do"><b>予想：</b>${M.ask}</div>
    <div class="pred">${rc.map(o=>`<button data-p="${o.i}" class="${S.pred[M.id]==o.i?"on":""}">${chip(o.i)} ${esc(carName(o.i))}</button>`).join("")}
    <button class="btn" id="run" ${S.pred[M.id]==null?"disabled":""}>${S.ran[M.id]?"もう一度走らせる":"走らせる"}</button></div>
@@ -533,6 +569,7 @@ function renderMis(){
   $("#main").innerHTML = h;
   document.querySelectorAll(".mlist button").forEach(b=>b.onclick=()=>{S.mis=b.dataset.m; save(); renderMis();});
   document.querySelectorAll(".pred button[data-p]").forEach(b=>b.onclick=()=>{S.pred[M.id]=+b.dataset.p; save(); renderMis();});
+  document.querySelectorAll("#rgseg button").forEach(b=>b.onclick=()=>{ regenMode=+b.dataset.v; renderMis(); });
   $("#run").onclick = ()=>{ S.ran[M.id]=true; SCN[M.id]=0; save(); showResult(M, rc, true); document.querySelector(`.mlist button[data-m="${M.id}"] .done`).textContent="済"; };
   if (S.ran[M.id]) showResult(M, rc, false);
 }
@@ -867,7 +904,7 @@ function renderSensei(){
    <table><tr><th>ミッション</th><th>勝ち負けを決める数</th><th>電気の目</th></tr>
    <tr><td>ダッシュ</td><td><span class="ans">1kWで運ぶ重さ（重さ÷出力）</span>が小さいほど速い。ただし強い車は<b>タイヤがすべる上限</b>（摩擦係数×重さ）で頭打ちになる。電気自動車は出だしから全部の力が出る。</td><td>モーターの力は電流に比例（F＝BIl）。回り始めから大きな電流を流せる。エンジンは回転が上がらないと力が出ない。</td></tr>
    <tr><td>街なか</td><td><span class="ans">回生の有無と重さ</span>。止まるたびに ½mv² を捨てるか取りもどすか。大きいエンジンは軽い力で回すと効率が悪く、アイドリングもある。</td><td>モーターを車輪で回すと発電機になる（電磁誘導）。電池にもどす。</td></tr>
-   <tr><td>峠</td><td>上りの <span class="ans">mgh（重いほど大きい）</span>と、下りで取りもどす量。重い車ほど取りもどす量も多い。ガソリン車は0。</td><td>電池が一度に受け取れる電力の上限（ハイブリッドは小さい）。キャパシタで上限を補える。</td></tr>
+   <tr><td>峠（回生ブレーキ）</td><td>上りの <span class="ans">mgh（重いほど大きい）</span>と、下りで取りもどす量。重い車ほど取りもどす量も多い。ガソリン車は0。</td><td>電池が一度に受け取れる電力の上限（ハイブリッドは小さい）。キャパシタで上限を補える。</td></tr>
    <tr><td>高速道路</td><td><span class="ans">空気抵抗（Cd×前面の面積×速さの2乗）</span>と、積めるエネルギー（タンクL・電池kWh）。120km/h や向かい風10m/s で距離が大きく減る。</td><td>回生はほとんど効かない。電池の容量（kWh）がそのまま距離になる。冬は電池が8割・暖房で減る。夏はエアコン。</td></tr>
    <tr><td>5年間のお金</td><td><span class="ans">買う値段</span>と<span class="ans">1kmあたりのお金×走る距離</span>。1年3,000km だと買う値段の安い車、20,000km だと1kmあたりが安い車が有利になりやすい。</td><td>電気自動車は効率と回生で1kmあたりが安いが、電池が高いので買う値段が高い。</td></tr></table>
    <h3>くわしいスペックと条件がどこに効くか</h3>
