@@ -76,6 +76,18 @@ p{margin:6px 0}
 .flow.rev{animation-direction:reverse}
 @keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.qz{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+.qz .q{margin:2px 0 6px}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qo button{min-height:44px;text-align:left;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.qo button:disabled{cursor:default;opacity:1}
+.qo button.ok{border:2px solid var(--blue);background:var(--blue-soft);font-weight:700}
+.qo button.ng{border:2px solid #a15c00;background:#fff3e0}
+.qe{margin:6px 0 2px;font-size:15px}
+.furi{margin:4px 0 8px;padding-left:1.5em}
+.furi li{margin:3px 0}
+#frame{margin-bottom:6px}
+@media (max-width:700px){.qo{grid-template-columns:1fr}}
 .scname{margin:8px 0 2px;font-weight:700;color:var(--blue)}
 .scns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0}
 .scn{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
@@ -143,7 +155,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11f";
+const VER = "2026-12-11g";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -778,10 +790,15 @@ function drawTable(M, rs, win){
   h = h.replace("<table>", `<details class="num"><summary>くわしい数の表を見る</summary><table>`).replace(/<\/table>(<p class="sub">[^]*?<\/p>)?/, m => m + "</details>");
   h = h.replace(`<details class="num">`, sceneGraphHTML(M, sc, scn) + `<details class="num">`);
   h += `<div class="eye"><b class="t">電気の目で見ると</b><br>${M.eye}</div>
-  <p class="q"><b>気づいたこと</b>（どの数が勝ち負けを決めた？ 場面で順位が入れかわったのはなぜ？）</p>
-  <textarea id="memo" placeholder="例：〇〇は出力が大きいのに、重いので…">${esc(S.memo[M.id]||"")}</textarea>`;
+  <h3>確かめ問題</h3><p class="sub">えらぶと、すぐに答えと説明が出ます。</p><div id="quiz">${quizHTML(M.id)}</div>
+  <h3>ふりかえり（結果のグラフを見て、文で書きます）</h3>
+  <ol class="furi">${FURI[M.id].q.map(x=>`<li>${x}</li>`).join("")}</ol>
+  <button class="btn ghost" id="frame">書き出しを入れる</button>
+  <textarea id="memo" placeholder="①と②の答えを、文で書きます。「書き出しを入れる」を押すと、文の形が入ります。">${esc(S.memo[M.id]||"")}</textarea>`;
   $("#res").innerHTML = h;
   $("#memo").oninput = e=>{ S.memo[M.id]=e.target.value; save(); };
+  $("#frame").onclick = ()=>{ const ta=$("#memo"); if (ta.value.includes(FURI[M.id].f)) return; ta.value = (ta.value ? ta.value+"\n" : "") + FURI[M.id].f; S.memo[M.id]=ta.value; save(); ta.focus(); };
+  bindQuiz(M.id);
   document.querySelectorAll("#res .scn .st").forEach(b=>b.onclick=()=>{ SCN[M.id]=+b.dataset.s; const n=$("#scname"); if (n) n.textContent="場面："+SCENES[M.id][SCN[M.id]][0]; showResult(M, rcAll, true); $("#scname").scrollIntoView&&$("#scname").scrollIntoView({block:"nearest"}); });
   S.last = S.last || {}; S.last[M.id] = {scenes: sc}; save();
 }
@@ -841,12 +858,60 @@ function compareHTML(c, o){
 
 /* ---------- ④ レポート ---------- */
 const REP_Q = [
-  ["why","1. 予想と結果","予想が外れたミッションを1つ選び、何の数（重さ・出力・形・電池・回生など）が順位を決めたのかを、表の数を使って書きます。全部当たった人は、いちばん差が大きかったミッションで書きます。"],
-  ["cat","2. カタログとのちがい","シミュレーションの「1L・1kWh で走れる km」と、カタログの燃費・電費をくらべます。ずれていたら、なぜずれたと考えますか（走り方・条件・モデルの仮定）。"],
-  ["eye","3. 電気の目で説明する","モーター（電磁力・フレミング左手）、回生ブレーキ（モーターが発電機になる）、キャパシタ（W＝½CV²）のどれか1つを選び、あなたの3台の結果のどこに表れているかを説明します。"],
-  ["mod","4. 1つ変えた実験","③で何を変え、何がどれだけ変わったか。なぜそうなったか。（③で書いたものがここに入ります）"],
-  ["kou","5. 考察：車にとって何が大事か","あなたが車をつくる人なら、何をいちばん大事にしますか。「どんな人が・どんな道で使うか」によって答えが変わることを、結果を2つ以上使って書きます。最後に、3台のうちどれを、どんな人にすすめるかを書きます。"]
+  ["why","1. 予想と結果","予想が外れたミッションを1つ選びます（全部当たった人は、差がいちばん大きかったミッション）。「なぜその車が1位だったのか」を、グラフや表の数を1つ以上使って書きます。例：「〇〇は△△より 300kg 軽いので、時速100kmまで 2秒速かった」"],
+  ["cat","2. カタログとのちがい","②の「くわしい数の表を見る」にある「1L・1kWh で走れる km」と、カタログの燃費・電費をくらべます。同じでしたか、ちがいましたか。ちがったなら、理由を1つ考えて書きます（走り方がちがう、季節がちがう、など）。"],
+  ["eye","3. 電気の目で説明する","モーター・回生ブレーキ・キャパシタから1つ選びます。まず「それは何をするものか」を自分の言葉で説明します。次に、あなたの3台の結果のどこにそれが表れていたかを書きます。"],
+  ["mod","4. 1つ変えた実験","③で何を変えましたか。どのミッションの数が、どれだけ変わりましたか。なぜそうなったと思いますか。（③で書いたものがここに入ります）"],
+  ["kou","5. 考察：車にとって何が大事か","よい車は「どんな人が、どんな道で使うか」で変わります。場面のグラフから例を2つ挙げて説明します。次に「わたしが車をつくるなら、いちばん大事にするのは〇〇。理由は…」と書きます。最後に、3台のうちどれを、どんな人にすすめるかを書きます。"]
 ];
+/* ふりかえりの問い（ミッションごと）。答えやすいように、具体的な問い2つと書き出し（つよしさん 2026-12-11） */
+const FURI = {
+  dash: {q:["1位の車と3位の車で、いちばんちがう数は何でしたか（重さ・出力・駆動方式のどれ？）","雨や雪の場面で、タイムが大きく変わった車と、あまり変わらなかった車がありました。ちがいは何だと思いますか。"],
+         f:"1位は（　　）でした。ほかの車より（　　）が（大きい・小さい）からだと思います。雪の道では（　　）。"},
+  city: {q:["いちばん安かった車と、いちばん高かった車では、何円ちがいましたか。","その差は、走っているときに車の下に出た文字（ブレーキのとき・赤信号のとき）の、どれと関係がありそうですか。"],
+         f:"いちばん安いのは（　　）で（　　）円、高いのは（　　）で（　　）円でした。差がついた理由は（　　）だと思います。"},
+  hill: {q:["取りもどした電気がいちばん多い車と、0だった車は、動かし方（ガソリン・ハイブリッド・電気自動車）がどうちがいますか。","「4人と荷物」の場面で、取りもどした電気は増えましたか、減りましたか。それはなぜだと思いますか。"],
+         f:"取りもどしが多いのは（　　）、0なのは（　　）でした。ちがいは（　　）があるかないかです。重くすると取りもどしは（　　）。理由は（　　）。"},
+  hwy:  {q:["時速80km と 時速120km で、走れる距離は何km ちがいましたか（1台えらんで書く）。","いちばん遠くまで行けた車は、何が有利でしたか（タンクや電池の大きさ・車の形）。"],
+         f:"（　　）は時速80kmで（　　）km、時速120kmで（　　）km 走れました。速いと距離が減るのは（　　）からです。いちばん遠くまで行けた（　　）は、（　　）が有利でした。"},
+  cost: {q:["1年に3千km の人と、2万km の人で、1位の車は同じでしたか。","あなたの家でこの3台から1台買うなら、どれにしますか。1年に走る距離を考えて、理由を書きましょう。"],
+         f:"1年に3千kmなら（　　）、2万kmなら（　　）が安くなりました。わたしなら（　　）を選びます。理由は（　　）。"}
+};
+/* 確かめ問題（4択）。o の先頭が正解。画面では順番を入れかえて出す */
+const QUIZ = {
+  dash: [
+    {id:"d1", q:"発進のしゅんかんに、いちばん強い回す力が出るのはどれですか。", o:["モーター。電気を流したしゅんかんから強い","エンジン。回転がおそいときほど強い","どちらも同じ。出力が同じなら変わらない","どちらも、回転が上がってから強くなる"], e:"モーターは電流を流したしゅんかんから大きな力が出ます。エンジンは回転が上がってから強くなります。"},
+    {id:"d2", q:"雪の道で、強いモーターの車でも加速が悪くなるのはなぜですか。", o:["タイヤがすべって、力が道に伝わらないから","寒さで、モーターの出せる力が半分に落ちてしまうから","雪の重さで、車が重くなるから","雪で、空気の抵抗が大きくなるから"], e:"どんなに強く回しても、タイヤがすべると前に進めません。4つのタイヤで押す4WDは、すべりにくくなります。"}],
+  city: [
+    {id:"c1", q:"ガソリン車が赤信号で止まるとき、車の動きのエネルギーはどうなりますか。", o:["ブレーキの熱になって、空気ににげる","ガソリンにもどって、タンクに入る","エンジンにたまって、次の発進に使われる","電気になって、大きな電池にもどる"], e:"ふつうのブレーキは、こすって熱にして止めます。熱は空気ににげて、もう使えません。"},
+    {id:"c2", q:"街なかで、電気自動車のお金が安くなる理由はどれですか。", o:["止まるたびに、回生ブレーキで電気を取りもどせるから","止まっている間に、電池が自然に少しずつ充電されていくから","車が軽いので、発進のエネルギーが少ないから","信号で止まらずに、走り続けられるから"], e:"電気自動車は電池があるので重い車です。それでも安いのは、モーターの効率がよく、止まるたびに電気を取りもどせるからです。"}],
+  hill: [
+    {id:"h1", q:"回生ブレーキがきいているとき、モーターは何の働きをしていますか。", o:["発電機。タイヤに回されて電気を生む","ヒーター。電気を熱に変えて捨てる","電池。電気をためておく","ブレーキパッド。こすって止める"], e:"モーターは、外から回されると電気を生む発電機になります。その電気を電池にもどします。"},
+    {id:"h2", q:"自転車のライトをつけると、ペダルが重くなります。これと同じ理由で起きるのはどれですか。", o:["回生ブレーキで、車の速さが落ちる","雪の道で、タイヤがすべる","高速道路で、空気の抵抗がどんどん増える","冬の朝に、電池が弱くなる"], e:"電気を生むには、回す力がいります。その「回しにくさ」を、ブレーキとして使うのが回生ブレーキです。"},
+    {id:"h3", q:"下りで取りもどした電気は、上りで使ったエネルギーより少なくなります。なぜですか。", o:["抵抗で減り、電気に変えるときにも熱になるから","下りは、上りより道のりが短いから","電池は、上り坂を走っているときしか充電できないから","下りでは、モーターが止まっているから"], e:"空気やタイヤの抵抗で減り、発電して電池にためるときにも一部が熱になります。全部は取りもどせません。"}],
+  hwy: [
+    {id:"w1", q:"速さを時速60kmから時速120km（2倍）にすると、空気の抵抗は約何倍になりますか。", o:["4倍","2倍","1.4倍","8倍"], e:"空気の抵抗は速さの2乗で増えます。2倍の速さなら 2×2＝4倍です。"},
+    {id:"w2", q:"高速道路を同じ速さで走り続けるとき、回生ブレーキがほとんど役に立たないのはなぜですか。", o:["ブレーキをかける場面が、ほとんどないから","速すぎて、モーターが発電機として働けなくなるから","電池がいっぱいで、電気が入らないから","高速道路では、エンジンで走るから"], e:"回生ブレーキは、減速するときに電気を取りもどすしくみです。同じ速さで走り続ける間は、出番がありません。"}],
+  cost: [
+    {id:"k1", q:"1年に走る距離がとても少ない人にとって、5年間の合計を大きく左右するのはどれですか。", o:["車を買う値段","1kmあたりの電気代・ガソリン代","満タンで走れる距離","時速100kmまでの秒数"], e:"あまり走らない人は、走るためのお金が少ししかかかりません。合計のほとんどが、買う値段になります。"},
+    {id:"k2", q:"電気自動車の「1kmあたりのお金」が安くなりやすい理由はどれですか。", o:["モーターの効率がよく、回生で電気も取りもどせるから","電池が大きい車ほど、電気1kWhあたりの値段が安くなっていくから","ガソリン車より、車がずっと軽いから","電気自動車は、空気の抵抗を受けないから"], e:"モーターは、電気のエネルギーのほとんどを動きに変えられます。エンジンは、ガソリンのエネルギーの多くを熱で捨てています。"}]
+};
+const QUIZ_ALL = Object.values(QUIZ).flat();
+function quizOrder(q){ const k = QUIZ_ALL.indexOf(q); const off = (k*3+1) % 4; return [0,1,2,3].map(i=>(i+off)%4); }   // 正解の位置を問題ごとにずらす
+function quizHTML(id, all){
+  const S2 = S.quiz || {};
+  return QUIZ[id].map((q,n)=>{
+    const ans = S2[q.id], done = ans!=null || all;
+    return `<div class="qz" data-q="${q.id}"><p class="q">問${n+1}　${q.q}</p><div class="qo">${quizOrder(q).map(i=>`<button data-i="${i}" ${done?"disabled":""} class="${done&&i===0?"ok":""} ${ans===i&&i!==0?"ng":""}">${done&&i===0?"○ ":ans===i?"× ":""}${q.o[i]}</button>`).join("")}</div>${done?`<p class="qe">${all?"":ans===0?"<b class='up'>正解です。</b>":"<b class='down'>ざんねん。</b>"}${q.e}</p>`:""}</div>`;
+  }).join("");
+}
+function quizScore(){ const a = S.quiz || {}; return {right: QUIZ_ALL.filter(q=>a[q.id]===0).length, done: QUIZ_ALL.filter(q=>a[q.id]!=null).length, all: QUIZ_ALL.length}; }
+function bindQuiz(id){
+  document.querySelectorAll("#quiz .qo button").forEach(b=>b.onclick=()=>{
+    S.quiz = S.quiz || {}; const qid = b.closest(".qz").dataset.q; if (S.quiz[qid]!=null) return;
+    S.quiz[qid] = +b.dataset.i; save(); $("#quiz").innerHTML = quizHTML(id); bindQuiz(id);
+  });
+}
 function resultLines(){
   const lines=[];
   MISSIONS.forEach(M=>{
@@ -879,7 +944,8 @@ function reportText(){
     t.push(`車${i+1} ${c.name}（${TYPE_NAME[c.type]}）車両重量 ${c.mass}kg、出力 ${c.kw}kW、全幅 ${c.width}m×全高 ${c.height}m、${c.type==="ev"?"電池 "+c.batt+"kWh、カタログ電費 "+(c.cat||"―")+"km/kWh":"タンク "+c.tank+"L、カタログ燃費 "+(c.cat||"―")+"km/L"}、${more.join("、")}　出典：${c.src||"（未記入）"}`);
   });
   t.push(""); t.push("■ 実験の結果"); resultLines().forEach(l=>t.push(l));
-  MISSIONS.forEach(M=>{ if (S.memo[M.id]) t.push(`（${M.name}で気づいたこと）${S.memo[M.id]}`); });
+  MISSIONS.forEach(M=>{ if (S.memo[M.id]) t.push(`（${M.name}のふりかえり）${S.memo[M.id]}`); });
+  { const z = quizScore(); t.push(""); t.push(`■ 確かめ問題：${z.all}問のうち ${z.done}問に答えて、正解 ${z.right}問`); }
   REP_Q.forEach(([k,n])=>{ t.push(""); t.push("■ "+n); t.push(S.rep[k]||"（未記入）"); });
   return t.join("\n");
 }
@@ -937,7 +1003,7 @@ function renderSensei(){
    <p>調べて書くだけで終わらないように、<b>予想 → 実験 → 1つ変えて確かめる → 考察</b>の実験レポートの形にしました。表は自動で入るので、生徒は「理由」と「考察」に時間を使えます。</p>
    <table><tr><th>章</th><th>中身</th><th>だれが書く</th></tr>
    <tr><td>3台のスペック</td><td>重量・出力・寸法・タンクか電池・カタログ燃費、出典</td><td>自動（①の入力）</td></tr>
-   <tr><td>実験の結果</td><td>4ミッションの数・予想・1位・条件</td><td>自動（②）＋気づいたこと</td></tr>
+   <tr><td>実験の結果</td><td>4ミッションの数・予想・1位・条件</td><td>自動（②）＋ふりかえり・確かめ問題の正解数</td></tr>
    <tr><td>1. 予想と結果</td><td>外れた予想を数で説明</td><td>生徒</td></tr>
    <tr><td>2. カタログとのちがい</td><td>シミュとカタログの差の理由</td><td>生徒</td></tr>
    <tr><td>3. 電気の目で説明する</td><td>モーター／回生／キャパシタから1つ</td><td>生徒</td></tr>
@@ -990,6 +1056,16 @@ function renderSensei(){
    <p>キャパシタ：${MODEL.capF}F・${MODEL.capVmin}〜${MODEL.capVmax}V で W＝½C(V₁²−V₂²)＝${f0(0.5*MODEL.capF*(MODEL.capVmax**2-MODEL.capVmin**2))} J。電池が受け取れなかった分を止まるたびに受け止め、次に走るときに使う。値は例で、実在の製品の値ではありません。</p>
    <p class="sub">どれも「傾向をつかむ」ための単純なモデルです。カタログ値とずれるのは自然で、そのずれをレポートの2で考えさせます。</p></div>
 
+  <div class="card"><h2>確かめ問題の答え（4択・${QUIZ_ALL.length}問。○が正解）</h2>
+   <p class="sub">各ミッションの結果の下に出ます。えらぶとすぐ○×と説明が出て、えらび直しはできません。生徒の画面では選択肢の順番が入れかわっています。正解数はレポートに自動で入ります。</p>
+   ${MISSIONS.map(M=>`<h3>${M.name}</h3>${quizHTML(M.id, true)}`).join("")}</div>
+  <div class="card"><h2>ふりかえりの問い（ミッションごと）と答えの目安</h2>
+   <table><tr><th>ミッション</th><th>問い</th><th>書いてほしいこと</th></tr>
+   <tr><td>ダッシュ</td><td>${FURI.dash.q.join("<br>")}</td><td>1kWで運ぶ重さ（重さ÷出力）が小さい車が速い。雪で大きく変わるのは2輪駆動・力の強い車、変わりにくいのは4WD。</td></tr>
+   <tr><td>街なか</td><td>${FURI.city.q.join("<br>")}</td><td>円の差を数で書く。ガソリン車は「熱になって消える」「止まっていても燃料を使う」、電気は「発電して電池へもどす」。</td></tr>
+   <tr><td>峠</td><td>${FURI.hill.q.join("<br>")}</td><td>モーターと大きな電池があるかないか。重いと高さのエネルギー（mgh）が大きいので、取りもどしも増える。</td></tr>
+   <tr><td>高速道路</td><td>${FURI.hwy.q.join("<br>")}</td><td>km の差を数で書く。空気の抵抗は速さの2乗。遠くまで行けるのは積めるエネルギーが多く、形がなめらかな車。</td></tr>
+   <tr><td>5年間のお金</td><td>${FURI.cost.q.join("<br>")}</td><td>少ない距離では買う値段、多い距離では1kmあたりのお金が効く。自分の家の使い方と結びつけて選ぶ。</td></tr></table></div>
   <div class="card"><h2>よくあるつまずき</h2>
    <ul><li>全幅・全高を mm のまま入れる（1695 m の車になる）→ 0→100km/h やお金が極端になる。</li>
    <li>PS と kW、kgf·m と N·m の取りちがえ。</li>

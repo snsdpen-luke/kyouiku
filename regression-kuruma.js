@@ -267,6 +267,32 @@ console.log('2a3 走らせる前の説明（目的・知っておくこと）');
   ok('街なかの図：電気自動車の回生はモデルと同じ 70%', /約70% 電気にもどる/.test(d.querySelector('.pbars').textContent) && w.eval('MODEL.evRegen') === 0.7);
 }
 
+console.log('2a4 確かめ問題とふりかえり');
+{
+  const w = open(); const d = w.document;
+  const Q = w.eval('QUIZ_ALL');
+  ok('確かめ問題 11問・id が重ならない・選択肢4つ', Q.length === 11 && new Set(Q.map(q => q.id)).size === 11 && Q.every(q => q.o.length === 4 && new Set(q.o).size === 4 && q.e.length > 15));
+  const pos = Q.map(q => w.eval(`quizOrder(QUIZ_ALL.find(x=>x.id==='${q.id}'))`).indexOf(0));
+  ok('正解の位置が4か所にばらける', new Set(pos).size === 4, pos);
+  ok('選択肢の長さで正解が分からない（正解がいちばん長いのは半分以下）', Q.filter(q => q.o.every(x => x.length <= q.o[0].length)).length <= 5, Q.filter(q => q.o.every(x => x.length <= q.o[0].length)).map(q => q.id));
+  ok('空気の抵抗 2倍の速さで4倍（問 w1 の正解）', Q.find(q => q.id === 'w1').o[0] === (2 * 2) + '倍');
+  click(w, '#sample'); click(w, '.tabs button[data-t="mis"]'); click(w, '.mlist button[data-m="hill"]'); click(w, '.pred button[data-p="0"]'); w.matchMedia = () => ({ matches: true }); click(w, '#run');
+  ok('峠の結果の下に確かめ問題3問・ふりかえりの問い2つ', d.querySelectorAll('#quiz .qz').length === 3 && d.querySelectorAll('.furi li').length === 2);
+  ok('答える前は○×も説明も出ない', !d.querySelector('#quiz .qe') && !/○|×/.test(d.querySelector('#quiz').textContent));
+  click(w, '#quiz .qz[data-q="h1"] button[data-i="0"]');
+  ok('正解をえらぶと「正解です」と説明', /正解です/.test(d.querySelector('.qz[data-q="h1"]').textContent) && d.querySelector('.qz[data-q="h1"] button.ok'));
+  click(w, '#quiz .qz[data-q="h2"] button[data-i="2"]');
+  ok('まちがいをえらぶと ×と正解の○が出て、えらび直せない', /ざんねん/.test(d.querySelector('.qz[data-q="h2"]').textContent) && !!d.querySelector('.qz[data-q="h2"] button.ng') && !!d.querySelector('.qz[data-q="h2"] button.ok') && [...d.querySelectorAll('.qz[data-q="h2"] button')].every(b => b.disabled));
+  ok('正解数：2問に答えて1問正解', (() => { const z = w.eval('quizScore()'); return z.done === 2 && z.right === 1 && z.all === 11; })());
+  click(w, '#frame');
+  ok('「書き出しを入れる」で文の形が入り、保存される', /取りもどしが多いのは（/.test(d.querySelector('#memo').value) && /取りもどしが多いのは/.test(w.eval('S.memo.hill')));
+  click(w, '#frame');
+  ok('2回押しても二重に入らない', d.querySelector('#memo').value.split('取りもどしが多いのは').length === 2);
+  ok('レポートに確かめ問題の正解数', /確かめ問題：11問のうち 2問に答えて、正解 1問/.test(w.eval('reportText()')));
+  const ws = open({ path: 'sensei.html' });
+  ok('先生用に確かめ問題11問の答えと、ふりかえりの目安', ws.document.querySelectorAll('.qz').length === 11 && ws.document.querySelectorAll('.qz button.ok').length === 11 && /ふりかえりの問い/.test(ws.document.querySelector('#main').textContent));
+}
+
 console.log('2b アニメーション：最初のコマの時刻がスタートより前でも止まらない（2026-12-11 街なか・峠が走らなかった）');
 for (const id of ['dash', 'city', 'hill', 'hwy', 'cost']) {
   const w = open(); const d = w.document;
