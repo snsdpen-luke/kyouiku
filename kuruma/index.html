@@ -165,7 +165,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11i";
+const VER = "2026-12-11j";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 /* 提出：共通の受け口（apps-script/提出の受け口.gs）へ送り、スプレッドシート「kyouiku 提出」のシート kuruma に入る（つよしさん 2026-12-11「スプレッドシートに送れるようにして」）。URL は鍵ではない */
@@ -229,7 +229,7 @@ const DRIVES = [["ff","前輪駆動 FF"],["fr","後輪駆動 FR"],["awd","4輪�
 const MOTORS = [["","わからない"],["pm","永久磁石モーター"],["im","誘導モーター（磁石なし）"]];
 /* タイヤサイズ「205/55R16」→ 半径 m ＝（ホイールの直径÷2）＋ 幅×扁平率 */
 function tireRadius(t){
-  const m = String(t||"").replace(/\s/g,"").match(/(\d{3})\/(\d{2})Z?R(\d{2})/i);
+  const m = (String(t||"").normalize? String(t||"").normalize("NFKC") : String(t||"")).replace(/\s/g,"").match(/(\d{3})\/(\d{2})Z?R(\d{2})/i);
   if (!m) return 0;
   return (+m[3]*25.4/2 + +m[1]*(+m[2]/100))/1000;
 }
@@ -252,12 +252,36 @@ function spec(c, cond, mods){
   p.cdA = p.cd * p.area;
   return p;
 }
-function carOK(c){
-  const need = ["mass","kw","width","height"];
-  for (const k of need) if (!(+c[k] > 0)) return false;
-  if (c.type==="ev" ? !(+c.batt>0) : !(+c.tank>0)) return false;
-  return !!c.name.trim();
+/* 入れた字を数にそろえる。全角の数字・コンマ・単位つき（「１，６９５mm」など）でも読む。読めなければ "" */
+function toNum(v){
+  let t = String(v==null?"":v);
+  try { t = t.normalize("NFKC"); } catch(e){}
+  t = t.replace(/[,\s、，]/g,"").replace(/[。．]/g,".");
+  const m = t.match(/\d+\.?\d*|\.\d+/);
+  return m ? String(+m[0]) : "";
 }
+const NUMKEYS = ["mass","kw","ps","width","height","tank","batt","cat","price","torque","cdv","volt","cc","seats","year"];
+/* 1台分の数をそろえる。全幅・全高が mm のまま（10 より大きい）なら m に直す */
+function fixCar(c){
+  NUMKEYS.forEach(k=>{ if (c[k]!=null && c[k]!=="") c[k] = toNum(c[k]); });
+  ["width","height"].forEach(k=>{ if (+c[k] > 10) c[k] = String(Math.round(+c[k])/1000); });
+  if (!(+c.kw>0) && +c.ps>0) c.kw = String(Math.round(+c.ps*0.7355*10)/10);
+  if (typeof c.name!=="string") c.name = String(c.name==null?"":c.name);
+  return c;
+}
+/* 足りない項目の名前 */
+function carMissing(c){
+  const miss = [];
+  if (!String(c.name||"").trim()) miss.push("車の名前");
+  if (!(+c.mass>0)) miss.push("車両重量");
+  if (!(+c.kw>0)) miss.push("最高出力");
+  if (!(+c.width>0)) miss.push("全幅");
+  if (!(+c.height>0)) miss.push("全高");
+  if (c.type==="ev"){ if (!(+c.batt>0)) miss.push("電池の容量"); }
+  else if (!(+c.tank>0)) miss.push("燃料タンク");
+  return miss;
+}
+function carOK(c){ return carMissing(c).length===0; }
 
 /* ガソリンエンジンの効率：軽い力で回すほど悪い（大きいエンジンを街で使うと損） */
 function gasEff(pEng, pMax){ return MODEL.gasPeak * (0.45 + 0.55*Math.min(1, pEng/(0.3*pMax))); }
@@ -423,6 +447,7 @@ S.cars = S.cars || [blankCar(), blankCar(), blankCar()];
 S.cond = {gas:160, elec:31};   // 条件は場面（SCENES）で自動。前の版の保存に残った条件は使わない
 S.pred = S.pred || {}; S.ran = S.ran || {}; S.memo = S.memo || {};
 S.mod = S.mod || {car:0, opts:{}}; S.rep = S.rep || {}; S.tab = S.tab || "cars"; S.mis = S.mis || "dash";
+try { if (!Array.isArray(S.cars)) S.cars = []; S.cars = S.cars.filter(c=>c && typeof c==="object").slice(0,3); while (S.cars.length<3) S.cars.push(blankCar()); S.cars.forEach(c=>{ const b = blankCar(); for (const k in b) if (c[k]==null) c[k] = b[k]; fixCar(c); }); } catch(e){ S.cars = [blankCar(), blankCar(), blankCar()]; }
 function save(){ store.set(S); }
 function applyPrice(){ PRICE.gas = +S.cond.gas||160; PRICE.elec = +S.cond.elec||31; }
 applyPrice();
@@ -453,7 +478,8 @@ function render(){ renderTabs(); ({cars:renderCars, mis:renderMis, mod:renderMod
 
 /* ---------- ① 3台をそろえる ---------- */
 function okText(c){
-  if (!carOK(c)) return "名前・重量・出力・全幅・全高と、タンク（電気自動車は電池）を入れると走らせられます";
+  const miss = carMissing(c);
+  if (miss.length) return "あと「"+miss.join("」「")+"」を入れると走らせられます。数字だけを入れます（例：1695 mm は 1.695）。";
   let t = `そろいました。1kWあたり ${f1(+c.mass/+c.kw)} kg を運びます（パワーウェイトレシオ）。`;
   if (+c.volt>0 && c.type!=="gas") t += ` 全力のときの電流は 約 ${f0(+c.kw*1000/+c.volt)} A（出力÷電圧）。`;
   if (+c.torque>0){ const r = tireRadius(c.tire)||MODEL.tireR; t += ` 発進の力は 約 ${f0(+c.torque*MODEL.RATIO[c.type]/r)} N（トルク×ギア÷タイヤの半径）。`; }
@@ -500,12 +526,17 @@ function renderCars(){
     el.querySelectorAll("input,select").forEach(inp=>{
       inp.onchange = inp.oninput = ()=>{
         const k = inp.dataset.k; if (!k) return;
-        if (k==="pw"){ if (c.unit==="kw"){ c.kw = inp.value; c.ps = inp.value? f1(+inp.value/0.7355):""; } else { c.ps = inp.value; c.kw = inp.value? String(Math.round(+inp.value*0.7355*10)/10):""; } }
+        if (k==="pw"){ const v = toNum(inp.value); if (c.unit==="kw"){ c.kw = v; c.ps = v? String(Math.round(+v/0.7355*10)/10):""; } else { c.ps = v; c.kw = v? String(Math.round(+v*0.7355*10)/10):""; } }
+        else if (NUMKEYS.includes(k)){ c[k] = toNum(inp.value); if ((k==="width"||k==="height") && +c[k] > 10) c[k] = String(Math.round(+c[k])/1000); }
         else c[k] = inp.value;
         save();
         const ok = el.querySelector(".ok"); ok.className = "ok "+(carOK(c)?"":"ng"); ok.textContent = okText(c);
         if (inp.tagName==="SELECT" && k==="shape") renderCars();
       };
+      /* 入れ終わったら、そろえた数（半角・m）を欄に出す */
+      inp.addEventListener("blur", ()=>{ const k = inp.dataset.k; if (!k || inp.tagName!=="INPUT") return;
+        const v = k==="pw" ? (c.unit==="kw"?c.kw:c.ps) : NUMKEYS.includes(k) ? c[k] : null;
+        if (v!=null && inp.value!==String(v) && inp.value.trim()!=="") inp.value = v; });
     });
     el.querySelectorAll(".seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
       const k = sg.dataset.k; c[k] = b.dataset.v; save(); renderCars();

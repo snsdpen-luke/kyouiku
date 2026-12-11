@@ -357,6 +357,30 @@ console.log('3b 前の版の保存（条件が少ない）でも動く');
   ok('前の保存でエラーなし', errs.length === 0, errs);
 }
 
+console.log('3c 全角・コンマ・単位つき・mm のままの入力でも、予想に出て走る');
+{
+  const cars = [
+    { name: 'ぜんかく', type: 'gas', mass: '１，５００', kw: '', ps: '１５０', unit: 'ps', width: '１７８０', height: '1,430mm', shape: 'sedan', tank: '４３L', batt: '', cat: '２０．５', src: '' },
+    { name: 'たんい', type: 'ev', mass: '1900kg', kw: '160kW', ps: '', unit: 'kw', width: '1.85m', height: '1620', shape: 'suv', tank: '', batt: '70 kWh', cat: '6.5', src: '' },
+    { name: 'ふつう', type: 'hv', mass: '1380', kw: '103', ps: '', unit: 'kw', width: '1.78', height: '1.43', shape: 'sedan', tank: '43', batt: '', cat: '30', src: '' }];
+  const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => errs.push(e.message));
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/kyouiku/kuruma/', virtualConsole: vc, beforeParse(w) { w.localStorage.setItem('kuruma-v1', JSON.stringify({ cars, tab: 'mis', mis: 'dash' })); w.scrollTo = () => {}; } });
+  const w = dom.window, d = w.document;
+  ok('3台とも予想のボタンに出る', d.querySelectorAll('.pred button[data-p]').length === 3, d.querySelectorAll('.pred button[data-p]').length);
+  ok('数が半角・m にそろう', w.eval('S.cars[0].mass') === '1500' && w.eval('S.cars[0].width') === '1.78' && w.eval('S.cars[0].height') === '1.43' && w.eval('S.cars[0].tank') === '43' && w.eval('S.cars[0].cat') === '20.5' && w.eval('S.cars[1].height') === '1.62' && w.eval('S.cars[1].batt') === '70', w.eval('JSON.stringify(S.cars[0])'));
+  ok('PS だけ入っていた車の kW が出る', Math.abs(w.eval('+S.cars[0].kw') - 110.3) < 0.11, w.eval('S.cars[0].kw'));
+  ok('そろえた車でダッシュが走り、ふつうの秒数になる', (() => { w.eval('S.pred.dash=0;render()'); w.matchMedia = () => ({ matches: true }); d.querySelector('#run').click(); const ts = [0, 1, 2].map(i => w.eval(`runDash(spec(S.cars[${i}],BASE)).time`)); return /1位/.test(d.querySelector('#res').textContent) && ts.every(t => t > 3 && t < 25); })());
+  w.eval('S.tab="cars";render()');
+  const inp = d.querySelector('.car[data-i="2"] input[data-k="width"]'); inp.value = '１，７９５ｍｍ'; inp.dispatchEvent(new w.Event('input')); inp.dispatchEvent(new w.Event('blur'));
+  ok('入力のとき：全角の mm を入れると m で保存され、欄にも出る', w.eval('S.cars[2].width') === '1.795' && inp.value === '1.795', [w.eval('S.cars[2].width'), inp.value]);
+  const pw = d.querySelector('.car[data-i="2"] input[data-k="pw"]'); pw.value = '１４０'; pw.dispatchEvent(new w.Event('input'));
+  ok('入力のとき：全角の出力でも「そろいました」', /そろいました/.test(d.querySelector('.car[data-i="2"] .ok').textContent) && w.eval('+S.cars[2].kw') === 140);
+  const ms = d.querySelector('.car[data-i="2"] input[data-k="mass"]'); ms.value = ''; ms.dispatchEvent(new w.Event('input'));
+  ok('足りない項目の名前を言う', /「車両重量」/.test(d.querySelector('.car[data-i="2"] .ok').textContent), d.querySelector('.car[data-i="2"] .ok').textContent);
+  ok('こわれた保存（車が1台・null まじり）でも3台の欄が出る', (() => { const dom2 = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/kyouiku/kuruma/', virtualConsole: vc, beforeParse(w2) { w2.localStorage.setItem('kuruma-v1', JSON.stringify({ cars: [null, { name: 5, mass: 1000 }] })); w2.scrollTo = () => {}; } }); return dom2.window.document.querySelectorAll('.car').length === 3; })());
+  ok('エラーなし', errs.length === 0, errs);
+}
+
 console.log('4 保存が使えなくても動く');
 {
   const w = open({ noStorage: true });
