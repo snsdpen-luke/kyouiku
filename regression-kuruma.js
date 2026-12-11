@@ -183,10 +183,14 @@ console.log('2 通しで使う');
     click(w, '#run');
     ok(`${id}：結果の表が出る`, !!d.querySelector('#res table'), d.querySelector('#res').textContent.slice(0, 80));
     ok(`${id}：1位が出る`, /1位：/.test(d.querySelector('#res').textContent));
+    const nSc = w.eval(`SCENES.${id}.length`);
+    ok(`${id}：場面のグラフが ${nSc} 場面×3台`, d.querySelectorAll('#res .scn').length === nSc && d.querySelectorAll('#res .scn .row').length === nSc * 3);
+    ok(`${id}：どの場面にも1位の印が1つ`, [...d.querySelectorAll('#res .scn')].every(e => e.querySelectorAll('.row.best').length === 1));
+    ok(`${id}：条件を自分で決める欄がない`, !d.querySelector('.cond') && !d.querySelector('#pg'));
     const ta = d.querySelector('#memo'); if (!ta) { console.log(errors); continue; } ta.value = id + 'のメモ'; ta.dispatchEvent(new w.Event('input'));
   }
   // 1位が本当に一番か（表示とデータ）
-  const L = w.eval('S.last.dash.rows'); const best = L.reduce((a, b) => b.v < a.v ? b : a);
+  const L = w.eval('S.last.dash.scenes[0].rows'); const best = L.reduce((a, b) => b.v < a.v ? b : a);
   ok('ダッシュの1位は時間が最小の車', d.querySelector('#res') && w.eval('S.pred.dash') === 1);
   click(w, '.mlist button[data-m="dash"]');
   ok('ダッシュ1位の表示 = 最小の時間の車', d.querySelector('#res').textContent.includes('1位：') && d.querySelector('#res').textContent.includes(w.eval(`carName(${best.i})`)));
@@ -203,11 +207,35 @@ console.log('2 通しで使う');
   ok('レポートに3台の出典', (txt.match(/出典：/g) || []).length === 3);
   ok('レポートに5ミッションの結果', ['ダッシュ', '街なか', '峠', '高速道路', '5年間のお金'].every(n => txt.includes('【' + n)));
   ok('レポートにくわしいスペック（駆動方式・価格・トルク）', /4輪駆動 4WD/.test(txt) && /車両価格 150万円/.test(txt) && /最大トルク 65N·m/.test(txt));
+  ok('レポートに場面ごとの結果（雪の道・夏の昼・時速120km・1年に2万km）', ['【ダッシュ・雪の道】', '【街なか・夏の昼（エアコン）】', '【高速道路・時速120km】', '【5年間のお金・1年に2万km走る】'].every(n => txt.includes(n)), txt);
   ok('レポートにメモと③の文', txt.includes('cityのメモ') && txt.includes('軽くしたら速くなった'));
   ok('レポートに未記入が残らない', !txt.includes('（未記入）'), txt);
   // 保存されて、開き直しても残る
   const saved = w.localStorage.getItem('kuruma-v1');
   ok('kuruma-v1 に保存', !!saved && JSON.parse(saved).rep.kou);
+}
+
+console.log('2a 場面：自動で走る場面の数が、条件を直接わたした結果と同じ');
+{
+  const w = open(); const d = w.document;
+  click(w, '#sample');
+  const chk = (id, k, cond, pick) => { const a = w.eval(`allScenes(MISSIONS.find(m=>m.id==='${id}'), readyCars())[${k}].rows[2].v`); const b = w.eval(`(${pick})(runMission('${id}', spec(SAMPLES[2], ${JSON.stringify(cond)}), ${JSON.stringify(cond)}))`); return Math.abs(a - b) < 1e-9; };
+  const B = { people: 1, load: 0, road: 'dry', cold: false, hot: false, speed: 100, wind: 0, annual: 10000 };
+  ok('ダッシュ・雪の道', chk('dash', 2, { ...B, road: 'snow' }, 'r=>r.time'));
+  ok('ダッシュ・4人と荷物100kg', chk('dash', 3, { ...B, people: 4, load: 100 }, 'r=>r.time'));
+  ok('街なか・夏の昼', chk('city', 1, { ...B, hot: true }, 'r=>r.yen'));
+  ok('峠・冬の朝', chk('hill', 2, { ...B, cold: true }, 'r=>r.regen+r.capRec'));
+  ok('高速・時速120km', chk('hwy', 2, { ...B, speed: 120 }, 'r=>r.range'));
+  ok('高速・向かい風', chk('hwy', 3, { ...B, wind: 10 }, 'r=>r.range'));
+  ok('5年間・1年に2万km', chk('cost', 2, { ...B, annual: 20000 }, 'r=>r.total'));
+  ok('雪の道では見本の 4WD の電気SUVが1位', w.eval(`allScenes(MISSIONS[0], readyCars())[2].best`) === 2);
+  // 場面を押すと、その場面の結果に切りかわる
+  click(w, '.tabs button[data-t="mis"]'); click(w, '.pred button[data-p="0"]'); w.matchMedia = () => ({ matches: true }); click(w, '#run');
+  const t0 = d.querySelector('#res').textContent;
+  click(w, '#res .scn .st[data-s="2"]');
+  ok('場面「雪の道」を押すと、場面の名前と1位の見出しが変わる', /場面：雪の道/.test(d.querySelector('#scname').textContent) && /「雪の道」の1位/.test(d.querySelector('#res').textContent) && d.querySelector('#res .scn.on .st').textContent.includes('雪の道'));
+  ok('場面を見ている間は予想の当たり外れを出さない', !/予想どおり|予想とちがい/.test(d.querySelector('#res').textContent) && /予想どおり|予想とちがい/.test(t0));
+  ok('信号機：10本×3台に青と赤の灯', (() => { click(w, '.mlist button[data-m="city"]'); return d.querySelectorAll('[id^="sgR"]').length === 30 && d.querySelectorAll('[id^="sgG"]').length === 30; })());
 }
 
 console.log('2b アニメーション：最初のコマの時刻がスタートより前でも止まらない（2026-12-11 街なか・峠が走らなかった）');
@@ -235,7 +263,7 @@ console.log('3b 前の版の保存（条件が少ない）でも動く');
   const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => errs.push(e.message));
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/kyouiku/kuruma/', virtualConsole: vc, beforeParse(w) { w.localStorage.setItem('kuruma-v1', old); w.scrollTo = () => {}; } });
   const w = dom.window;
-  ok('前の保存の車が残る・条件に新しい項目が足される', w.eval('S.cars[0].name') === 'A' && w.eval('S.cond.road') === 'dry' && w.eval('S.cond.people') === 2 && w.eval('S.cond.annual') === 10000);
+  ok('前の保存の車が残る・前の版の条件（2人・冬）は使わず基本の場面で走る', w.eval('S.cars[0].name') === 'A' && w.eval('BASE.road') === 'dry' && w.eval('BASE.people') === 1 && w.eval('S.cond.people') === undefined);
   ok('前の保存の車（価格・駆動方式なし）でも走る', (() => { w.eval('S.pred.dash=0;S.mis="dash";render()'); w.matchMedia = () => ({ matches: true }); w.document.querySelector('#run').click(); return /1位/.test(w.document.querySelector('#res').textContent); })());
   ok('価格がないとき「5年間のお金」は入れてくださいと出る', (() => { w.eval('S.pred.cost=0;S.mis="cost";render()'); w.document.querySelector('#run').click(); return /車両価格が入っていない/.test(w.document.querySelector('#res').textContent); })());
   ok('前の保存でエラーなし', errs.length === 0, errs);

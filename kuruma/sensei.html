@@ -59,6 +59,20 @@ p{margin:6px 0}
 .cond label{display:block;margin:6px 0 2px;font-size:14px;color:var(--sub)}
 .what{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:6px 0;background:#fafbfc}
 .what p{margin:4px 0}
+.scname{margin:8px 0 2px;font-weight:700;color:var(--blue)}
+.scns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:6px 0}
+.scn{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
+.scn.on{border:2px solid var(--blue)}
+.scn .st{width:100%;min-height:44px;text-align:left;font-weight:700;background:#f0f3f6;border:0;border-radius:8px;padding:4px 10px;cursor:pointer;margin-bottom:4px}
+.scn.on .st{background:var(--blue-soft);color:var(--blue)}
+.scn .row{display:grid;grid-template-columns:9.5em 1fr 5.2em;gap:6px;align-items:center;font-size:13px;padding:2px 4px;border-radius:6px}
+.scn .row.best{background:var(--yel-soft);font-weight:700}
+.scn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scn .bar{height:16px;background:#eef1f4;border-radius:4px;overflow:hidden}
+.scn .bar i{display:block;height:100%}
+.scn .v{text-align:right;white-space:nowrap}
+details.num{margin:8px 0}
+details.num summary{min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:700;cursor:pointer}
 .stage svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:5px 8px;text-align:right}
@@ -112,7 +126,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-11c";
+const VER = "2026-12-11d";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 
@@ -322,7 +336,7 @@ const MISSIONS = [
    eye:"モーターは、電流を流したしゅんかんから大きな回す力（トルク）が出ます。トルクのもとは、コイルの電流と磁石の磁界がつくる電磁力です。エンジンは回転が上がるまで力が出きりません。それでも、タイヤがすべる力より強くは押せないので、雨や雪の日や、駆動輪が2つだけの車は、出だしに上限があります。"},
   {id:"city", name:"街なか", sub:"信号10回の道（約4km）でいくらかかる？", ask:"お金がいちばんかからないのは、どの車？", best:"min",
    what:"信号が10回ある街の道（約4km）を、3台が同じ走り方で走ります。発進して時速40kmまで上げ、赤信号で止まる、を10回くり返します。使ったガソリン代・電気代を比べます。",
-   look:"お金が少ないほど、街なかに向いた車です。ブレーキのときと、赤信号で止まっているときに、車の下に出る文字を見てください。",
+   look:"お金が少ないほど、街なかに向いた車です。信号が赤になると車が止まります。ブレーキのときと、赤信号で止まっているときに、車の下に出る文字を見てください。",
    eye:"ブレーキのとき、モーターを車輪で回すと発電機になり、電気が電池にもどります（回生ブレーキ）。ガソリン車は、ブレーキで熱にして捨てます。止まって進むが多いほど差がつきます。"},
   {id:"hill", name:"峠", sub:"山を5km上って5km下る。どれだけ取りもどせる？", ask:"下り坂で取りもどすエネルギーがいちばん多いのは、どの車？", best:"max",
    what:"高さ300mの山を、5km上って5km下ります（100m進むと6m上がる坂）。上りではエネルギーをたくさん使います。下りではブレーキをかけ続けます。そのブレーキで、電気をどれだけ取りもどせるかを比べます。",
@@ -334,7 +348,7 @@ const MISSIONS = [
    eye:"速く走るほど、空気の抵抗が速さの2乗で増えます。向かい風も同じです。ここでは回生はほとんど働きません。効くのは形（空気抵抗係数×前から見た面積）と、エネルギーをどれだけ積めるか（タンクの L・電池の kWh）です。"},
   {id:"cost", name:"5年間のお金", sub:"買う値段＋5年分の燃料・電気代", ask:"5年間でいちばんお金がかからないのは、どの車？", best:"min",
    what:"車を買って5年間乗ったとき、全部でいくらかかるかを比べます。買う値段に、5年分のガソリン代・電気代を足します。",
-   look:"灰色が買う値段、青が走るためのお金です。1年に走る距離を変えると、順位が変わることがあります。",
+   look:"灰色が買う値段、青が走るためのお金です。走る距離が多い人と少ない人で、順位が変わることがあります。",
    eye:"電気自動車は、モーターの効率がよく回生もあるので、1kmあたりの電気代が安くなります。その代わり、電池が高いので買う値段が高くなりがちです。たくさん走る人ほど、1kmあたりの差が大きく効いてきます。"}
 ];
 
@@ -364,7 +378,7 @@ const store = {
 };
 let S = store.get() || {};
 S.cars = S.cars || [blankCar(), blankCar(), blankCar()];
-S.cond = Object.assign({people:1, cold:false, hot:false, speed:100, gas:160, elec:31, load:0, road:"dry", wind:0, annual:10000}, S.cond || {});
+S.cond = {gas:160, elec:31};   // 条件は場面（SCENES）で自動。前の版の保存に残った条件は使わない
 S.pred = S.pred || {}; S.ran = S.ran || {}; S.memo = S.memo || {};
 S.mod = S.mod || {car:0, opts:{}}; S.rep = S.rep || {}; S.tab = S.tab || "cars"; S.mis = S.mis || "dash";
 function save(){ store.set(S); }
@@ -467,43 +481,59 @@ function renderCars(){
 /* ---------- ② 走らせる ---------- */
 let anim = null;
 function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim=null; } }
-function condHTML(id){
-  const c = S.cond;
-  return `<div class="cond card"><b>条件</b>
-   <label>乗る人数（1人 60kg）</label><span class="seg" data-c="people">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${c.people==n?"on":""}">${n}人</button>`).join("")}</span>
-   <label>荷物</label><span class="seg" data-c="load">${[0,100,200,400].map(n=>`<button data-v="${n}" class="${c.load==n?"on":""}">${n?n+"kg":"なし"}</button>`).join("")}</span>
-   ${id==="dash"?`<label>路面</label><span class="seg" data-c="road">${[["dry","乾いた道"],["wet","雨の道"],["snow","雪の道"]].map(([k,n])=>`<button data-v="${k}" class="${c.road===k?"on":""}">${n}</button>`).join("")}</span>`
-   :`<label>季節</label><span class="seg" data-c="season"><button data-v="normal" class="${!c.cold&&!c.hot?"on":""}">ふつう（20℃）</button><button data-v="hot" class="${c.hot?"on":""}">夏の昼（35℃）</button><button data-v="cold" class="${c.cold?"on":""}">冬の朝（−5℃）</button></span>`}
-   ${id==="hwy"?`<label>向かい風</label><span class="seg" data-c="wind">${[0,5,10].map(n=>`<button data-v="${n}" class="${c.wind==n?"on":""}">${n?n+"m/s":"なし"}</button>`).join("")}</span>`:""}
-   ${id==="cost"?`<label>1年に走る距離</label><span class="seg" data-c="annual">${[3000,10000,20000].map(n=>`<button data-v="${n}" class="${c.annual==n?"on":""}">${f0(n)}km</button>`).join("")}</span>`:""}
-   ${id==="hwy"?`<label>高速の速さ</label><span class="seg" data-c="speed">${[80,100,120].map(n=>`<button data-v="${n}" class="${c.speed==n?"on":""}">${n}km/h</button>`).join("")}</span>`:""}
-   ${id==="city"||id==="cost"?`<label>値段（仮の値）</label><div class="price"><span>ガソリン</span><input id="pg" inputmode="decimal" value="${c.gas}"><span>円/L</span><span>電気</span><input id="pe" inputmode="decimal" value="${c.elec}"><span>円/kWh</span></div>`:""}
-  </div>`;
+/* 場面：条件は生徒に決めさせず、ミッションごとに決まった場面を全部自動で走らせる（つよしさん 2026-12-11）。先頭が基本の場面 */
+const BASE = {people:1, load:0, road:"dry", cold:false, hot:false, speed:100, wind:0, annual:10000};
+const SCENES = {
+  dash: [["晴れ・1人",{}],["雨の道",{road:"wet"}],["雪の道",{road:"snow"}],["4人と荷物100kg",{people:4,load:100}]],
+  city: [["ふつうの日・1人",{}],["夏の昼（エアコン）",{hot:true}],["冬の朝（暖房）",{cold:true}],["4人と荷物100kg",{people:4,load:100}]],
+  hill: [["1人",{}],["4人と荷物100kg",{people:4,load:100}],["冬の朝",{cold:true}]],
+  hwy:  [["時速100km",{}],["時速80km",{speed:80}],["時速120km",{speed:120}],["向かい風 10m/s",{wind:10}],["冬の朝（暖房）",{cold:true}]],
+  cost: [["1年に1万km走る",{}],["1年に3千km走る",{annual:3000}],["1年に2万km走る",{annual:20000}]]
+};
+function sceneCond(id, k){ return Object.assign({}, BASE, SCENES[id][k||0][1]); }
+function valText(id, v){ return !isFinite(v) ? "―" : id==="dash" ? f1(v)+" 秒" : id==="city" ? f0(v)+" 円" : id==="hill" ? f2(v)+" kWh" : id==="hwy" ? f0(v)+" km" : f0(v/10000)+" 万円"; }
+function allScenes(M, rc){
+  return SCENES[M.id].map(([name], k)=>{
+    const cond = sceneCond(M.id, k);
+    const rows = rc.map(o=>({i:o.i, v:score(M.id, runMission(M.id, spec(S.cars[o.i], cond), cond))}));
+    const ok = rows.filter(r=>isFinite(r.v));
+    const best = ok.length ? ok.reduce((a,b)=> (M.best==="min" ? b.v<a.v : b.v>a.v) ? b : a).i : null;
+    return {name, rows, best};
+  });
 }
+function sceneGraphHTML(M, sc, cur){
+  const max = Math.max(1e-9, ...sc.flatMap(s=>s.rows.map(r=>isFinite(r.v)?r.v:0)));
+  let h = `<h3>場面を変えると、どうなる？</h3><p class="sub">${sc.length}つの場面を自動で走らせた結果です。棒が${M.best==="min"?"短い":"長い"}ほど勝ちです（黄色が1位）。場面を押すと、その場面の走りを見られます。</p><div class="scns">`;
+  sc.forEach((s,k)=>{
+    h += `<div class="scn ${k===cur?"on":""}"><button class="st" data-s="${k}">${k===cur?"▶ ":""}${s.name}</button>`;
+    s.rows.forEach(r=>{ h += `<div class="row ${r.i===s.best?"best":""}"><span class="nm">${chip(r.i)} ${esc(carName(r.i))}</span><span class="bar"><i style="width:${isFinite(r.v)?Math.max(1,r.v/max*100):0}%;background:${COLORS[r.i]}"></i></span><span class="v">${valText(M.id, r.v)}</span></div>`; });
+    h += `</div>`;
+  });
+  h += `</div>`;
+  const ch = sc.filter((s,k)=>k>0 && s.best!==null && sc[0].best!==null && s.best!==sc[0].best);
+  h += ch.length ? `<div class="do"><b>順位が入れかわった場面があります：</b>${ch.map(s=>`「${s.name}」では ${esc(carName(s.best))} が1位`).join("、")}。なぜ入れかわったのかを考えて、下に書きましょう。</div>`
+                 : `<div class="do">どの場面でも1位は同じ車でした。では、差がいちばん縮まった場面・広がった場面はどれですか。なぜそうなったのかを考えて、下に書きましょう。</div>`;
+  return h;
+}
+const SCN = {};   // いま見ている場面（ミッションごと。0＝基本の場面）
 function renderMis(){
   stopAnim();
   const rc = readyCars();
   if (rc.length===0){ $("#main").innerHTML = `<div class="card"><h2>まだ車がそろっていません</h2><p>① で少なくとも1台、スペックを入れてください。</p><button class="btn" id="back">① へもどる</button></div>`; $("#back").onclick=()=>{S.tab="cars";save();render();}; return; }
   const M = MISSIONS.find(m=>m.id===S.mis);
-  let h = `<div class="mlay"><div><div class="mlist">${MISSIONS.map((m,k)=>`<button data-m="${m.id}" class="${m.id===S.mis?"on":""}"><span class="done">${S.ran[m.id]?"済":""}</span><b>${k+1}. ${m.name}</b><small>${m.sub}</small></button>`).join("")}</div>${condHTML(M.id)}</div>
+  let h = `<div class="mlay"><div><div class="mlist">${MISSIONS.map((m,k)=>`<button data-m="${m.id}" class="${m.id===S.mis?"on":""}"><span class="done">${S.ran[m.id]?"済":""}</span><b>${k+1}. ${m.name}</b><small>${m.sub}</small></button>`).join("")}</div></div>
   <div><div class="card"><h2>${M.name} ― ${M.sub}</h2>
    <div class="what"><p><b>どんな勝負？</b>　${M.what}</p><p><b>見るところ</b>　${M.look}</p></div>
    <div class="do"><b>予想：</b>${M.ask}</div>
    <div class="pred">${rc.map(o=>`<button data-p="${o.i}" class="${S.pred[M.id]==o.i?"on":""}">${chip(o.i)} ${esc(carName(o.i))}</button>`).join("")}
    <button class="btn" id="run" ${S.pred[M.id]==null?"disabled":""}>${S.ran[M.id]?"もう一度走らせる":"走らせる"}</button></div>
-   <div class="stage" style="margin-top:8px">${stageSVG(M.id, rc)}</div>
+   <p class="scname" id="scname">場面：${SCENES[M.id][SCN[M.id]||0][0]}</p>
+   <div class="stage">${stageSVG(M.id, rc)}</div>
    <div id="res"></div></div></div></div>`;
   $("#main").innerHTML = h;
   document.querySelectorAll(".mlist button").forEach(b=>b.onclick=()=>{S.mis=b.dataset.m; save(); renderMis();});
   document.querySelectorAll(".pred button[data-p]").forEach(b=>b.onclick=()=>{S.pred[M.id]=+b.dataset.p; save(); renderMis();});
-  document.querySelectorAll(".cond .seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    const k = sg.dataset.c, v = b.dataset.v;
-    if (k==="season"){ S.cond.cold = v==="cold"; S.cond.hot = v==="hot"; }
-    else S.cond[k] = k==="road" ? v : +v;
-    save(); renderMis();
-  }));
-  ["pg","pe"].forEach(id=>{ const el=$("#"+id); if (el) el.onchange=()=>{ S.cond[id==="pg"?"gas":"elec"]=+el.value||0; applyPrice(); save(); if (S.ran[M.id]) showResult(M, rc, false); }; });
-  $("#run").onclick = ()=>{ S.ran[M.id]=true; save(); showResult(M, rc, true); document.querySelector(`.mlist button[data-m="${M.id}"] .done`).textContent="済"; };
+  $("#run").onclick = ()=>{ S.ran[M.id]=true; SCN[M.id]=0; save(); showResult(M, rc, true); document.querySelector(`.mlist button[data-m="${M.id}"] .done`).textContent="済"; };
   if (S.ran[M.id]) showResult(M, rc, false);
 }
 function carSVG(shape, col){
@@ -535,7 +565,8 @@ function stageSVG(id, rc){
       s += `<rect id="cb${k}" x="20" y="${y+24}" width="0" height="28" fill="#9aa3ad"/><rect id="cr${k}" x="20" y="${y+24}" width="0" height="28" fill="${COLORS[0]}"/>`;
     } else {
       s += `<line x1="20" y1="${y+53}" x2="${G.TX}" y2="${y+53}" stroke="#c4cbd3" stroke-width="2"/>`;
-      sig.forEach(f=>{ const x = 82 + f*(G.TX-80); s += `<line x1="${x}" y1="${y+53}" x2="${x}" y2="${y+34}" stroke="#6b7280" stroke-width="2"/><circle cx="${x}" cy="${y+31}" r="4" fill="#f2c200" stroke="#26292e"/>`; });
+      sig.forEach((f,j)=>{ const x = 84 + f*(G.TX-80);   // 信号機：柱と、青・黄・赤の3つの灯
+        s += `<line x1="${x}" y1="${y+53}" x2="${x}" y2="${y+26}" stroke="#6b7280" stroke-width="2"/><rect x="${x-13}" y="${y+18}" width="26" height="10" rx="5" fill="#26292e"/><circle id="sgG${k}_${j}" cx="${x-8}" cy="${y+23}" r="3.2" fill="#1a9b5c"/><circle cx="${x}" cy="${y+23}" r="3.2" fill="#5d636b"/><circle id="sgR${k}_${j}" cx="${x+8}" cy="${y+23}" r="3.2" fill="#5d636b"/>`; });
     }
     if (id!=="cost") s += `<g id="car${k}" transform="translate(20 ${y+20})">${carSVG(S.cars[o.i].shape, COLORS[o.i])}</g>`;
     s += `<text id="fx${k}" x="22" y="${y+68}" font-size="12" fill="#5d636b"></text>`;
@@ -548,7 +579,8 @@ function stageSVG(id, rc){
   return s + `</svg>`;
 }
 function results(M, rc){
-  return rc.map(o=>{ const p = spec(S.cars[o.i], S.cond); return {i:o.i, p, r:runMission(M.id, p, S.cond)}; });
+  const cond = sceneCond(M.id, SCN[M.id]);
+  return rc.map(o=>{ const p = spec(S.cars[o.i], cond); return {i:o.i, p, r:runMission(M.id, p, cond)}; });
 }
 function winner(M, rs){
   let b = null; rs.forEach(x=>{ const v=score(M.id,x.r); if (!isFinite(v)) return; if (b===null || (M.best==="min"? v<score(M.id,b.r) : v>score(M.id,b.r))) b=x; });
@@ -597,6 +629,8 @@ function showResult(M, rc, play){
           txt("mt"+k, `ここまでのお金 ${f0(money)} 円`);
           txt("fx"+k, u>=1 ? "" : q[4]===-1 ? (gas?"ブレーキ：熱になって消える":"ブレーキ：発電して電池へもどす") : q[4]===2 ? (gas?"赤信号：止まっていても燃料を使う":"赤信号：ほとんど使わない") : q[4]===1 ? "発進：たくさん使う" : "");
           txt("lab"+k, u>=1 ? f0(r.yen)+" 円" : "");
+          const cyc = Math.min(9, Math.floor(Math.min(n-1, Math.floor(u*(n-1)))/(n/10)));   // いま何回目の信号か
+          for (let j=0;j<10;j++){ const red = u<1 && j===cyc && (q[4]===2 || q[4]===-1); const g = el(`sgG${k}_${j}`), rr = el(`sgR${k}_${j}`); if (g){ g.setAttribute("fill", red?"#5d636b":"#1a9b5c"); rr.setAttribute("fill", red?"#e53935":"#5d636b"); } }
         } else {
           car(k, 20 + f*span, -34*(1-Math.abs(2*f-1)), u>=1 ? 0 : f<0.5 ? -7 : 7);
           wid("m"+k, G.mw*q[3]/maxUp); wid("n"+k, G.mw*q[2]/maxUp);
@@ -635,8 +669,9 @@ function showResult(M, rc, play){
 }
 
 function drawTable(M, rs, win){
-  const pred = S.pred[M.id], hit = win && pred===win.i;
-  let h = win ? `<p style="font-size:18px"><b>1位：${chip(win.i)} ${esc(carName(win.i))}</b>　${pred==null?"":hit?"<span class='up'>予想どおり！</span>":"<span class='down'>予想とちがいました。どの数がちがいを生んだか、表で探します。</span>"}</p>`
+  const scn = SCN[M.id]||0, pred = scn===0 ? S.pred[M.id] : null, hit = win && pred===win.i;
+  const rcAll = rs.map(x=>({i:x.i})), sc = allScenes(M, rcAll);
+  let h = win ? `<p style="font-size:18px"><b>${scn?`「${SCENES[M.id][scn][0]}」の1位`:"1位"}：${chip(win.i)} ${esc(carName(win.i))}</b>　${pred==null?"":hit?"<span class='up'>予想どおり！</span>":"<span class='down'>予想とちがいました。どの数がちがいを生んだか、表で探します。</span>"}</p>`
     : `<p class="down">車両価格が入っていないので、比べられません。① の「車両価格」を入れてください。</p>`;
   if (M.id==="dash"){
     h += `<table><tr><th class="l">車</th><th>時速100kmまで</th><th>重さ（人・荷物こみ）</th><th>出力</th><th>1kWで運ぶ重さ</th><th>駆動方式</th><th>出だしを決めたもの</th></tr>`;
@@ -655,12 +690,15 @@ function drawTable(M, rs, win){
       h += `<tr><td class="l">${chip(x.i)} ${esc(carName(x.i))}<br><small>${TYPE_NAME[x.p.type]}</small></td><td>${used}</td><td class="${M.id==="city"&&x===win?"win":""}">${f0(r.yen)} 円</td><td>${f1(r.per)} km</td><td>${f2(r.brake)} kWh</td><td class="${M.id==="hill"&&x===win?"win":""}">${f2(r.regen+r.capRec)} kWh</td>${M.id==="hwy"?`<td class="${x===win?"win":""}">${f0(r.range)} km</td>`:""}</tr>`; });
     h += `</table><p class="sub">「1L・1kWh で」は、ガソリン1L（電気自動車は電気1kWh）で走れる km です。カタログの数とくらべてみましょう。</p>`;
   }
+  h = h.replace("<table>", `<details class="num"><summary>くわしい数の表を見る</summary><table>`).replace(/<\/table>(<p class="sub">[^]*?<\/p>)?/, m => m + "</details>");
+  h = h.replace(`<details class="num">`, sceneGraphHTML(M, sc, scn) + `<details class="num">`);
   h += `<div class="eye"><b class="t">電気の目で見ると</b><br>${M.eye}</div>
-  <p class="q"><b>気づいたこと</b>（どの数が勝ち負けを決めた？ 条件を1つ変えると順位は変わる？）</p>
+  <p class="q"><b>気づいたこと</b>（どの数が勝ち負けを決めた？ 場面で順位が入れかわったのはなぜ？）</p>
   <textarea id="memo" placeholder="例：〇〇は出力が大きいのに、重いので…">${esc(S.memo[M.id]||"")}</textarea>`;
   $("#res").innerHTML = h;
   $("#memo").oninput = e=>{ S.memo[M.id]=e.target.value; save(); };
-  S.last = S.last || {}; S.last[M.id] = {cond:Object.assign({},S.cond), rows:rs.map(x=>({i:x.i, v:score(M.id,x.r), yen:x.r.yen, time:x.r.time, regen:(x.r.regen||0)+(x.r.capRec||0), range:x.r.range, per:x.r.per, total:x.r.total, perKm:x.r.perKm}))}; save();
+  document.querySelectorAll("#res .scn .st").forEach(b=>b.onclick=()=>{ SCN[M.id]=+b.dataset.s; const n=$("#scname"); if (n) n.textContent="場面："+SCENES[M.id][SCN[M.id]][0]; showResult(M, rcAll, true); $("#scname").scrollIntoView&&$("#scname").scrollIntoView({block:"nearest"}); });
+  S.last = S.last || {}; S.last[M.id] = {scenes: sc}; save();
 }
 
 /* ---------- ③ 1つ変えて比べる ---------- */
@@ -696,9 +734,9 @@ function renderMod(){
   $("#cmp").innerHTML = compareHTML(c, o);
 }
 function compareRows(c, o){
-  const a = spec(c, S.cond, {}), b = spec(c, S.cond, o);
+  const a = spec(c, BASE, {}), b = spec(c, BASE, o);
   return MISSIONS.map(M=>{
-    const ra = runMission(M.id, a, S.cond), rb = runMission(M.id, b, S.cond);
+    const ra = runMission(M.id, a, BASE), rb = runMission(M.id, b, BASE);
     const pick = r => M.id==="dash"?r.time : M.id==="hwy"?r.range : M.id==="hill"? r.regen+r.capRec : M.id==="cost"? r.run/10000 : r.yen;
     return {M, before:pick(ra), after:pick(rb)};
   });
@@ -724,21 +762,14 @@ const REP_Q = [
   ["mod","4. 1つ変えた実験","③で何を変え、何がどれだけ変わったか。なぜそうなったか。（③で書いたものがここに入ります）"],
   ["kou","5. 考察：車にとって何が大事か","あなたが車をつくる人なら、何をいちばん大事にしますか。「どんな人が・どんな道で使うか」によって答えが変わることを、結果を2つ以上使って書きます。最後に、3台のうちどれを、どんな人にすすめるかを書きます。"]
 ];
-function condText(id, cd){
-  const a = [`${cd.people}人`];
-  if (+cd.load) a.push(`荷物${cd.load}kg`);
-  if (id==="dash") a.push({dry:"乾いた道",wet:"雨の道",snow:"雪の道"}[cd.road||"dry"]);
-  else a.push(cd.cold?"冬の朝":cd.hot?"夏の昼":"ふつう");
-  if (id==="hwy"){ a.push(cd.speed+"km/h"); if (+cd.wind) a.push(`向かい風${cd.wind}m/s`); }
-  if (id==="cost") a.push(`1年${f0(cd.annual||10000)}km`);
-  return a.join("・");
-}
 function resultLines(){
-  const rc = readyCars(), lines=[];
+  const lines=[];
   MISSIONS.forEach(M=>{
     const L = S.last && S.last[M.id];
-    if (!L){ lines.push(`【${M.name}】まだ走らせていません`); return; }
-    lines.push(`【${M.name}（${condText(M.id, L.cond)}）】${L.rows.map(r=>`${carName(r.i)}：${M.id==="dash"?f1(r.time)+"秒": M.id==="city"?f0(r.yen)+"円（"+f1(r.per)+"km/L・kWh）": M.id==="hill"?f2(r.regen)+"kWh": M.id==="cost"?(isFinite(r.total)?f0(r.total/10000)+"万円（1km "+f1(r.perKm)+"円）":"価格なし"): f0(r.range)+"km"}`).join("、")}　予想：${S.pred[M.id]==null?"なし":carName(S.pred[M.id])} → 1位：${(()=>{const ok=L.rows.filter(r=>isFinite(r.v)); if(!ok.length) return "―"; return carName(ok.reduce((a,b)=> (M.best==="min"? b.v<a.v : b.v>a.v) ? b : a).i);})()}`);
+    if (!L || !L.scenes){ lines.push(`【${M.name}】まだ走らせていません`); return; }
+    L.scenes.forEach((sc,k)=>{
+      lines.push(`【${M.name}・${sc.name}】${sc.rows.map(r=>`${carName(r.i)}：${valText(M.id, r.v).replace(" ","")}`).join("、")}　${k===0?`予想：${S.pred[M.id]==null?"なし":carName(S.pred[M.id])} → `:""}1位：${sc.best===null?"―":carName(sc.best)}`);
+    });
   });
   return lines;
 }
@@ -810,7 +841,7 @@ function renderSensei(){
    <table><tr><th>分</th><th>すること</th><th>先生が言うこと・見る所</th></tr>
    <tr><td>0–5</td><td>導入スライド（intro.html 5枚）</td><td>「好きな3台を、電気の目で走らせて、勝負させます」。車の中の電気4つ（モーター・回生・キャパシタ・コイル）を見せる。</td></tr>
    <tr><td>5–17</td><td>① 3台をそろえる</td><td>公式サイトの「主要諸元」で調べる。上の段（重量・出力・寸法・タンクか電池・駆動方式・価格）は必ず、「くわしいスペック」（トルク・タイヤサイズ・Cd・電池の電圧・モーターの種類・排気量・定員・年）はわかるだけ。mm→m、PS→kW、kgf·m→N·m に注意。間に合わない人は「見本を入れる」で先に進ませ、あとで差しかえさせる。</td></tr>
-   <tr><td>17–35</td><td>② 走らせる（5ミッション）</td><td>走らせる前に必ず1位を予想させる（ボタンが押せない）。結果のあと「どの数が勝ち負けを決めた？」を聞いて回る。条件（人数・荷物・路面・季節・向かい風・1年に走る距離）を1つだけ変えて順位が変わるか試させる。</td></tr>
+   <tr><td>17–35</td><td>② 走らせる（5ミッション）</td><td>走らせる前に必ず1位を予想させる（ボタンが押せない）。結果のあと「どの数が勝ち負けを決めた？」を聞いて回る。条件は生徒に決めさせない。走らせると、決まった場面（雨・雪・夏・冬・4人と荷物・速さ・向かい風・1年の距離）が自動で全部走り、場面ごとの棒グラフが出る。「順位が入れかわった場面」の知らせを読ませ、なぜかを書かせる。場面を押すとその走りを見られる。</td></tr>
    <tr><td>35–43</td><td>③ 1つ変えて比べる</td><td>変えるのは1つだけ、と強く言う（2つ選ぶと「変えたものの数：2」と出る）。キャパシタを選んだ生徒には W＝½CV² の計算を見せる。</td></tr>
    <tr><td>43–45</td><td>次回の予告</td><td>「次は結果を使ってレポートを書きます。入れた数は Chromebook に残ります」</td></tr></table>
    <h3>2コマ目：分析して、考察を書く</h3>
