@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>棒を立てろ レベル2（つつかれても、見えなくても・現代制御）</title>
+<!--
+  フィードバック制御 第3回 レベル2（電子計測制御・3年・45分＝学習30分＋確認テスト15分）。レベル1は「倒立振子で現代制御.html」（feedback3）をそのまま使う。
+  2026-12-13 つよしさん：第3回「棒を立てろ」をレベル1にして、45分×2回の2段階に。その2回目。
+  ねらい：レベル1は「理想のセンサで状態4つが全部わかる」前提だった。レベル2は本物の機械に近づける。
+    ① 外乱（つつく）に強いのがフィードバック ② 本物のセンサは位置と角度だけ・しかもぶれる（雑音）→ 速さをどう求める？
+       0にする＝倒れる／差分＝雑音が大きくなりモーターががたがた／オブザーバ（模型で予想してセンサで直す）＝なめらか
+    ③ オブザーバのしくみ ④ 設計ミッション（雑音＋2回つつかれる中で、速さの求め方×重み q×r をえらぶ）⑤ 現場の作り方 ⑥ 確認テスト（提出）。
+  動きの模型はレベル1と同じ（m・秒・rad）：x'' = u、θ'' = (g sinθ − u cosθ)/l、l=1.5、g=9.8、u は ±6、0.01秒きざみ、制御は0.05秒ごと。
+    |θ| が 0.5rad をこえたら倒れた、|x| が 4m をこえたらレールのはし。はじめは台車 −2m・棒 5°（ゲームだけは 0m・0°）。
+  センサの雑音：位置 標準偏差 0.02m、角度 0.01rad。乱数は種を固定した線形合同法（s = s×1664525 + 1013904223 を 2^32 で割ったあまり）を12個足して6を引く（ほぼ正規分布）。
+    制御のたびに 位置→角度 の順に1つずつ引く。種は 1。だから同じえらび方なら毎回同じ結果になる（確認スクリプトで計算し直せる）。
+  オブザーバ：定常カルマンフィルタ。模型 A・B はレベル1の LQR と同じ（T=0.05 のオイラー近似）。W=diag(1e-6,1e-4,1e-6,1e-3)、V=diag(0.02², 0.01²)。
+    毎回 予想 = A×推定 + B×前回の u → 推定 = 予想 + L×(測った値 − 予想の位置・角度)。はじめの推定は [−2, 0, 5°, 0]。
+  がたがた ＝ 制御のたびの u の変わり方の大きさ |u(今回) − u(前回)| の平均（m/s²）。
+  色：白地・濃いグレー・差し色は青と黄。失敗の枠だけ赤、合格の枠だけ緑（レベル1と同じ）。
+  先生用の確認ページ：同じ本体を build.py が sensei.html にも写す。URL が sensei.html なら答えの一覧になる。
+  確認テストの提出はレベル1と同じ共通の受け口（apps-script/提出の受け口.gs）へ。シートは feedback3-2。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#1f2328; --mute:#5d636b; --line:#d0d7de; --soft:#f6f8fa; --blue:#2a5fc4; --blue-soft:#e3ebfa; --yel:#f5b301; --yel-soft:#fff6d6;
+  --red:#c62828; --red-soft:#fdecea; --grn:#1a7f37; --grn-soft:#e6f4ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+button,input,textarea{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100dvh;min-height:100%}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line)}
+header .ttl{font-weight:700;flex:1}
+#ver{font-size:14px;color:var(--mute)}
+main{flex:1;overflow:auto;padding:10px 14px;display:grid;grid-template-columns:minmax(320px,46%) 1fr;gap:12px;align-items:start}
+main>*{min-width:0}
+main.full{grid-template-columns:1fr} main.full .side{display:none}
+main.full .q{max-width:1060px;margin:0 auto;width:100%}
+.card{border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fff}
+#scene svg{display:block;width:100%;height:auto;max-height:36vh}
+#graph svg{display:block;width:100%;height:auto;max-height:26vh}
+.meters{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.meters>span{border:1px solid var(--line);border-radius:10px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.meters b{font-size:18px}
+.bars{display:grid;gap:2px;width:100%;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-variant-numeric:tabular-nums;font-size:14px}
+.bars span{display:flex;align-items:center;gap:6px}
+.bars span b{font-size:14px;width:100px}
+.bars i{display:inline-block;height:11px;border-radius:3px}
+.btn{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.hold{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hold button{min-height:84px;font-size:22px;font-weight:800;border:3px solid var(--blue);background:var(--blue-soft);border-radius:14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold button.on{background:var(--blue);color:#fff}
+.q h2{font-size:19px;margin:0 0 4px;line-height:1.4}
+.q .no{display:inline-block;font-size:14px;font-weight:700;padding:0 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue);margin-right:6px}
+.q p{margin:4px 0}
+.goal{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:6px 10px;margin:4px 0}
+.goal b{display:block;font-size:14px;color:#8a6100}
+.hint{color:var(--mute);font-size:15px}
+.big{font-size:20px;line-height:1.7}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.tri div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:15px;line-height:1.55}
+.tri div > b{display:block;font-size:17px;margin-bottom:2px}
+.cmp{border-collapse:collapse;width:100%;margin:8px 0;font-size:16px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.cmp th{background:var(--soft)}
+.cmp td.now{background:var(--blue-soft)}
+.st4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.st4 button,.st4 div{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;text-align:left;font-size:15px;line-height:1.4;cursor:pointer;min-height:44px}
+.st4 div{cursor:default}
+.st4 b{display:block;font-size:17px}
+.st4 .on{border-color:var(--blue);background:var(--blue-soft)}
+.st4 button:disabled{cursor:default;opacity:.6}
+pre.code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:15px;line-height:1.7;background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;white-space:pre;overflow:auto}
+pre.code .cm{color:#5d636b}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.opts button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:2px 12px;cursor:pointer;font-size:16px;font-weight:700}
+.opts button.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opts button:disabled{opacity:.45;cursor:default}
+.opts>b{min-width:190px}
+.ch{display:grid;gap:6px;margin:6px 0}
+.ch button{min-height:44px;text-align:left;border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 10px;cursor:pointer;font-size:16px}
+.ch button.ok{border-color:var(--grn);background:var(--grn-soft)}
+.ch button.ng{border-color:var(--red);background:var(--red-soft)}
+.ch button.selc{border-color:var(--blue);background:var(--blue-soft)}
+.ch button:disabled{cursor:default}
+.res{border-radius:10px;padding:6px 10px;margin-top:6px}
+.res.ok{border:2px solid var(--grn);background:var(--grn-soft)}
+.res.ng{border:2px solid var(--red);background:var(--red-soft)}
+.res.run{border:2px solid var(--blue);background:var(--blue-soft)}
+.done-big{font-size:26px;font-weight:800;margin:2px 0}
+.ktab{border-collapse:collapse;margin:6px 0;font-size:15px}
+.ktab th,.ktab td{border:1px solid var(--line);padding:2px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.ktab th{background:var(--soft)}
+.ktab tr.pass td{background:var(--grn-soft)}
+.tq{border-top:1px solid var(--line);padding:6px 0}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.nav .btn{white-space:nowrap}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)} .dots i.done{background:var(--grn)}
+.list{max-width:1100px;margin:0 auto;display:block}
+.list .row{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.list table{border-collapse:collapse;width:auto}
+.list td,.list th{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top;font-size:15px}
+.list th{background:var(--soft)}
+.ans{color:var(--grn);font-weight:700}
+@media (max-width:1150px) and (min-width:901px){ main{grid-template-columns:46% 1fr} .q h2{font-size:17px} .hint{font-size:14px} .tri div,.st4 button{font-size:13.5px} .big{font-size:18px} .opts>b{min-width:0} }
+@media (max-width:900px){ main{grid-template-columns:1fr} #scene svg,#graph svg{max-height:none} .nav{flex-wrap:wrap} .nav .dots{order:-1;width:100%;justify-content:center} .tri{grid-template-columns:1fr} .st4{grid-template-columns:1fr 1fr} pre.code{font-size:13px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#graph svg{max-height:30vh}
+.flow{display:block;width:100%;height:auto;max-height:26vh;margin:2px 0}
+.step5{display:grid;gap:6px;margin:6px 0}
+.step5 div{display:flex;gap:12px;align-items:baseline;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:3px 12px;font-size:15px;line-height:1.45}
+.step5 div b{flex:0 0 200px;font-size:16px}
+.step5 div.now{border-left-color:var(--blue);background:var(--blue-soft)}
+@media (max-width:900px){ .step5 div{display:block} .step5 div b{display:block} }
+</style>
+<body>
+<div class="app">
+<header><span class="ttl">棒を立てろ レベル2　つつかれても、見えなくても（現代制御）</span><span id="ver"></span></header>
+<main id="main">
+  <div class="side"><div class="card" id="scene"></div><div class="card" id="graph" style="margin-top:6px"></div><div class="meters" id="meters"></div></div>
+  <div class="card q" id="q"></div>
+</main>
+</div>
+<script>
+"use strict";
+const VER = "2026-12-13a";
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ===== 動きの模型（レベル1と同じ）。u = 台車の加速度（±6）。θ は真上から ===== */
+const PH = { g: 9.8, l: 1.5, dt: 0.01, T: 0.05, umax: 6, x0: -2, th0: 5 * Math.PI / 180, dur: 15, fall: 0.5, wall: 4, sx: 0.02, sth: 0.01, seed: 1 };
+const deg = r => r * 180 / Math.PI;
+const I4 = [0, 1, 2, 3];
+const MA = (() => { const T = PH.T, a = PH.g / PH.l; return { A: [[1, T, 0, 0], [0, 1, 0, 0], [0, 0, 1, T], [0, 0, a * T, 1]], B: [0, T, 0, -T / PH.l] }; })();
+/* 最適制御（LQR）：レベル1と同じ。Q=diag(q,1,10,1)、R=r */
+function lqr(q, r) {
+  const { A, B } = MA, Q = [q, 1, 10, 1];
+  let P = I4.map(i => I4.map(j => i === j ? Q[i] : 0)), K = [0, 0, 0, 0];
+  for (let it = 0; it < 2000; it++) {
+    const PB = P.map(rw => rw.reduce((s, v, k) => s + v * B[k], 0)), S = B.reduce((s, b, i) => s + b * PB[i], 0) + r;
+    K = I4.map(j => I4.reduce((s, i) => s + PB[i] * A[i][j], 0) / S);
+    const Ac = A.map((rw, i) => rw.map((v, j) => v - B[i] * K[j]));
+    const N = I4.map(i => I4.map(j => { let s = (i === j ? Q[i] : 0) + K[i] * r * K[j]; for (let m = 0; m < 4; m++) for (let n = 0; n < 4; n++) s += Ac[m][i] * P[m][n] * Ac[n][j]; return s; }));
+    P = N.map((rw, i) => rw.map((v, j) => (v + N[j][i]) / 2));
+  }
+  return K;
+}
+/* オブザーバ（定常カルマンフィルタ）の直しの強さ L（4行×2列：位置のずれ・角度のずれ） */
+function kalmanL() {
+  const { A } = MA, W = [1e-6, 1e-4, 1e-6, 1e-3], V = [PH.sx * PH.sx, PH.sth * PH.sth];
+  let P = I4.map(i => I4.map(j => i === j ? 1 : 0)), L = null;
+  for (let it = 0; it < 2000; it++) {
+    const AP = A.map(rw => I4.map(j => I4.reduce((s, k) => s + rw[k] * P[k][j], 0)));
+    const Pm = AP.map((rw, i) => I4.map(j => I4.reduce((s, k) => s + rw[k] * A[j][k], 0) + (i === j ? W[i] : 0)));
+    const s00 = Pm[0][0] + V[0], s01 = Pm[0][2], s10 = Pm[2][0], s11 = Pm[2][2] + V[1], det = s00 * s11 - s01 * s10;
+    const i00 = s11 / det, i01 = -s01 / det, i10 = -s10 / det, i11 = s00 / det;
+    L = Pm.map(rw => [rw[0] * i00 + rw[2] * i10, rw[0] * i01 + rw[2] * i11]);
+    const N = I4.map(i => I4.map(j => Pm[i][j] - L[i][0] * Pm[0][j] - L[i][1] * Pm[2][j]));
+    P = N.map((rw, i) => rw.map((v, j) => (v + N[j][i]) / 2));
+  }
+  return L;
+}
+const KGAME = lqr(10, 1);   // レベル1で合格した重み（q 10・r 1）で計算した強さ。ゲームとセンサのページで使う
+const LOBS = kalmanL();
+function rng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function gauss(R) { let u = 0; for (let i = 0; i < 12; i++) u += R(); return u - 6; }
+/* 速さの求め方：true＝理想（全部わかる）／zero＝0 にする／diff＝差分／obs＝オブザーバ */
+const MNAME = { zero: "0 にする（使わない）", diff: "差分（前の値との差 ÷ 0.05秒）", obs: "オブザーバ（模型で予想して、センサで直す）", true: "理想のセンサ（レベル1と同じ）" };
+function newRun(o) {
+  const x0 = o.x0 != null ? o.x0 : PH.x0, th0 = o.th0 != null ? o.th0 : PH.th0;
+  return { K: o.K, mode: o.mode || "true", R: rng(PH.seed), sched: (o.pushes || []).map(p => ({ k: Math.round(p.t / PH.dt), dw: p.dw })), pend: 0, pushT: [],
+    x: x0, v: 0, th: th0, w: 0, u: 0, uPrev: 0, du: 0, nu: 0, px: null, pth: null, xh: [x0, 0, th0, 0], used: [x0, 0, th0, 0], meas: [x0, th0],
+    t: 0, k: 0, out: [], end: o.dur || PH.dur, spd: 3, acc: 0, fell: null, wall: null };
+}
+function step(S) {
+  if (S.fell != null || S.wall != null) { S.t += PH.dt; S.k++; return; }
+  for (const p of S.sched) if (p.k === S.k) { S.w += p.dw; S.pushT.push(+S.t.toFixed(2)); }
+  if (S.pend) { S.w += S.pend; S.pushT.push(+S.t.toFixed(2)); S.pend = 0; }
+  if (S.k % 5 === 0) {
+    const mx = S.x + PH.sx * gauss(S.R), mth = S.th + PH.sth * gauss(S.R); let s;
+    if (S.mode === "true") s = [S.x, S.v, S.th, S.w];
+    else if (S.mode === "zero") s = [mx, 0, mth, 0];
+    else if (S.mode === "diff") { s = [mx, S.px == null ? 0 : (mx - S.px) / PH.T, mth, S.pth == null ? 0 : (mth - S.pth) / PH.T]; S.px = mx; S.pth = mth; }
+    else {
+      const pr = I4.map(i => I4.reduce((a, j) => a + MA.A[i][j] * S.xh[j], 0) + MA.B[i] * S.u), e0 = mx - pr[0], e1 = mth - pr[2];
+      S.xh = pr.map((v, i) => v + LOBS[i][0] * e0 + LOBS[i][1] * e1); s = S.xh;
+    }
+    S.used = s; S.meas = [mx, mth];
+    S.u = Math.max(-PH.umax, Math.min(PH.umax, -s.reduce((a, b, i) => a + S.K[i] * b, 0)));
+    if (S.k > 0) { S.du += Math.abs(S.u - S.uPrev); S.nu++; }
+    S.uPrev = S.u;
+  }
+  if (S.k % 10 === 0) S.out.push({ t: +S.t.toFixed(2), x: S.x, th: S.th, w: S.w, wu: S.used[3], u: S.u });
+  const al = (PH.g * Math.sin(S.th) - S.u * Math.cos(S.th)) / PH.l;
+  S.v += S.u * PH.dt; S.x += S.v * PH.dt; S.w += al * PH.dt; S.th += S.w * PH.dt;
+  if (Math.abs(S.th) > PH.fall) { S.fell = +S.t.toFixed(2); S.th = Math.sign(S.th) * Math.PI / 2; S.u = 0; }
+  else if (Math.abs(S.x) > PH.wall) { S.wall = +S.t.toFixed(2); S.x = Math.sign(S.x) * PH.wall; S.u = 0; }
+  S.t += PH.dt; S.k++;
+}
+const pushEnd = S => S.out.push({ t: S.end, x: S.x, th: S.th, w: S.w, wu: S.used[3], u: S.u });
+function simulate(o) { const S = newRun(o); while (S.t < S.end - 1e-9) step(S); pushEnd(S); return S; }
+function stats(S) {
+  const up = S.out.filter(p => Math.abs(p.th) < PH.fall);
+  return { fell: S.fell, wall: S.wall, maxTilt: Math.max(...up.map(p => Math.abs(deg(p.th)))), endX: S.x, gata: S.nu ? S.du / S.nu : 0, pushes: S.pushT.length };
+}
+const MISSION_PUSH = [{ t: 5, dw: 0.4 }, { t: 9, dw: -0.4 }];   // 設計ミッション：5秒で右へ、9秒で左へつつかれる
+const GATA_MAX = 1.2, ENDX_MAX = 0.2, TILT_MAX = 10;
+const judgeSensor = m => { const j = stats(simulate({ K: KGAME, mode: m })); return { ...j, ok: j.fell == null && j.wall == null && j.gata <= GATA_MAX && Math.abs(j.endX) <= ENDX_MAX }; };
+const judgeMission = (m, q, r) => { const j = stats(simulate({ K: lqr(q, r), mode: m, pushes: MISSION_PUSH })); return { ...j, ok: j.fell == null && j.wall == null && j.gata <= GATA_MAX && Math.abs(j.endX) <= ENDX_MAX && j.maxTilt <= TILT_MAX }; };
+
+/* ===== ページ ===== */
+const PAGES = [
+  { k: "push", t: "つついてみろ（外乱）", sim: true, goal: "棒は、レベル1で合格した制御で立っています。15秒の間に、ボタンで3回以上つついてみる。倒れずに立ち直れる？" },
+  { k: "sensor", t: "センサが足りない：速さをどう求める？", sim: true, goal: "測れるのは「台車の位置」と「棒の角度」だけ（しかも、ぶれる）。15秒たおれず、モーターのがたがた（出力の急な変わり方の平均）1.2 以下、15秒後の台車が 0±0.2m。" },
+  { k: "obs", t: "オブザーバのしくみ：予想して、くらべて、直す" },
+  { k: "mission", t: "設計ミッション：本物に近い条件で合格させる", sim: true, goal: "センサはぶれる。5秒と9秒に、棒がつつかれる。15秒たおれず、いちばん大きいかたむき 10° 以下、がたがた 1.2 以下、15秒後の台車 0±0.2m。" },
+  { k: "real", t: "現場では、こうやって作る" },
+  { k: "test", t: "確認テスト（15分）" },
+];
+const NP = PAGES.length;
+const QOPT = [0.1, 1, 10, 100], ROPT = [0.1, 1, 10];
+let pg = 1, passed = 0, res = null;
+let SM = "zero", SMLOG = {}, MS = { m: "diff", q: 1, r: 1 }, MSLOG = {}, PQ = null, DQ = null, OQ = null, RQ = null, pushBest = null, lastPush = -9;
+
+/* ===== 動かす ===== */
+let S = null, timer = null, runEnd = null;
+const busy = () => !!runEnd;
+function stop() { clearInterval(timer); timer = null; }
+function idle() { stop(); runEnd = null; S = null; draw(); }
+function start(o, f, spd) { stop(); S = newRun(o); S.spd = spd || 3; runEnd = { f }; timer = setInterval(tick, 50); }   // ふつうは3倍の早送り（15秒→5秒）
+function tick() {
+  S.acc += 5 * S.spd; while (S.acc >= 1 && S.t < S.end - 1e-9) { step(S); S.acc--; }
+  if (S.stopOnFall && (S.fell != null || S.wall != null)) S.end = Math.min(S.end, S.t);
+  draw();
+  if (S.t >= S.end - 1e-9) finish();
+}
+function finish() { stop(); pushEnd(S); const f = runEnd.f; runEnd = null; draw(); f(); }
+function finishNow() { while (S.t < S.end - 1e-9) step(S); finish(); }
+
+/* ===== 絵 ===== */
+const X = m => 320 + m * 70;
+function sceneSVG() {
+  const R = S || newRun({ K: KGAME, x0: pg === 1 ? 0 : PH.x0, th0: pg === 1 ? 0 : PH.th0 }), polePx = 150, cy = 236, bx = X(R.x), tx = bx + polePx * Math.sin(R.th), ty = cy - polePx * Math.cos(R.th), u = R.u, down = R.fell != null;
+  const lastP = R.pushT.length ? R.pushT[R.pushT.length - 1] : -9, poke = R.t - lastP < 0.5 && !down;
+  const k = PAGES[pg - 1].k, noisy = S && (k === "sensor" || k === "mission");
+  return `<svg viewBox="0 0 640 290" role="img" aria-label="台車の上の棒（倒立振子）">
+    <rect x="${X(-4) - 8}" y="262" width="${X(4) - X(-4) + 16}" height="8" fill="#5d636b"/>
+    <rect x="${X(-4) - 14}" y="236" width="8" height="34" fill="#c62828"/><rect x="${X(4) + 6}" y="236" width="8" height="34" fill="#c62828"/>
+    ${[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(m => `<line x1="${X(m)}" y1="270" x2="${X(m)}" y2="276" stroke="#5d636b"/><text x="${X(m)}" y="288" font-size="12" text-anchor="middle" fill="${m ? "#5d636b" : "#2a5fc4"}" font-weight="${m ? 400 : 700}">${m}m</text>`).join("")}
+    <line x1="${X(0)}" y1="40" x2="${X(0)}" y2="262" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="${X(0) + 6}" y="40" font-size="13" fill="#2a5fc4" font-weight="700">真ん中</text>
+    ${noisy && !down ? `<line x1="${X(R.meas[0])}" y1="${cy}" x2="${(X(R.meas[0]) + polePx * Math.sin(R.meas[1])).toFixed(1)}" y2="${(cy - polePx * Math.cos(R.meas[1])).toFixed(1)}" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="3 3" opacity=".8"/>` : ""}
+    <line x1="${bx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${down ? "#c62828" : "#1f2328"}" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="11" fill="#f5b301" stroke="#8a6100" stroke-width="2"/>
+    ${poke ? `<text x="${tx.toFixed(1)}" y="${(ty - 20).toFixed(1)}" font-size="16" text-anchor="middle" fill="#8a6100" font-weight="800">つついた！</text>` : ""}
+    <rect x="${bx - 34}" y="${cy}" width="68" height="22" rx="5" fill="#26292e" stroke="${u ? "#f5b301" : "#26292e"}" stroke-width="3"/>
+    <circle cx="${bx - 20}" cy="${cy + 24}" r="5" fill="#5d636b"/><circle cx="${bx + 20}" cy="${cy + 24}" r="5" fill="#5d636b"/>
+    <text x="${bx}" y="${cy + 15}" font-size="11" text-anchor="middle" fill="#fff">台車</text>
+    ${u ? `<path d="M${bx + (u > 0 ? 38 : -38)} ${cy + 11} l${u > 0 ? 16 : -16} 0" stroke="#f5b301" stroke-width="4" marker-end="url(#ah)"/>` : ""}
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5b301"/></marker></defs>
+    ${noisy && !down ? `<text x="630" y="60" font-size="12" text-anchor="end" fill="#2a5fc4">点線＝センサが測った棒（ぶれる）</text>` : ""}
+    ${down ? `<text x="320" y="30" font-size="22" text-anchor="middle" fill="#c62828" font-weight="800">倒れた！</text>` : R.wall != null ? `<text x="320" y="30" font-size="22" text-anchor="middle" fill="#c62828" font-weight="800">レールのはしにぶつかった！</text>` : ""}
+  </svg>`;
+}
+function graphSVG() {
+  const k = PAGES[pg - 1].k, DUR = PH.dur, X0 = 44, X1 = 630, gx = t => X0 + t / DUR * (X1 - X0), cl = (v, m) => Math.max(-m, Math.min(m, v));
+  const gy1 = v => 42 - v / 4 * 32, gy2 = d => 118 - d / 20 * 30, gy3 = v => 196 - v / 6 * 30;   // 台車の位置 ±4m・棒の角度 ±20°・下の段 ±6
+  const third = k === "sensor" ? "棒の角速度（±1rad/秒）：本当（灰）と、制御が使った値（青）" : "モーター（台車の加速度 ±6）", t3 = k === "sensor" ? ["+1", "−1"] : ["+6", "−6"];
+  let s = `<svg viewBox="0 0 640 248" role="img" aria-label="台車の位置・棒の角度・${third}の変わり方">
+    <line x1="${X0}" y1="${gy1(0)}" x2="${X1}" y2="${gy1(0)}" stroke="#2a5fc4" stroke-dasharray="5 4"/>
+    <text x="${X0 - 4}" y="${gy1(4) + 8}" font-size="11" text-anchor="end" fill="#5d636b">4m</text><text x="${X0 - 4}" y="${gy1(-4)}" font-size="11" text-anchor="end" fill="#5d636b">−4m</text>
+    <text x="${X0 + 4}" y="12" font-size="12" fill="#5d636b">台車の位置</text>
+    <line x1="${X0}" y1="${gy2(0)}" x2="${X1}" y2="${gy2(0)}" stroke="#d0d7de"/>
+    <text x="${X0 - 4}" y="${gy2(20) + 8}" font-size="11" text-anchor="end" fill="#5d636b">+20°</text><text x="${X0 - 4}" y="${gy2(-20)}" font-size="11" text-anchor="end" fill="#5d636b">−20°</text>
+    <text x="${X0 + 4}" y="${gy2(20) + 2}" font-size="12" fill="#5d636b">棒の角度</text>
+    <line x1="${X0}" y1="${gy3(0)}" x2="${X1}" y2="${gy3(0)}" stroke="#d0d7de"/>
+    <text x="${X0 - 4}" y="${gy3(6) + 8}" font-size="11" text-anchor="end" fill="#5d636b">${t3[0]}</text><text x="${X0 - 4}" y="${gy3(-6)}" font-size="11" text-anchor="end" fill="#5d636b">${t3[1]}</text>
+    <text x="${X0 + 4}" y="${gy3(6) + 2}" font-size="12" fill="#5d636b">${third}</text>
+    <line x1="${X0}" y1="4" x2="${X0}" y2="228" stroke="#5d636b"/>`;
+  for (let t = 0; t <= DUR; t += 5) s += `<text x="${gx(t)}" y="243" font-size="11" text-anchor="middle" fill="#5d636b">${t === DUR ? t + "秒" : t}</text>`;
+  if (S) for (const p of S.pushT) s += `<line x1="${gx(p).toFixed(1)}" y1="4" x2="${gx(p).toFixed(1)}" y2="228" stroke="#f5b301" stroke-width="2" stroke-dasharray="2 3"/>`;
+  if (S && S.out.length > 1) {
+    const o = S.out, pl = (f, c, w) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${o.map(p => `${gx(p.t).toFixed(1)},${f(p).toFixed(1)}`).join(" ")}"/>`;
+    s += pl(p => gy1(cl(p.x, 4)), "#1f2328", 2) + pl(p => gy2(cl(deg(p.th), 20)), "#f5b301", 2);
+    s += k === "sensor" ? pl(p => gy3(cl(p.wu * 6, 6)), "#2a5fc4", 1.5) + pl(p => gy3(cl(p.w * 6, 6)), "#5d636b", 2.5) : pl(p => gy3(cl(p.u, 6)), "#2a5fc4", 1.5);
+  }
+  return s + "</svg>";
+}
+function draw() {
+  $("scene").innerHTML = sceneSVG();
+  $("graph").innerHTML = graphSVG();
+  const k = PAGES[pg - 1].k;
+  let m = S ? `<span>${S.t.toFixed(1)} 秒</span><span>台車 <b>${S.x.toFixed(2)}</b> m</span><span>棒 <b>${S.fell != null ? "倒れた" : deg(S.th).toFixed(1) + "°"}</b></span>` : "";
+  if (S && k === "push") m += `<span>つついた <b>${S.pushT.length}</b> 回</span>`;
+  if (S && (k === "sensor" || k === "mission")) m += `<span>がたがた <b>${(S.nu ? S.du / S.nu : 0).toFixed(2)}</b></span>`;
+  $("meters").innerHTML = m;
+}
+
+/* ===== ページの中身 ===== */
+const C = t => `<span class="cm">${esc(t)}</span>`;
+function nav(okNext) {
+  return `<div class="nav"><button class="btn" id="sPrev" ${pg > 1 && !busy() ? "" : "disabled"}>← 前へ</button>
+    <span class="dots">${PAGES.map((_, i) => `<i class="${i + 1 === pg ? "on" : i < passed ? "done" : ""}"></i>`).join("")}</span>
+    <button class="btn ${okNext ? "pri" : ""}" id="sNext" ${okNext && pg < NP && !busy() ? "" : "disabled"}>次へ →</button></div>`;
+}
+const PUSHQ = { q: "つつかれても、棒が立ち直れたのはなぜですか。", o: ["1秒に20回、いまの状態を測って、出力を決め直しているから", "つつかれる時刻を、前もって知っていたから", "モーターが、いつも全力で動いているから"], a: 0,
+  ex: "フィードバック制御は、いまの状態を見て毎回出力を決め直します。だから、いつ・どちらからつつかれても、その結果（状態のずれ）を見て直せます。時間で決めた動き（「何秒にこう動く」）では、思いがけない外乱に対応できません。" };
+const DIFFQ = { q: "差分で求めた角速度（グラフの青）がギザギザになったのはなぜですか。", o: ["測った角度の小さなぶれ（雑音）を 0.05秒で割るので、ぶれが大きくなるから", "モーターの力が弱くて、棒の重さを支えきれないから", "棒の角速度が、もともと本当にギザギザに変わるから"], a: 0,
+  ex: "差分は「（今回の値 − 前回の値）÷ 0.05秒」。角度が 0.01rad ぶれるだけで、角速度は 0.2rad/秒もぶれます。そのぶれに強さ k をかけてモーターを動かすので、モーターががたがた暴れます。本当の角速度（グラフの灰）は、なめらかです。" };
+const OBSQ = { q: "カーナビは、GPS の電波が届かないトンネルの中でも、だいたいの位置を出せます。オブザーバと同じ考え方なのはどれですか。", o: ["トンネルに入る前の位置と、車の速さ・向きから、いまの位置を予想する", "トンネルの中では、地図を消して何も表示しない", "トンネルの出口の位置を、いつも表示しておく"], a: 0,
+  ex: "測れないあいだは模型（速さ×時間で進む）で予想し、出口で GPS が届いたら、ずれを直します。これがオブザーバ（カルマンフィルタ）の考え方です。" };
+const REALQ = { q: "本物の機械に入れる前に、シミュレーション（今日のような計算の中の実験）で確かめるのはなぜですか。", o: ["機械をこわしたり、人が危ない目にあったりせずに、何度でも安くためせるから", "シミュレーションの結果は、本物とかならず同じになるから", "本物の機械では、制御のプログラムが動かないから"], a: 0,
+  ex: "シミュレーションなら、倒しても、レールにぶつけても、何も壊れません。ただし模型は本物と少しちがうので、最後は本物でためして直します。" };
+function body(P) {
+  const dis = busy();
+  switch (P.k) {
+    case "push": return `<p>レベル1の最適制御（重み q 10・r 1）で計算した強さで、棒は真ん中に立っています。センサはレベル1と同じ「理想のセンサ」（4つの状態が全部わかる）です。<b>つつく</b>ボタンを押すと、その向きに棒をつつきます。<b>本当の速さ</b>で動きます。</p>
+      ${dis ? `<div class="hold"><button id="pL">← 左へつつく</button><button id="pR">右へつつく →</button></div>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="pushGo">${S ? "もう一度" : "スタート（15秒）"}</button></div>`}
+      ${passed >= pg && !dis ? choiceHTML(PUSHQ, PQ, "pq") : ""}`;
+    case "sensor": return `<p>本物のセンサは、<b>台車の位置</b>（エンコーダ）と<b>棒の角度</b>（角度センサ）の2つだけ。値は少しぶれます（<b>雑音</b>）。<b>速さ・角速度は測れません。</b>どう求めますか。</p>
+      <div class="opts"><b>速さの求め方</b>${["zero", "diff", "obs"].map(m => `<button data-sm="${m}" class="${SM === m ? "sel" : ""}" ${dis ? "disabled" : ""}>${{ zero: "0 にする", diff: "差分", obs: "オブザーバ" }[m]}</button>`).join("")}</div>
+      ${passed >= pg ? "" : `<p class="hint">${esc(MNAME[SM])}</p>`}
+      ${logTable(SMLOG, Object.keys(SMLOG), m => MNAME[m].replace(/（.*/, ""), "求め方", false)}
+      ${passed >= pg && !dis ? choiceHTML(DIFFQ, DQ, "dq") : ""}`;
+    case "obs": return `<p><b>オブザーバ</b>（状態観測器）は、測れない状態を、<b>動きの模型</b>と<b>測れる値</b>から計算で求めます。1秒に20回、次の3つをくり返します。</p>
+      <svg class="flow" viewBox="0 0 900 250" role="img" aria-label="オブザーバのしくみ：予想して、くらべて、直す">
+        <defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5d636b"/></marker></defs>
+        <rect x="10" y="20" width="250" height="110" rx="14" fill="#e3ebfa" stroke="#2a5fc4" stroke-width="3"/>
+        <text x="135" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="#1f2328">① 予想する</text>
+        <text x="135" y="92" font-size="17" text-anchor="middle" fill="#1f2328">模型で 0.05秒後の</text><text x="135" y="116" font-size="17" text-anchor="middle" fill="#1f2328">4つの状態を計算</text>
+        <rect x="325" y="20" width="250" height="110" rx="14" fill="#fff6d6" stroke="#f5b301" stroke-width="3"/>
+        <text x="450" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="#1f2328">② くらべる</text>
+        <text x="450" y="92" font-size="17" text-anchor="middle" fill="#1f2328">予想した位置・角度と</text><text x="450" y="116" font-size="17" text-anchor="middle" fill="#1f2328">センサの値のずれ</text>
+        <rect x="640" y="20" width="250" height="110" rx="14" fill="#e3ebfa" stroke="#2a5fc4" stroke-width="3"/>
+        <text x="765" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="#1f2328">③ 直す</text>
+        <text x="765" y="92" font-size="17" text-anchor="middle" fill="#1f2328">ずれ × L だけ</text><text x="765" y="116" font-size="17" text-anchor="middle" fill="#1f2328">予想を直す（4つとも）</text>
+        <path d="M262 75 L318 75" stroke="#5d636b" stroke-width="4" marker-end="url(#fa)"/><path d="M577 75 L633 75" stroke="#5d636b" stroke-width="4" marker-end="url(#fa)"/>
+        <path d="M765 132 L765 200 L135 200 L135 138" fill="none" stroke="#5d636b" stroke-width="4" marker-end="url(#fa)"/>
+        <text x="450" y="228" font-size="18" text-anchor="middle" fill="#5d636b">直した4つの状態 → 状態フィードバック（u ＝ −k×状態）へ。そして次の予想へ</text>
+      </svg>
+      <table class="cmp"><tr><th></th><th>模型を信じる</th><th>センサを信じる</th></tr>
+        <tr><th>よいところ</th><td>ぶれがない。測れない速さも出せる</td><td>本物の値。つつかれたなど、思いがけないことも分かる</td></tr>
+        <tr><th>弱いところ</th><td>本物とのずれが、少しずつたまる</td><td>雑音でぶれる。速さ・角速度は測れない</td></tr></table>
+      <p class="hint">どちらをどれだけ信じるか（直しの強さ L）を、雑音の大きさから計算で決めるのが<b>カルマンフィルタ</b>です（最適制御の「重みから強さを計算」とそっくり）。アポロ宇宙船の位置の推定にも使われました。</p>
+      ${choiceHTML(OBSQ, OQ, "oq")}`;
+    case "mission": { const K = lqr(MS.q, MS.r);
+      return `<p>今日の総まとめです。センサは位置と角度だけ（ぶれる）、とちゅうで2回つつかれます。<b>速さの求め方</b>と、最適制御の<b>重み q・r</b> を決めて、合格する組み合わせを見つけましょう。</p>
+      <div class="opts"><b>速さの求め方</b>${["diff", "obs"].map(m => `<button data-ms="m:${m}" class="${MS.m === m ? "sel" : ""}" ${dis ? "disabled" : ""}>${m === "diff" ? "差分" : "オブザーバ"}</button>`).join("")}</div>
+      <div class="opts"><b>台車を早く真ん中へ（q）</b>${QOPT.map(v => `<button data-ms="q:${v}" class="${MS.q === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${v}</button>`).join("")}</div>
+      <div class="opts"><b>モーターを節約する（r）</b>${ROPT.map(v => `<button data-ms="r:${v}" class="${MS.r === v ? "sel" : ""}" ${dis ? "disabled" : ""}>${v}</button>`).join("")}</div>
+      <p class="hint">計算した強さ：${K.map((v, i) => `k${i + 1} ＝ <b>${v.toFixed(2)}</b>`).join("　")}</p>
+      ${logTable(MSLOG, Object.keys(MSLOG), key => { const [m, q, r] = key.split(":"); return (m === "diff" ? "差分" : "オブザーバ") + "・q " + q + "・r " + r; }, "えらんだもの", true)}`; }
+    case "real": return `<p>倒立振子・二輪の乗り物・ドローン・ロケットなどの制御は、だいたい次の順番で作ります。今日やったのは ①〜④ です。</p>
+      <div class="step5">
+        <div class="now"><b>① 模型を作る</b><span>動きを式にする（状態方程式：次の状態 ＝ A×いま ＋ B×入力）。重さ・長さを測って、数を入れる</span></div>
+        <div class="now"><b>② 強さを計算する</b><span>何を大事にするか（重み q・r）を決めて、最適制御（LQR）で k1〜k4 を出す</span></div>
+        <div class="now"><b>③ 見えない状態を補う</b><span>測れない速さ・角速度は、オブザーバ（カルマンフィルタ）で推定する</span></div>
+        <div class="now"><b>④ シミュレーション</b><span>計算の中で動かして、外乱・雑音にも耐えるか確かめる</span></div>
+        <div><b>⑤ 本物に入れる</b><span>マイコンのプログラムにして動かす。模型とのずれは、重みを変えて直す</span></div>
+      </div>
+      <pre class="code">void loop() {                         ${C("// 0.05秒ごと（1秒に20回）")}
+  y = センサを読む();                   ${C("// 位置と角度だけ（ぶれる）")}
+  xh = A*xh + B*u;                    ${C("// ① 模型で予想する")}
+  xh = xh + L*(y - C*xh);             ${C("// ②③ くらべて、直す（オブザーバ）")}
+  u = -(K * xh);                      ${C("// 状態フィードバック（K は LQR で計算ずみ）")}
+  モーターに出す(u);
+}</pre>
+      ${choiceHTML(REALQ, RQ, "rq")}`;
+    case "test": return testPage();
+  }
+  return "";
+}
+function choiceHTML(Q, a, key) {
+  let h = `<p style="margin-top:8px"><b>考えよう</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, i) => `<button data-${key}="${i}" class="${a == null ? "" : i === Q.a ? "ok" : i === a ? "ng" : ""}" ${a != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  if (a != null) h += `<div class="res ${a === Q.a ? "ok" : "ng"}"><b>${a === Q.a ? "正解です。" : "正解は「" + esc(Q.o[Q.a]) + "」です。"}</b>${Q.ex}</div>`;
+  return h;
+}
+const resTxt = j => j.fell != null ? j.fell.toFixed(1) + "秒で倒れた" : j.wall != null ? j.wall.toFixed(1) + "秒ではしにぶつかった" : "15秒たおれない";
+function logTable(LOG, keys, name, head, tilt) {
+  if (!keys.length) return "";
+  return `<table class="ktab"><tr><th>${head}</th><th>結果</th>${tilt ? "<th>いちばん大きいかたむき</th>" : ""}<th>がたがた</th><th>15秒後の台車</th></tr>${keys.map(k => { const j = LOG[k], up = j.fell == null && j.wall == null;
+    return `<tr class="${j.ok ? "pass" : ""}"><td>${esc(name(k))}</td><td>${resTxt(j)}</td>${tilt ? `<td>${up ? j.maxTilt.toFixed(1) + "°" : "—"}</td>` : ""}<td>${j.gata.toFixed(2)}</td><td>${up ? j.endX.toFixed(2) + "m" : "—"}</td></tr>`; }).join("")}</table>`;
+}
+function render() {
+  const P = PAGES[pg - 1];
+  if (["obs", "real"].includes(P.k)) passed = Math.max(passed, pg);
+  $("main").className = P.sim ? "" : "full";
+  const lab = P.k === "push" ? "ゲーム" : P.k === "test" ? "テスト" : P.sim ? "やってみる" : "スライド";
+  let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
+  if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
+  if (["sensor", "mission"].includes(P.k)) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>動かす（15秒分を早送り）</button></div>`;
+  h += nav(passed >= pg);
+  $("q").innerHTML = h;
+  bind();
+  draw();
+}
+function poke(d) { if (!S || !busy() || S.fell != null || S.t - lastPush < 0.4) return; S.pend = d * 0.4; lastPush = S.t; }
+function bind() {
+  const q = $("q");
+  q.querySelectorAll("[data-sm]").forEach(b => b.onclick = () => { SM = b.dataset.sm; res = null; render(); });
+  q.querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.ms.split(":"); MS[k] = k === "m" ? v : +v; res = null; render(); });
+  q.querySelectorAll("[data-pq]").forEach(b => b.onclick = () => { PQ = +b.dataset.pq; render(); });
+  q.querySelectorAll("[data-dq]").forEach(b => b.onclick = () => { DQ = +b.dataset.dq; render(); });
+  q.querySelectorAll("[data-oq]").forEach(b => b.onclick = () => { OQ = +b.dataset.oq; render(); });
+  q.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => { RQ = +b.dataset.rq; render(); });
+  if ($("sPrev")) $("sPrev").onclick = () => go(pg - 1);
+  if ($("sNext")) $("sNext").onclick = () => go(pg + 1);
+  if ($("sGo")) $("sGo").onclick = check;
+  if ($("pushGo")) $("pushGo").onclick = pushStart;
+  for (const [id, d] of [["pL", -1], ["pR", 1]]) { const B = $(id); if (!B) continue; B.onpointerdown = e => { e.preventDefault(); poke(d); }; B.onclick = e => { if (e.detail === 0) poke(d); }; B.oncontextmenu = e => e.preventDefault(); }
+  tBind();
+}
+addEventListener("keydown", e => { if (!$("pL")) return; if (e.code === "ArrowLeft") { e.preventDefault(); poke(-1); } if (e.code === "ArrowRight") { e.preventDefault(); poke(1); } });
+function go(n) { pg = n; res = null; idle(); render(); }
+
+/* ===== ゲーム・判定 ===== */
+function pushStart() {
+  res = null; lastPush = -9;
+  start({ K: KGAME, mode: "true", x0: 0, th0: 0 }, () => {
+    const j = stats(S), n = j.pushes, up = j.fell == null && j.wall == null;
+    pushBest = Math.max(pushBest || 0, up ? n : 0);
+    passed = Math.max(passed, pg);
+    res = { cls: up && n >= 3 ? "ok" : up ? "run" : "ng", html: up ? `<b>${n}回つついても、立ち直りました！</b>${n < 3 ? "もっとつついてみましょう（3回以上）。" : ""}<br>グラフの黄色の点線が、つついた時刻です。つつくたびに、台車がさっと動いて棒を起こしています。`
+      : `<b>${resTxt(j)}。</b>${n}回つつきました。つつく間かくが短すぎると、モーターの力（±6）が足りなくなります。どんな制御にも限界があります。` };
+    render();
+  }, 1);
+  S.stopOnFall = true;
+  render();
+}
+function check() {
+  const k = PAGES[pg - 1].k;
+  if (k === "sensor") {
+    const m = SM, j = judgeSensor(m);
+    res = { cls: "run", html: `「${esc(MNAME[m])}」で動かしています。` }; render();
+    start({ K: KGAME, mode: m }, () => {
+      SMLOG[m] = j;
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ゴール！</b>オブザーバが求めた角速度（青）が、本当の値（灰）にほぼ重なりました。測れない状態を<b>推定</b>できました。` }; }
+      else res = { cls: "ng", html: m === "zero" ? `<b>${resTxt(j)}。</b>速さ・角速度を 0 にすると、棒がどれだけ速く倒れかけているか分からず、手おくれになります。` : m === "diff" ? `<b>棒は立っていますが、モーターががたがた暴れています</b>（がたがた ${j.gata.toFixed(2)}、合格は ${GATA_MAX} 以下）。グラフの青（差分で求めた角速度）を、灰（本当の値）とくらべましょう。本物なら、モーターや歯車がすぐいたみます。` : `${resTxt(j)}。` };
+      render();
+    });
+  } else if (k === "mission") {
+    const { m, q, r } = MS, j = judgeMission(m, q, r), key = m + ":" + q + ":" + r;
+    res = { cls: "run", html: `${m === "diff" ? "差分" : "オブザーバ"}・q ${q}・r ${r} で動かしています。` }; render();
+    start({ K: lqr(q, r), mode: m, pushes: MISSION_PUSH }, () => {
+      MSLOG[key] = j;
+      const up = j.fell == null && j.wall == null;
+      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ゴール！</b>いちばん大きいかたむき ${j.maxTilt.toFixed(1)}°、がたがた ${j.gata.toFixed(2)}、15秒後の台車 ${j.endX.toFixed(2)}m。<br>ほかにも合格する組み合わせがあります。見つけたら、どれが「よりよい」か、表でくらべましょう。` }; }
+      else res = { cls: "ng", html: !up ? `<b>${resTxt(j)}。</b>急ぎすぎ（q が大きすぎる・r が小さすぎる）か、速さの求め方が合っていません。`
+        : j.gata > GATA_MAX ? `<b>モーターががたがたです</b>（${j.gata.toFixed(2)}）。${m === "diff" ? "差分では、どの重みでも雑音が大きくなります。" : "r が小さいと、モーターを惜しまず雑音にまで強く反応します。r を上げてみましょう。"}`
+        : Math.abs(j.endX) > ENDX_MAX ? `<b>台車が真ん中にもどりきっていません</b>（15秒後 ${j.endX.toFixed(2)}m）。q を上げるか、r を下げてみましょう。`
+        : `<b>つつかれたとき、棒が ${j.maxTilt.toFixed(1)}° までかたむきました</b>（合格は ${TILT_MAX}° 以下）。急ぎすぎです。r を上げてみましょう。` };
+      render();
+    });
+  }
+}
+
+/* ===== 確認テスト（選択8問×4点＋記述3問×6点＝50点・15分）。提出は共通の受け口 ===== */
+const TC = [
+  { q: "棒をつついても、状態フィードバックの制御が棒を立て直せたのはなぜですか。", o: ["いまの状態を1秒に20回測り、出力を決め直しているから", "つつかれる時刻と向きを、前もってプログラムに書いておいたから", "モーターが、いつも全力で同じ向きに動いているから", "棒が軽いので、つついても動かないから"], a: 0, ex: "フィードバックは、結果（いまの状態）を見て出力を決め直すので、思いがけない外乱にも対応できます。" },
+  { q: "本物の倒立振子で、ふつうセンサで直接測れない状態はどれですか。", o: ["台車の速さと、棒の角速度", "台車の位置と、棒の角度", "台車の位置と、台車の速さ", "棒の角度だけ"], a: 0, ex: "位置はエンコーダ、角度は角度センサで測れます。速さ・角速度は、求めるしかありません。" },
+  { q: "速さ・角速度を「0 にする（使わない）」と、どうなりましたか。", o: ["どれだけ速く倒れかけているか分からず、倒れた", "雑音がなくなったので、いちばんなめらかに立った", "台車は止まったまま、棒だけがまっすぐに立った", "差分と同じく、がたがたするが立った"], a: 0, ex: "角速度が分からないと、手おくれになるまで気づけません。" },
+  { q: "速さ・角速度を「差分」（前の値との差 ÷ 0.05秒）で求めると、どうなりましたか。", o: ["測った値のぶれが大きくなり、モーターががたがた暴れた", "本当の速さとぴったり同じ値になり、ゴールに合格した", "速さが分かりすぎて、棒が反対側へすぐに倒れた", "台車が、決まった位置からまったく動かなくなった"], a: 0, ex: "小さなぶれを短い時間で割るので、ぶれが大きくなります（0.05秒で割る＝20倍）。" },
+  { q: "オブザーバ（状態観測器）のしくみとして正しいものはどれですか。", o: ["模型で次の状態を予想し、センサとのずれで予想を直す", "センサの値を、ぶれも何もかもそのまま状態として使う", "測れない状態は、いつも 0 とみなして計算を進める", "人が画面を見ながら、状態を手で入力して直す"], a: 0, ex: "予想する → くらべる → 直す、を1秒に20回くり返します。" },
+  { q: "カーナビがトンネルの中でも、だいたいの位置を出せるのは、オブザーバと同じ考え方です。何を使って位置を出していますか。", o: ["入る前の位置と、車の速さ・向きから予想した位置", "トンネルの天井にいくつも取りつけた GPS の電波", "運転する人がそのつど入力した、いまの位置", "地図にのっている、トンネルの出口の位置"], a: 0, ex: "測れないあいだは模型で予想し、GPS が届いたらずれを直します（カルマンフィルタ）。" },
+  { q: "設計ミッションで、モーターを節約する重み r をとても小さくすると、どうなりましたか。", o: ["モーターを惜しまず雑音にも反応し、がたがたが大きくなった", "モーターがほとんど動かず、台車が真ん中にもどらなくなった", "雑音が消えて、いちばんなめらかになった", "重み r は、結果にまったく関係がなかった"], a: 0, ex: "r が小さい＝モーターを使うことを気にしない。すばやいが、雑音にも敏感になります。" },
+  { q: "制御を本物の機械に入れる前に、シミュレーションで確かめる理由として、いちばん正しいものはどれですか。", o: ["こわしたり危なかったりせず、何度でも安くためせるから", "シミュレーションの結果は、本物とかならず同じになるから", "シミュレーションをすれば、本物でためす必要がなくなるから", "本物の機械では、制御のプログラムが動かないから"], a: 0, ex: "模型は本物と少しちがうので、最後は本物でためして直します。" },
+];
+[2, 0, 3, 1, 3, 2, 1, 0].forEach((r, i) => { const Q = TC[i], n = Q.o.length; Q.o = Q.o.map((_, j) => Q.o[(j + r) % n]); Q.a = (n - r) % n; });   // 正解がいつもアにならないように回す
+const TW = [
+  { q: "速さ・角速度を差分で求めると、モーターががたがたになりました。オブザーバではなめらかになりました。それぞれの理由を説明しなさい。", pt: 6,
+    model: "差分は、測った値の小さなぶれ（雑音）を 0.05秒という短い時間で割るので、ぶれが大きくなり、それに強さをかけてモーターを動かすから、がたがたになる。オブザーバは、模型で次の状態を予想し、センサの値とのずれを少しずつ使って直すので、雑音にふり回されず、なめらかな値になる。", view: "差分：雑音を短い時間で割るのでぶれが大きくなる 3点／オブザーバ：模型で予想し、ずれで少しずつ直す（雑音を信じすぎない）3点" },
+  { q: "「何秒にどちらへ動かす」と前もって決めた動き（時間で動かす制御）と比べて、フィードバック制御が外乱（つつかれる）に強いのはなぜですか。", pt: 6,
+    model: "時間で動かす制御は、決めた動きをするだけで、つつかれたことに気づけない。フィードバック制御は、いまの状態をくり返し測り、ずれを見て出力を決め直すので、いつ・どちらからつつかれても、そのずれを直すように動ける。", view: "時間で動かす制御は外乱に気づけない 3点／フィードバックは状態を測り続けて出力を決め直す 3点" },
+  { q: "倉庫で荷物を運ぶ二輪ロボット（倒立振子と同じしくみ）を作ります。センサは車体の位置と、かたむきの角度だけです。どんな手順で制御を作りますか。今日の言葉（模型・重み・オブザーバ・シミュレーション）のうち2つ以上を使って書きなさい。", pt: 6,
+    model: "（例）まず重さや長さを測って動きの模型（状態方程式）を作る。荷物を落とさないように、かたむきを小さくする重みを決めて、最適制御で強さを計算する。速さ・角速度は測れないので、オブザーバで推定する。シミュレーションで、雑音やぶつかったときにも倒れないか確かめてから、本物に入れて直す。", view: "手順の順番が通っている 2点／今日の言葉を2つ以上、正しい意味で使っている 2点／場面（荷物・倉庫・センサが2つ）に合わせた工夫 2点" },
+];
+const TMIN = 15, TKEY = "feedback3-2-test-v1";
+const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K = "feedback3-2";
+let TS = null;
+try { TS = JSON.parse(localStorage.getItem(TKEY) || "null"); } catch (e) { TS = null; }
+const tSave = () => { try { localStorage.setItem(TKEY, JSON.stringify(TS)); } catch (e) {} };
+const tScore = () => TC.filter((Q, i) => TS.ans[i] === Q.a).length * 4;
+function tData() {
+  const d = { "テスト": "フィードバック制御 第3回 レベル2 確認テスト", "出席番号": TS.no, "選択の点": tScore() + " / 32" };
+  TC.forEach((Q, i) => { const a = TS.ans[i]; d["選択" + (i + 1)] = (a === Q.a ? "○ " : "× ") + (a == null ? "未回答" : Q.o[a]); });
+  TW.forEach((W, i) => { d["記述" + (i + 1)] = (TS.w[i] || "").slice(0, 600); });
+  return d;
+}
+async function tSend() {
+  if (!SUBMIT_URL) return "none";
+  try {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 15000);
+    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify({ k: SUBMIT_K, t: "フィードバック制御 第3回 レベル2 確認テスト", v: VER, id: TS.sid + "-" + TS.no, who: TS.no, data: tData() }), redirect: "follow", signal: ctl ? ctl.signal : undefined });
+    clearTimeout(tm); const j = await r.json(); return j && j.ok ? "ok" : "ng";
+  } catch (e) { return "ng"; }
+}
+const tCopyText = () => Object.entries(tData()).map(([k, v]) => k + "：" + v).join("\n");
+function testPage() {
+  if (!TS) return `<p>選択8問（各4点）と記述3問（各6点）、あわせて50点です。目安は <b>${TMIN}分</b>。終わったら「提出する」を押します。提出すると、答え合わせと記述の模範解答が出ます。</p>
+    <div class="goal"><b>出席番号（4けた）</b><input id="tno" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:22px;width:120px;padding:4px 8px;border:2px solid var(--line);border-radius:8px"> <span id="tmsg" class="hint"></span></div>
+    <div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tStart">はじめる</button></div>`;
+  const sent = !!TS.sent, left = Math.max(0, TMIN * 60 - Math.floor((Date.now() - TS.t0) / 1000));
+  let h = `<p class="hint">出席番号 <b>${esc(TS.no)}</b>　${sent ? `提出しました（${esc(TS.sent)}）` : `のこり時間の目安 <b id="tleft">${Math.floor(left / 60)}分${String(left % 60).padStart(2, "0")}秒</b>（0 になっても書けます）`}</p>`;
+  if (sent) h += `<div class="res ${TS.net === "ok" ? "ok" : "ng"}"><div class="done-big">選択 ${tScore()} / 32 点</div>${TS.net === "ok" ? "先生に送信しました。記述（18点）は先生が採点します。" : "送信できませんでした。「答えをコピー」を押して、Classroom に貼って提出してください。"}
+    <div class="nav" style="justify-content:flex-start">${TS.net !== "ok" ? '<button class="btn" id="tResend">もう一度送る</button>' : ""}<button class="btn" id="tCopy">答えをコピー</button><span id="tcmsg" class="hint"></span></div></div>`;
+  TC.forEach((Q, i) => { const a = TS.ans[i];
+    h += `<div class="tq"><p><b>問${i + 1}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-ta="${i}:${k}" class="${sent ? (k === Q.a ? "ok" : k === a ? "ng" : "") : a === k ? "selc" : ""}" ${sent ? "disabled" : ""}>${"アイウエ"[k]}　${esc(o)}</button>`).join("")}</div>
+    ${sent ? `<p class="hint">${a === Q.a ? "○ 正解。" : "× 正解は " + "アイウエ"[Q.a] + "。"}${esc(Q.ex)}</p>` : ""}</div>`; });
+  TW.forEach((W, i) => {
+    h += `<div class="tq"><p><b>問${TC.length + i + 1}（記述・${W.pt}点）</b>　${esc(W.q)}</p><textarea data-tw="${i}" rows="3" ${sent ? "disabled" : ""} style="width:100%;font-size:16px;padding:6px;border:2px solid var(--line);border-radius:8px">${esc(TS.w[i] || "")}</textarea>
+    ${sent ? `<div class="res ok"><b>模範解答</b>　${esc(W.model)}</div>` : ""}</div>`; });
+  const nA = Object.keys(TS.ans).length, nW = TW.filter((W, i) => (TS.w[i] || "").trim()).length;
+  if (!sent) h += `<div class="res run">答えた数：選択 ${nA} / ${TC.length}・記述 ${nW} / ${TW.length}</div><div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tSubmit" ${TS.sending ? "disabled" : ""}>${TS.sending ? "送っています…" : "提出する"}</button></div>`;
+  return h;
+}
+function tBind() {
+  const q = $("q");
+  if ($("tStart")) $("tStart").onclick = () => { const v = ($("tno").value || "").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).trim();
+    if (!/^\d{4}$/.test(v)) { $("tmsg").textContent = "4けたの数字で入れてください（例：0101）。"; return; }
+    TS = { no: v, sid: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ans: {}, w: {}, t0: Date.now(), sent: null }; tSave(); render(); };
+  q.querySelectorAll("[data-ta]").forEach(b => b.onclick = () => { const [i, k] = b.dataset.ta.split(":").map(Number); TS.ans[i] = k; tSave(); const y = $("main").scrollTop; render(); $("main").scrollTop = y; });
+  q.querySelectorAll("[data-tw]").forEach(t => t.oninput = () => { TS.w[+t.dataset.tw] = t.value; tSave(); });
+  const send = () => { TS.sending = true; tSave(); render(); tSend().then(net => { TS.sending = false; TS.net = net; TS.sent = new Date().toLocaleString("ja-JP"); passed = Math.max(passed, NP); tSave(); render(); $("main").scrollTop = 0; }); };
+  if ($("tSubmit")) $("tSubmit").onclick = () => { const nA = Object.keys(TS.ans).length; if (nA < TC.length && !$("tSubmit").dataset.sure) { $("tSubmit").dataset.sure = "1"; $("tSubmit").textContent = `選択があと ${TC.length - nA} 問。このまま提出する`; return; } send(); };
+  if ($("tResend")) $("tResend").onclick = send;
+  if ($("tCopy")) $("tCopy").onclick = () => { const t = tCopyText();
+    try { navigator.clipboard.writeText(t).then(() => { $("tcmsg").textContent = "コピーしました。"; }, () => { $("tcmsg").textContent = "コピーできませんでした。"; }); } catch (e) { $("tcmsg").textContent = "コピーできませんでした。"; } };
+}
+setInterval(() => { if (TS && !TS.sent && $("tleft")) { const left = Math.max(0, TMIN * 60 - Math.floor((Date.now() - TS.t0) / 1000)); $("tleft").textContent = Math.floor(left / 60) + "分" + String(left % 60).padStart(2, "0") + "秒"; } }, 1000);
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(location.hash);
+function renderList() {
+  $("main").className = "list";
+  document.querySelector("header .ttl").textContent = "先生用の確認ページ　棒を立てろ レベル2（つつかれても、見えなくても）";
+  const r1 = j => resTxt(j) + (j.fell == null && j.wall == null ? `・かたむき最大 ${j.maxTilt.toFixed(1)}°・がたがた ${j.gata.toFixed(2)}・台車 ${j.endX.toFixed(2)}m` : `・がたがた ${j.gata.toFixed(2)}`);
+  const smRows = ["zero", "diff", "obs"].map(m => { const j = judgeSensor(m); return `<tr><td>${esc(MNAME[m])}</td><td>${r1(j)}</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("");
+  const msRows = ["diff", "obs"].map(m => QOPT.map(q => `<tr><th>${m === "diff" ? "差分" : "オブザーバ"}・q ${q}</th>${ROPT.map(r => { const j = judgeMission(m, q, r); return `<td>${r1(j)}${j.ok ? ' <span class="ans">合格</span>' : ""}</td>`; }).join("")}</tr>`).join("")).join("");
+  const QS = [["1 つついてみろ", PUSHQ], ["2 センサが足りない", DIFFQ], ["3 オブザーバ", OBSQ], ["5 現場", REALQ]];
+  $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
+    <p>現代制御の2回目（レベル2）です。レベル1（<a href="../feedback3/">feedback3</a>）は「理想のセンサで、状態4つが全部わかる」前提でした。レベル2は<b>本物の機械に近づけます</b>：外乱（つつく）・センサが足りない（位置と角度だけ）・雑音。オブザーバ（模型で予想してセンサで直す）で測れない状態を推定し、設計ミッションで「速さの求め方 × 重み」を決めます。判定は動作で行います（乱数の種は固定なので、同じえらび方なら毎回同じ結果）。</p>
+    <div class="row"><b>授業の流れ（45分＝学習30分＋確認テスト15分）</b>
+      <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
+      <tr><td>0〜3</td><td>導入スライド</td><td>レベル1のふりかえり → 本物の機械は「位置と角度しか測れない」「ぶれる」「つつかれる」</td></tr>
+      <tr><td>3〜7</td><td>1 つついてみろ</td><td>真ん中に立っている棒を、ボタン（← → キー）でつつく。本当の速さで15秒。3回以上つついて立ち直るのを見る。考えよう1問</td></tr>
+      <tr><td>7〜14</td><td>2 センサが足りない</td><td>速さの求め方を3つためす：0 にする＝倒れる／差分＝がたがた／オブザーバ＝合格。グラフの下の段（角速度の本当＝灰と、使った値＝青）を見比べさせる。考えよう1問</td></tr>
+      <tr><td>14〜18</td><td>3 オブザーバ</td><td>予想する→くらべる→直す。模型を信じる・センサを信じるの表。カルマンフィルタ。カーナビの問1つ</td></tr>
+      <tr><td>18〜26</td><td>4 設計ミッション</td><td>雑音＋5秒・9秒につつかれる。差分/オブザーバ × q × r。合格は下の表。合格が複数あるので「どれがよりよいか」を話させるとよい（記述3につながる）</td></tr>
+      <tr><td>26〜30</td><td>5 現場</td><td>模型→強さの計算→オブザーバ→シミュレーション→本物。マイコンの loop。考えよう1問。時間がなければ口で</td></tr>
+      <tr><td>30〜45</td><td>6 確認テスト</td><td>選択8問＋記述3問（50点）。提出はスプレッドシートへ</td></tr></table></div>
+    <div class="row"><b>1 つついてみろ</b><span>強さはレベル1の合格（q 10・r 1）：${KGAME.map((v, i) => "k" + (i + 1) + "=" + v.toFixed(2)).join("・")}。理想のセンサ。台車 0m・棒 0° から15秒。1回つつくと棒の角速度が ±0.4rad/秒 変わる（0.4秒に1回まで）。合否はなく、1回やれば次へ。続けざまに同じ向きへつつくと、モーターの力（±6）が足りずに倒れることがある＝制御の限界。</span></div>
+    <div class="row"><b>2 センサが足りない（強さは 1 と同じ。合格：15秒たおれない・がたがた ${GATA_MAX} 以下・15秒後の台車 0±${ENDX_MAX}m）</b>
+      <table><tr><th>速さの求め方</th><th>結果</th><th></th></tr>${smRows}</table>
+      <span class="hint">雑音：位置 0.02m・角度 0.01rad（標準偏差）。差分の角速度は 0.01÷0.05＝0.2rad/秒ほどぶれ、それに k4 をかけるのでモーターが暴れる。がたがた＝制御のたびの u の変わり方の平均。</span></div>
+    <div class="row"><b>4 設計ミッション（合格：15秒たおれない・いちばん大きいかたむき ${TILT_MAX}° 以下・がたがた ${GATA_MAX} 以下・15秒後の台車 0±${ENDX_MAX}m）</b>
+      <table><tr><th></th>${ROPT.map(r => `<th>r ${r}</th>`).join("")}</tr>${msRows}</table>
+      <span class="hint">はじめは「差分・q 1・r 1」（がたがたで不合格）。差分はどの重みでも不合格。オブザーバの合格は5通り（q 1・r 0.1／q 1・r 1／q 10・r 1／q 10・r 10／q 100・r 10）。q 0.1 と q 1・r 10 は台車がもどりきらない、q 10・r 0.1 はがたがたが大きい、q 100・r 1 はかたむきすぎ、q 100・r 0.1 は倒れる。がたがたが小さく、かたむきも小さい「q 10・r 10」あたりがよい答え。</span></div>
+    ${QS.map(([t, Q]) => `<div class="row"><b>${t}　考えよう</b><span>${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span></div>`).join("")}
+    <div class="row"><b>6 確認テスト（15分・50点）</b><span>選択8問（各4点）＋記述3問（各6点）。出席番号4けたで始め、「提出する」で共通の受け口（スプレッドシート「kyouiku 提出」の <b>feedback3-2</b> シート）に入る。送れないときは「答えをコピー」→ Classroom。提出後に選択の○×・解説と記述の模範解答が出る。</span>
+      ${TC.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${"アイウエ"[Q.a]}　${esc(Q.o[Q.a])}</span>　<span class="hint">${esc(Q.ex)}</span></span>`).join("")}
+      ${TW.map((W, i) => `<span>問${TC.length + i + 1}（記述・${W.pt}点）　${esc(W.q)}<br>模範解答：<span class="ans">${esc(W.model)}</span><br><span class="hint">採点の観点：${esc(W.view)}</span></span>`).join("")}</div>`;
+}
+
+$("ver").textContent = "版 " + VER;
+if (LIST) renderList();
+else go(1);
+</script>
+</body>
+</html>
