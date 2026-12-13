@@ -115,7 +115,9 @@ pre.code .cm{color:#5d636b}
 .step5 div.now{border-left-color:var(--blue);background:var(--blue-soft)}
 @media (max-width:900px){ .step5 div{display:block} .step5 div b{display:block} }
 </style>
-<style>.ch button{font-size:15px;padding:4px 10px}.ch{gap:4px}.ch2{grid-template-columns:1fr 1fr}
+<style>.ch button{font-size:15px;padding:4px 10px}.ch{gap:4px}.road div{padding:3px 8px;font-size:13.5px;line-height:1.35}.road b{font-size:15px}.road{margin:4px 0}
+.need{border-left:6px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 12px;margin:4px 0}
+.ch2{grid-template-columns:1fr 1fr}
 .ch2 button{min-height:44px}
 .side .meters{margin-top:4px}
 @media (max-width:900px){.ch2{grid-template-columns:1fr}}
@@ -130,7 +132,7 @@ pre.code .cm{color:#5d636b}
 </div>
 <script>
 "use strict";
-const VER = "2026-12-14a";
+const VER = "2026-12-14b";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
@@ -154,22 +156,27 @@ function dlqr(A, B, Qd, R) {
 
 /* ===== ① 1本の棒：振り上げて立てる =====
    台車の加速度 u を動かす。θ は真上から。θ'' = (g sinθ − u cosθ)/l。0.005秒きざみ、制御は0.02秒ごと。 */
-const P1 = { g: 9.8, l: 1.0, dt: 0.005, T: 0.02, umax: 10, uhand: 6, swing: 4, kE: 1, kX: 0.5, kV: 1, wall: 3, dur: 12, game: 20, okDeg: 5, okX: 0.3 };
+const P1 = { g: 9.8, l: 1.0, dt: 0.005, T: 0.02, umax: 10, uhand: 6, swing: 4, pump: 3, kE: 1, kX: 0.5, kV: 1, wall: 3, dur: 12, game: 20, okDeg: 5, okX: 0.3 };
 const K1 = (() => { const T = P1.T, a = P1.g / P1.l; return dlqr([[1, T, 0, 0], [0, 1, 0, 0], [0, 0, 1, T], [0, 0, a * T, 1]], [0, T, 0, -T / P1.l], [1, 1, 10, 1], 1); })();
 const STRAT = {
-  lqr: { n: "立てる制御だけ（はじめから）", c: null },
-  swing: { n: "振り上げる制御だけ", c: null },
-  s90: { n: "振り上げ → 真上から 90° で切りかえ", c: 90 },
-  s60: { n: "振り上げ → 真上から 60° で切りかえ", c: 60 },
-  s30: { n: "振り上げ → 真上から 30° で切りかえ", c: 30 },
-  s20: { n: "振り上げ → 真上から 20° で切りかえ", c: 20 },
-  s5: { n: "振り上げ → 真上から 5° で切りかえ", c: 5 },
+  t1: { n: "1秒のリズム", kind: "timer", T: 1 },
+  t2: { n: "2秒のリズム", kind: "timer", T: 2 },
+  t3: { n: "3秒のリズム", kind: "timer", T: 3 },
+  pump: { n: "棒を見て、いつも同じ強さで押す", kind: "pump" },
+  swing: { n: "エネルギーを測って、足りない分だけ押す", kind: "energy", c: null },
+  s90: { n: "真上から 90° で切りかえ", kind: "energy", c: 90 },
+  s60: { n: "真上から 60° で切りかえ", kind: "energy", c: 60 },
+  s30: { n: "真上から 30° で切りかえ", kind: "energy", c: 30 },
+  s20: { n: "真上から 20° で切りかえ", kind: "energy", c: 20 },
+  s5: { n: "真上から 5° で切りかえ", kind: "energy", c: 5 },
 };
+const TIMER_KEYS = ["t1", "t2", "t3"], SWITCH_KEYS = ["s90", "s60", "s30", "s20", "s5"];
 const STRAT_KEYS = Object.keys(STRAT);
 const energy = (th, w) => 0.5 * P1.l * P1.l * w * w + P1.g * P1.l * (Math.cos(th) - 1);   // 真上で止まっている＝0、真下で止まっている＝−2gl
+const epct = E => Math.max(0, (E + 2 * P1.g * P1.l) / (2 * P1.g * P1.l) * 100);   // 真下で止まっている＝0%、真上で止まれる分＝100%
 function newSW(o) {
   const hand = o.strat === "hand";
-  return { kind: "sw", strat: o.strat, x: 0, v: 0, th: hand ? Math.PI : Math.PI - 0.05, w: 0, u: 0, mode: o.strat === "lqr" ? "lqr" : hand ? "hand" : "swing", hold: 0,
+  return { kind: "sw", strat: o.strat, x: 0, v: 0, th: hand ? Math.PI : Math.PI - 0.05, w: 0, u: 0, mode: hand ? "hand" : STRAT[o.strat].kind === "energy" ? "swing" : STRAT[o.strat].kind, hold: 0, Emax: -99,
     t: 0, k: 0, out: [], end: hand ? P1.game : P1.dur, wall: null, wallN: 0, best: 180, upRun: 0, upMax: 0, spd: 2, acc: 0 };
 }
 function stepSW(S) {
@@ -179,7 +186,10 @@ function stepSW(S) {
     else {
       const thw = wrap(S.th), c = STRAT[S.strat].c;
       if (S.mode === "swing" && c != null && Math.abs(thw) < rad(c)) S.mode = "lqr";
+      const back = -P1.kX * S.x - P1.kV * S.v;   // 台車を真ん中へもどす分（どの作戦にも入れる）
       if (S.mode === "lqr") S.u = clamp(-(K1[0] * S.x + K1[1] * S.v + K1[2] * thw + K1[3] * S.w), P1.umax);
+      else if (S.mode === "timer") S.u = clamp(P1.pump * Math.cos(2 * Math.PI * S.t / STRAT[S.strat].T) + back, P1.umax);
+      else if (S.mode === "pump") S.u = clamp(-P1.pump * (S.w * Math.cos(S.th) >= 0 ? 1 : -1) + back, P1.umax);
       else { const E = energy(S.th, S.w), s = S.w * Math.cos(S.th); S.u = clamp(clamp(P1.kE * E * (s >= 0 ? 1 : -1), P1.swing) - P1.kX * S.x - P1.kV * S.v, P1.umax); }
     }
   }
@@ -192,7 +202,7 @@ function stepSW(S) {
     if (S.strat !== "hand") S.u = 0;
   }
   const a = Math.abs(deg(wrap(S.th)));
-  S.best = Math.min(S.best, a);
+  S.best = Math.min(S.best, a); S.Emax = Math.max(S.Emax, energy(S.th, S.w));
   if (a < 20) { S.upRun += P1.dt; S.upMax = Math.max(S.upMax, S.upRun); } else S.upRun = 0;
   if (S.k % 10 === 0) S.out.push({ t: +S.t.toFixed(2), a, x: S.x, m: S.mode });
   S.t += P1.dt; S.k++;
@@ -200,7 +210,7 @@ function stepSW(S) {
 function judgeSW(strat) {
   const S = newSW({ strat }); while (S.t < S.end - 1e-9) stepSW(S);
   const endDeg = deg(wrap(S.th));
-  return { wall: S.wall, endDeg, endX: S.x, mode: S.mode, best: S.best, ok: S.wall == null && Math.abs(endDeg) < P1.okDeg && Math.abs(S.x) < P1.okX };
+  return { kind: STRAT[strat].kind, c: STRAT[strat].c, wall: S.wall, endDeg, endX: S.x, mode: S.mode, best: S.best, turns: Math.abs(S.th - (Math.PI - 0.05)) / (2 * Math.PI), epct: Math.round(epct(S.Emax)), ok: STRAT[strat].c != null && S.wall == null && Math.abs(endDeg) < P1.okDeg && Math.abs(S.x) < P1.okX };
 }
 
 /* ===== ② 2本の棒（二重倒立振子） =====
@@ -219,9 +229,9 @@ const K2 = (() => {   // 真上のまわりで動きの式をまっすぐな式�
   return dlqr(A, [0, T, 0, da[0] * T, 0, da[1] * T], [1, 1, 10, 1, 10, 1], 1);
 })();
 const GAINS = {
-  low: { n: "下の棒の角度・角速度だけ（第2回の PD と同じ考え方）", k: [0, 0, -40, -8, 0, 0] },
-  ang: { n: "2本の棒の角度・角速度（4つ）", k: [0, 0, K2[2], K2[3], K2[4], K2[5]] },
-  full: { n: "6つ全部（台車の位置・速さも）＝最適制御", k: K2.slice() },
+  low: { n: "① まず、下の棒だけを見る（角度・角速度の2つ）", k: [0, 0, -40, -8, 0, 0] },
+  ang: { n: "② 次に、上の棒も見る（2本の角度・角速度の4つ）", k: [0, 0, K2[2], K2[3], K2[4], K2[5]] },
+  full: { n: "③ 台車の位置・速さも入れて6つ全部（強さは最適制御で計算）", k: K2.slice() },
 };
 const GAIN_KEYS = Object.keys(GAINS);
 function newDP(o) {
@@ -297,7 +307,10 @@ const obsName = x => ({ 35: "1つ目", 65: "2つ目", 95: "3つ目", 120: "4つ�
 /* ===== ページ ===== */
 const PAGES = [
   { k: "game", t: "手で振り上げて、立てろ", sim: "sw", goal: "ぶら下がった棒を、台車をゆらして振り上げ、真上で止める。20秒の間に、棒の先を真上から 20° 以内に入れられたらすごい。" },
-  { k: "swing", t: "2つの制御を切りかえる：振り上げて、立てる", sim: "sw", goal: "ぶら下がった棒を、12秒後に真上（±5°）で止め、台車を真ん中（±0.3m）にもどす。レールのはしにぶつけない。" },
+  { k: "st1", t: "ステップ1：まず、棒にいきおいをつける", sim: "sw", step: 1, goal: "台車を決まったリズムで左右にゆらして、棒を高く上げる。リズムを2つ以上ためして、いちばん上がるリズムを見つける。" },
+  { k: "st2", t: "ステップ2：棒を見て、タイミングを合わせる", sim: "sw", step: 2, goal: "棒の動きを見ながら押して、棒を真上まで上げる。" },
+  { k: "st3", t: "ステップ3：いきおい（エネルギー）を測って、ちょうどにする", sim: "sw", step: 3, goal: "棒が回りすぎないように、エネルギーを「真上でちょうど止まれる分」（100%）にそろえる。" },
+  { k: "st4", t: "ステップ4：真上の近くで「立てる制御」にバトンタッチ", sim: "sw", step: 4, goal: "12秒後に棒を真上（±5°）で止め、台車を真ん中（±0.3m）にもどす。レールのはしにぶつけない。" },
   { k: "dp", t: "棒が2本：二重倒立振子", sim: "dp", goal: "2本つないだ棒を10秒たおさず、台車を真ん中（±0.3m）にもどす。レールのはしにぶつけない。" },
   { k: "mpc", t: "先を読む：モデル予測制御で障害物をよけろ", sim: "car", goal: "自動運転の車が、175m の道で障害物（黄）に1回もぶつからずに走りきる。" },
   { k: "real", t: "現場のすごい制御" },
@@ -305,12 +318,14 @@ const PAGES = [
 ];
 const NP = PAGES.length;
 let pg = 1, passed = 0, res = null;
-let SS = "swing", SSLOG = {}, GS = "low", GSLOG = {}, HS = 0.3, HSLOG = {}, Q1 = null, Q2 = null, Q3 = null, Q4 = null, Q5 = null, gameBest = null, lastPoke = -9;
+let T1 = "t1", SS = "s90", QE = null, SSLOG = {}, GS = "low", GSLOG = {}, HS = 0.3, HSLOG = {}, Q1 = null, Q2 = null, Q3 = null, Q4 = null, Q5 = null, gameBest = null, lastPoke = -9;
 
 /* ===== 動かす ===== */
 let S = null, timer = null, runEnd = null;
 const busy = () => !!runEnd;
 const DT = { sw: P1.dt, dp: P2.dt, car: P3.dt }, STEP = { sw: stepSW, dp: stepDP, car: stepCar };
+const STEPS = [["ゆらす", "決まったリズムで"], ["合わせる", "棒を見て押す"], ["測る", "エネルギーをちょうどに"], ["立てる", "制御を切りかえる"]];
+const curStrat = () => { const k = PAGES[pg - 1].k; return k === "game" ? "hand" : k === "st1" ? T1 : k === "st2" ? "pump" : k === "st3" ? "swing" : SS; };
 function stop() { clearInterval(timer); timer = null; }
 function idle() { stop(); runEnd = null; S = null; draw(); }
 function start(Sn, f) { stop(); S = Sn; runEnd = { f }; timer = setInterval(tick, 50); }
@@ -332,18 +347,22 @@ const CART = (bx, cy, u, lab) => `<rect x="${bx - 30}" y="${cy - 11}" width="60"
   ${u ? `<path d="M${bx + (u > 0 ? 34 : -34)} ${cy} l${u > 0 ? 16 : -16} 0" stroke="#f5b301" stroke-width="4" marker-end="url(#ah)"/>` : ""}`;
 const DEFS = `<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f5b301"/></marker></defs>`;
 function sceneSW() {
-  const R = S && S.kind === "sw" ? S : newSW({ strat: pg === 1 ? "hand" : SS }), X = m => 320 + m * 85, cy = 150, L = 110, bx = X(R.x), tx = bx + L * Math.sin(R.th), ty = cy - L * Math.cos(R.th);
-  const a = Math.abs(deg(wrap(R.th))), modeTxt = R.mode === "lqr" ? "立てる制御（最適制御）" : R.mode === "swing" ? "振り上げる制御（エネルギー）" : "";
+  const R = S && S.kind === "sw" ? S : newSW({ strat: curStrat() }), X = m => 290 + m * 85, cy = 150, L = 110, bx = X(R.x), tx = bx + L * Math.sin(R.th), ty = cy - L * Math.cos(R.th);
+  const a = Math.abs(deg(wrap(R.th))), modeTxt = { lqr: "立てる制御（最適制御）", swing: "振り上げる制御（エネルギーを測る）", timer: "決まったリズムでゆらす", pump: "棒を見て、同じ強さで押す" }[R.mode] || "";
+  const ep = epct(energy(R.th, R.w)), eh = Math.min(150, ep) * 1.1, eb = 262;
   return `<svg viewBox="0 0 640 290" role="img" aria-label="台車につり下げた棒">${DEFS}
     <path d="M${X(0)} ${cy - L} m-26 0 a26 26 0 0 1 52 0" fill="none" stroke="#2a5fc4" stroke-width="2" stroke-dasharray="4 4"/>
     <line x1="${X(0)}" y1="${cy}" x2="${X(0)}" y2="${cy - L - 18}" stroke="#2a5fc4" stroke-width="1.5" stroke-dasharray="6 5"/>
     <text x="${X(0) + 8}" y="${cy - L - 8}" font-size="13" fill="#2a5fc4" font-weight="700">ここで止めたい（真上）</text>
-    ${RAIL(X, -3, 3, cy + 112)}
+    ${RAIL((m => 290 + m * 85), -3, 3, cy + 112)}
     <line x1="${X(-3)}" y1="${cy}" x2="${X(3)}" y2="${cy}" stroke="#d0d7de" stroke-width="6"/>
     <line x1="${bx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#1f2328" stroke-width="7" stroke-linecap="round"/>
     <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="11" fill="#f5b301" stroke="#8a6100" stroke-width="2"/>
     ${CART(bx, cy, R.u)}<circle cx="${bx}" cy="${cy}" r="4" fill="#fff"/>
     ${modeTxt ? `<rect x="8" y="8" width="${modeTxt.length * 15 + 20}" height="28" rx="8" fill="${R.mode === "lqr" ? "#e3ebfa" : "#fff6d6"}" stroke="${R.mode === "lqr" ? "#2a5fc4" : "#f5b301"}" stroke-width="2"/><text x="18" y="27" font-size="15" font-weight="700" fill="#1f2328">${modeTxt}</text>` : ""}
+    <rect x="600" y="${eb - 165}" width="22" height="165" fill="#fff" stroke="#5d636b"/><rect x="600" y="${(eb - eh).toFixed(1)}" width="22" height="${eh.toFixed(1)}" fill="${ep > 115 ? "#c62828" : "#f5b301"}"/>
+    <line x1="592" y1="${eb - 110}" x2="630" y2="${eb - 110}" stroke="#2a5fc4" stroke-width="3"/><text x="590" y="${eb - 106}" font-size="12" text-anchor="end" fill="#2a5fc4" font-weight="700">ちょうど（100%）</text>
+    <text x="611" y="${eb + 16}" font-size="12" text-anchor="middle" fill="#5d636b">エネルギー</text>
     <text x="632" y="27" font-size="15" text-anchor="end" fill="${a < 20 ? "#2a5fc4" : "#5d636b"}" font-weight="700">真上から ${a.toFixed(0)}°</text>
     ${R.wall != null && R.strat !== "hand" ? `<text x="320" y="60" font-size="22" text-anchor="middle" fill="#c62828" font-weight="800">レールのはしにぶつかった！</text>` : ""}
   </svg>`;
@@ -389,14 +408,14 @@ function sceneCar() {
   return s + "</svg>";
 }
 function graphSW() {
-  const R = S && S.kind === "sw" ? S : null, DUR = pg === 1 ? P1.game : P1.dur, X0 = 44, X1 = 630, gx = t => X0 + t / DUR * (X1 - X0), ga = a => 20 + a / 180 * 150;
+  const R = S && S.kind === "sw" ? S : null, GAME = PAGES[pg - 1].k === "game", DUR = GAME ? P1.game : P1.dur, X0 = 44, X1 = 630, gx = t => X0 + t / DUR * (X1 - X0), ga = a => 20 + a / 180 * 150;
   let s = `<svg viewBox="0 0 640 200" role="img" aria-label="棒の角度の変わり方">`;
   if (R) { let st = null, m = null; for (const p of R.out.concat([{ t: R.t, m: "end" }])) { if (p.m !== m) { if (m === "lqr" || m === "swing") s += `<rect x="${gx(st).toFixed(1)}" y="20" width="${(gx(p.t) - gx(st)).toFixed(1)}" height="150" fill="${m === "lqr" ? "#e3ebfa" : "#fff6d6"}"/>`; st = p.t; m = p.m; } } }
   s += `<line x1="${X0}" y1="${ga(0)}" x2="${X1}" y2="${ga(0)}" stroke="#2a5fc4" stroke-dasharray="5 4"/><text x="${X0 - 4}" y="${ga(0) + 4}" font-size="11" text-anchor="end" fill="#2a5fc4">真上</text>
     <line x1="${X0}" y1="${ga(180)}" x2="${X1}" y2="${ga(180)}" stroke="#d0d7de"/><text x="${X0 - 4}" y="${ga(180) + 4}" font-size="11" text-anchor="end" fill="#5d636b">真下</text>
     <text x="${X0 - 4}" y="${ga(90) + 4}" font-size="11" text-anchor="end" fill="#5d636b">90°</text><line x1="${X0}" y1="${ga(90)}" x2="${X1}" y2="${ga(90)}" stroke="#eef1f4"/>
-    <text x="${X0 + 4}" y="14" font-size="12" fill="#5d636b">棒の角度（真上からのずれ）${pg === 2 ? "　背景：黄＝振り上げる制御、青＝立てる制御" : ""}</text><line x1="${X0}" y1="20" x2="${X0}" y2="172" stroke="#5d636b"/>`;
-  for (let t = 0; t <= DUR; t += pg === 1 ? 5 : 2) s += `<text x="${gx(t)}" y="188" font-size="11" text-anchor="middle" fill="#5d636b">${t === DUR ? t + "秒" : t}</text>`;
+    <text x="${X0 + 4}" y="14" font-size="12" fill="#5d636b">棒の角度（真上からのずれ）${PAGES[pg - 1].k === "st4" ? "　背景：黄＝振り上げる制御、青＝立てる制御" : ""}</text><line x1="${X0}" y1="20" x2="${X0}" y2="172" stroke="#5d636b"/>`;
+  for (let t = 0; t <= DUR; t += GAME ? 5 : 2) s += `<text x="${gx(t)}" y="188" font-size="11" text-anchor="middle" fill="#5d636b">${t === DUR ? t + "秒" : t}</text>`;
   if (R && R.out.length > 1) s += `<polyline fill="none" stroke="#1f2328" stroke-width="2" points="${R.out.map(p => `${gx(p.t).toFixed(1)},${ga(p.a).toFixed(1)}`).join(" ")}"/>`;
   return s + "</svg>";
 }
@@ -435,7 +454,7 @@ function draw() {
   $("graph").innerHTML = P.sim === "sw" ? graphSW() : P.sim === "dp" ? graphDP() : graphCar();
   let m = "";
   if (S && S.kind === "sw") {
-    const E = energy(S.th, S.w), pct = Math.max(0, Math.round((E + 2 * P1.g * P1.l) / (2 * P1.g * P1.l) * 100));
+    const pct = Math.round(epct(energy(S.th, S.w)));
     m = `<span>${S.t.toFixed(1)} 秒</span><span>台車 <b>${S.x.toFixed(2)}</b> m</span><span>エネルギー <b>${pct}</b> %</span>` + (S.strat === "hand" ? `<span>いちばん真上に近づいた <b>${S.best.toFixed(0)}</b>°</span>` : "");
   } else if (S && S.kind === "dp") m = `<span>${S.t.toFixed(1)} 秒</span><span>台車 <b>${S.x.toFixed(2)}</b> m</span>` + (S.poke ? `<span>つついた <b>${S.pushT.length}</b> 回</span>` : "");
   else if (S && S.kind === "car") m = `<span>${S.x.toFixed(0)} m 走った</span><span>1回の計算で ためす未来の点 <b>${(25 * Math.max(1, Math.round(S.H / P3.dt))).toLocaleString()}</b> 個（0.1秒ごと）</span>`;
@@ -458,8 +477,14 @@ const MPCQ = { q: "見通す時間を長くすると、本物の車ではどん�
   ex: "モデル予測制御は、0.1秒ごとに未来を何十通りも計算し直します。見通しが長いほど計算がふえます（3秒は2秒の1.5倍）。本物では、コンピュータの速さと相談して、「間に合う中でいちばん長い見通し」を決めます。" };
 const REALQ = { q: "ロケットの着陸や自動運転で、モデル予測制御のような「先を読む制御」が使われる理由として、いちばん合うものはどれですか。", o: ["燃料・道幅・速さなどの「こえてはいけない制限」を守りながら、先を見て動きを決められるから", "模型がなくても、センサだけで動きを決められるから", "1回計算すれば、あとは計算し直さなくてよいから"], a: 0,
   ex: "モデル予測制御は、模型で未来をためすときに「燃料はここまで」「道からはみ出さない」などの制限を入れられます。そして少し進むたびに計算し直すので、思いがけないことにも対応できます。" };
-[[GAMEQ, 1], [SWQ, 2], [DPQ, 1], [MPCQ, 2], [REALQ, 1]].forEach(([Q, r]) => { const n = Q.o.length; Q.o = Q.o.map((_, j) => Q.o[(j + r) % n]); Q.a = (n - r) % n; });   // 正解がいつも1番目にならないように回す
-const resSW = j => j.wall != null ? j.wall.toFixed(1) + "秒でレールのはしにぶつかった" : j.ok ? "真上で止まった" : j.mode === "lqr" ? `12秒後、真上から ${Math.abs(j.endDeg).toFixed(0)}°` : `立てる制御に切りかわらなかった（12秒後、真上から ${Math.abs(j.endDeg).toFixed(0)}°）`;
+[[GAMEQ, 1], [SWQ, 2], [DPQ, 0], [MPCQ, 2], [REALQ, 1]].forEach(([Q, r]) => { const n = Q.o.length; Q.o = Q.o.map((_, j) => Q.o[(j + r) % n]); Q.a = (n - r) % n; });   // 正解がいつも1番目にならないように回す
+const resSW = j => j.kind === "timer" ? `真上から ${j.best.toFixed(0)}° まで上がった（エネルギー 最大 ${j.epct}%）` : j.kind === "pump" ? `真上をこえて ${j.turns.toFixed(0)}回転（エネルギー 最大 ${j.epct}%）`
+  : j.wall != null ? j.wall.toFixed(1) + "秒でレールのはしにぶつかった" : j.ok ? "真上で止まった" : j.mode === "lqr" ? `12秒後、真上から ${Math.abs(j.endDeg).toFixed(0)}°` : STRAT_C(j) ? `切りかわらなかった（真上から ${j.best.toFixed(0)}° まで来たが、12秒後は ${Math.abs(j.endDeg).toFixed(0)}°）` : `真上から ${j.best.toFixed(0)}° まで来たが、止まれない（12秒後は ${Math.abs(j.endDeg).toFixed(0)}°）`;
+const STRAT_C = j => j.c != null;
+const ENQ = { q: "エネルギーが「ちょうど」なのに、棒が真上で止まり続けられないのはなぜですか。", o: ["真上は、ほんの少しずれただけでも倒れていく場所で、エネルギーをそろえるだけでは支えられないから", "エネルギーの計算がまちがっていて、本当は足りていないから", "台車が真ん中にもどると、モーターが止まる決まりだから"], a: 0,
+  ex: "真上は、えんぴつを先で立てるのと同じで、少しのずれがどんどん大きくなります。「いきおいをそろえる制御」では、近くまで運ぶことしかできません。最後は、ずれをすばやく直す別の制御が必要です。" };
+{ const n = ENQ.o.length; ENQ.o = ENQ.o.map((_, j) => ENQ.o[(j + 2) % n]); ENQ.a = (n - 2) % n; }
+const road = n => `<div class="st4 road">${STEPS.map((x, i) => `<div class="${i + 1 === n ? "on" : ""}"><b>${i + 1 < n ? "✓ " : ""}${i + 1}　${x[0]}</b>${x[1]}</div>`).join("")}</div>`;
 const resDP = j => j.fell != null ? j.fell.toFixed(1) + "秒で倒れた" : j.wall != null ? j.wall.toFixed(1) + "秒ではしにぶつかった" : `10秒たおれない・台車 ${j.endX.toFixed(2)}m`;
 const resCar = j => j.ok ? "走りきった" : obsName(j.crash) + "の障害物にぶつかった（" + j.crash.toFixed(0) + "m）";
 function logTable(LOG, keys, name, head, rf) {
@@ -473,16 +498,26 @@ function body(P) {
       ${dis ? `<div class="hold"><button id="hL">← 左へ</button><button id="hR">右へ →</button></div>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="gameGo">${S ? "もう一度" : "スタート（20秒）"}</button></div>`}
       ${gameBest != null ? `<p class="hint">これまでのいちばん：真上から <b>${gameBest.best.toFixed(0)}°</b> まで近づいた${gameBest.upMax > 0 ? `・真上 20° 以内に <b>${gameBest.upMax.toFixed(1)}秒</b>` : ""}</p>` : ""}
       ${passed >= pg && !dis ? choiceHTML(GAMEQ, Q1, "q1") : ""}`;
-    case "swing": return `<p>コンピュータに同じことをさせます。使える制御は2つです。</p>
-      <div class="tri" style="grid-template-columns:1fr 1fr;margin:4px 0"><div style="border-color:#f5b301;background:#fff6d6;padding:4px 10px"><b>振り上げる制御</b>棒の<strong>エネルギー</strong>（高さ＋速さ）を見て、ブランコをこぐように台車をゆらす。</div>
-        <div style="border-color:#2a5fc4;background:#e3ebfa;padding:4px 10px"><b>立てる制御</b>レベル1の最適制御。4つの状態から強さを計算して立てる。</div></div>
-      <div class="ch ch2">${STRAT_KEYS.map(k => `<button data-ss="${k}" class="${SS === k ? "selc" : ""}" ${dis ? "disabled" : ""}>${esc(STRAT[k].n)}</button>`).join("")}</div>
-      ${logTable(SSLOG, STRAT_KEYS.filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}
+    case "st1": return `${road(1)}<p class="need"><b>まず必要なこと：</b>棒を高く上げるには、棒に<b>いきおい（エネルギー）</b>をためる必要があります。いちばんかんたんな方法は、台車を<b>決まったリズム</b>で左右にゆらすことです（時間で動かす）。</p>
+      <div class="opts"><b>ゆらすリズム（行って帰る時間）</b>${TIMER_KEYS.map(k => `<button data-t1="${k}" class="${T1 === k ? "sel" : ""}" ${dis ? "disabled" : ""}>${STRAT[k].T}秒</button>`).join("")}</div>
+      ${logTable(SSLOG, TIMER_KEYS.filter(k => SSLOG[k]), k => STRAT[k].n, "リズム", resSW)}`;
+    case "st2": return `${road(2)}<p class="need"><b>のこった問題：</b>決まったリズムでは、棒が大きくふれるほど、ふれる時間がのびて<b>タイミングがずれました</b>。<br><b>次に必要なこと：</b>時計ではなく<b>棒の動きを見て</b>押す（フィードバック）。ブランコを押すとき、ブランコを見て押すのと同じです。</p>
+      <pre class="code" style="white-space:pre-wrap">棒が右へふれている → 台車を左へ加速
+棒が左へふれている → 台車を右へ加速　（強さはいつも同じ）</pre>
+      ${logTable(SSLOG, ["pump"].filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}`;
+    case "st3": return `${road(3)}<p class="need"><b>のこった問題：</b>押し続けたので、いきおいがつきすぎて<b>ぐるぐる回りました</b>。<br><b>次に必要なこと：</b>棒の<b>エネルギー</b>（高さ＋速さ）を計算して、「真上でちょうど止まれる分」（100%）にそろえる。</p>
+      <pre class="code" style="white-space:pre-wrap">エネルギーが足りない → 足りない分だけ押す
+ちょうど（100%）→ 押さない　／　多すぎる → 逆向きに押してへらす</pre>
+      ${logTable(SSLOG, ["swing"].filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}
+      ${passed >= pg && !dis ? choiceHTML(ENQ, QE, "qe") : ""}`;
+    case "st4": return `${road(4)}<p class="need"><b>のこった問題：</b>真上の近くまでは来ますが、<b>そこで止まれません</b>。<br><b>最後に必要なこと：</b>真上の近くに来たら、レベル1の<b>立てる制御</b>（4つの状態を見る最適制御）にバトンタッチする。では、真上から何度まで近づいたら切りかえますか。</p>
+      <div class="ch ch2">${SWITCH_KEYS.map(k => `<button data-ss="${k}" class="${SS === k ? "selc" : ""}" ${dis ? "disabled" : ""}>${esc(STRAT[k].n)}</button>`).join("")}</div>
+      ${logTable(SSLOG, SWITCH_KEYS.filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}
       ${passed >= pg && !dis ? choiceHTML(SWQ, Q2, "q2") : ""}`;
-    case "dp": return `<p>棒を2本、関節でつなぎました（<b>二重倒立振子</b>）。状態は <b>6つ</b>：台車の位置・速さ、下の棒の角度・角速度、上の棒の角度・角速度。どれを使って制御しますか。</p>
-      <div class="ch">${GAIN_KEYS.map(k => `<button data-gs="${k}" class="${GS === k ? "selc" : ""}" ${dis ? "disabled" : ""}>${esc(GAINS[k].n)}</button>`).join("")}</div>
+    case "dp": return `<p>棒を2本、関節でつなぎました（<b>二重倒立振子</b>）。状態は <b>6つ</b>：台車の位置・速さ、下の棒の角度・角速度、上の棒の角度・角速度。かんたんな方から順に、①→②→③ とためしましょう。</p>
+      <div class="ch">${GAIN_KEYS.map((k, i) => `<button data-gs="${k}" class="${GS === k ? "selc" : ""}" ${dis || (i > 0 && !GSLOG[GAIN_KEYS[i - 1]]) ? "disabled" : ""}>${esc(GAINS[k].n)}</button>`).join("")}</div>
       <p class="hint">最適制御で計算した6つの強さ：${["位置", "速さ", "下の角度", "下の角速度", "上の角度", "上の角速度"].map((n, i) => `${n} <b>${K2[i].toFixed(1)}</b>`).join("・")}</p>
-      ${logTable(GSLOG, GAIN_KEYS.filter(k => GSLOG[k]), k => GAINS[k].n.replace(/（.*/, ""), "使った状態", resDP)}
+      ${logTable(GSLOG, GAIN_KEYS.filter(k => GSLOG[k]), k => GAINS[k].n.replace(/（.*/, "").replace(/^. (まず、|次に、)?/, ""), "使った状態", resDP)}
       ${passed >= pg && !dis ? `<div class="nav" style="justify-content:flex-start"><button class="btn" id="pokeGo">合格した制御で、上の棒をつついてみる（20秒）</button></div>` : ""}
       ${passed >= pg && dis && S && S.poke ? `<div class="hold"><button id="pL">← 左へつつく</button><button id="pR">右へつつく →</button></div>` : ""}
       ${passed >= pg && !dis ? choiceHTML(DPQ, Q3, "q3") : ""}`;
@@ -490,7 +525,8 @@ function body(P) {
       <div class="step5"><div><b>① 未来をためす</b><span>車の動きの模型で、25通りの走り方を「見通す時間」の先まで計算する</span></div>
         <div><b>② いちばんよいのを選ぶ</b><span>ぶつからない・道の真ん中に近い・急ハンドルが少ない、を点数にして比べる</span></div>
         <div><b>③ 最初だけ使う</b><span>選んだ走り方の最初の 0.1秒だけ実行し、また①から計算し直す</span></div></div>
-      <div class="opts"><b>見通す時間</b>${HOPT.map(h => `<button data-hs="${h}" class="${HS === h ? "sel" : ""}" ${dis ? "disabled" : ""}>${h}秒</button>`).join("")}</div>
+      <div class="opts"><b>見通す時間</b>${HOPT.map((h, i) => `<button data-hs="${h}" class="${HS === h ? "sel" : ""}" ${dis || (i > 0 && !HSLOG[HOPT[i - 1]]) ? "disabled" : ""}>${h}秒</button>`).join("")}</div>
+      <p class="hint">短い方から順にためします（前の結果が出ると、次が選べます）。</p>
       ${logTable(HSLOG, HOPT.filter(h => HSLOG[h]), h => `${h}秒（${(h * P3.V).toFixed(0)}m 先まで）`, "見通す時間", resCar)}
       ${passed >= pg && !dis ? choiceHTML(MPCQ, Q4, "q4") : ""}`;
     case "real": return `<p>今日の3つは、どれも現場で使われている考え方です。</p>
@@ -517,7 +553,7 @@ function render() {
   const lab = P.k === "game" ? "ゲーム" : P.k === "test" ? "テスト" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
-  if (["swing", "dp", "mpc"].includes(P.k)) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>動かす（2倍の早送り）</button></div>`;
+  if (["st1", "st2", "st3", "st4", "dp", "mpc"].includes(P.k)) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>動かす（2倍の早送り）</button></div>`;
   h += nav(passed >= pg);
   $("q").innerHTML = h;
   bind();
@@ -527,10 +563,11 @@ function setHold(d, on) { if (S && S.kind === "sw" && busy()) { if (on) S.hold =
 function poke(d) { if (!S || S.kind !== "dp" || !busy() || S.fell != null || S.t - lastPoke < 0.5) return; S.pend = d * P2.poke; lastPoke = S.t; }
 function bind() {
   const q = $("q");
+  q.querySelectorAll("[data-t1]").forEach(b => b.onclick = () => { T1 = b.dataset.t1; res = null; S = null; render(); });
   q.querySelectorAll("[data-ss]").forEach(b => b.onclick = () => { SS = b.dataset.ss; res = null; S = null; render(); });
   q.querySelectorAll("[data-gs]").forEach(b => b.onclick = () => { GS = b.dataset.gs; res = null; S = null; render(); });
   q.querySelectorAll("[data-hs]").forEach(b => b.onclick = () => { HS = +b.dataset.hs; res = null; S = null; render(); });
-  [["q1", v => Q1 = v], ["q2", v => Q2 = v], ["q3", v => Q3 = v], ["q4", v => Q4 = v], ["q5", v => Q5 = v]].forEach(([k, f]) => q.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { f(+b.dataset[k]); render(); }));
+  [["q1", v => Q1 = v], ["q2", v => Q2 = v], ["q3", v => Q3 = v], ["q4", v => Q4 = v], ["q5", v => Q5 = v], ["qe", v => QE = v]].forEach(([k, f]) => q.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { f(+b.dataset[k]); render(); }));
   if ($("sPrev")) $("sPrev").onclick = () => go(pg - 1);
   if ($("sNext")) $("sNext").onclick = () => go(pg + 1);
   if ($("sGo")) $("sGo").onclick = check;
@@ -558,7 +595,7 @@ function gameStart() {
     passed = Math.max(passed, pg);
     res = { cls: b.upMax >= 2 ? "ok" : "run", html: b.upMax >= 2 ? `<b>すごい！真上の近くに ${b.upMax.toFixed(1)}秒 いられました。</b>でも、ずっと止めておくのは、人にはまず無理です。`
       : b.best < 20 ? `<b>真上から ${b.best.toFixed(0)}° まで振り上げました！</b>でも、そこで止めるのは、とても難しいはずです。` : `<b>真上から ${b.best.toFixed(0)}° まで。</b>棒がふれる向きに合わせて、台車を左右にゆらすと高く上がります。` };
-    res.html += "<br>次のページでは、コンピュータにやらせます。";
+    res.html += "<br>次のページから、コンピュータにやらせます。いきなりは無理なので、4つのステップで少しずつゴールに近づけます。";
     render();
   });
   render();
@@ -574,15 +611,17 @@ function pokeStart() {
 }
 function check() {
   const k = PAGES[pg - 1].k;
-  if (k === "swing") {
-    const st = SS, j = judgeSW(st);
+  if (PAGES[pg - 1].step) {
+    const st = curStrat(), j = judgeSW(st);
     res = { cls: "run", html: `「${esc(STRAT[st].n)}」で動かしています。` };
     start(newSW({ strat: st }), () => {
       SSLOG[st] = j;
-      if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ゴール！</b>振り上げる制御（黄）でエネルギーをため、真上の近くで立てる制御（青）に切りかえて、ぴたっと止めました。ほかの角度でもためして、表でくらべましょう。` }; }
-      else res = { cls: "ng", html: st === "lqr" ? `<b>棒はぶら下がったままです。</b>立てる制御は「真上の近く」の式で計算しています。真下からでは、どう動かせばよいか分かりません。`
-        : st === "swing" ? `<b>棒は上まで来ますが、止まりません。</b>振り上げる制御は、エネルギーをそろえるだけで、真上で止める力はありません。`
-        : j.wall != null ? `<b>${resSW(j)}。</b>真上から遠すぎる所で切りかえると、立てる制御の計算が合わず、力も足りません。`
+      if (k === "st1") { const n = TIMER_KEYS.filter(x => SSLOG[x]).length; if (n >= 2) passed = Math.max(passed, pg);
+        res = { cls: "run", html: `<b>${resSW(j)}。</b>${st === "t2" ? "棒が自然にふれるリズム（約2秒）に近いので、はじめはよく上がります。でも、大きくふれるほど棒のふれる時間がのびて、リズムがずれ、それ以上は上がりません。" : "棒が自然にふれるリズム（約2秒）と合っていないので、いきおいがたまりません。"}${n < 2 ? "<br>ほかのリズムもためしましょう。" : "<br><b>どのリズムでも、真上までは上がりません。</b>次のステップへ。"}` }; }
+      else if (k === "st2") { passed = Math.max(passed, pg); res = { cls: "run", html: `<b>真上まで上がりました！…が、${j.turns.toFixed(0)}回転もしました。</b>棒を見て押すので、タイミングはいつも合います。でも、同じ強さで押し続けるので、エネルギーが ${j.epct}% までたまり、回り続けます。次のステップへ。` }; }
+      else if (k === "st3") { passed = Math.max(passed, pg); res = { cls: "run", html: `<b>回らなくなりました。エネルギーはほぼ 100% にそろい、真上から ${j.best.toFixed(0)}° まで近づきます。</b>でも、真上で止まり続けることはできず、また落ちてきます。次のステップへ。` }; }
+      else if (j.ok) { passed = Math.max(passed, pg); res = { cls: "ok", html: `<b>ゴール！</b>ゆらす → 合わせる → 測る → 立てる、の4つがそろって、ぴたっと止まりました。振り上げる制御（黄）から、立てる制御（青）にバトンタッチしています。ほかの角度もためして、表でくらべましょう。` }; }
+      else res = { cls: "ng", html: j.wall != null ? `<b>${resSW(j)}。</b>真上から遠すぎる所でバトンタッチすると、立てる制御の計算が合わず、力も足りません。`
         : `<b>${resSW(j)}。</b>切りかえる範囲がせますぎて、その中に棒がぴったり入る瞬間がなかなか来ません。` };
       render();
     });
@@ -692,33 +731,40 @@ const LIST = /sensei\.html$/.test(location.pathname) || /^#ichiran$/.test(locati
 function renderList() {
   $("main").className = "list";
   document.querySelector("header .ttl").textContent = "先生用の確認ページ　人にはできない制御（現代制御 発展）";
-  const swRows = STRAT_KEYS.map(k => { const j = judgeSW(k); return `<tr><td>${esc(STRAT[k].n)}</td><td>${resSW(j)}・12秒後の台車 ${j.endX.toFixed(2)}m</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("");
+  const swRow = k => { const j = judgeSW(k); return `<tr><td>${esc(STRAT[k].n)}</td><td>${resSW(j)}${STRAT[k].c != null ? `・12秒後の台車 ${j.endX.toFixed(2)}m` : ""}</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; };
+  const swRows = SWITCH_KEYS.map(swRow).join(""), preRows = [...TIMER_KEYS, "pump", "swing"].map(swRow).join("");
   const dpRows = GAIN_KEYS.map(k => { const j = judgeDP(k); return `<tr><td>${esc(GAINS[k].n)}</td><td>${resDP(j)}</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("");
   const carRows = HOPT.map(h => { const j = judgeCar(h); return `<tr><td>${h}秒（${(h * P3.V).toFixed(0)}m 先）</td><td>${resCar(j)}</td><td>1回に ${j.calc.toLocaleString()} 点</td><td>${j.ok ? '<span class="ans">合格</span>' : ""}</td></tr>`; }).join("");
-  const QS = [["1 手で振り上げて、立てろ", GAMEQ], ["2 切りかえ", SWQ], ["3 二重倒立振子", DPQ], ["4 モデル予測制御", MPCQ], ["5 現場", REALQ]];
+  const QS = [["1 手で振り上げて、立てろ", GAMEQ], ["4 ステップ3（測る）", ENQ], ["5 ステップ4（立てる）", SWQ], ["6 二重倒立振子", DPQ], ["7 モデル予測制御", MPCQ], ["8 現場", REALQ]];
   $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
-    <p>現代制御の発展編です。レベル1（<a href="../feedback3/">feedback3</a>：1本の棒を状態フィードバックで立てる）の先にある「人にはできない制御」を3つ体験します。<b>①振り上げて立てる</b>（エネルギー制御と最適制御の切りかえ）、<b>②二重倒立振子</b>（状態6つを最適制御）、<b>③モデル予測制御</b>（自動運転の障害物よけ）。どれも乱数なしの計算なので、同じえらび方なら毎回同じ結果です。判定は動作で行います。</p>
+    <p>現代制御の発展編です。レベル1（<a href="../feedback3/">feedback3</a>：1本の棒を状態フィードバックで立てる）の先にある「人にはできない制御」を3つ体験します。<b>①振り上げて立てる</b>（4つのステップで少しずつ：ゆらす→合わせる→測る→立てる）、<b>②二重倒立振子</b>（状態6つを最適制御）、<b>③モデル予測制御</b>（自動運転の障害物よけ）。どれも乱数なしの計算なので、同じえらび方なら毎回同じ結果です。判定は動作で行います。</p>
     <div class="row"><b>授業の流れ（45分＝学習28分＋確認テスト15分）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
       <tr><td>0〜3</td><td>導入スライド</td><td>レベル1のふりかえり → 今日は「人にはできない制御」を3つ見る</td></tr>
-      <tr><td>3〜7</td><td>1 手で振り上げて、立てろ</td><td>ぶら下がった棒を ← → ボタン（キー）で振り上げる。本当の速さで20秒。1回やれば次へ。止められないことを体感させる</td></tr>
-      <tr><td>7〜13</td><td>2 切りかえ</td><td>作戦7つ。合格は 20° と 30° で切りかえ。表で「近すぎても遠すぎてもだめ」を読ませる。考えよう1問</td></tr>
-      <tr><td>13〜19</td><td>3 二重倒立振子</td><td>使う状態を3通り。合格は6つ全部。合格後に「つついてみる」。6つの強さの＋−が逆になっている所を見せる。考えよう1問</td></tr>
-      <tr><td>19〜26</td><td>4 モデル予測制御</td><td>見通す時間 0.3/1/2/3秒。細い線（ためした未来）と太い青（えらんだ未来）を見せる。考えよう1問</td></tr>
-      <tr><td>26〜28</td><td>5 現場</td><td>表を口で。考えよう1問</td></tr>
-      <tr><td>28〜43</td><td>6 確認テスト</td><td>選択8問＋記述3問（50点）。提出はスプレッドシートへ</td></tr></table></div>
+      <tr><td>3〜6</td><td>1 手で振り上げて、立てろ</td><td>ぶら下がった棒を ← → ボタン（キー）で振り上げる。本当の速さで20秒。1回やれば次へ。止められないことを体感させる</td></tr>
+      <tr><td>6〜9</td><td>2 ステップ1 ゆらす</td><td>「まず、いきおいをつける」。決まったリズム 1秒・2秒・3秒を2つ以上ためす。2秒がいちばん上がるが、真上までは行かない（ふれが大きいほどリズムがずれる）</td></tr>
+      <tr><td>9〜11</td><td>3 ステップ2 合わせる</td><td>棒を見て押す（フィードバック）。真上まで行くが、押し続けるのでぐるぐる回る。右のエネルギーの棒が赤くなるのを見せる</td></tr>
+      <tr><td>11〜13</td><td>4 ステップ3 測る</td><td>エネルギーを 100% にそろえる。回らなくなり真上の近くまで来るが、止まれない。考えよう1問</td></tr>
+      <tr><td>13〜17</td><td>5 ステップ4 立てる</td><td>立てる制御（レベル1）にバトンタッチ。切りかえる角度5つ。合格は 20° と 30°。考えよう1問</td></tr>
+      <tr><td>17〜22</td><td>6 二重倒立振子</td><td>①下の棒だけ → ②2本の棒 → ③6つ全部、の順にためす（前をためすと次が選べる）。合格後に「つついてみる」。考えよう1問</td></tr>
+      <tr><td>22〜27</td><td>7 モデル予測制御</td><td>見通す時間を 0.3 → 1 → 2 → 3秒の順にためす。細い線（ためした未来）と太い青（えらんだ未来）を見せる。考えよう1問</td></tr>
+      <tr><td>27〜28</td><td>8 現場</td><td>表を口で。考えよう1問（時間がなければ飛ばす）</td></tr>
+      <tr><td>28〜43</td><td>9 確認テスト</td><td>選択8問＋記述3問（50点）。提出はスプレッドシートへ</td></tr></table></div>
     <div class="row"><b>1 手で振り上げて、立てろ</b><span>台車の加速度 ±${P1.uhand} m/s²（押している間だけ）。棒 1m、レール ±3m（はしで台車が止まると、棒はその勢いでふられる）。合否なし。真上から 20° 以内に2秒以上いられたら「すごい」と出る。</span></div>
-    <div class="row"><b>2 切りかえ（合格：12秒後に真上 ±${P1.okDeg}°・台車 ±${P1.okX}m・はしにぶつからない）</b>
+    <div class="row"><b>2〜4 ステップ1〜3（合否なし。動かせば次へ。ステップ1だけは2つ以上ためす）</b>
+      <table><tr><th>作戦</th><th>結果</th><th></th></tr>${preRows}</table>
+      <span class="hint">生徒に見せたい流れ：決まったリズム（時間で動かす）ではずれる → 棒を見て押せば合うが回りすぎる → エネルギーを測ればちょうどになるが止まれない → 立てる制御にバトンタッチ。「1つ直すと、次の問題が見える」が今日の作り方。</span></div>
+    <div class="row"><b>5 ステップ4 切りかえ（合格：12秒後に真上 ±${P1.okDeg}°・台車 ±${P1.okX}m・はしにぶつからない）</b>
       <table><tr><th>作戦</th><th>結果</th><th></th></tr>${swRows}</table>
-      <span class="hint">振り上げる制御：u ＝ （エネルギー × 向き、±${P1.swing} まで）− ${P1.kX}×位置 − ${P1.kV}×速さ。エネルギーは真上で止まる＝0、真下で止まる＝−2gl。立てる制御：レベル1と同じ形の LQR（Q＝1,1,10,1・R＝1）、±${P1.umax}。強さ ${K1.map(v => v.toFixed(2)).join("・")}。</span></div>
-    <div class="row"><b>3 二重倒立振子（合格：10秒たおれない・はしにぶつからない・10秒後の台車 ±${P2.okX}m）</b>
+      <span class="hint">リズム・棒を見て押す：強さ ±${P1.pump}。振り上げる制御：u ＝ （エネルギー × 向き、±${P1.swing} まで）− ${P1.kX}×位置 − ${P1.kV}×速さ。エネルギーは真上で止まる＝0、真下で止まる＝−2gl。立てる制御：レベル1と同じ形の LQR（Q＝1,1,10,1・R＝1）、±${P1.umax}。強さ ${K1.map(v => v.toFixed(2)).join("・")}。</span></div>
+    <div class="row"><b>6 二重倒立振子（合格：10秒たおれない・はしにぶつからない・10秒後の台車 ±${P2.okX}m）</b>
       <table><tr><th>使う状態</th><th>結果</th><th></th></tr>${dpRows}</table>
       <span class="hint">棒 0.6m×2、先に 1kg ずつ。はじめは台車 −1m・下の棒 3°・上の棒 −2°。モーター ±${P2.umax}。6つの強さ（位置・速さ・下の角度・下の角速度・上の角度・上の角速度）＝ ${K2.map(v => v.toFixed(1)).join("・")}。下の角度と上の角度で符号が逆＝勘では作れない、を話題に。つついてみる：上の棒の角速度を ±${P2.poke}rad/秒 変える（0.5秒に1回まで）。</span></div>
-    <div class="row"><b>4 モデル予測制御（合格：175m を1回もぶつからずに走りきる）</b>
+    <div class="row"><b>7 モデル予測制御（合格：175m を1回もぶつからずに走りきる）</b>
       <table><tr><th>見通す時間</th><th>結果</th><th>計算の量</th><th></th></tr>${carRows}</table>
       <span class="hint">車は秒速10m。0.1秒ごとに、行き先の車線（5つ）×後半の行き先（5つ）＝25通りを見通す時間の先まで模型で走らせ、点数（ぶつかる×10000＋道の真ん中からのずれ＋ハンドルの大きさ）がいちばん小さいものの最初だけ使う。2つ目の障害物（65m）は、左の車線が行き止まりなので、早めに右へ大きく移る必要がある＝1秒では間に合わない。3秒でも合格だが計算は2秒の1.5倍。</span></div>
     ${QS.map(([t, Q]) => `<div class="row"><b>${t}　考えよう</b><span>${esc(Q.q)}<br>正解：<span class="ans">${esc(Q.o[Q.a])}</span>　<span class="hint">${Q.ex}</span></span></div>`).join("")}
-    <div class="row"><b>6 確認テスト（15分・50点）</b><span>選択8問（各4点）＋記述3問（各6点）。出席番号4けたで始め、「提出する」で共通の受け口（スプレッドシート「kyouiku 提出」の <b>${SUBMIT_K}</b> シート）に入る。送れないときは「答えをコピー」→ Classroom。提出後に選択の○×・解説と記述の模範解答が出る。</span>
+    <div class="row"><b>9 確認テスト（15分・50点）</b><span>選択8問（各4点）＋記述3問（各6点）。出席番号4けたで始め、「提出する」で共通の受け口（スプレッドシート「kyouiku 提出」の <b>${SUBMIT_K}</b> シート）に入る。送れないときは「答えをコピー」→ Classroom。提出後に選択の○×・解説と記述の模範解答が出る。</span>
       ${TC.map((Q, i) => `<span>問${i + 1}　${esc(Q.q)}<br>正解：<span class="ans">${"アイウエ"[Q.a]}　${esc(Q.o[Q.a])}</span>　<span class="hint">${esc(Q.ex)}</span></span>`).join("")}
       ${TW.map((W, i) => `<span>問${TC.length + i + 1}（記述・${W.pt}点）　${esc(W.q)}<br>模範解答：<span class="ans">${esc(W.model)}</span><br><span class="hint">採点の観点：${esc(W.view)}</span></span>`).join("")}</div>`;
 }

@@ -25,21 +25,24 @@ const sat = (v, m) => v > m ? m : v < -m ? -m : v, ang = a => Math.atan2(Math.si
 // ① 振り上げ
 const g = 9.8;
 const K1 = lqr([[1, .02, 0, 0], [0, 1, 0, 0], [0, 0, 1, .02], [0, 0, g * .02, 1]], [0, .02, 0, -.02], [1, 1, 10, 1], 1);
-function swing(c) {   // c: 'lqr' | null（振り上げだけ）| 切りかえ角度
-  let x = 0, v = 0, th = Math.PI - 0.05, w = 0, u = 0, md = c === 'lqr' ? 'L' : 'E', wall = null;
+function swing(c, o = {}) {   // c: null（振り上げだけ）| 切りかえ角度。o.T＝決まったリズム、o.pump＝棒を見て同じ強さ
+  let x = 0, v = 0, th = Math.PI - 0.05, w = 0, u = 0, md = 'E', wall = null, best = 180, Em = -99;
   for (let k = 0; k < 2400; k++) {
     if (k % 4 === 0) {
       const e = ang(th);
       if (md === 'E' && typeof c === 'number' && Math.abs(e) < c * Math.PI / 180) md = 'L';
-      if (md === 'L') u = sat(-(K1[0] * x + K1[1] * v + K1[2] * e + K1[3] * w), 10);
+      if (o.T) u = sat(3 * Math.cos(2 * Math.PI * (k * .005) / o.T) - 0.5 * x - v, 10);
+      else if (o.pump) u = sat(-3 * (w * Math.cos(th) >= 0 ? 1 : -1) - 0.5 * x - v, 10);
+      else if (md === 'L') u = sat(-(K1[0] * x + K1[1] * v + K1[2] * e + K1[3] * w), 10);
       else { const E = 0.5 * w * w + g * (Math.cos(th) - 1); u = sat(sat(E * (w * Math.cos(th) >= 0 ? 1 : -1), 4) - 0.5 * x - v, 10); }
     }
     const al = g * Math.sin(th) - u * Math.cos(th);
     v += u * .005; x += v * .005; w += al * .005; th += w * .005;
     if (Math.abs(x) > 3) { wall = k * .005; break; }
+    best = Math.min(best, Math.abs(ang(th)) * 180 / Math.PI); Em = Math.max(Em, 0.5 * w * w + g * (Math.cos(th) - 1));
   }
   const e = ang(th) * 180 / Math.PI;
-  return { wall, ok: wall === null && Math.abs(e) < 5 && Math.abs(x) < 0.3, e };
+  return { best, turns: Math.abs(th - (Math.PI - 0.05)) / (2 * Math.PI), epct: (Em + 2 * g) / (2 * g) * 100, wall, ok: typeof c === 'number' && wall === null && Math.abs(e) < 5 && Math.abs(x) < 0.3, e };
 }
 // ② 二重倒立振子（質点2つ・長さ0.6m・1kg）
 function f2(t1, t2, w1, w2, a) {
@@ -81,7 +84,7 @@ function car(H) {
 }
 
 // ---- 計算し直した値 ----
-const SW = { lqr: swing('lqr'), swing: swing(null), s90: swing(90), s60: swing(60), s30: swing(30), s20: swing(20), s5: swing(5) };
+const SW = { t1: swing(null, { T: 1 }), t2: swing(null, { T: 2 }), t3: swing(null, { T: 3 }), pump: swing(null, { pump: 1 }), swing: swing(null), s90: swing(90), s60: swing(60), s30: swing(30), s20: swing(20), s5: swing(5) };
 const DPK = { low: [0, 0, -40, -8, 0, 0], ang: [0, 0, K2[2], K2[3], K2[4], K2[5]], full: K2 };
 const DP = Object.fromEntries(Object.entries(DPK).map(([k, K]) => [k, dbl(K)]));
 const CAR = Object.fromEntries([0.3, 1, 2, 3].map(h => [h, car(h)]));
@@ -89,7 +92,10 @@ console.log('切りかえ', Object.entries(SW).map(([k, j]) => k + ':' + (j.ok ?
 console.log('二重', Object.entries(DP).map(([k, j]) => k + ':' + (j.ok ? '合格' : '×')).join(' '), '強さ', K2.map(v => v.toFixed(1)).join(','));
 console.log('MPC', Object.entries(CAR).map(([k, j]) => k + ':' + (j.ok ? '合格' : '×' + (j.crash || '').toString().slice(0, 5))).join(' '));
 ok('ねらい：切りかえは 20° と 30° だけが合格', Object.entries(SW).filter(([k, j]) => j.ok).map(([k]) => k).join() === 's30,s20');
-ok('ねらい：90°・60° は はしにぶつかる、立てるだけ・振り上げだけ・5° は立たない', SW.s90.wall != null && SW.s60.wall != null && !SW.lqr.ok && !SW.swing.ok && SW.s5.wall == null && !SW.s5.ok);
+ok('ねらい：90°・60° は はしにぶつかる、5° は立たない', SW.s90.wall != null && SW.s60.wall != null && SW.s5.wall == null && !SW.s5.ok);
+ok('ねらい：ステップ1 決まったリズムはどれも真上（30°以内）まで上がらず、2秒がいちばん上がる', SW.t1.best > 30 && SW.t2.best > 30 && SW.t3.best > 30 && SW.t2.best < SW.t1.best && SW.t2.best < SW.t3.best, [SW.t1.best, SW.t2.best, SW.t3.best]);
+ok('ねらい：ステップ2 棒を見て押すと真上をこえて5回転以上・エネルギー300%以上', SW.pump.turns > 5 && SW.pump.epct > 300 && SW.pump.wall == null, SW.pump);
+ok('ねらい：ステップ3 エネルギーを測ると 90〜110% にそろい、10°以内まで近づくが、12秒後は立っていない', SW.swing.epct > 90 && SW.swing.epct < 110 && SW.swing.best < 10 && Math.abs(SW.swing.e) > 30 && SW.swing.turns < 1, SW.swing);
 ok('ねらい：二重倒立振子は6つ全部だけ合格。下だけ＝倒れる、角度4つ＝はしにぶつかる', DP.full.ok && DP.low.fell != null && DP.ang.wall != null);
 ok('ねらい：下の角度と上の角度の強さは符号が逆', Math.sign(K2[2]) !== Math.sign(K2[4]));
 ok('ねらい：見通し 0.3秒は1つ目、1秒は2つ目でぶつかる、2・3秒は合格', !CAR[0.3].ok && CAR[0.3].crash < 40 && !CAR[1].ok && CAR[1].crash > 50 && CAR[1].crash < 70 && CAR[2].ok && CAR[3].ok);
@@ -108,7 +114,7 @@ ok('confirm/alert/prompt を使っていない', !/\b(confirm|alert|prompt)\s*\(
 ok('外から読みこまない', !/(src|href)=["']https?:/.test(html) && !/@import|fonts\.googleapis/.test(html));
 ok('ライトモード固定', /<meta name="color-scheme" content="light">/.test(html) && /color-scheme:light/.test(html));
 // 教材の判定と、計算し直した判定をくらべる
-for (const k of Object.keys(SW)) { const j = E(`judgeSW("${k}")`); ok(`切りかえ ${k} の判定が一致`, j.ok === SW[k].ok && (j.wall == null) === (SW[k].wall == null), [j, SW[k]]); }
+for (const k of Object.keys(SW)) { const j = E(`judgeSW("${k}")`); ok(`振り上げ ${k} の判定・いちばん近づいた角度・エネルギーが一致`, j.ok === SW[k].ok && (j.wall == null) === (SW[k].wall == null) && Math.abs(j.best - SW[k].best) < 1 && (j.wall != null || Math.abs(j.epct - SW[k].epct) < 2) && Math.abs(j.turns - SW[k].turns) < 0.1, [j, SW[k]]); }
 for (const k of Object.keys(DP)) { const j = E(`judgeDP("${k}")`); ok(`二重倒立振子 ${k} の判定が一致`, j.ok === DP[k].ok && (j.fell == null) === (DP[k].fell == null), [j, DP[k]]); }
 const K2p = E('K2'); ok('二重倒立振子の6つの強さが一致', K2p.every((v, i) => Math.abs(v - K2[i]) < 1e-3 * Math.max(1, Math.abs(v))), [K2p, K2]);
 for (const h of [0.3, 1, 2, 3]) { const j = E(`judgeCar(${h})`); ok(`見通し ${h}秒 の判定が一致`, j.ok === CAR[h].ok && (j.ok || Math.abs(j.crash - CAR[h].crash) < 1), [j, CAR[h]]); }
@@ -126,15 +132,25 @@ try {
   ok('考えよう1 が出る', d.querySelectorAll('[data-q1]').length === 3);
   click('[data-q1="0"]'); ok('考えようの解説', !!d.querySelector('.res.ok, .res.ng'));
   click('#sNext');
-  click('[data-ss="s90"]'); click('#sGo'); ok('動かしている間は動かすを押せない', d.getElementById('sGo').disabled); runNow();
+  ok('ステップ1：道のりの表示（4つ）', d.querySelectorAll('.road div').length === 4 && d.querySelectorAll('.road .on').length === 1);
+  click('[data-t1="t1"]'); click('#sGo'); ok('動かしている間は動かすを押せない', d.getElementById('sGo').disabled); runNow(); ok('ステップ1：1つだけでは次へ進めない', !nextOn());
+  click('[data-t1="t2"]'); click('#sGo'); runNow(); ok('ステップ1：2つためすと次へ', nextOn() && d.querySelectorAll('.ktab tr').length === 3);
+  click('#sNext'); ok('ステップ2：動かす前は次へ進めない', !nextOn()); click('#sGo'); runNow(); ok('ステップ2：回転したと出て次へ', nextOn() && /回転/.test(d.getElementById('q').textContent));
+  click('#sNext'); click('#sGo'); runNow(); ok('ステップ3：次へ・考えようが出る', nextOn() && d.querySelectorAll('[data-qe]').length === 3);
+  click('#sNext');
+  click('[data-ss="s90"]'); click('#sGo'); runNow();
   ok('90° は不合格で次へ進めない', !nextOn() && /ぶつかった/.test(d.getElementById('q').textContent));
   click('[data-ss="s20"]'); click('#sGo'); runNow(); ok('20° は合格', nextOn() && /ゴール/.test(d.getElementById('q').textContent));
   ok('表に2行', d.querySelectorAll('.ktab tr').length === 3);
   click('#sNext');
+  ok('二重：②③ははじめ選べない', d.querySelector('[data-gs="ang"]').disabled && d.querySelector('[data-gs="full"]').disabled);
+  click('#sGo'); runNow(); ok('下の棒だけは不合格', !nextOn());
   click('[data-gs="ang"]'); click('#sGo'); runNow(); ok('角度4つは不合格', !nextOn());
   click('[data-gs="full"]'); click('#sGo'); runNow(); ok('6つ全部は合格', nextOn());
   click('#pokeGo'); ok('つつくボタン', !!d.getElementById('pR')); E('poke(1)'); runNow(); ok('つついても立つ（1回）', /立ち直りました/.test(d.getElementById('q').textContent));
   click('#sNext');
+  ok('MPC：1秒ははじめ選べない', d.querySelector('[data-hs="1"]').disabled);
+  click('#sGo'); runNow(); ok('見通し0.3秒は不合格', !nextOn());
   click('[data-hs="1"]'); click('#sGo'); runNow(); ok('見通し1秒は不合格', !nextOn());
   click('[data-hs="2"]'); click('#sGo'); runNow(); ok('見通し2秒は合格', nextOn());
   ok('ためした未来25通りを描く', E('S.plan.paths.length') === 25);
@@ -144,7 +160,7 @@ try {
   const TC = E('TC'), TW = E('TW');
   ok('選択8問・記述3問・50点', TC.length === 8 && TW.length === 3 && TC.length * 4 + TW.reduce((s, x) => s + x.pt, 0) === 50);
   ok('正解の位置がばらける', new Set(TC.map(q => q.a)).size >= 3, TC.map(q => q.a));
-  ok('考えようの正解の位置がばらける', new Set(E('[GAMEQ, SWQ, DPQ, MPCQ, REALQ].map(q => q.a)')).size >= 2);
+  ok('考えようの正解の位置がばらける', new Set(E('[GAMEQ, ENQ, SWQ, DPQ, MPCQ, REALQ].map(q => q.a)')).size >= 3);
   TC.forEach((Q, i) => click(`[data-ta="${i}:${Q.a}"]`));
   const data = E('tData()'); ok('提出の中身：出席番号・満点', data['出席番号'] === '0101' && data['選択の点'] === '32 / 32', data);
   ok('提出先のシート名', E('SUBMIT_K') === 'feedback3-3');
@@ -155,7 +171,7 @@ const T = open('https://example.org/kyouiku/feedback3-3/sensei.html');
 const tx = T.d.querySelector('main').textContent;
 ok('先生用：エラーなし', T.errs.length === 0, T.errs);
 ok('先生用：合格の数（切りかえ2・二重1・見通し2）', (tx.match(/合格/g) || []).length >= 5);
-ok('先生用：選択8問の正解と記述3問の模範解答・採点の観点', (tx.match(/正解：/g) || []).length >= 13 && (tx.match(/模範解答：/g) || []).length === 3 && (tx.match(/採点の観点/g) || []).length === 3);
+ok('先生用：選択8問の正解と記述3問の模範解答・採点の観点', (tx.match(/正解：/g) || []).length >= 14 && (tx.match(/模範解答：/g) || []).length === 3 && (tx.match(/採点の観点/g) || []).length === 3);
 ok('先生用：授業の流れ', /授業の流れ/.test(tx));
 
 console.log(`\n合格 ${pass} / 不合格 ${fail}`);
