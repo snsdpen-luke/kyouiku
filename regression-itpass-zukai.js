@@ -160,6 +160,7 @@ const w4 = (() => { const vc = new VirtualConsole(); vc.on('jsdomError', e => er
 ok('localStorage が使えなくても開ける', w4.document.getElementById('page').dataset.id === 'hajime');
 ok('すべてのページにメモと時間', PAGES.every(p => p.note && p.tm > 0));
 
+ok('生徒用の画面とメモに「自習」「先生」が出ない（2026-12-15 つよしさん）', PAGES.every(p => !/自習|先生/.test(p.title + p.note)) && (() => { const ww = open('index.html', { store: { 'itpass-zukai-v1': saved } }); let all = ''; for (let i = 0; i < PAGES.length; i++) { ww.eval('go(' + i + ')'); all += ww.document.getElementById('stage').textContent; } const m = all.match(/.{0,20}(自習|先生).{0,20}/g); if (m) console.log(m); return !m; })());
 console.log('3 先生用の確認ページ');
 const ws = open('sensei.html', { net: 'ok' }), ds = ws.document, lt = ds.getElementById('list').textContent;
 ok('一覧になる', ds.body.classList.contains('list'));
@@ -172,7 +173,7 @@ ok('提出を見る：合言葉で読み込んで表', /1人/.test(ds.getElement
 console.log('4 自習監督の案内');
 const dj = open('jishu.html').document, jt = dj.getElementById('jishu').textContent;
 ok('案内になる', dj.body.classList.contains('jishu'));
-ok('開く URL・出席番号・提出・時間', jt.includes('https://snsdpen-luke.github.io/kyouiku/itpass-zukai/') && /出席番号/.test(jt) && /先生に送信する/.test(jt) && /40〜45分/.test(jt));
+ok('開く URL・出席番号・提出・時間', jt.includes('https://snsdpen-luke.github.io/kyouiku/itpass-zukai/') && /出席番号/.test(jt) && /「送信する」/.test(jt) && /40〜45分/.test(jt));
 ok('答えを書いていない', !QS.some(q => q.o[0].length > 4 && jt.includes(q.o[0])));
 
 console.log('5 100問と重ならない');
