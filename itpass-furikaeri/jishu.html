@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ITパスポート ふりかえり</title>
+<!--
+  コンピュータシステム技術（高3）。前回自習した「ITパスポート模擬問題 テクノロジ系 100問」（itpass/）を、
+  テックリーダーの授業5回（amazon・datacenter・son・musk・futari）とつなげてふりかえる45分（16ページ）。
+  2026-12-14b：先生がいなくても生徒だけで進められる自習版に広げた（つよしさん「明日は自習になるかもしれない」）。
+   画面の説明だけで分かる・答えるかシミュレーターの目標を達成すると「次へ」・最後に共通の受け口へ提出（送れなければコピー）。
+  同じ本体を build.py が3か所に写す：index.html＝生徒用／sensei.html＝先生用の確認ページ（答え・記述・提出を見る）／jishu.html＝自習監督の先生への案内1枚。
+  → で次、← で前、N で先生用メモ。見た目は SNSとAIのしくみ.html と同じ（白・ダークグレー・青と黄）。
+-->
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#26292e; --sub:#5d636b; --line:#d9dde3; --panel:#f5f6f8;
+  --blue:#1a5fd0; --blue-soft:#e6eefb; --yellow:#f2c200; --yellow-soft:#fff7d1;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+#ver{position:absolute;right:14px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.slide h2{margin:0 0 16px;font-size:36px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);font-size:22px;margin-right:12px;font-variant-numeric:tabular-nums}
+.lead{font-size:27px;line-height:1.55;margin:0 0 14px}
+.small{font-size:20px;color:var(--sub);line-height:1.5;margin:8px 0 0}
+mark{background:linear-gradient(transparent 55%,var(--yellow-soft) 55%);color:inherit;font-weight:700}
+.b{color:var(--blue);font-weight:700}
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{color:var(--blue);font-weight:700;font-size:20px;letter-spacing:.05em}
+.cover h1{font-size:56px;line-height:1.35;margin:18px 0}
+.cover p{font-size:26px;color:var(--sub);margin:0}
+.cover .bar{margin-top:30px;height:8px;width:180px;background:var(--yellow);border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:2px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.card .k{font-size:21px;font-weight:700;color:var(--blue)}
+.card .t{font-size:30px;font-weight:700;line-height:1.4}
+.card .d{font-size:23px;line-height:1.55}
+.card.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.ask{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:12px 20px;border-radius:0 10px 10px 0;font-size:27px;font-weight:700;line-height:1.5;margin-top:14px}
+.ask small{display:block;font-size:20px;font-weight:400;color:var(--sub);margin-top:4px}
+/* アプリの名前 */
+.apps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:8px 0 6px}
+.apps div{border:2px solid var(--line);border-radius:16px;padding:18px 6px;text-align:center;font-size:21px;font-weight:700}
+/* 4つの層 */
+.layers{display:flex;flex-direction:column;gap:10px}
+.layer{display:grid;grid-template-columns:70px 250px 1fr;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-size:22px;line-height:1.45}
+.layer .n{font-size:30px;font-weight:700;color:var(--blue)}
+.layer b{font-size:26px}
+.layer.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.layer .who{font-size:18px;color:var(--sub);display:block}
+/* 人物 */
+.person{display:grid;grid-template-columns:1fr 330px;gap:22px}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl div{display:grid;grid-template-columns:110px 1fr;font-size:23px;line-height:1.45;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl div span{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.fact{border:2px solid var(--yellow);background:var(--yellow-soft);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-self:start}
+.fact .big{font-size:46px;font-weight:700;line-height:1.15}
+.fact .cap{font-size:19px;color:var(--sub);line-height:1.45}
+.lay{display:inline-block;font-size:17px;font-weight:700;color:var(--blue);border:2px solid var(--blue);border-radius:20px;padding:1px 12px;margin-left:10px;vertical-align:middle}
+/* 帯グラフ */
+.band{display:flex;height:48px;border-radius:8px;overflow:hidden;font-size:18px;font-weight:700;margin-top:6px}
+.band i{font-style:normal;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--blue)}
+.band i.o{background:var(--line);color:var(--ink)}
+/* おすすめAIのワーク */
+.likes{display:flex;gap:10px;align-items:center;font-size:21px;margin-bottom:10px;flex-wrap:wrap}
+.likes span{border:2px solid var(--blue);color:var(--blue);border-radius:20px;padding:2px 12px;font-weight:700}
+.feed{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.feed button{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:104px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.feed button b{font-size:24px;color:var(--blue)}
+.feed button span{font-size:20px;line-height:1.35;font-weight:700}
+.feed button em{font-style:normal;font-size:15px;color:var(--sub)}
+.feed button.pick{border-color:var(--yellow);background:var(--yellow-soft);box-shadow:0 0 0 3px var(--yellow)}
+.cnt{font-size:20px;color:var(--sub);margin-top:8px}
+/* 地図 */
+.map{display:grid;grid-template-columns:200px 1fr;gap:8px}
+.map .h{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:21px;font-weight:700;display:flex;align-items:center}
+.map .p{border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:21px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map .p span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;background:#fff}
+.q{border:2px solid var(--line);border-radius:12px;padding:14px 20px;margin-bottom:12px;font-size:23px;line-height:1.6}
+.q .n{display:inline-block;background:var(--blue);color:#fff;font-weight:700;border-radius:6px;padding:0 10px;margin-right:8px}
+.q .w{font-weight:700;background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:6px;padding:0 6px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:4px;margin:0 8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#note{position:absolute;left:16px;right:16px;bottom:58px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:17px;line-height:1.6;z-index:4}
+/* 先生用の確認ページ（sensei.html） */
+body.list{overflow:auto;height:auto}
+body.list #vp{display:none}
+#list{display:none;max-width:900px;margin:0 auto;padding:24px 18px 60px;line-height:1.7;font-size:16px}
+body.list #list{display:block}
+#list h1{font-size:24px;margin:0 0 4px}
+#list .meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+#list section{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 12px;background:#fff}
+#list h3{margin:0 0 6px;font-size:18px}
+#list h3 .tm{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px}
+#list .ans{background:var(--yellow-soft);border-left:5px solid var(--yellow);padding:8px 12px;margin-top:8px;border-radius:0 6px 6px 0}
+#list .ans b{display:block;font-size:14px;color:var(--sub)}
+#list .kiju{border:2px solid var(--blue)}
+.term{margin-top:10px;border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-size:21px;line-height:1.45}
+.term b{color:var(--blue);margin-right:12px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:4px 0 10px}
+.flow .st{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:19px;line-height:1.4}
+.flow .st b{display:block;color:var(--blue);font-size:22px}
+.flow .ar{align-self:center;font-size:24px;color:var(--sub)}
+.slide.scroll{overflow-y:auto}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.qt{font-size:21px;line-height:1.45;font-weight:700;margin-bottom:6px}
+.qt b{display:inline-block;min-width:34px;color:var(--blue)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ch button{font:inherit;font-size:18px;text-align:left;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ch button.ng{border-color:var(--sub);color:var(--sub);text-decoration:line-through}
+.ex{margin-top:6px;font-size:17px;line-height:1.5;background:var(--yellow-soft);border-radius:6px;padding:6px 10px}
+.reveal{position:absolute;right:28px;bottom:62px;z-index:3;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:6px 16px;cursor:pointer}
+.kotae{position:absolute;left:28px;right:28px;bottom:108px;z-index:3;border:2px solid var(--blue);background:#f3f7fe;box-shadow:0 4px 16px #0002;border-radius:10px;padding:12px 18px;font-size:22px;line-height:1.55}
+.kotae b{color:var(--blue);margin-right:8px}
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.kbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:16px;color:var(--sub)}
+.mohan{font:inherit;font-size:17px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:5px 14px;cursor:pointer}
+.mohanbox{margin-top:8px;background:var(--yellow-soft);border-left:6px solid var(--yellow);border-radius:0 8px 8px 0;padding:10px 14px;font-size:19px;line-height:1.6}
+.mohanbox>b,.kanten b{color:var(--blue);margin-right:8px}
+.kanten{margin-top:6px;font-size:17px}
+.score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
+#list table{border-collapse:collapse;width:100%;font-size:15px}
+#list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#list th{background:var(--panel)}
+/* ふりかえり用（自習版 2026-12-14b） */
+.slide{padding:26px 40px 14px;overflow-y:auto}
+.slide h2{font-size:31px;margin:0 0 12px}
+.slide h2 .lay{font-size:15px}
+.meyasu{font-size:15px;color:var(--sub);font-weight:400;margin-left:10px;white-space:nowrap}
+.setsumei{font-size:20px;line-height:1.65;margin:0 0 12px}
+.setsumei b{color:var(--blue)}
+.guess{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0}
+.guess button{font:inherit;border:2px solid var(--line);border-radius:14px;padding:18px 8px;text-align:center;font-size:24px;font-weight:700;background:#fff;color:var(--ink);cursor:pointer}
+.guess button.pick{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.map{grid-template-columns:270px 1fr;gap:6px}
+.map .h{font-size:18px;line-height:1.3}
+.map .p{font-size:17px;padding:5px 10px;gap:6px}
+.map .p span{font-size:16px}
+.map .p em{font-style:normal;color:var(--sub);font-size:13px;margin-left:2px}
+.map .p .c{margin-left:auto;font-weight:700;color:var(--blue);border:0;background:none}
+.scene{font-size:20px;line-height:1.55;background:var(--panel);border-radius:10px;padding:10px 16px;margin-bottom:12px}
+.scene b{color:var(--blue);margin-right:12px;font-size:17px}
+.qi1{margin-bottom:14px}
+.qi1 .qt{font-size:22px;line-height:1.5;margin-bottom:10px}
+.qi1 .qt .qn{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-size:18px}
+.qi1 .ch{gap:8px}
+.qi1 .ch button{font-size:20px;min-height:52px}
+.qi1 .ex{font-size:18px;margin-top:8px;padding:8px 12px;line-height:1.55}
+.facts{display:flex;flex-direction:column;gap:6px}
+.facts div{display:grid;grid-template-columns:170px 1fr;font-size:22px;line-height:1.45;border-bottom:1px solid var(--line);padding:6px 0}
+.facts div p{margin:0}
+.facts div>span{color:var(--sub);font-size:18px;font-weight:700;align-self:center}
+.btn{font:inherit;font-size:19px;font-weight:700;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;padding:8px 18px;cursor:pointer;min-height:46px}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.kotae2{border:2px solid var(--blue);background:#f3f7fe;border-radius:10px;padding:10px 16px;font-size:19px;line-height:1.6;margin-top:10px}
+.kotae2 b{color:var(--blue);margin-right:8px}
+.gate{font-size:16px;color:var(--sub);margin-right:auto;margin-left:14px}
+/* シミュレーター */
+.sim{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px}
+.row>span{min-width:150px;font-weight:700}
+.seg button{font:inherit;font-size:18px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:44px}
+.seg button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.pm{display:flex;align-items:center;gap:8px}
+.pm button{font:inherit;font-size:24px;font-weight:700;width:48px;height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.pm b{font-size:24px;min-width:56px;text-align:center}
+.out{border:2px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.out .k{font-size:16px;color:var(--sub);font-weight:700}
+.out .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.out .s{font-size:16px;color:var(--sub)}
+.out.ok{border-color:var(--blue);background:var(--blue-soft)}
+.mission{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:10px 16px;border-radius:0 10px 10px 0;font-size:20px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.mission small{display:block;font-weight:400;font-size:16px;color:var(--sub)}
+.tassei{color:var(--blue);font-weight:700;font-size:19px}
+.boxes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:52px}
+.boxes i{display:inline-flex;align-items:center;justify-content:center;width:54px;height:40px;border-radius:6px;background:#26292e;color:#fff;font-style:normal;font-size:14px}
+.boxes.par{flex-direction:column;align-items:flex-start}
+/* 記述・提出 */
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.nobox{display:flex;align-items:center;gap:12px;font-size:21px;margin:8px 0}
+.nobox input{font:inherit;font-size:28px;width:130px;padding:4px 10px;border:2px solid var(--line);border-radius:8px;letter-spacing:.1em}
+.steps{border-collapse:collapse;font-size:18px;width:100%;margin-top:6px}
+.steps td{border-bottom:1px solid var(--line);padding:5px 8px}
+.steps td:first-child{color:var(--blue);font-weight:700;white-space:nowrap}
+.result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.result div{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;color:var(--sub)}
+.result div b{display:block;font-size:28px;color:var(--ink)}
+.sendmsg{font-size:19px;font-weight:700;margin-top:10px}
+.sendmsg.ok{color:var(--blue)}
+.copybox{width:100%;height:110px;font-size:14px;margin-top:8px}
+/* 自習監督の案内（jishu.html） */
+body.jishu{overflow:auto;height:auto;background:#fff}
+body.jishu #vp{display:none}
+#jishu{display:none;max-width:860px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:17px}
+body.jishu #jishu{display:block}
+#jishu h1{font-size:26px;margin:0 0 4px}
+#jishu .meta{color:var(--sub);font-size:14px}
+#jishu h2{font-size:20px;margin:22px 0 8px;border-left:6px solid var(--blue);padding-left:10px}
+#jishu .url{font-size:22px;font-weight:700;color:var(--blue);word-break:break-all;border:2px solid var(--blue);border-radius:10px;padding:10px 14px;margin:6px 0}
+#jishu table{border-collapse:collapse;width:100%;font-size:16px}
+#jishu td,#jishu th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+#jishu th{background:var(--panel)}
+#jishu .y{background:var(--yellow-soft);border-left:6px solid var(--yellow);padding:8px 14px;border-radius:0 8px 8px 0}
+@media print{#jishu{padding:0;font-size:13.5px}#jishu h2{margin:12px 0 4px}#jishu .url{font-size:17px}}
+#tp{margin-top:10px}
+#tp input{font:inherit;padding:4px 8px;border:2px solid var(--line);border-radius:6px}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+<section class="slide on" id="page"></section>
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><span class="gate" id="gate"></span><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<div id="list"></div>
+<div id="jishu"></div>
+<script>
+const VER = "2026-12-14b";
+const FOLDER = "itpass-furikaeri", TITLE = "ITパスポート ふりかえり";
+const URL_SEITO = "https://snsdpen-luke.github.io/kyouiku/itpass-furikaeri/";
+
+/* 授業5回で見たしくみと、それが出てくる100問（itpass）の番号。番号は ITパスポート風テクノロジ100.html の RAW の並び（1から）。
+   授業で名前を出していない物（IaaS・CDN・並列など）も、しくみを見ていれば入れる。
+   UPS は Amazon の回（データセンターの中）で出した。止まらないデータセンターの回は「300km はなして2か所」「3か所に写す」。
+   regression-itpass-furikaeri.js が、番号の問題の正解に言葉が入っているかを確かめる */
+const MAP=[
+ ["Amazonの本当の主役は？～AWS～",[[93,"クラウド"],[94,"IaaS"],[95,"SaaS"],[96,"UPS"],[98,"CDN"],[99,"スケールアウト"]]],
+ ["止まらないデータセンター",[[32,"稼働率（並列）"],[31,"稼働率（直列）"],[72,"可用性"],[34,"RAID1"]]],
+ ["孫正義と2つの賭け",[[61,"伝送時間"],[18,"CPU"]]],
+ ["宇宙から届くネット",[[63,"低遅延"],[97,"エッジ"]]],
+ ["SNS と AI",[[51,"データベース"],[100,"フィルターバブル"],[24,"GPU"],[90,"ディープラーニング"],[92,"生成 AI"]]]];
+const NMAP=MAP.reduce((a,m)=>a+m[1].length,0);
+
+/* 4択：[id, 授業や分野, 問い, 選択肢, 正解の番号(0から), 解説, まちがいの選択肢について] */
+const QS=[
+ ["Q1","Amazonの本当の主役は？～AWS～","ある動画配信の会社は、自分ではサーバーを持たず、AWS から仮想サーバーと記憶装置を借りて、その上に自分たちの配信アプリを動かしています。この会社が使っているクラウドの形態はどれですか。",
+  ["SaaS","IaaS","オンプレミス","CDN"],1,
+  "IaaS は、サーバーや記憶装置などの「土台」を借りる形態です。アプリは自分で載せます。SaaS は Gmail や Classroom のように、アプリそのものを使う形態です。",
+  "オンプレミスは、サーバーを自分で持つことです。CDN は、利用者の近くのサーバーから配信するしくみで、借り方の名前ではありません。"],
+ ["Q2","止まらないデータセンター","稼働率が 0.99 のデータセンターを2か所使います。どちらか1か所でも動いていればサービスが続くとき、全体の稼働率はどれですか。",
+  ["0.9801","0.99","0.9999","0.999"],2,
+  "2か所とも止まる確率は 0.01×0.01＝0.0001 です。全体の稼働率は 1−0.0001＝0.9999 です。並列にすると、1か所のときより止まりにくくなります。",
+  "0.9801 は 0.99×0.99 で、2か所とも動いていないとだめな「直列」の答えです。"],
+ ["Q3","孫正義と2つの賭け","通信速度 40M ビット/秒の回線で、150M バイトの動画を送ります。伝送効率（回線の速さのうち、実際に使える割合）が 75% のとき、送るのにかかる時間はどれですか。",
+  ["40秒","30秒","5秒","3.75秒"],0,
+  "150M バイト×8＝1,200M ビットです。実際の速さは 40×0.75＝30M ビット/秒なので、1,200÷30＝40秒です。",
+  "30秒は伝送効率を使わなかった答え、5秒と3.75秒は ×8（バイトをビットにする）を忘れた答えです。"],
+ ["Q4","宇宙から届くネット","工場の検査カメラの映像を、遠くのクラウドに送らず、工場の中にある機器でその場で判定して、不良品をすぐにはじけるようにしました。この考え方はどれですか。",
+  ["クラウドコンピューティング","シンクライアント","スケールアウト","エッジコンピューティング"],3,
+  "エッジコンピューティングは、データを利用者や機器の近く（エッジ＝はし）で処理して、遅延（反応の遅れ）や通信量を小さくする考え方です。",
+  "シンクライアントは、処理をサーバーにまかせる方式で、逆の考え方です。スケールアウトは、サーバーの台数を増やすことです。"],
+ ["Q5","SNS と AI","SNS のデータベースの「投稿」表には、投稿した人を表す「ユーザー番号」の列があり、「ユーザー」表の主キーの値を参照しています。この「投稿」表の「ユーザー番号」の列を何といいますか。",
+  ["主キー","外部キー","インデックス","ビュー"],1,
+  "外部キーは、別の表の主キーを参照して、2つの表をつなぐ列です。「投稿」と「ユーザー」がつながるので、だれの投稿かがわかります。",
+  "主キーは、その表の中で1行を1つに決める列です。「投稿」表の主キーは、投稿番号のような列です。"],
+ ["S1","セキュリティ","宅配業者を名のる SMS に「お荷物をお届けできませんでした。再配達はこちら」とリンクがあり、開くと ID とパスワードを入れる画面が出ました。この攻撃はどれですか。",
+  ["ランサムウェア","DDoS 攻撃","フィッシング","SQL インジェクション"],2,
+  "フィッシングは、本物の会社をよそおって偽のサイトにさそい、ID やパスワードを入れさせて盗む攻撃です。メールだけでなく SMS でも来ます（スミッシングともいいます）。",
+  "ランサムウェアはファイルを使えなくしてお金を求めるもの、DDoS 攻撃は大量のアクセスでサーバーを止めるもの、SQL インジェクションは入力欄からデータベースを操作するものです。"],
+ ["S2","セキュリティ","パスワードが盗まれても、不正にログインされにくくする対策として、最も効果があるものはどれですか。",
+  ["スマホに届く確認コードなどを組み合わせる多要素認証を設定する","パスワードを定期的に1文字だけ変える","ファイアウォールを設置する","https で始まるサイトだけを使う"],0,
+  "多要素認証は「知っていること（パスワード）」と「持っている物（スマホ）」のように種類のちがう要素を組み合わせます。パスワードだけ盗まれても、スマホがなければログインできません。",
+  "1文字だけ変えても推測されやすいままです。ファイアウォールは通信を通すかどうかを決める仕組み、https は通信を暗号化する仕組みで、盗まれたパスワードでのログインは防げません。"],
+ ["S3","セキュリティ","ランサムウェアに感染してファイルが暗号化されても、元にもどせるようにするため、ふだんからしておく対策として最も適切なものはどれですか。",
+  ["ファイルをすべて自分で暗号化しておく","パソコンのパスワードを長くする","メールの添付ファイルをデスクトップに保存してから開く","ネットワークから切りはなした場所に、バックアップを定期的に取る"],3,
+  "バックアップがあれば、暗号化されたファイルを捨てて元にもどせます。ネットワークにつないだままの場所だと、バックアップまで暗号化されることがあるので、切りはなして保管します。",
+  "自分で暗号化しても、ランサムウェアはその上からさらに暗号化します。パスワードの長さや保存場所は、感染したあとに元にもどす対策になりません。"],
+ ["S4","セキュリティ","B さんは、届いた文書が本当に A さんから来たもので、途中で書きかえられていないことを確かめたいと考えています。A さんが文書につけて送るものとして適切なものはどれですか。",
+  ["SSID","デジタル署名","CAPTCHA","IP アドレス"],1,
+  "デジタル署名は、A さんの秘密鍵で作り、A さんの公開鍵で確かめます。本人が送ったことと、内容が書きかえられていないことがわかります。",
+  "SSID は無線 LAN の名前、CAPTCHA は人間かどうかを確かめるゆがんだ文字などのテスト、IP アドレスは通信相手の番号で、本人の証明にはなりません。"]];
+const QI=Object.fromEntries(QS.map(q=>[q[0],q]));
+
+/* 記述：[問い, 模範解答, 採点の観点] */
+const KIJU=["授業で見たしくみを1つ選び、①授業の場面、②ITパスポート試験での言葉、③その言葉の意味 の3つを入れて、80〜150字で説明しなさい。",
+ "Amazon の授業で、Netflix の配信ゲームでは、地域ごとの箱に好まれそうな作品を先に入れておいた。これは試験では CDN（コンテンツ配信ネットワーク）という。データを世界各地のサーバーに写しておき、利用者に近いサーバーから配信して、速く安定して届けるしくみである。",
+ ["①授業の具体的な場面を書いている","②試験での言葉（用語）を正しく書いている","③その言葉の意味を正しく説明している（①と②が合っている）"]];
+
+/* シミュレーターの数（regression-itpass-furikaeri.js が、ここを使わずに計算し直して突き合わせる） */
+const SIM={
+  hours:8760,                                     // 1年の時間
+  avail:(a,n,par)=>par?1-Math.pow(1-a,n):Math.pow(a,n),
+  down:(a,n,par)=>8760*(1-SIM.avail(a,n,par)),    // 1年で止まる時間 [時間]
+  sec:(mb,mbps,eff)=>mb*8/(mbps*eff),             // 送る時間 [秒]
+  speeds:[20,50,100,200,1000], size:600, eff:0.8, limit:60,
+  kinds:[["数字だけ",10],["英小文字だけ",26],["英大文字・小文字・数字",62]],
+  rate:1e10,                                      // 1秒に試せる回数（GPU を使う攻撃の目安：100億回）
+  tries:(n,L)=>Math.pow(n,L),
+  crack:(n,L)=>Math.pow(n,L)/1e10,                // 全部試す時間 [秒]
+  year:365*24*3600
+};
+const fmtTime=s=>{if(s<1)return'1秒未満';if(s<60)return Math.round(s)+'秒';if(s<3600)return Math.round(s/60)+'分';if(s<86400)return Math.round(s/3600)+'時間';if(s<SIM.year)return Math.round(s/86400)+'日';const y=s/SIM.year;return y<10000?(y<10?y.toFixed(1):Math.round(y).toLocaleString('ja-JP'))+'年':'1万年以上'};
+const fmtBig=x=>x<1e4?x.toLocaleString('ja-JP'):x<1e8?(x/1e4).toFixed(x<1e5?1:0)+'万':x<1e12?(x/1e8).toFixed(x<1e9?1:0)+'億':x<1e16?(x/1e12).toFixed(x<1e13?1:0)+'兆':x<1e20?(x/1e16).toFixed(x<1e17?1:0)+'京':'1垓以上';
+const fmtH=h=>h<1?Math.round(h*60)+'分':h<48?(Math.round(h*10)/10)+'時間':Math.round(h/24)+'日';
+
+/* ページ。tm＝目安の分、note＝先生用のメモ（N キー・先生用の確認ページ）、ans＝答えの目安 */
+const PAGES=[
+ {id:"hajime",tm:2,title:"はじめに（自習の進め方）",note:"出席番号を4けたで入れて始めます。全部で16ページ、45分です。ページの説明を読み、問題に答えたりシミュレーターを動かしたりすると「次へ」が押せるようになります。最後のページで提出します。"},
+ {id:"yosou",tm:2,title:"授業で見たしくみは、何問あった？",note:"100問の中に、テックリーダーの授業（Amazon・データセンター・孫正義・マスク・SNS と AI）で見たしくみの問題は何問くらいあったか、予想を選ばせます。答えは次のページ。",ans:"ウ（19問）。100問のうち19問、約5問に1問です。"},
+ {id:"map",tm:2,title:"答え：19問（約5問に1問）",note:"授業で見たしくみが、試験ではこういう名前で出ています。たとえば Netflix の配信ゲームで地域ごとの箱に作品を先に入れておいたのは、試験では CDN です。300km はなして2か所に置いたのは「並列」です。",ans:"授業では場面（Netflix の配信ゲーム・300km はなして2か所に置く）でしくみを見た。試験では場面が短く、しくみの名前（CDN・並列・IaaS）で問われる。名前を場面と結びつけておくと思い出しやすい。"},
+ {id:"Q1",tm:2,title:"Amazonの本当の主役は？～AWS～",lay:"100問の分野：AI・IoT・クラウド",scene:"Netflix は、自分ではサーバーを持たず、AWS から借りていました。",note:"1回目の授業では、Netflix が AWS からサーバーを借りていました。借りる物が「土台」か「アプリそのもの」かで名前が変わります。",ans:"イ　IaaS。"},
+ {id:"Q2",tm:2,title:"止まらないデータセンター",lay:"100問の分野：システム（稼働率）",scene:"データセンターを300km以上はなして2か所に置けば、1か所が止まってもサービスは続きます。",note:"2回目の授業では、データセンターを300km以上はなして2か所に置きました。試験では、これを稼働率（正常に動いている時間の割合）の計算で問います。止まっている確率どうしをかけるのがポイントです。",ans:"ウ　0.9999。"},
+ {id:"simA",tm:5,title:"シミュレーター：止まらないしくみを組む",note:"稼働率と台数とつなぎ方を変えると、全体の稼働率と1年で止まる時間が出ます。1年で止まる時間を1時間以下にするのが目標です。0.99 を2台並列（約53分）や 0.9 を4台並列（約53分）で合格します。直列では台数を増やすほど止まりやすくなることにも気づかせます。",ans:"例：稼働率 0.99・2台・並列 → 0.9999・1年で約53分。直列にすると台数を増やすほど稼働率は下がる。"},
+ {id:"Q3",tm:3,title:"孫正義と2つの賭け",lay:"100問の分野：ネットワーク",scene:"届くまでの秒数＝ MB × 8 ÷ Mbps。ADSL は ISDN の125倍の速さでした。",note:"3回目の授業では、回線と送るものを選んで、届くまでの秒数を出しました。試験では、ここに伝送効率（回線の速さのうち、実際に使える割合）が加わります。",ans:"ア　40秒。150×8＝1,200M ビット、40×0.75＝30M ビット/秒、1,200÷30＝40秒。"},
+ {id:"simB",tm:3,title:"シミュレーター：いちばん安い回線を選ぶ",note:"600M バイトの動画を、伝送効率80%で60秒以内に送れる回線のうち、いちばん遅い（安い）ものを選びます。答えは 100M ビット/秒（ちょうど60秒）。",ans:"100M ビット/秒。600×8÷(100×0.8)＝60秒。50M ビット/秒では120秒。"},
+ {id:"Q4",tm:2,title:"宇宙から届くネット",lay:"100問の分野：AI・IoT・クラウド",scene:"遠くまで行って帰ってくるほど、遅延（反応の遅れ）は大きくなります。",note:"4回目の授業では、衛星の高さで遅延が変わりました。遠くに送らずに近くで処理すれば、遅れは小さくなります。試験ではこの考え方に名前がついています。",ans:"エ　エッジコンピューティング。"},
+ {id:"Q5",tm:2,title:"SNS と AI",lay:"100問の分野：データベース",scene:"投稿・フォロー・いいねは、データベース（記録の倉庫）にしまわれています。",note:"5回目の授業では、SNS の②バックエンドで、投稿やフォローがデータベースに記録されていました。データベースは表の集まりで、表どうしは列でつながっています。",ans:"イ　外部キー。"},
+ {id:"sec",tm:2,title:"授業に出てこなかったのに、試験でいちばん多い分野は？",note:"授業ではほとんど出てこなかったのに、試験のテクノロジ系でいちばん多い分野を予想させます。公開されている過去の試験では、テクノロジ系の約45問のうち約18問、約4割がセキュリティでした。100問でも24問入れてあります。",ans:"セキュリティ（フィッシング・ランサムウェア・公開鍵暗号・多要素認証など）。授業の19問の中では、可用性の1問だけでした。"},
+ {id:"simC",tm:4,title:"シミュレーター：破られないパスワード",note:"文字の種類と長さを変えると、パスワードが何通りあるかと、1秒に100億回試す攻撃（GPU を使う目安）で全部試すのにかかる時間が出ます。1年以上かかるパスワードを作るのが目標です。英大文字・小文字・数字なら10文字、英小文字だけなら13文字、数字だけなら18文字で1年をこえます。",ans:"例：英大文字・小文字・数字の10文字 → 約84京通り・約2.7年。長さを1文字のばすと、通りの数は種類の数の倍（62倍）になる。"},
+ {id:"secq",tm:6,title:"セキュリティの4問",note:"100問と同じ形のセキュリティの問題です。4問とも答えると次へ進めます。",ans:"S1 ウ フィッシング／S2 ア 多要素認証／S3 エ 切りはなしたバックアップ／S4 イ デジタル署名。"},
+ {id:"shiken",tm:1,title:"ITパスポート試験とは",note:"ITパスポート試験は、IPA（情報処理推進機構）が行う国家試験です。会場のコンピュータで解く CBT 方式。120分で100問。総合で1,000点中600点以上、しかも3つの分野それぞれで300点以上で合格です。前回の100問はテクノロジ系だけです。"},
+ {id:"kiju",tm:5,title:"記述：授業の場面と、試験の言葉を結びつける",note:"学年末考査の記述と同じ形です。80〜150字で書きます。40字以上書くと次へ進めます。",ans:"模範解答は先生用の確認ページの「記述」を見る。"},
+ {id:"teishutsu",tm:2,title:"結果と提出",note:"点数と記述を確かめて「先生に送信する」を押します。送れなかったときは「答えをコピー」して、Classroom の非公開コメントに貼ります。最後に、これからやること（100問の解き直し）を読ませます。"}];
+
+/* ===== 状態（この端末に保存） ===== */
+const KEY="itpass-furikaeri-v1";
+const blank=()=>({p:0,no:"",yosou:null,mapSeen:false,ans:{},secPick:null,simA:{a:0.9,n:1,par:true,ok:false,best:""},simB:{s:20,ok:false,tried:[]},simC:{k:0,L:6,ok:false,best:""},kiju:"",sid:"",sent:"",net:""});
+let st=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(blank(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const fixNo=v=>String(v).normalize("NFKC").replace(/\s/g,"");
+const score=()=>QS.filter(q=>st.ans[q[0]]===q[4]).length;
+
+/* 提出：共通の受け口（apps-script/提出の受け口.gs）でスプレッドシートに入れる（剛さんの判断 2026-12-01・2026-12-14 自習で提出）。
+   受け口との通信は subFetch の1か所だけ。body があれば提出（POST）、なければ先生の読み出し（GET、合言葉つき） */
+const SUBMIT_URL="https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K=FOLDER;
+const subFetch=(q,body,ctl)=>fetch(SUBMIT_URL+q,body?{method:"POST",body,redirect:"follow",signal:ctl?ctl.signal:undefined}:{redirect:"follow"});
+const K4='アイウエ';
+function sendData(){
+  const d={"出席番号":st.no,"点数":score()+" / "+QS.length,"予想（何問）":st.yosou==null?"":K4[st.yosou],"いちばん多い分野の予想":st.secPick||""};
+  QS.forEach(q=>{const a=st.ans[q[0]];d[q[0]]=a==null?"未回答":(a===q[4]?"○ ":"× ")+K4[a]+" "+q[3][a]});
+  d["稼働率シミュ"]=st.simA.best; d["回線シミュ"]=st.simB.ok?"100M ビット/秒（ためした："+st.simB.tried.join("・")+"）":"";
+  d["パスワードシミュ"]=st.simC.best; d["記述"]=st.kiju;
+  return d;
+}
+const copyText=()=>{const d=sendData();return TITLE+"（版 "+VER+"）\n"+Object.entries(d).map(([k,v])=>k+"："+v).join("\n")};
+async function submit(){
+  try{if(!st.sid){st.sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);save()}}catch(e){}
+  try{
+    const ctl=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),15000);
+    const r=await subFetch("",JSON.stringify({k:SUBMIT_K,t:TITLE,v:VER,id:st.sid+"-"+st.no,who:st.no,data:sendData()}),ctl);clearTimeout(tm);
+    const j=await r.json();return j&&j.ok?"ok":"ng";
+  }catch(e){return "ng"}
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const MODE=/sensei\.html$/.test(location.pathname)||/^#ichiran$/.test(location.hash)?"sensei":/jishu\.html$/.test(location.pathname)||/^#jishu$/.test(location.hash)?"jishu":"seito";
+const total=PAGES.reduce((a,p)=>a+p.tm,0);
+let from=0;const start=PAGES.map(p=>{const s=from;from+=p.tm;return s});
+
+/* ===== 4択の部品 ===== */
+function qHTML(q,num){
+  const a=st.ans[q[0]],done=a!=null;
+  return '<div class="qi1'+(done?' done':'')+'" data-q="'+q[0]+'"><div class="qt">'+(num?'<span class="qn">'+num+'</span>':'')+esc(q[2])+'</div><div class="ch">'+
+   q[3].map((c,j)=>'<button data-j="'+j+'" class="'+(done?(j===q[4]?'ok':j===a?'ng':''):'')+'">'+K4[j]+'　'+esc(c)+'</button>').join('')+'</div>'+
+   (done?'<div class="ex">'+(a===q[4]?'<b>○ 正解。</b>':'<b>× 正解は '+K4[q[4]]+'。</b>')+esc(q[5])+'<br>'+esc(q[6])+'</div>':'')+'</div>';
+}
+function wireQ(root){root.querySelectorAll('.qi1').forEach(d=>d.addEventListener('click',e=>{
+  const b=e.target.closest('.ch button');if(!b||st.ans[d.dataset.q]!=null)return;
+  st.ans[d.dataset.q]=+b.dataset.j;save();draw();}));}
+
+/* ===== ページの中身（生徒用） ===== */
+const BODY={
+ hajime:()=>`<p class="setsumei">前回は「ITパスポート模擬問題 テクノロジ系 100問」を解きました。今日は自習です。この画面だけで、<b>テックリーダーの授業5回</b>と<b>100問</b>をつなげてふりかえります。</p>
+  <table class="steps">${[["0〜5分","予想と、授業と100問の対応表"],["5〜16分","授業ごとの4択と、稼働率のシミュレーター"],["16〜25分","回線のシミュレーター、いちばん多い分野の予想"],["25〜35分","パスワードのシミュレーター、セキュリティの4択"],["35〜41分","試験のしくみ、記述（80〜150字）"],["41〜45分","結果を見て提出"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+  <p class="setsumei" style="margin-top:10px">問題に答えたり、シミュレーターの目標を達成したりすると「次へ」が押せます。<b>最後のページで提出します（必ず）</b>。途中で閉じても、この端末に残ります。</p>
+  <div class="nobox"><label for="no">出席番号（4けた）</label><input id="no" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(st.no)}"><span id="nomsg" class="small" style="margin:0"></span></div>`,
+ yosou:()=>`<p class="setsumei">前回の100問のうち、テックリーダーの授業5回（Amazon・データセンター・孫正義・マスク・SNS と AI）で<b>見たしくみ</b>の問題は、何問くらいあったでしょう。予想して選びましょう。</p>
+  <div class="guess">${["5問くらい","10問くらい","20問くらい","40問くらい"].map((t,j)=>`<button data-j="${j}" class="${st.yosou===j?'pick':''}">${K4[j]}　${t}</button>`).join('')}</div>
+  ${st.yosou!=null?`<div class="kotae2"><b>予想しました</b>答えは次のページです。「次へ」を押しましょう。</div>`:''}`,
+ map:()=>`<p class="setsumei">答えは <b>${NMAP}問</b>（約5問に1問）です。授業で見たしくみが、試験ではこういう名前で出ています（小さい数字は100問の番号）。たとえば Netflix の配信ゲームで、地域ごとの箱に作品を先に入れておいたのは、試験では <b>CDN</b> といいます。</p>
+  <div class="map" id="map">${MAP.map(m=>'<div class="h">'+esc(m[0])+'</div><div class="p">'+m[1].map(x=>'<span>'+esc(x[1])+'<em>問'+x[0]+'</em></span>').join('')+'<span class="c">'+m[1].length+'問</span></div>').join('')}</div>
+  <div class="ask">考えよう：授業で見たときと、試験の問題とで、ちがうところはどこでしょう。<small>少し考えてから、下のボタンで答えの例を見ます。</small></div>
+  ${st.mapSeen?`<div class="kotae2"><b>答えの例</b>${esc(PAGES[2].ans)}</div>`:`<p style="margin-top:10px"><button class="btn" id="mapBtn">答えの例を見る</button></p>`}`,
+ simA:()=>{const s=st.simA,A=SIM.avail(s.a,s.n,s.par),h=SIM.down(s.a,s.n,s.par),ok=h<=1;
+  return `<div class="mission">目標：1年で止まる時間を <u>1時間以下</u> にしよう<small>1台の稼働率・台数・つなぎ方を変えます。並列＝どれか1台が動いていればよい。直列＝全部が動いていないとだめ。</small></div>
+  <div class="sim"><div class="ctl">
+   <div class="row"><span>1台の稼働率</span><div class="seg" id="sa">${[0.9,0.95,0.99].map(v=>`<button data-v="${v}" class="${s.a===v?'on':''}">${v}</button>`).join('')}</div></div>
+   <div class="row"><span>台数</span><div class="pm"><button id="nm" aria-label="へらす">−</button><b>${s.n}台</b><button id="np" aria-label="ふやす">＋</button></div></div>
+   <div class="row"><span>つなぎ方</span><div class="seg" id="sp"><button data-v="1" class="${s.par?'on':''}">並列</button><button data-v="0" class="${s.par?'':'on'}">直列</button></div></div>
+   <div class="boxes${s.par?' par':''}">${Array.from({length:s.n},(_,i)=>'<i>'+s.a+'</i>').join(s.par?'':'<span>―</span>')}</div>
+  </div><div class="out${ok?' ok':''}"><span class="k">全体の稼働率</span><span class="v">${A.toFixed(8).replace(/0+$/,"").replace(/\.$/,"")}</span><span class="k">1年（8,760時間）で止まる時間</span><span class="v">${fmtH(h)}</span><span class="s">8,760 ×（1 − 稼働率）</span></div></div>
+  ${s.ok?`<p class="tassei">目標達成！ 記録：${esc(s.best)}。直列にすると、台数を増やすほどどうなるかも試してみましょう。</p>`:''}`},
+ simB:()=>{const s=st.simB,t=SIM.sec(SIM.size,s.s,SIM.eff);
+  return `<div class="mission">目標：600M バイトの動画を、60秒以内に送れる回線のうち、<u>いちばん遅い（安い）</u>ものを選ぼう<small>伝送効率は 80% です。速い回線ほど料金が高いとします。</small></div>
+  <div class="sim"><div class="ctl">
+   <div class="row"><span>回線の速さ</span><div class="seg" id="sb">${SIM.speeds.map(v=>`<button data-v="${v}" class="${s.s===v?'on':''}">${v}M</button>`).join('')}</div></div>
+   <p class="setsumei">式：600M バイト × 8 ÷（速さ × 0.8）<br>ビット/秒（bps）の M は「100万」、バイトは8ビットです。</p>
+   <p class="small">ためした速さ：${s.tried.length?s.tried.map(v=>v+'M').join('・'):'まだありません'}</p>
+  </div><div class="out${t<=SIM.limit?' ok':''}"><span class="k">送る時間</span><span class="v">${Math.round(t*10)/10}秒</span><span class="s">${t<=SIM.limit?'60秒以内です':'60秒をこえます'}</span></div></div>
+  <p style="margin-top:10px"><button class="btn pri" id="bOk">この回線に決める</button> <span id="bMsg" class="tassei">${s.ok?'正解！ 100M ビット/秒なら、ちょうど60秒です。50M では120秒かかります。':''}</span></p>`},
+ sec:()=>`<p class="setsumei">今度は逆です。授業ではほとんど出てこなかったのに、本物の試験のテクノロジ系 <b>約45問</b> のうち <mark>約4割</mark> をしめる分野があります。どれでしょう。</p>
+  <div class="band"><i style="width:40%">？？？　約4割</i><i class="o" style="width:60%">ほかの8分野</i></div>
+  <div class="guess" style="margin-top:14px">${["データベース","セキュリティ","アルゴリズム","マルチメディア"].map(t=>`<button data-t="${t}" class="${st.secPick===t?'pick':''}">${t}</button>`).join('')}</div>
+  ${st.secPick?`<div class="kotae2"><b>答え</b>セキュリティです${st.secPick==='セキュリティ'?'（正解）':''}。公開されている過去の試験では、テクノロジ系の約45問のうち約18問。100問でも24問あります。授業の${NMAP}問の中では「可用性」の1問だけでした。次のページから、セキュリティを体験します。</div>`:''}`,
+ simC:()=>{const s=st.simC,[nm,n]=SIM.kinds[s.k],tr=SIM.tries(n,s.L),sec=SIM.crack(n,s.L),ok=sec>=SIM.year;
+  return `<div class="mission">目標：全部試すのに <u>1年以上</u> かかるパスワードを作ろう<small>攻撃する側は GPU を使い、1秒に100億回ためすとします（総当たり攻撃）。</small></div>
+  <div class="sim"><div class="ctl">
+   <div class="row"><span>使う文字</span><div class="seg" id="ck">${SIM.kinds.map((k,i)=>`<button data-v="${i}" class="${s.k===i?'on':''}">${k[0]}（${k[1]}種類）</button>`).join('')}</div></div>
+   <div class="row"><span>長さ</span><div class="pm"><button id="lm" aria-label="短く">−</button><b>${s.L}文字</b><button id="lp" aria-label="長く">＋</button></div></div>
+   <p class="setsumei">何通り ＝ 種類の数 を 長さの数だけかける（${n} を ${s.L} 回）</p>
+  </div><div class="out${ok?' ok':''}"><span class="k">何通り</span><span class="v">約${fmtBig(tr)}通り</span><span class="k">全部試す時間</span><span class="v">${fmtTime(sec)}</span><span class="s">1秒に100億回のとき</span></div></div>
+  ${s.ok?`<p class="tassei">目標達成！ 記録：${esc(s.best)}。文字の種類を変えると、必要な長さがどう変わるかも試しましょう。</p>`:''}`},
+ secq:()=>QS.filter(q=>q[1]==="セキュリティ").map((q,i)=>qHTML(q,"S"+(i+1))).join(''),
+ shiken:()=>`<div class="facts">
+    <div><span>だれが行う</span><p>国の試験（IPA が実施）</p></div>
+    <div><span>受け方</span><p>会場のコンピュータで解く（CBT）</p></div>
+    <div><span>時間と数</span><p>120分で100問</p></div>
+    <div><span>3つの分野</span><p>ストラテジ系 約35問・マネジメント系 約20問・<b class="b">テクノロジ系 約45問</b></p></div>
+    <div><span>合格</span><p>総合 600点以上（1,000点中）、かつ 各分野 300点以上</p></div>
+  </div><p class="small">前回の100問は、このうち<b class="b">テクノロジ系</b>だけを集めたものです。高校生も受けられ、就職や進学の書類に書けます。</p>`,
+ kiju:()=>`<div class="q" style="font-size:20px"><span class="n">記述</span>${esc(KIJU[0])}</div>
+  <p class="small" style="margin-top:0">例：「Netflix の配信ゲーム」「300km はなして2か所に置く」「ADSL の速さ」「衛星の遅延」「SNS のデータベース」など。ページ3の表も見直せます（「← 前へ」）。</p>
+  <textarea class="kakiran" id="kj" rows="5" placeholder="ここに書きます（80〜150字）">${esc(st.kiju)}</textarea><div class="small" id="kjn"></div>`,
+ teishutsu:()=>`<div class="result"><div>4択（9問）<b>${score()} / ${QS.length}</b></div><div>シミュレーター<b>${[st.simA.ok,st.simB.ok,st.simC.ok].filter(x=>x).length} / 3</b></div><div>記述<b>${st.kiju.replace(/\s/g,'').length}字</b></div></div>
+  <p class="setsumei">出席番号 <b>${esc(st.no)}</b>。よければ「先生に送信する」を押しましょう。送り直すと、前の提出が新しい中身に置きかわります。</p>
+  <p><button class="btn pri" id="send">先生に送信する</button> <button class="btn" id="copy">答えをコピー</button></p>
+  <div class="sendmsg${st.net==='ok'?' ok':''}" id="smsg">${st.net==='ok'?'送信しました（'+esc(st.sent)+'）。この画面を自習監督の先生に見せてください。':st.net==='ng'?'送れませんでした。「答えをコピー」を押して、Classroom の非公開コメントに貼り付けてください。':''}</div>
+  <textarea class="copybox" id="cbox" hidden readonly></textarea>
+  <div class="card y" style="margin-top:12px"><span class="k">これからやること</span><span class="d" style="font-size:19px">100問のページ（itpass）で「まちがえた問題だけ」を解き直し、分野をセキュリティにしぼって練習しましょう。学年末考査のテクノロジ系の問題は、この100問がもとになります。</span></div>`
+};
+QS.slice(0,5).forEach(q=>{BODY[q[0]]=()=>{const P=PAGES.find(p=>p.id===q[0]);return '<div class="scene"><b>授業の場面</b>'+esc(P.scene)+'</div>'+qHTML(q)}});
+
+/* 次へ進める条件 */
+const GATE={
+ hajime:()=>/^\d{4}$/.test(st.no)||'出席番号を4けたで入れてください',
+ yosou:()=>st.yosou!=null||'予想を1つ選んでください',
+ map:()=>st.mapSeen||'「答えの例を見る」を押してください',
+ simA:()=>st.simA.ok||'目標を達成すると進めます',
+ simB:()=>st.simB.ok||'正しい回線に決めると進めます',
+ sec:()=>!!st.secPick||'分野を1つ選んでください',
+ simC:()=>st.simC.ok||'目標を達成すると進めます',
+ secq:()=>QS.filter(q=>q[1]==="セキュリティ").every(q=>st.ans[q[0]]!=null)||'4問とも答えてください',
+ kiju:()=>st.kiju.replace(/\s/g,'').length>=40||'40字以上書くと進めます'
+};
+QS.slice(0,5).forEach(q=>GATE[q[0]]=()=>st.ans[q[0]]!=null||'答えを1つ選んでください');
+const gateOf=i=>{const g=GATE[PAGES[i].id];const r=g?g():true;return r===true?true:r};
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+if(MODE==="sensei"){
+  document.body.classList.add('list');
+  const K=K4;
+  let h='<h1>先生用：ITパスポート ふりかえり（45分・自習でも進められる）</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術（高3）　／　生徒用 index.html（16ページ）・自習監督の案内 jishu.html　／　前回の100問：itpass/（先生用 itpass/sensei.html）</div>';
+  h+='<section><h3>提出を見る（スプレッドシートのシート「'+SUBMIT_K+'」と同じ中身）</h3><div id="tp"><label for="tpKey">合言葉</label> <input id="tpKey" type="password" autocomplete="off"> <button class="btn" id="tpLoad">読み込む</button> <span id="tpMsg"></span><div id="tpOut"></div></div></section>';
+  h+='<section><h3>4択9問の答え（Q1〜Q5 は授業ごと、S1〜S4 はセキュリティ）</h3><table><tr><th>番号</th><th>問い</th><th>答え</th><th>解説</th></tr>'+QS.map(q=>'<tr><td>'+q[0]+'<br>'+esc(q[1])+'</td><td>'+esc(q[2])+'<br><span style="color:var(--sub)">'+q[3].map((c,j)=>K[j]+' '+esc(c)).join('　')+'</span></td><td><b>'+K[q[4]]+'</b> '+esc(q[3][q[4]])+'</td><td>'+esc(q[5])+'<br><span style="color:var(--sub)">'+esc(q[6])+'</span></td></tr>').join('')+'</table></section>';
+  h+='<section class="kiju"><h3>記述</h3><div>'+esc(KIJU[0])+'</div><div class="ans"><b>模範解答</b>'+esc(KIJU[1])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点・3点満点）<ol style="margin:4px 0 0">'+KIJU[2].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol></div></section>';
+  h+='<section><h3>授業5回で見たしくみと100問の対応（'+NMAP+'問）</h3><div style="color:var(--sub);font-size:14px">授業で名前を出していない物（IaaS・SaaS・CDN・スケールアウト・並列・RAID1・エッジ・ディープラーニング）は、しくみだけ見ています。UPS は Amazon の回で出しました。</div><table><tr><th>授業</th><th>100問の番号と言葉</th></tr>'+MAP.map(m=>'<tr><td>'+esc(m[0])+'</td><td>'+m[1].map(x=>'問'+x[0]+' '+esc(x[1])).join('、')+'</td></tr>').join('')+'</table></section>';
+  h+='<h2 style="font-size:20px;margin:24px 0 10px">ページごとのメモと答えの目安（合計 '+total+'分）</h2>';
+  PAGES.forEach((p,i)=>{h+='<section><h3>'+(i+1)+'　'+esc(p.title)+'<span class="tm">'+start[i]+'〜'+(start[i]+p.tm)+'分</span></h3><div>'+esc(p.note)+'</div>'+(p.ans?'<div class="ans"><b>答えの目安</b>'+esc(p.ans)+'</div>':'')+'</section>'});
+  h+='<section><h3>事実の出どころ（2026年12月に確認）</h3><div>ITパスポート試験：IPA（情報処理推進機構）の試験案内。CBT 方式・120分・100問、ストラテジ系 約35問・マネジメント系 約20問・テクノロジ系 約45問、合格は総合評価点 600点以上（1,000点満点）かつ 分野別評価点 それぞれ 300点以上。セキュリティが約4割：公開されている過去の試験（令和7・8年度）のテクノロジ系 45〜46問中 18問（100問を作ったときに itpassportsiken.com で数えたもの）。パスワードの「1秒に100億回」は、GPU を使う総当たりの説明用の目安。</div></section>';
+  $('list').innerHTML=h;
+  let key='';try{key=localStorage.getItem('itpass-furikaeri-sensei-key')||''}catch(e){}
+  $('tpKey').value=key;
+  $('tpLoad').onclick=async()=>{const k=$('tpKey').value.trim();if(!k){$('tpMsg').textContent='合言葉を入れてください。';return}
+    try{localStorage.setItem('itpass-furikaeri-sensei-key',k)}catch(e){}
+    $('tpMsg').textContent='読み込んでいます…';
+    try{const j=await(await subFetch('?k='+encodeURIComponent(SUBMIT_K)+'&key='+encodeURIComponent(k))).json();
+      if(!j.ok){$('tpMsg').textContent='読み込めませんでした：'+(j.error||'');return}
+      const m=new Map();(j.rows||[]).forEach(r=>m.set(String(r['出席番号']),r));const rows=[...m.values()].sort((a,b)=>String(a['出席番号']).localeCompare(String(b['出席番号'])));
+      $('tpMsg').textContent=rows.length+'人（'+new Date().toLocaleTimeString('ja-JP')+'）';
+      $('tpOut').innerHTML=rows.length?'<table><tr><th>出席番号</th><th>点数</th>'+QS.map(q=>'<th>'+q[0]+'</th>').join('')+'<th>記述</th></tr>'+rows.map(r=>'<tr><td>'+esc(r['出席番号'])+'</td><td>'+esc(r['点数']||'')+'</td>'+QS.map(q=>'<td>'+(/^○/.test(String(r[q[0]]||''))?'○':'×')+'</td>').join('')+'<td>'+esc(r['記述']||'')+'</td></tr>').join('')+'</table>':'';
+    }catch(e){$('tpMsg').textContent='読み込めませんでした。ネットにつながっているか確かめてください。'}};
+}
+
+/* ===== 自習監督の先生への案内（jishu.html） ===== */
+else if(MODE==="jishu"){
+  document.body.classList.add('jishu');
+  const row=(a,b,c)=>'<tr><td style="white-space:nowrap">'+a+'</td><td>'+b+'</td><td>'+c+'</td></tr>';
+  $('jishu').innerHTML='<h1>自習監督の先生へ：コンピュータシステム技術（3年）</h1><div class="meta">ITパスポート ふりかえり（45分）　／　版 '+VER+'　／　この1枚を読めば進められます。答えを教える必要はありません（説明・ヒント・答え合わせは生徒の画面に出ます）。</div>'+
+  '<h2>1. 生徒に開かせるページ</h2><div class="url">'+URL_SEITO+'</div><div>Classroom にリンクがなければ、黒板にこの URL を書いてください（Chromebook で開きます）。</div>'+
+  '<h2>2. 最初の2分で言うこと</h2><div class="y">① 上の URL を開く　② 出席番号を4けたで入れる（例：0101）　③ 画面の説明を読んで、自分で最後まで進める　④ <b>最後のページで「先生に送信する」を押して提出する</b></div>'+
+  '<h2>3. 時間の目安（合計45分）</h2><table><tr><th>時間</th><th>生徒がすること</th><th>見回りのポイント</th></tr>'+
+   row('0〜5分','はじめに・予想・授業と100問の対応表','出席番号を入れられたか')+
+   row('5〜16分','授業ごとの4択（5問）と、稼働率のシミュレーター','「次へ」が押せない生徒は、問題に答えたか・目標を達成したかを確認（画面の下に理由が出ます）')+
+   row('16〜25分','回線のシミュレーター、セキュリティの予想','')+
+   row('25〜35分','パスワードのシミュレーター、セキュリティの4択（4問）','')+
+   row('35〜41分','ITパスポート試験とは、記述（80〜150字）','40字以上書かないと次へ進めません')+
+   row('41〜45分','結果と提出','画面に「送信しました」と時刻が出ているかを見て回る')+'</table>'+
+  '<h2>4. 提出の確かめ方</h2><div>提出できた生徒の画面には「<b>送信しました（日時）</b>」と出ます。提出は担当の先生のスプレッドシートに自動で入ります。送り直しても大丈夫です（同じ生徒は1行に上書き）。</div>'+
+  '<h2>5. 困ったとき</h2><table><tr><th>こんなとき</th><th>こうする</th></tr>'+
+   '<tr><td>「送れませんでした」と出る</td><td>「答えをコピー」を押し、Classroom の非公開コメントに貼り付けさせてください。</td></tr>'+
+   '<tr><td>早く終わった</td><td>100問のページ <b>https://snsdpen-luke.github.io/kyouiku/itpass/</b> で「まちがえた問題だけ」を解き直す（分野はセキュリティ）。</td></tr>'+
+   '<tr><td>ページを閉じてしまった</td><td>同じ URL を開けば、途中から続きができます（同じ Chromebook のとき）。</td></tr>'+
+   '<tr><td>ちがう Chromebook になった</td><td>最初からになります。出席番号を入れ直して進めさせてください。</td></tr></table>'+
+  '<p style="color:var(--sub);font-size:14px;margin-top:18px">先生用の答え（担当の先生向け）：itpass-furikaeri/sensei.html</p>';
+}
+
+/* ===== 生徒用 ===== */
+else (()=>{
+$('ver').textContent='版 '+VER;
+const vp=$('vp'),stage=$('stage'),pg=$('page');
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('dots').innerHTML=PAGES.map(()=>'<i></i>').join('');
+window.draw=function(){
+  st.p=Math.max(0,Math.min(PAGES.length-1,st.p));
+  const P=PAGES[st.p],sc=pg.scrollTop;
+  pg.innerHTML='<h2><span class="no">'+String(st.p+1).padStart(2,'0')+'</span>'+esc(P.title)+(P.lay?'<span class="lay">'+esc(P.lay)+'</span>':'')+'<span class="meyasu">目安 '+P.tm+'分</span></h2>'+BODY[P.id]();
+  pg.dataset.id=P.id;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===st.p));
+  $('pg').textContent=(st.p+1)+' / '+PAGES.length;
+  const g=gateOf(st.p);
+  $('prev').disabled=st.p===0;$('next').disabled=st.p===PAGES.length-1||g!==true;
+  $('gate').textContent=st.p<PAGES.length-1&&g!==true?g:'';
+  $('note').textContent=P.note;
+  wire(P.id);
+  if(pg.dataset.keep===P.id)pg.scrollTop=sc;pg.dataset.keep=P.id;
+};
+function wire(id){
+  wireQ(pg);
+  if(id==='hajime'){const i=$('no');i.oninput=()=>{st.no=fixNo(i.value);save();const g=gateOf(0);$('next').disabled=g!==true;$('gate').textContent=g===true?'':g;};
+    i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&gateOf(0)===true)go(1)};}
+  if(id==='yosou')pg.querySelectorAll('.guess button').forEach(b=>b.onclick=()=>{st.yosou=+b.dataset.j;save();draw()});
+  if(id==='map'&&$('mapBtn'))$('mapBtn').onclick=()=>{st.mapSeen=true;save();draw()};
+  if(id==='simA'){const s=st.simA,upd=()=>{const h=SIM.down(s.a,s.n,s.par);if(h<=1&&!s.ok){s.ok=true;s.best='稼働率'+s.a+'・'+s.n+'台・'+(s.par?'並列':'直列')+'（1年で'+fmtH(h)+'）'}save();draw()};
+    pg.querySelectorAll('#sa button').forEach(b=>b.onclick=()=>{s.a=+b.dataset.v;upd()});
+    pg.querySelectorAll('#sp button').forEach(b=>b.onclick=()=>{s.par=b.dataset.v==='1';upd()});
+    $('nm').onclick=()=>{if(s.n>1){s.n--;upd()}};$('np').onclick=()=>{if(s.n<4){s.n++;upd()}};}
+  if(id==='simB'){const s=st.simB;pg.querySelectorAll('#sb button').forEach(b=>b.onclick=()=>{s.s=+b.dataset.v;if(!s.tried.includes(s.s))s.tried.push(s.s);save();draw()});
+    $('bOk').onclick=()=>{const t=SIM.sec(SIM.size,s.s,SIM.eff);if(!s.tried.includes(s.s))s.tried.push(s.s);
+      if(t<=SIM.limit&&SIM.speeds.filter(v=>v<s.s).every(v=>SIM.sec(SIM.size,v,SIM.eff)>SIM.limit)){s.ok=true;save();draw()}
+      else{save();draw();$('bMsg').textContent=t>SIM.limit?'その回線では60秒をこえます。もっと速い回線にしましょう。':'60秒以内ですが、もっと遅い（安い）回線でも間に合います。';}};}
+  if(id==='sec')pg.querySelectorAll('.guess button').forEach(b=>b.onclick=()=>{st.secPick=b.dataset.t;save();draw()});
+  if(id==='simC'){const s=st.simC,upd=()=>{const n=SIM.kinds[s.k][1],sec=SIM.crack(n,s.L);if(sec>=SIM.year&&!s.ok){s.ok=true;s.best=SIM.kinds[s.k][0]+'・'+s.L+'文字（'+fmtTime(sec)+'）'}save();draw()};
+    pg.querySelectorAll('#ck button').forEach(b=>b.onclick=()=>{s.k=+b.dataset.v;upd()});
+    $('lm').onclick=()=>{if(s.L>4){s.L--;upd()}};$('lp').onclick=()=>{if(s.L<20){s.L++;upd()}};}
+  if(id==='kiju'){const t=$('kj'),c=()=>{$('kjn').textContent=st.kiju.replace(/\s/g,'').length+' 字';const g=gateOf(st.p);$('next').disabled=g!==true;$('gate').textContent=g===true?'':g};c();
+    t.oninput=()=>{st.kiju=t.value;save();c()};t.onkeydown=e=>e.stopPropagation();}
+  if(id==='teishutsu'){
+    $('send').onclick=async()=>{const b=$('send');b.disabled=true;$('smsg').className='sendmsg';$('smsg').textContent='送信しています…';
+      const net=await submit();st.net=net;if(net==='ok')st.sent=new Date().toLocaleString('ja-JP');save();draw();};
+    $('copy').onclick=()=>{const c=$('cbox');c.hidden=false;c.value=copyText();c.select();
+      try{navigator.clipboard.writeText(c.value).then(()=>{$('smsg').textContent='コピーしました。Classroom の非公開コメントに貼り付けてください。'},()=>{})}catch(e){}};}
+}
+function go(i){st.p=i;save();pg.scrollTop=0;draw()}
+window.go=go;
+$('prev').onclick=()=>go(st.p-1);
+$('next').onclick=()=>{if(gateOf(st.p)===true)go(st.p+1)};
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('textarea,input'))return;
+  if((e.key==='ArrowRight'||e.key==='PageDown')&&!$('next').disabled){e.preventDefault();go(st.p+1)}
+  if((e.key==='ArrowLeft'||e.key==='PageUp')&&st.p>0)go(st.p-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+draw();
+})();
+</script>
+</body>
+</html>
