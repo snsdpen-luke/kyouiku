@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>クルマ電気ラボ 2コマ目 導入</title>
 <style>
-/* クルマ電気ラボ 2コマ目の導入（4枚）。レポートを「ものづくりの技術者の目」で書く（つよしさん 2026-12-14：来年 面接・就職の生徒が多い）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
+/* クルマ電気ラボ 2コマ目の導入（6枚・自習でも読めば分かるように説明を画面に出す 2026-12-14b）。レポートを「ものづくりの技術者の目」で書く（つよしさん 2026-12-14：来年 面接・就職の生徒が多い）。教室の大画面に映す。1024x768 の舞台を画面に合わせて拡大縮小する。手順や注意は N キーの先生用メモに書いて口で言う。
    白地・ほぼ黒の文字・差し色は青と黄。まちがいの動きだけ赤（インターロック練習盤と同じ使い方） */
 :root{color-scheme:light;
   --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
@@ -58,25 +58,44 @@ nav button:disabled{opacity:.4;cursor:default}
 </style>
 <style>
 .mk{display:flex;flex-direction:column;gap:10px;margin:auto 0}
-.mk div{display:flex;gap:16px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 18px}
+.mk div{display:flex;gap:16px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:7px 18px}
 .mk div i{font-style:normal;flex:0 0 46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .mk div b{font-size:28px}
 .mk div small{display:block;font-size:20px;color:var(--sub);font-weight:400}
+.cap{margin-top:auto;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px;font-size:22px;line-height:1.5}
+.cap b{font-weight:800}
+.todo{display:flex;flex-direction:column;gap:10px;margin:6px 0}
+.todo div{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 16px;font-size:26px}
+.todo div i{font-style:normal;flex:0 0 42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.todo div small{color:var(--sub);font-size:20px;margin-left:auto;white-space:nowrap}
+.ex{border:2px dashed var(--blue);border-radius:12px;padding:10px 16px;font-size:21px;line-height:1.55;background:#f6f8fc}
 </style>
 </head>
 <body>
 <div id="vp"><div id="stage">
 
-<section class="slide on" data-note="前回は好きな3台を走らせました。今日はそのレポートを仕上げます。ただし見方を1つ足します。来年は面接・就職。面接では必ず「授業で何を学びましたか」と聞かれる。車の実験を、ものづくりの技術者の目でふり返って、自分の言葉で答えられるようにする。何人かに「技術者に必要なことって何だと思う？」と聞いてから次へ。">
-  <span class="no">01</span><h2>今日のゴール</h2>
+<section class="slide on" data-note="自習のときは、この1枚目を映したまま始めてよい。生徒は自分の Chromebook で intro2.html を開いて、→ で読み進められる。">
+  <span class="no">01</span><h2>今日やること</h2>
+  <div class="todo">
+    <div><i>1</i>このスライドを最後まで読む<small>5分</small></div>
+    <div><i>2</i>教材の「④ レポート」の 1〜6 を書く<small>30分</small></div>
+    <div><i>3</i>「面接の練習をする」で、6 を声に出して練習<small>7分</small></div>
+    <div><i>4</i>出席番号と名前を書いて「先生に送信する」<small>3分</small></div>
+  </div>
+  <div class="cap"><b>提出するもの：</b>④ レポート（1〜6）を「先生に送信する」で送ります。送れないときは「文章をコピー」して Classroom の課題に貼りつけて出します。<br>教材：<b>snsdpen-luke.github.io/kyouiku/kuruma/</b>　前回と<b>同じ Chromebook</b>で開くと、前回の結果が残っています。</div>
+</section>
+
+<section class="slide" data-note="来年、面接・就職。面接では必ず「授業で何を学びましたか」と聞かれる。車の実験を、ものづくりの技術者の目でふり返って、自分の言葉で答えられるようにする。">
+  <span class="no">02</span><h2>今日のゴール</h2>
   <div class="big">
     <p class="msg" style="font-size:36px;font-weight:800;text-align:center">面接で「授業で何を学びましたか」<br>と聞かれたら、何と答えますか？</p>
     <p class="msg" style="text-align:center;color:#5d636b">車の実験を、<b style="color:#26292e">ものづくりの技術者の目</b>でふり返ります。</p>
   </div>
+  <div class="cap">来年は面接・就職です。面接では、ほぼ必ずこう聞かれます。今日は前回の車の実験を使って、この問いに<b>自分の言葉で答えられる</b>ようにします。</div>
 </section>
 
-<section class="slide" data-note="5つを読み上げる。どれも車をつくる人が毎日やっていること。レポートの1〜5の問いの上に、この見方が札で出ている。1つ例を言うとよい：電池を2倍にすると遠くまで走れるが、重くなる。全部を1位にはできない。だから何を大事にするかを決める。">
-  <span class="no">02</span><h2>技術者の5つの見方</h2>
+<section class="slide" data-note="5つの見方。どれも車をつくる人が毎日やっていること。レポートの1〜5の問いの上に、この見方が札で出ている。">
+  <span class="no">03</span><h2>技術者の5つの見方</h2>
   <div class="mk">
     <div><i>1</i><b>外れた予想から学ぶ<small>思いこみでなく、数で確かめる</small></b></div>
     <div><i>2</i><b>数の「条件」を確かめる<small>カタログの数は、決まった走り方で測った数</small></b></div>
@@ -84,26 +103,39 @@ nav button:disabled{opacity:.4;cursor:default}
     <div><i>4</i><b>1つよくすると、どこかが悪くなる<small>電池を2倍 → 遠くまで走れるが、重くなる</small></b></div>
     <div><i>5</i><b>使う人の立場で考える<small>全部1位の車はない。だれのための車か</small></b></div>
   </div>
+  <div class="cap">車をつくる人は、毎日この5つの見方で考えています。レポートの<b>問い1〜5の上に、それぞれの見方が青い札で出ています</b>。</div>
 </section>
 
-<section class="slide" data-note="レポートの書き方。1〜5は前回の結果を使って書く。それぞれの問いの上に技術者の見方の札がある。書き出せない人は「書き出しを入れる」ボタンを押すと、穴うめの文が入る。6が今日いちばん大事な問い。6には少なくとも10分残すこと。6は、①実験のどの結果で気づいたか ②実習・部活・アルバイトで同じことがあったか ③働くときどうしたいか、の3つを入れる。">
-  <span class="no">03</span><h2>レポートの 6 に書くこと</h2>
-  <div class="step">
+<section class="slide" data-note="6が今日いちばん大事な問い。少なくとも10分残す。①実験のどの結果で気づいたか ②実習・部活・アルバイトで同じことがあったか ③働くときどうしたいか。">
+  <span class="no">04</span><h2>レポートの 6 に書くこと</h2>
+  <div class="step" style="flex:0 0 auto;gap:10px">
     <div><b>① 気づいた結果</b><span>この実験の、どの数・どの場面で気づいたか</span></div>
     <div><b>② 自分の経験</b><span>実習・部活・アルバイトで、同じようなことがあったか</span></div>
     <div><b>③ 働くとき</b><span>技術者として、どうしたいか</span></div>
   </div>
-  <p class="msg" style="font-size:24px;color:#5d636b">3〜5文で。そのまま面接で話せる文にします。「努力が大事」だけでは伝わりません。</p>
+  <div class="ex" style="margin-top:12px"><b>例：</b>わたしがこの授業で学んだのは、1つよくすると、どこかが悪くなるということです。電池を2倍にすると走れる距離は伸びましたが、重くなって坂をのぼるエネルギーが増えました。実習でも、明るくするために電流を増やすと、抵抗が熱くなりました。働くときは、悪くなる所も先に調べて、使う人に合わせて決めたいです。</div>
+  <div class="cap">3〜5文で書きます。「努力が大事」のような言葉だけでは伝わりません。<b>実験の数</b>と<b>自分の経験</b>を入れます。書き出せないときは「書き出しを入れる」を押します。</div>
 </section>
 
-<section class="slide" data-note="今日の流れ。30分で1〜6を書く。残り8分で2人組の面接練習：1人が面接官役で「この授業で何を学びましたか」と聞き、もう1人が6を見ずに30秒で答える。交代する。最後に出席番号と名前を書いて「先生に送信する」。記録は前回と同じ Chromebook に残っている。">
-  <span class="no">04</span><h2>今日の流れ</h2>
-  <div class="loop3">
-    <div>書く<small>④レポート 1〜6<br>30分</small></div><span>→</span>
-    <div>面接の練習<small>2人組・30秒で答える<br>8分</small></div><span>→</span>
-    <div>送信<small>先生に送信する<br>2分</small></div>
+<section class="slide" data-note="面接の練習は一人でもできる。2人以上いれば、1人が面接官役で「この授業で何を学びましたか」と聞き、もう1人が6を見ずに30秒で答える。交代する。">
+  <span class="no">05</span><h2>面接の練習（一人でもできます）</h2>
+  <div class="todo">
+    <div><i>1</i>④ のいちばん下の「面接の練習をする」を押す</div>
+    <div><i>2</i>書いた文がかくれて、質問と30秒のタイマーが出る</div>
+    <div><i>3</i>見ないで、小さな声で答える（30秒）</div>
+    <div><i>4</i>言えたことに 3つのチェックを付ける。もう一度ためす</div>
   </div>
-  <p class="url" style="font-size:26px">snsdpen-luke.github.io/kyouiku/kuruma/</p>
+  <div class="cap"><b>近くの人と2人でやってもよいです。</b>1人が面接官役で「この授業で何を学びましたか」と聞き、もう1人が答えます。交代します。チェックの結果は、レポートといっしょに送られます。</div>
+</section>
+
+<section class="slide" data-note="困ったときの答え。自習監督の先生の案内は /kuruma/jishu.html。">
+  <span class="no">06</span><h2>困ったとき</h2>
+  <div class="todo">
+    <div><i>?</i>前回の結果が出てこない → 前回と同じ Chromebook か確かめる。だめなら ① で「見本を入れる」を押し、② で5つ走らせてから書く</div>
+    <div><i>?</i>送信できない → 「文章をコピー」して Classroom の課題に貼りつける</div>
+    <div><i>?</i>書き終わった → 「面接の練習をする」をもう一度。2回目は、タイマーが終わる前に言い切る</div>
+  </div>
+  <p class="url" style="font-size:26px;margin-top:auto">snsdpen-luke.github.io/kyouiku/kuruma/</p>
 </section>
 
 <div id="note" hidden></div>
@@ -112,7 +144,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-14a";
+const VER="2026-12-14b";
 const $=id=>document.getElementById(id);
 const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
 const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};

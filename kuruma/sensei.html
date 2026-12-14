@@ -142,6 +142,17 @@ textarea{width:100%;min-height:76px;border:1px solid var(--line);border-radius:8
 .rep .mikata{border-left:6px solid var(--blue);background:#f6f8fc;border-radius:8px;padding:10px 14px;margin:10px 0}
 .rep .mikata ol{margin:6px 0 0;padding-left:1.6em}
 .rep .mikata li{margin:2px 0}
+.rep .today{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:10px 14px;margin:8px 0}
+.rep .today ol{margin:6px 0;padding-left:1.6em}
+.rep .today p{margin:4px 0}
+.rep textarea.mhide{color:transparent;text-shadow:none;background:#eef1f4;pointer-events:none;user-select:none}
+.mbox{border:2px solid var(--blue);border-radius:10px;padding:12px 16px;background:#f6f8fc;margin:8px 0}
+.mbox .mq{font-size:22px;font-weight:800;margin:0 0 6px}
+.mbar{height:16px;background:#e3e7ec;border-radius:8px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--blue);transition:width .9s linear}
+.mleft{font-size:20px;font-weight:700;margin:6px 0}
+.mchk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
+.mchk input{width:24px;height:24px}
 pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--f-body);font-size:14px;max-height:340px;overflow:auto}
 /* ダイアログ */
 #dlg{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20}
@@ -169,7 +180,7 @@ pre#out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <div id="dlg"><div class="box"><p id="dlgMsg"></p><div class="bt" id="dlgBt"></div></div></div>
 
 <script>
-const VER = "2026-12-14a";
+const VER = "2026-12-14b";
 const FOLDER = "kuruma";
 const SAVE = "kuruma-v1";
 /* 提出：共通の受け口（apps-script/提出の受け口.gs）へ送り、スプレッドシート「kyouiku 提出」のシート kuruma に入る（つよしさん 2026-12-11「スプレッドシートに送れるようにして」）。URL は鍵ではない */
@@ -557,7 +568,7 @@ function renderCars(){
 
 /* ---------- ② 走らせる ---------- */
 let anim = null;
-function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim=null; } }
+function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim=null; } if (typeof mTimer!=="undefined" && mTimer){ clearInterval(mTimer); mTimer=null; } }
 /* 場面：条件は生徒に決めさせず、ミッションごとに決まった場面を全部自動で走らせる（つよしさん 2026-12-11）。先頭が基本の場面 */
 const BASE = {people:1, load:0, road:"dry", cold:false, hot:false, speed:100, wind:0, annual:10000};
 const SCENES = {
@@ -946,6 +957,36 @@ const REP_Q = [
   ["eng","6. ものづくりの技術者に必要なこと","上の1〜5の「技術者の見方」から1つ選びます（自分で見つけたものでもかまいません）。①この実験のどの結果で気づいたか、②実習・部活・アルバイトなどで同じようなことがあった経験、③技術者として働くとき、どうしたいか、の3つを3〜5文で書きます。面接で「授業で何を学びましたか」と聞かれたら、そのまま話せる文にします。",
    "1〜5から1つ選び、面接で話せる言葉にする","わたしがこの授業で学んだのは、（　　）ということです。（　　）の実験で、（　　）とわかりました。実習でも（　　）ことがありました。働くときは、（　　）ようにしたいです。"]
 ];
+/* 面接の練習（一人でもできる。つよしさん 2026-12-14 自習になるかもしれないので） */
+const M_CHECK = ["実験の結果（数や場面）を言えた","自分の経験（実習・部活・アルバイトなど）を言えた","働くとき、どうしたいかを言えた"];
+var mTimer = null;
+function mensetsuText(){ const m = S.mensetsu; if (!m || !m.n) return "まだ練習していません"; return `${m.n}回練習・最後の回 ${m.last.filter(Boolean).length}/3（${M_CHECK.filter((c,i)=>m.last[i]).map(c=>c.replace(/を言えた$/,"")).join("・")||"なし"}）`; }
+function mensetsuRec(){ return `<p class="sub" id="mRec">練習の記録：${esc(mensetsuText())}</p>`; }
+function mensetsuStart(){
+  const ta = document.querySelector('.rep textarea[data-k="eng"]'), pn = $("#mPanel");
+  if (!(S.rep.eng||"").trim()){ pn.innerHTML = `<p class="sendmsg ng">先に 6 を書きましょう。書き出せないときは「書き出しを入れる」を押します。</p>${mensetsuRec()}`; return; }
+  ta.classList.add("mhide"); $("#mStart").disabled = true;
+  let left = 30;
+  pn.innerHTML = `<div class="mbox"><p class="mq">面接官：「この授業で、何を学びましたか。」</p><p>6 の文は かくしました。見ないで、声に出して答えます。</p>
+   <div class="mbar"><i id="mBar" style="width:100%"></i></div><p class="mleft"><span id="mLeft">30</span> 秒</p><button class="btn ghost" id="mDone">答え終わった</button></div>`;
+  const end = ()=>{ if (mTimer){ clearInterval(mTimer); mTimer=null; } mensetsuCheck(); };
+  $("#mDone").onclick = end;
+  mTimer = setInterval(()=>{ if (!$("#mLeft")){ clearInterval(mTimer); mTimer=null; return; } left--; $("#mLeft").textContent = left; $("#mBar").style.width = (left/30*100)+"%"; if (left<=0) end(); }, 1000);
+}
+function mensetsuCheck(){
+  const ta = document.querySelector('.rep textarea[data-k="eng"]'); if (ta) ta.classList.remove("mhide");
+  const pn = $("#mPanel"); if (!pn) return;
+  pn.innerHTML = `<div class="mbox"><p><b>ふり返り：</b>言えたものにチェックを付けます（6 の文がまた見えます）。</p>
+   ${M_CHECK.map((c,i)=>`<label class="mchk"><input type="checkbox" data-i="${i}"> ${c}</label>`).join("")}
+   <p><button class="btn" id="mSave">記録する</button></p></div>`;
+  $("#mSave").onclick = ()=>{
+    const last = M_CHECK.map((c,i)=>!!document.querySelector(`.mchk input[data-i="${i}"]`).checked);
+    S.mensetsu = {n: ((S.mensetsu&&S.mensetsu.n)||0)+1, last}; save();
+    const k = last.filter(Boolean).length;
+    pn.innerHTML = `<p class="sendmsg ${k===3?"ok":""}">${k===3?"3つとも言えました。面接でもこのまま話せます。":"言えなかったところを 6 で見直して、もう一度ためしましょう。"}</p>${mensetsuRec()}`;
+    $("#mStart").disabled = false;
+  };
+}
 /* 技術者の見方のまとめ（レポートの上と先生用に出す） */
 const MIKATA = REP_Q.slice(0,5).map(r=>r[3]);
 /* ふりかえりの問い（ミッションごと）。答えやすいように、具体的な問い2つと書き出し（つよしさん 2026-12-11） */
@@ -1031,6 +1072,7 @@ function reportText(){
   MISSIONS.forEach(M=>{ if (S.memo[M.id]) t.push(`（${M.name}のふりかえり）${S.memo[M.id]}`); });
   { const z = quizScore(); t.push(""); t.push(`■ 確かめ問題：${z.all}問のうち ${z.done}問に答えて、正解 ${z.right}問`); }
   REP_Q.forEach(([k,n])=>{ t.push(""); t.push("■ "+n); if (k==="mod") modLines().forEach(l=>t.push(l)); t.push(S.rep[k]||"（未記入）"); });
+  t.push(""); t.push("■ 面接の練習：" + mensetsuText());
   return t.join("\n");
 }
 /* スプレッドシートに入る1行（見出し：中身）。見出しの順が列の順になる */
@@ -1044,6 +1086,7 @@ function subData(){
   MISSIONS.forEach(M=>{ d[`ふりかえり ${M.name}`] = (S.memo[M.id]||"").trim(); });
   REP_Q.forEach(([k,n])=>{ d[n] = (S.rep[k]||"").trim(); });
   d["改造の前と後"] = modLines().join("\n");
+  d["面接の練習（一人）"] = mensetsuText();
   d["実験の結果"] = resultLines().join("\n");
   return d;
 }
@@ -1070,13 +1113,21 @@ async function sendReport(){
 function renderRep(){
   stopAnim();
   let h = `<div class="card rep"><h2>レポートの下書き</h2>
-  <p>表と結果は、①〜③から自動で入ります。あなたが書くのは 1〜5 です。書き終えたら、いちばん下で名前を書いて「先生に送信する」を押します。</p>
+  <div class="today"><b>今日やること（先生がいなくても、この順に進めます）</b>
+   <ol><li>はじめに、2コマ目のスライド（<a href="intro2.html" target="_blank">intro2.html</a>・6枚）を読む（5分）</li>
+   <li>下の 1〜6 を書く（30分）。表と結果は①〜③から自動で入ります。書き出せないときは「書き出しを入れる」</li>
+   <li>いちばん下の「面接の練習をする」で、6 を声に出して練習する（7分）</li>
+   <li>出席番号と名前を書いて「先生に送信する」（3分）</li></ol>
+   <p><b>提出するもの：</b>このレポート（1〜6 と面接の練習の記録）。送れないときは「文章をコピー」して Classroom に貼りつけます。結果が「まだ走らせていません」のときは、① で「見本を入れる」→ ② で走らせてから書きます。</p></div>
   <div class="do">よいレポートは、<b>数を使って</b>理由を書いています。「速かった」ではなく「1kWで運ぶ重さが 9kg と 15kg で、9kg のほうが 4秒速かった」のように書きます。</div>
   <div class="mikata"><b>今日は「ものづくりの技術者の目」で書きます。</b>車をつくる人は、毎日こんな見方で考えています。1〜5 の問いは、それぞれ1つの見方につながっています。6 で、あなたがいちばん大事だと思った見方を、面接で話せる言葉にします。
    <ol>${MIKATA.map((m,i)=>`<li><b>${m}</b>（問い${i+1}）</li>`).join("")}</ol></div>
   <h3>自動で入る：実験の結果</h3><ul>${resultLines().map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`;
   REP_Q.forEach(([k,n,d,m,f])=>{ h += `<p class="q">${n}</p><p class="tag">技術者の見方：${m}</p><p class="hint">${d}</p><textarea data-k="${k}" style="min-height:96px">${esc(S.rep[k]||"")}</textarea><p><button class="btn ghost fu" data-k="${k}">書き出しを入れる</button></p>`; });
-  h += `<h3>提出する</h3>
+  h += `<h3>面接の練習（一人でもできます）</h3>
+  <p>6 に書いた文を、見ないで声に出して言う練習です。質問と30秒のタイマーが出ます。近くの人と2人でやるときは、1人が面接官役で質問を読みます。</p>
+  <p><button class="btn" id="mStart">面接の練習をする</button></p><div id="mPanel">${mensetsuRec()}</div>
+  <h3>提出する</h3>
   <label class="who">出席番号と名前 <input id="who" value="${esc(S.who||"")}" placeholder="例：12 山田"></label>
   <p style="margin-top:8px"><button class="btn" id="send">先生に送信する</button> <button class="btn ghost" id="copy">文章をコピー</button> <button class="btn ghost" id="show">全文を見る</button></p>
   <p id="sendMsg" class="sendmsg" ${S.sentAt?"":"hidden"}>${S.sentAt?`送信しました（${esc(S.sentAt)}）。書き直したら、もう一度送信してください。前の提出に上書きされます。`:""}</p>
@@ -1091,6 +1142,7 @@ function renderRep(){
   $("#show").onclick = ()=>{ const o=$("#out"); o.hidden=!o.hidden; o.textContent=reportText(); };
   $("#who").oninput = e=>{ S.who = e.target.value; save(); };
   $("#send").onclick = sendReport;
+  $("#mStart").onclick = mensetsuStart;
   $("#copy").onclick = async ()=>{
     const txt = reportText();
     try { await navigator.clipboard.writeText(txt); tell("コピーしました。Classroom の課題に貼りつけて提出してください。"); }
@@ -1115,7 +1167,7 @@ function renderSensei(){
   const base = {people:1, cold:false, hot:false, speed:100, load:0, road:"dry", wind:0, annual:10000};
   let h = `<div class="sensei">
   <div class="card"><h2>先生用の確認ページ：クルマ電気ラボ（電気回路α・2年）</h2>
-   <p>生徒用：<b>/kyouiku/kuruma/</b>　導入スライド：<b>/kyouiku/kuruma/intro.html</b>（1コマ目）・<b>/kyouiku/kuruma/intro2.html</b>（2コマ目）　このページ：/kyouiku/kuruma/sensei.html</p>
+   <p>生徒用：<b>/kyouiku/kuruma/</b>　導入スライド：<b>/kyouiku/kuruma/intro.html</b>（1コマ目）・<b>/kyouiku/kuruma/intro2.html</b>（2コマ目）　自習のとき：<b>/kyouiku/kuruma/jishu.html</b>（監督の先生向けの1枚案内）　このページ：/kyouiku/kuruma/sensei.html</p>
    <p>ねらい：選んだ3台のスペックを調べ、5つのミッションで走らせ、結果を数で分析し、「車にとって何が大事か」を電気の目（モーター・回生・キャパシタ）で考察する。そのふり返りを通して、<b>ものづくりの技術者に必要な考え方・ものの見方・心構え</b>を自分の言葉にする（来年の面接・就職に向けて）。</p></div>
 
   <div class="card"><h2>授業の流れ（2コマ＋家で仕上げ）</h2>
@@ -1128,9 +1180,9 @@ function renderSensei(){
    <tr><td>43–45</td><td>次回の予告</td><td>「次は結果を使ってレポートを書きます。入れた数は Chromebook に残ります」</td></tr></table>
    <h3>2コマ目 12/15（火）1限：技術者の目でレポートを書く</h3>
    <table><tr><th>分</th><th>すること</th><th>先生が言うこと・見る所</th></tr>
-   <tr><td>0–5</td><td>導入スライド（intro2.html 4枚）</td><td>「来年、面接で『授業で何を学びましたか』と聞かれます。今日は車の実験を、ものづくりの技術者の目でふり返ります」。技術者の5つの見方を読み上げる。</td></tr>
+   <tr><td>0–5</td><td>導入スライド（intro2.html 6枚。説明が画面に出ているので、自習なら生徒が自分で読む）</td><td>「来年、面接で『授業で何を学びましたか』と聞かれます。今日は車の実験を、ものづくりの技術者の目でふり返ります」。技術者の5つの見方を読み上げる。</td></tr>
    <tr><td>5–35</td><td>④ レポートの1〜6を書く</td><td>1〜5の問いの上に「技術者の見方」の札が出ている。書けない生徒には「書き出しを入れる」を押させる。回りながら「その数はどの結果から？」「わるくなった所は？」「だれのため？」を聞く。6 を最低10分残させる。</td></tr>
-   <tr><td>35–43</td><td>2人組で面接の練習</td><td>1人が面接官役で「この授業で何を学びましたか」と聞き、もう1人が 6 を見ずに30秒で答える。交代。うまかった人を2人ほど全体で発表。</td></tr>
+   <tr><td>35–43</td><td>面接の練習（2人組、または一人で「面接の練習をする」）</td><td>一人のとき：④のいちばん下の「面接の練習をする」で、6 の文がかくれ、質問と30秒のタイマーが出る。終わったら3つのチェック（結果・経験・働くとき）を付けて記録。記録は送信の列「面接の練習（一人）」に入る。2人のとき：1人が面接官役で「この授業で何を学びましたか」と聞き、もう1人が 6 を見ずに30秒で答える。交代。うまかった人を2人ほど全体で発表。</td></tr>
    <tr><td>43–45</td><td>送信</td><td>出席番号と名前を書いて「先生に送信する」。</td></tr></table>
    <p>スプレッドシート「kyouiku 提出」のシート「kuruma」に1人1行で入る（送り直すと同じ行に上書き）。送れないときは「文章をコピー」で Classroom に提出。終わらなければ家で仕上げ。</p>
    <p class="sub">記録はその端末のブラウザに残ります（保存名 kuruma-v1）。別の端末では続きになりません。</p></div>

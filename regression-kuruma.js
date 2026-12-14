@@ -333,6 +333,15 @@ console.log('2c 提出（スプレッドシートへ送信）');
   { const fu = d.querySelector('.rep .fu[data-k="eng"]'); fu.click(); fu.click();
     const t6 = d.querySelector('.rep textarea[data-k="eng"]').value;
     ok('書き出しを入れる（2回押しても1回分）', /わたしがこの授業で学んだのは/.test(t6) && t6.split('わたしがこの授業で学んだのは').length === 2 && /わたしがこの授業で学んだのは/.test(w.eval('S.rep.eng'))); }
+  // 2026-12-14b 自習：今日やること・一人でできる面接の練習
+  ok('④に今日やることと提出物', /今日やること/.test(d.querySelector('.rep .today').textContent) && /提出するもの/.test(d.querySelector('.rep .today').textContent));
+  click(w, '#mStart');
+  ok('面接の練習：6の文をかくし、質問とタイマー', d.querySelector('.rep textarea[data-k="eng"]').classList.contains('mhide') && /何を学びましたか/.test(d.querySelector('#mPanel').textContent) && !!d.querySelector('#mLeft'));
+  click(w, '#mDone');
+  ok('答え終わったら文が見え、3つのチェック', !d.querySelector('.rep textarea[data-k="eng"]').classList.contains('mhide') && d.querySelectorAll('.mchk input').length === 3);
+  d.querySelectorAll('.mchk input')[0].checked = true; d.querySelectorAll('.mchk input')[2].checked = true; click(w, '#mSave');
+  ok('記録：1回・2/3', w.eval('S.mensetsu.n') === 1 && /1回練習・最後の回 2\/3/.test(d.querySelector('#mRec').textContent) && !d.querySelector('#mStart').disabled);
+  ok('全文と送る中身に面接の練習', /■ 面接の練習：1回練習/.test(w.eval('reportText()')) && /1回練習/.test(w.eval('subData()')['面接の練習（一人）']));
   ok('全文に 6 が入る', /■ 6\. ものづくりの技術者に必要なこと/.test(w.eval('reportText()')));
   ok('中身は1段の表（値は文字か数）', Object.values(b.data).every(v => typeof v === 'string' || typeof v === 'number'));
   ok('送れたら「送信しました」', /送信しました/.test(d.querySelector('#sendMsg').textContent) && !!w.eval('S.sentAt'));
