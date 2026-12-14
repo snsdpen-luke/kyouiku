@@ -296,7 +296,7 @@ table.tb td.hl,table.tb th.hl{background:var(--blue-soft)}
 <div id="list"></div>
 <div id="jishu"></div>
 <script>
-const VER = "2026-12-15a";
+const VER = "2026-12-15b";
 const FOLDER = "itpass-zukai", TITLE = "図で解く ITパスポート";
 const URL_SEITO = "https://snsdpen-luke.github.io/kyouiku/itpass-zukai/";
 
@@ -465,7 +465,7 @@ const KIJU=["学校の Web サーバを DMZ に置くのはなぜですか。「
 /* ページ。tm＝目安の分、note＝先生用のメモ */
 const PAGES=[
  {id:"hajime",tm:2,title:"はじめに（自習の進め方）",note:"自習です。出席番号を4けたで入れて始めます。全部で22ページ、約45分。説明を読み、図をさわり、問題に答えると「次へ」が押せます。最後のページで必ず提出します。"},
- {id:"dounyu",tm:3,title:"なぜ「図」で練習するのか",note:"ITパスポート試験では、回路図・流れ図・構成図・表を読んで答える問題が出ます。前回の100問は文章だけの問題でした。今日は図を読む練習です。ためし問題（ランプで2進数）は点数に入りません。"}];
+ {id:"dounyu",tm:3,title:"図の問題の読み方",note:"なぜ図で練習するのかは、先生が口で説明します（画面には書かない。2026-12-15 つよしさん）。読み方のコツ3つ・6つのテーマ・ためし問題（ランプで2進数、点数に入りません）。"}];
 const EXP={A:{title:"説明：論理回路の記号を読む",note:"AND・OR・NOT の記号と、出力が 1 になる条件。A・B のボタンを押すと、3つの回路の出力が変わります。1回以上押すと次へ進めます。"},
  B:{title:"説明：流れ図（フローチャート）をたどる",note:"流れ図の4つの記号（端子・処理・判断・矢印）。「1つ進める」を押して、最後まで（終了まで）たどると次へ進めます。最初の値を 2 と 3 で変えると、ひし形のあとの道が変わります。"},
  C:{title:"説明：スタックとキュー",note:"スタック＝あとから入れたものが先に出る（本を積む）。キュー＝先に入れたものが先に出る（レジの行列）。入れる・取り出すを合わせて3回以上さわると次へ進めます。"},
@@ -575,7 +575,7 @@ const BODY={
   <p class="setsumei" style="margin-top:8px">説明の図をさわったり、問題に答えたりすると「次へ」が押せます。まちがえても先へ進めます。途中で閉じても、この Chromebook に残ります。</p>
   <div class="nobox"><label for="no">出席番号（4けた）</label><input id="no" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(st.no)}"><span id="nomsg" class="small" style="margin:0">例：3年1組1番 → 0101</span></div>`,
  dounyu:()=>{const pr=st.pr,O=["6","3","110","5"],ok=0;
-  return `<p class="setsumei">前回の100問は、文章だけの問題でした。でも本物の ITパスポート試験には、<b>図・表・流れ図</b>を読んで答える問題がたくさん出ます。図の問題は、文章で暗記していてもまちがえやすい一方、<b>読み方のコツ</b>を知っていれば落ち着いて解けます。</p>
+  return `<p class="setsumei">図の問題は、次の3つのコツで読みます。</p>
   <div class="kotsu"><div><b>① 記号を確かめる</b>四角・ひし形・矢印・表の列。何を表す記号かを先に確かめます。</div><div><b>② 順番にたどる</b>入口から1つずつ。頭の中だけでやらず、値をメモします。</div><div><b>③ 選択肢で試す</b>迷ったら、選択肢の値を図に入れて確かめます。</div></div>
   <div class="units">${UNITS.map(u=>`<div><b>${u[0]}　${u[1]}</b>${u[2]}</div>`).join('')}</div>
   <div class="zq" style="grid-template-columns:240px 1fr;margin-top:6px"><div class="fig">${SV(300,110,[0,1,2].map(i=>{const on=[1,1,0][i];return '<circle cx="'+(60+i*90)+'" cy="44" r="24" fill="'+(on?YL:'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/>'+TX(60+i*90,100,[4,2,1][i],{a:'middle',fs:24,c:SUB,b:1})}).join(''),'ランプ')}</div>
