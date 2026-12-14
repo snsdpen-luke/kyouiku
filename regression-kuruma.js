@@ -334,7 +334,7 @@ console.log('2c 提出（スプレッドシートへ送信）');
     const t6 = d.querySelector('.rep textarea[data-k="eng"]').value;
     ok('書き出しを入れる（2回押しても1回分）', /わたしがこの授業で学んだのは/.test(t6) && t6.split('わたしがこの授業で学んだのは').length === 2 && /わたしがこの授業で学んだのは/.test(w.eval('S.rep.eng'))); }
   // 2026-12-14b 自習：今日やること・一人でできる面接の練習
-  ok('④に今日やることと提出物', /今日やること/.test(d.querySelector('.rep .today').textContent) && /提出するもの/.test(d.querySelector('.rep .today').textContent));
+  ok('④に進め方と提出物', /進め方/.test(d.querySelector('.rep .today').textContent) && /提出するもの/.test(d.querySelector('.rep .today').textContent));
   click(w, '#mStart');
   ok('面接の練習：6の文をかくし、質問とタイマー', d.querySelector('.rep textarea[data-k="eng"]').classList.contains('mhide') && /何を学びましたか/.test(d.querySelector('#mPanel').textContent) && !!d.querySelector('#mLeft'));
   click(w, '#mDone');
@@ -371,6 +371,22 @@ console.log('3b 前の版の保存（条件が少ない）でも動く');
   ok('前の保存の車（価格・駆動方式なし）でも走る', (() => { w.eval('S.pred.dash=0;S.mis="dash";render()'); w.matchMedia = () => ({ matches: true }); w.document.querySelector('#run').click(); return /1位/.test(w.document.querySelector('#res').textContent); })());
   ok('価格がないとき「5年間のお金」は入れてくださいと出る', (() => { w.eval('S.pred.cost=0;S.mis="cost";render()'); w.document.querySelector('#run').click(); return /車両価格が入っていない/.test(w.document.querySelector('#res').textContent); })());
   ok('前の保存でエラーなし', errs.length === 0, errs);
+}
+
+console.log('3d 12/11（版 j）の保存がそのまま残る（2026-12-15 授業の途中の生徒）');
+{
+  const car = (n, t) => ({ name: n, type: t, mass: '1200', kw: '80', unit: 'kw', ps: '', width: '1.7', height: '1.5', shape: 'sedan', tank: t === 'ev' ? '' : '40', batt: t === 'ev' ? '60' : '', cat: '20', src: '公式', drive: 'ff', price: '250' });
+  const old = { cars: [car('A', 'gas'), car('B', 'hv'), car('C', 'ev')], pred: { dash: 1 }, memo: { dash: 'メモ' }, mod: { car: 2, opts: { light: true } }, rep: { why: '理由', kou: '考察' }, quiz: { d1: 0 }, tab: 'rep', mis: 'dash', who: '1 テスト', sid: 'sabc123' };
+  const raw = JSON.stringify(old);
+  const vc = new VirtualConsole(); const errs = []; vc.on('jsdomError', e => errs.push(e.message));
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/kyouiku/kuruma/', virtualConsole: vc, beforeParse(w) { w.localStorage.setItem('kuruma-v1', raw); w.scrollTo = () => {}; } });
+  const w = dom.window, d = w.document;
+  ok('保存名は kuruma-v1 のまま', w.eval('SAVE') === 'kuruma-v1');
+  ok('④を開くと前に書いた文・名前が出る', d.querySelector('.rep textarea[data-k="why"]').value === '理由' && d.querySelector('.rep textarea[data-k="kou"]').value === '考察' && d.querySelector('#who').value === '1 テスト');
+  const ta = d.querySelector('.rep textarea[data-k="eng"]'); ta.value = '学んだ'; ta.dispatchEvent(new w.Event('input'));
+  const sv = JSON.parse(w.localStorage.getItem('kuruma-v1'));
+  ok('書き足しても前の車・予想・メモ・改造・答え・提出IDが消えない', sv.cars.map(c => c.name).join() === 'A,B,C' && sv.pred.dash === 1 && sv.memo.dash === 'メモ' && sv.mod.opts.light === true && sv.rep.why === '理由' && sv.rep.eng === '学んだ' && sv.quiz.d1 === 0 && sv.sid === 'sabc123');
+  ok('12/11 の保存でエラーなし', errs.length === 0, errs);
 }
 
 console.log('3c 全角・コンマ・単位つき・mm のままの入力でも、予想に出て走る');
