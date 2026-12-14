@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>図で解く ITパスポート</title>
+<!--
+  コンピュータシステム技術（高3）。ITパスポート試験のテクノロジ系に出る「図・表を読んで解く問題」を、6テーマ×2問のオリジナル12問で練習する45分の自習教材（22ページ）。
+  2026-12-15a：つよしさん「自習になったから、生徒たちだけでやれる教材に。提出が必要なことを明記。説明も導入も詳しく」。
+   各テーマ＝説明（動く図をさわる）→ 図の問題2問（選ぶとすぐ○×と詳しい解説）。最後に記述1問と、共通の受け口への提出（送れなければコピー）。
+  同じ本体を build.py が3か所に写す：index.html＝生徒用／sensei.html＝先生用の確認ページ（答え・解説・採点の目安・提出を見る）／jishu.html＝自習監督の先生への案内1枚。
+  前回の100問（ITパスポート風テクノロジ100.html）は文章だけの問題。ここは全問が図・表つきで、問題の重なりはない。
+  → で次、← で前、N で先生用メモ。見た目は ITパスポートふりかえり.html と同じ（白・ダークグレー・青と黄）。
+-->
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#26292e; --sub:#5d636b; --line:#d9dde3; --panel:#f5f6f8;
+  --blue:#1a5fd0; --blue-soft:#e6eefb; --yellow:#f2c200; --yellow-soft:#fff7d1;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+#ver{position:absolute;right:14px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.slide h2{margin:0 0 16px;font-size:36px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);font-size:22px;margin-right:12px;font-variant-numeric:tabular-nums}
+.lead{font-size:27px;line-height:1.55;margin:0 0 14px}
+.small{font-size:20px;color:var(--sub);line-height:1.5;margin:8px 0 0}
+mark{background:linear-gradient(transparent 55%,var(--yellow-soft) 55%);color:inherit;font-weight:700}
+.b{color:var(--blue);font-weight:700}
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{color:var(--blue);font-weight:700;font-size:20px;letter-spacing:.05em}
+.cover h1{font-size:56px;line-height:1.35;margin:18px 0}
+.cover p{font-size:26px;color:var(--sub);margin:0}
+.cover .bar{margin-top:30px;height:8px;width:180px;background:var(--yellow);border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:2px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.card .k{font-size:21px;font-weight:700;color:var(--blue)}
+.card .t{font-size:30px;font-weight:700;line-height:1.4}
+.card .d{font-size:23px;line-height:1.55}
+.card.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.ask{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:12px 20px;border-radius:0 10px 10px 0;font-size:27px;font-weight:700;line-height:1.5;margin-top:14px}
+.ask small{display:block;font-size:20px;font-weight:400;color:var(--sub);margin-top:4px}
+/* アプリの名前 */
+.apps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:8px 0 6px}
+.apps div{border:2px solid var(--line);border-radius:16px;padding:18px 6px;text-align:center;font-size:21px;font-weight:700}
+/* 4つの層 */
+.layers{display:flex;flex-direction:column;gap:10px}
+.layer{display:grid;grid-template-columns:70px 250px 1fr;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-size:22px;line-height:1.45}
+.layer .n{font-size:30px;font-weight:700;color:var(--blue)}
+.layer b{font-size:26px}
+.layer.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.layer .who{font-size:18px;color:var(--sub);display:block}
+/* 人物 */
+.person{display:grid;grid-template-columns:1fr 330px;gap:22px}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl div{display:grid;grid-template-columns:110px 1fr;font-size:23px;line-height:1.45;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl div span{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.fact{border:2px solid var(--yellow);background:var(--yellow-soft);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-self:start}
+.fact .big{font-size:46px;font-weight:700;line-height:1.15}
+.fact .cap{font-size:19px;color:var(--sub);line-height:1.45}
+.lay{display:inline-block;font-size:17px;font-weight:700;color:var(--blue);border:2px solid var(--blue);border-radius:20px;padding:1px 12px;margin-left:10px;vertical-align:middle}
+/* 帯グラフ */
+.band{display:flex;height:48px;border-radius:8px;overflow:hidden;font-size:18px;font-weight:700;margin-top:6px}
+.band i{font-style:normal;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--blue)}
+.band i.o{background:var(--line);color:var(--ink)}
+/* おすすめAIのワーク */
+.likes{display:flex;gap:10px;align-items:center;font-size:21px;margin-bottom:10px;flex-wrap:wrap}
+.likes span{border:2px solid var(--blue);color:var(--blue);border-radius:20px;padding:2px 12px;font-weight:700}
+.feed{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.feed button{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:104px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.feed button b{font-size:24px;color:var(--blue)}
+.feed button span{font-size:20px;line-height:1.35;font-weight:700}
+.feed button em{font-style:normal;font-size:15px;color:var(--sub)}
+.feed button.pick{border-color:var(--yellow);background:var(--yellow-soft);box-shadow:0 0 0 3px var(--yellow)}
+.cnt{font-size:20px;color:var(--sub);margin-top:8px}
+/* 地図 */
+.map{display:grid;grid-template-columns:200px 1fr;gap:8px}
+.map .h{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:21px;font-weight:700;display:flex;align-items:center}
+.map .p{border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:21px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map .p span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;background:#fff}
+.q{border:2px solid var(--line);border-radius:12px;padding:14px 20px;margin-bottom:12px;font-size:23px;line-height:1.6}
+.q .n{display:inline-block;background:var(--blue);color:#fff;font-weight:700;border-radius:6px;padding:0 10px;margin-right:8px}
+.q .w{font-weight:700;background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:6px;padding:0 6px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:4px;margin:0 8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#note{position:absolute;left:16px;right:16px;bottom:58px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:17px;line-height:1.6;z-index:4}
+/* 先生用の確認ページ（sensei.html） */
+body.list{overflow:auto;height:auto}
+body.list #vp{display:none}
+#list{display:none;max-width:900px;margin:0 auto;padding:24px 18px 60px;line-height:1.7;font-size:16px}
+body.list #list{display:block}
+#list h1{font-size:24px;margin:0 0 4px}
+#list .meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+#list section{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 12px;background:#fff}
+#list h3{margin:0 0 6px;font-size:18px}
+#list h3 .tm{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px}
+#list .ans{background:var(--yellow-soft);border-left:5px solid var(--yellow);padding:8px 12px;margin-top:8px;border-radius:0 6px 6px 0}
+#list .ans b{display:block;font-size:14px;color:var(--sub)}
+#list .kiju{border:2px solid var(--blue)}
+.term{margin-top:10px;border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-size:21px;line-height:1.45}
+.term b{color:var(--blue);margin-right:12px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:4px 0 10px}
+.flow .st{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:19px;line-height:1.4}
+.flow .st b{display:block;color:var(--blue);font-size:22px}
+.flow .ar{align-self:center;font-size:24px;color:var(--sub)}
+.slide.scroll{overflow-y:auto}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.qt{font-size:21px;line-height:1.45;font-weight:700;margin-bottom:6px}
+.qt b{display:inline-block;min-width:34px;color:var(--blue)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ch button{font:inherit;font-size:18px;text-align:left;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ch button.ng{border-color:var(--sub);color:var(--sub);text-decoration:line-through}
+.ex{margin-top:6px;font-size:17px;line-height:1.5;background:var(--yellow-soft);border-radius:6px;padding:6px 10px}
+.reveal{position:absolute;right:28px;bottom:62px;z-index:3;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:6px 16px;cursor:pointer}
+.kotae{position:absolute;left:28px;right:28px;bottom:108px;z-index:3;border:2px solid var(--blue);background:#f3f7fe;box-shadow:0 4px 16px #0002;border-radius:10px;padding:12px 18px;font-size:22px;line-height:1.55}
+.kotae b{color:var(--blue);margin-right:8px}
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.kbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:16px;color:var(--sub)}
+.mohan{font:inherit;font-size:17px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:5px 14px;cursor:pointer}
+.mohanbox{margin-top:8px;background:var(--yellow-soft);border-left:6px solid var(--yellow);border-radius:0 8px 8px 0;padding:10px 14px;font-size:19px;line-height:1.6}
+.mohanbox>b,.kanten b{color:var(--blue);margin-right:8px}
+.kanten{margin-top:6px;font-size:17px}
+.score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
+#list table{border-collapse:collapse;width:100%;font-size:15px}
+#list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#list th{background:var(--panel)}
+/* ふりかえり用（自習版 2026-12-14b） */
+.slide{padding:26px 40px 14px;overflow-y:auto}
+.slide h2{font-size:31px;margin:0 0 12px}
+.slide h2 .lay{font-size:15px}
+.meyasu{font-size:15px;color:var(--sub);font-weight:400;margin-left:10px;white-space:nowrap}
+.setsumei{font-size:20px;line-height:1.65;margin:0 0 12px}
+.setsumei b{color:var(--blue)}
+.guess{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0}
+.guess button{font:inherit;border:2px solid var(--line);border-radius:14px;padding:18px 8px;text-align:center;font-size:24px;font-weight:700;background:#fff;color:var(--ink);cursor:pointer}
+.guess button.pick{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.map{grid-template-columns:270px 1fr;gap:6px}
+.map .h{font-size:18px;line-height:1.3}
+.map .p{font-size:17px;padding:5px 10px;gap:6px}
+.map .p span{font-size:16px}
+.map .p em{font-style:normal;color:var(--sub);font-size:13px;margin-left:2px}
+.map .p .c{margin-left:auto;font-weight:700;color:var(--blue);border:0;background:none}
+.scene{font-size:20px;line-height:1.55;background:var(--panel);border-radius:10px;padding:10px 16px;margin-bottom:12px}
+.scene b{color:var(--blue);margin-right:12px;font-size:17px}
+.qi1{margin-bottom:14px}
+.qi1 .qt{font-size:22px;line-height:1.5;margin-bottom:10px}
+.qi1 .qt .qn{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-size:18px}
+.qi1 .ch{gap:8px}
+.qi1 .ch button{font-size:20px;min-height:52px}
+.qi1 .ex{font-size:18px;margin-top:8px;padding:8px 12px;line-height:1.55}
+.facts{display:flex;flex-direction:column;gap:6px}
+.facts div{display:grid;grid-template-columns:170px 1fr;font-size:22px;line-height:1.45;border-bottom:1px solid var(--line);padding:6px 0}
+.facts div p{margin:0}
+.facts div>span{color:var(--sub);font-size:18px;font-weight:700;align-self:center}
+.btn{font:inherit;font-size:19px;font-weight:700;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;padding:8px 18px;cursor:pointer;min-height:46px}
+.btn.pri{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.kotae2{border:2px solid var(--blue);background:#f3f7fe;border-radius:10px;padding:10px 16px;font-size:19px;line-height:1.6;margin-top:10px}
+.kotae2 b{color:var(--blue);margin-right:8px}
+.gate{font-size:16px;color:var(--sub);margin-right:auto;margin-left:14px}
+/* シミュレーター */
+.sim{display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:start}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px}
+.row>span{min-width:150px;font-weight:700}
+.seg button{font:inherit;font-size:18px;font-weight:700;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:44px}
+.seg button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.pm{display:flex;align-items:center;gap:8px}
+.pm button{font:inherit;font-size:24px;font-weight:700;width:48px;height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.pm b{font-size:24px;min-width:56px;text-align:center}
+.out{border:2px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.out .k{font-size:16px;color:var(--sub);font-weight:700}
+.out .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.out .s{font-size:16px;color:var(--sub)}
+.out.ok{border-color:var(--blue);background:var(--blue-soft)}
+.mission{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:10px 16px;border-radius:0 10px 10px 0;font-size:20px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.mission small{display:block;font-weight:400;font-size:16px;color:var(--sub)}
+.tassei{color:var(--blue);font-weight:700;font-size:19px}
+.boxes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:52px}
+.boxes i{display:inline-flex;align-items:center;justify-content:center;width:54px;height:40px;border-radius:6px;background:#26292e;color:#fff;font-style:normal;font-size:14px}
+.boxes.par{flex-direction:column;align-items:flex-start}
+/* 記述・提出 */
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.nobox{display:flex;align-items:center;gap:12px;font-size:21px;margin:8px 0}
+.nobox input{font:inherit;font-size:28px;width:130px;padding:4px 10px;border:2px solid var(--line);border-radius:8px;letter-spacing:.1em}
+.steps{border-collapse:collapse;font-size:18px;width:100%;margin-top:6px}
+.steps td{border-bottom:1px solid var(--line);padding:5px 8px}
+.steps td:first-child{color:var(--blue);font-weight:700;white-space:nowrap}
+.result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.result div{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;color:var(--sub)}
+.result div b{display:block;font-size:28px;color:var(--ink)}
+.sendmsg{font-size:19px;font-weight:700;margin-top:10px}
+.sendmsg.ok{color:var(--blue)}
+.copybox{width:100%;height:110px;font-size:14px;margin-top:8px}
+/* 自習監督の案内（jishu.html） */
+body.jishu{overflow:auto;height:auto;background:#fff}
+body.jishu #vp{display:none}
+#jishu{display:none;max-width:860px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:17px}
+body.jishu #jishu{display:block}
+#jishu h1{font-size:26px;margin:0 0 4px}
+#jishu .meta{color:var(--sub);font-size:14px}
+#jishu h2{font-size:20px;margin:22px 0 8px;border-left:6px solid var(--blue);padding-left:10px}
+#jishu .url{font-size:22px;font-weight:700;color:var(--blue);word-break:break-all;border:2px solid var(--blue);border-radius:10px;padding:10px 14px;margin:6px 0}
+#jishu table{border-collapse:collapse;width:100%;font-size:16px}
+#jishu td,#jishu th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+#jishu th{background:var(--panel)}
+#jishu .y{background:var(--yellow-soft);border-left:6px solid var(--yellow);padding:8px 14px;border-radius:0 8px 8px 0}
+@media print{#jishu{padding:0;font-size:13.5px}#jishu h2{margin:12px 0 4px}#jishu .url{font-size:17px}}
+#tp{margin-top:10px}
+#tp input{font:inherit;padding:4px 8px;border:2px solid var(--line);border-radius:6px}
+/* 図で解く ITパスポート（itpass-zukai）で足したもの */
+.cover2{display:flex;flex-direction:column;gap:10px}
+.hissu{border:3px solid var(--blue);background:var(--blue-soft);border-radius:12px;padding:10px 16px;font-size:20px;font-weight:700;line-height:1.5;color:var(--ink)}
+.hissu b{color:var(--blue)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.units div{border:2px solid var(--line);border-radius:10px;padding:5px 12px;font-size:15px;line-height:1.35}
+.units div b{display:block;color:var(--blue);font-size:17px}
+.kotsu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.kotsu div{border:2px solid var(--yellow);background:var(--yellow-soft);border-radius:12px;padding:6px 12px;font-size:16px;line-height:1.45}
+.kotsu div b{display:block;font-size:19px;margin-bottom:1px}
+/* 説明ページ */
+.ex2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.ex2 .fig{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.ex2 .fig svg{display:block;width:100%;height:auto}
+.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pts li{font-size:18.5px;line-height:1.55;border-bottom:1px solid var(--line);padding-bottom:6px}
+.pts li b{color:var(--blue)}
+.miru{border-left:6px solid var(--yellow);background:var(--yellow-soft);padding:8px 14px;border-radius:0 8px 8px 0;font-size:18px;line-height:1.55;margin-top:10px}
+.miru b{margin-right:6px}
+.tg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tg button{font:inherit;font-size:18px;font-weight:700;min-height:44px;min-width:64px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;padding:4px 12px}
+.tg button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.live{font-size:18px;line-height:1.6;margin-top:6px}
+.live b{color:var(--blue)}
+.dev{cursor:pointer}
+.devinfo{min-height:96px;border:2px solid var(--blue);border-radius:10px;padding:8px 12px;font-size:18px;line-height:1.55;background:#f3f7fe}
+.devinfo b{color:var(--blue);display:block;font-size:20px}
+/* 表（データベース・ルール） */
+table.tb{border-collapse:collapse;font-size:16px;margin:2px 0 6px;background:#fff}
+table.tb th,table.tb td{border:1.5px solid #9aa1ab;padding:3px 9px;text-align:left}
+table.tb th{background:var(--panel)}
+table.tb caption{text-align:left;font-weight:700;font-size:16px;padding:2px 0}
+table.tb td.hl,table.tb th.hl{background:var(--blue-soft)}
+.tbrow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.arrowR{font-size:28px;color:var(--sub);align-self:center}
+/* 図の問題 */
+.zq{display:grid;grid-template-columns:470px 1fr;gap:18px;align-items:start}
+.zq .fig{border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.zq .fig svg{display:block;width:100%;height:auto;max-height:360px}
+.zq .qt2{font-size:20px;line-height:1.55;font-weight:700;margin:0 0 10px}
+.zq .qt2 .qn{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-size:17px}
+.zq .ch{grid-template-columns:1fr}
+.zq .ch button{font-size:18px;min-height:48px;line-height:1.4}
+.kai{margin-top:12px;border:2px solid var(--blue);border-radius:12px;padding:10px 16px;font-size:18px;line-height:1.65;background:#f3f7fe}
+.kai .res{font-size:21px;font-weight:700;margin-bottom:4px}
+.kai .res.ng{color:var(--sub)}
+.kai .res.ok{color:var(--blue)}
+.kai p{margin:4px 0}
+.kai .why{color:var(--sub)}
+.hintb{margin-top:8px;font-size:16px;color:var(--sub)}
+/* 先生用 */
+#list .zrow{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+#list .zrow svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+#list .zrow table.tb{font-size:13px}
+#list .seikai{font-size:20px;font-weight:700;color:var(--blue)}
+#list .ochi{list-style:none;padding:0;margin:4px 0}
+#list .ochi li{font-size:15px}
+#list .ochi li.c{font-weight:700;color:var(--blue)}
+#list .top{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+#list .top div{border:2px solid var(--blue);border-radius:8px;padding:4px 6px;text-align:center;font-size:14px}
+#list .top div b{display:block;font-size:22px;color:var(--blue)}
+@media print{body.list #list{padding:0}#list section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+<section class="slide on" id="page"></section>
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><span class="gate" id="gate"></span><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<div id="list"></div>
+<div id="jishu"></div>
+<script>
+const VER = "2026-12-15a";
+const FOLDER = "itpass-zukai", TITLE = "図で解く ITパスポート";
+const URL_SEITO = "https://snsdpen-luke.github.io/kyouiku/itpass-zukai/";
+
+/* ===== 図をかく道具（SVG） ===== */
+const INK="#26292e",SUB="#5d636b",LN="#9aa1ab",BL="#1a5fd0",BLS="#e6eefb",YL="#f2c200",YLS="#fff7d1";
+const SV=(w,h,inner,lab)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(lab||'図')+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';
+const TX=(x,y,s,o)=>{o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.fs||15)+'" fill="'+(o.c||INK)+'"'+(o.a?' text-anchor="'+o.a+'"':'')+(o.b?' font-weight="700"':'')+'>'+s+'</text>'};
+const PL=(pts,o)=>{o=o||{};return '<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+(o.c||INK)+'" stroke-width="'+(o.w||2.5)+'"'+(o.d?' stroke-dasharray="'+o.d+'"':'')+' stroke-linejoin="round"/>'};
+const AH=(x,y,dir,c)=>{c=c||INK;const d={r:[[x,y],[x-10,y-6],[x-10,y+6]],l:[[x,y],[x+10,y-6],[x+10,y+6]],d:[[x,y],[x-6,y-10],[x+6,y-10]],u:[[x,y],[x-6,y+10],[x+6,y+10]]}[dir];return '<polygon points="'+d.map(p=>p.join(',')).join(' ')+'" fill="'+c+'"/>'};
+const GA=(x,y,f)=>'<path d="M'+x+' '+y+'h28a20 20 0 0 1 0 40h-28z" fill="'+(f||'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/>';            // AND：出力 (x+48,y+20)
+const GO=(x,y,f)=>'<path d="M'+x+' '+y+'q14 20 0 40h18q26 0 40-20q-14-20-40-20z" fill="'+(f||'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/>'; // OR：入力は x+5、出力 (x+58,y+20)
+const GN=(x,y,f)=>'<path d="M'+x+' '+y+'v40l34-20z" fill="'+(f||'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/><circle cx="'+(x+39)+'" cy="'+(y+20)+'" r="5" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/>'; // NOT：出力 (x+44,y+20)
+const BOX=(cx,y,w,t,o)=>{o=o||{};return '<rect x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="34" rx="'+(o.r||3)+'" fill="'+(o.f||'#fff')+'" stroke="'+(o.s||INK)+'" stroke-width="2.2"/>'+TX(cx,y+23,t,{a:'middle',fs:o.fs||15,b:o.b})};
+const DIA=(cx,cy,w,h,t,o)=>{o=o||{};return '<polygon points="'+cx+','+(cy-h/2)+' '+(cx+w/2)+','+cy+' '+cx+','+(cy+h/2)+' '+(cx-w/2)+','+cy+'" fill="'+(o.f||'#fff')+'" stroke="'+(o.s||INK)+'" stroke-width="2.2"/>'+TX(cx,cy+6,t,{a:'middle',fs:16,b:1})};
+const PERSON=(x,y,name,c)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="'+(c||INK)+'" stroke-width="2.5"/><path d="M'+(x-22)+' '+(y+44)+'q0-26 22-26q22 0 22 26z" fill="#fff" stroke="'+(c||INK)+'" stroke-width="2.5"/>'+TX(x,y+64,name,{a:'middle',fs:15,b:1});
+const LOCK=(x,y,open,c)=>{c=c||INK;return '<rect x="'+(x-12)+'" y="'+y+'" width="24" height="18" rx="3" fill="'+(c===INK?'#fff':BLS)+'" stroke="'+c+'" stroke-width="2.2"/><path d="M'+(x-7)+' '+y+'v-6a7 7 0 0 1 14 0'+(open?'v-4':'v6')+'" fill="none" stroke="'+c+'" stroke-width="2.2"/>'};
+const KEYI=(x,y,c)=>{c=c||INK;return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="none" stroke="'+c+'" stroke-width="2.2"/><path d="M'+(x+6)+' '+y+'h16m-5 0v5m-5-5v4" fill="none" stroke="'+c+'" stroke-width="2.2"/>'};
+const MARK=(x,y,n)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+YLS+'" stroke="'+YL+'" stroke-width="2.5"/>'+TX(x,y+5,n,{a:'middle',fs:15,b:1});
+const SERVER=(x,y,lab,c)=>'<rect x="'+(x-13)+'" y="'+y+'" width="26" height="38" rx="3" fill="#fff" stroke="'+(c||INK)+'" stroke-width="2.2"/><path d="M'+(x-8)+' '+(y+10)+'h16M'+(x-8)+' '+(y+19)+'h16M'+(x-8)+' '+(y+28)+'h16" stroke="'+(c||INK)+'" stroke-width="1.6"/>'+(lab?TX(x,y+54,lab,{a:'middle',fs:13}):'');
+const PC=(x,y,lab,c)=>'<rect x="'+(x-17)+'" y="'+y+'" width="34" height="24" rx="2" fill="#fff" stroke="'+(c||INK)+'" stroke-width="2.2"/><path d="M'+x+' '+(y+24)+'v6m-9 0h18" stroke="'+(c||INK)+'" stroke-width="2.2"/>'+(lab?TX(x,y+46,lab,{a:'middle',fs:13}):'');
+const tb=(cap,head,rows,hl)=>'<table class="tb">'+(cap?'<caption>'+cap+'</caption>':'')+'<tr>'+head.map((h,j)=>'<th'+(hl&&hl.includes(j)?' class="hl"':'')+'>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map((c,j)=>'<td'+(hl&&hl.includes(j)?' class="hl"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+
+/* 論理回路：問題A1（X＝NOT(A OR B) AND C）・A2（ブザー＝(A OR B) AND S） */
+const figA1=()=>SV(440,200,
+  TX(26,65,'A',{fs:18,b:1})+TX(26,85,'B',{fs:18,b:1})+TX(26,165,'C',{fs:18,b:1})+
+  PL([[44,60],[115,60]])+PL([[44,80],[115,80]])+GO(110,50)+TX(138,108,'OR',{a:'middle',fs:12,c:SUB})+
+  PL([[168,70],[190,70]])+GN(190,50)+TX(207,108,'NOT',{a:'middle',fs:12,c:SUB})+
+  PL([[234,70],[262,70],[262,100],[300,100]])+PL([[44,160],[276,160],[276,120],[300,120]])+GA(300,90)+TX(322,148,'AND',{a:'middle',fs:12,c:SUB})+
+  PL([[348,110],[392,110]])+TX(400,116,'X',{fs:18,b:1}),'論理回路の図');
+const figA2=()=>SV(440,222,
+  TX(8,55,'窓センサ A',{fs:14,b:1})+TX(8,75,'ドアセンサ B',{fs:14,b:1})+TX(8,165,'警戒スイッチ S',{fs:14,b:1})+
+  PL([[110,50],[155,50]])+PL([[110,70],[155,70]])+GO(150,40)+
+  PL([[208,60],[240,60],[240,100],[270,100]])+PL([[124,160],[252,160],[252,120],[270,120]])+GA(270,90)+
+  PL([[318,110],[352,110]])+'<circle cx="372" cy="110" r="18" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/>'+TX(372,116,'♪',{a:'middle',fs:18,b:1})+TX(372,148,'ブザー',{a:'middle',fs:14,b:1})+
+  TX(8,198,'センサは「開いている」とき 1、スイッチは ON のとき 1。',{fs:13,c:SUB})+TX(8,214,'ブザーは 1 で鳴る。',{fs:13,c:SUB}),'防犯ブザーの回路');
+
+/* 流れ図：問題B1・B2 */
+const figFlow=(cond,body,title)=>SV(440,470,
+  (title?TX(10,22,title,{fs:14,c:SUB}):'')+
+  BOX(170,32,110,'開始',{r:17})+PL([[170,66],[170,86]])+AH(170,92,'d')+
+  BOX(170,92,170,'s ← 0 、 i ← 1')+PL([[170,126],[170,140]])+AH(170,146,'d')+
+  DIA(170,180,170,68,cond,cond.includes('a')?{f:YLS,s:YL}:{})+
+  PL([[170,214],[170,232]])+AH(170,238,'d')+TX(180,230,'はい',{fs:14,c:SUB})+
+  BOX(170,238,190,body)+PL([[170,272],[170,286]])+AH(170,292,'d')+
+  BOX(170,292,150,'i ← i ＋ 1')+PL([[170,326],[170,342],[40,342],[40,180],[78,180]])+AH(85,180,'r')+
+  PL([[255,180],[340,180],[340,372]])+AH(340,378,'d')+TX(262,170,'いいえ',{fs:14,c:SUB})+
+  BOX(340,378,130,'s を表示')+PL([[340,412],[340,424]])+AH(340,430,'d')+BOX(340,430,100,'終了',{r:17}),'流れ図');
+const figB1=()=>figFlow('i ≤ 4','s ← s ＋ i × 2');
+const figB2=()=>figFlow('（ a ）','s ← s ＋ i','1 から 10 までの合計を表示する流れ図');
+
+/* スタック・キュー：問題C1・C2 */
+const figOps=(kind,ops)=>{let h=TX(10,24,kind+' に、左上から順に操作をします。',{fs:15,b:1});const per=ops.length>6?4:3,w=per===4?94:126;
+  ops.forEach((o,i)=>{const r=Math.floor(i/per),c=i%per,x=12+c*(w+12),y=56+r*80;
+    h+=TX(x+4,y-6,'('+(i+1)+')',{fs:13,c:SUB,b:1})+'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="46" rx="8" fill="'+(o[0]==='取'?YLS:'#fff')+'" stroke="'+(o[0]==='取'?YL:INK)+'" stroke-width="2.2"/>'+TX(x+w/2,y+29,o,{a:'middle',fs:16,b:1});
+    if(c<per-1&&i<ops.length-1)h+=AH(x+w+9,y+23,'r',SUB);});
+  return SV(440,200,h,kind+'の操作');};
+const figC1=()=>figOps('スタック',['入れる A','入れる B','取り出す','入れる C','取り出す','取り出す']);
+const figC2=()=>figOps('キュー',['入れる 1','入れる 2','入れる 3','取り出す','入れる 4','取り出す','取り出す']);
+
+/* ネットワーク構成図（説明D0・問題D1） */
+const CLOUD=(x,y)=>'<path d="M'+(x-38)+' '+(y+14)+'a14 14 0 0 1 4-27a18 18 0 0 1 32-8a16 16 0 0 1 30 6a13 13 0 0 1 9 29z" fill="#fff" stroke="'+INK+'" stroke-width="2.2"/>';
+function figNet(o){o=o||{};const hi=o.hi||'',c=k=>hi===k?BL:INK,g=(k,s)=>o.tap?'<g class="dev" data-dev="'+k+'">'+s+'</g>':s;
+  let h='';
+  h+=g('inet',CLOUD(60,72)+TX(60,112,'インターネット',{a:'middle',fs:13,b:1,c:c('inet')})+(hi==='inet'?'<circle cx="60" cy="68" r="44" fill="none" stroke="'+BL+'" stroke-width="3"/>':''));
+  h+=PL([[105,72],[124,72]]);
+  h+=g('router','<circle cx="142" cy="72" r="18" fill="'+(hi==='router'?BLS:'#fff')+'" stroke="'+c('router')+'" stroke-width="2.5"/><path d="M132 72h20m-6-5l6 5-6 5M142 62v20" stroke="'+c('router')+'" stroke-width="2" fill="none"/>'+TX(142,112,'ルータ',{a:'middle',fs:13,b:1,c:c('router')}));
+  h+=PL([[160,72],[205,72]]);
+  h+=g('fw','<rect x="205" y="48" width="40" height="48" fill="'+(hi==='fw'?BLS:'#fff')+'" stroke="'+c('fw')+'" stroke-width="2.5"/><path d="M205 60h40M205 72h40M205 84h40M218 48v12M232 60v12M218 72v12M232 84v12" stroke="'+c('fw')+'" stroke-width="1.6"/>'+TX(225,114,'ファイア',{a:'middle',fs:13,b:1,c:c('fw')})+TX(225,129,'ウォール',{a:'middle',fs:13,b:1,c:c('fw')}));
+  h+=PL([[245,72],[290,72]]);
+  h+=g('dmz','<rect x="290" y="10" width="142" height="128" rx="8" fill="'+(hi==='dmz'?BLS:'#fff')+'" stroke="'+c('dmz')+'" stroke-width="2.2" stroke-dasharray="6 4"/>'+TX(300,30,'DMZ',{fs:15,b:1,c:c('dmz')})+
+    (o.noWeb?'':SERVER(326,50,'Webサーバ'))+SERVER(396,50,'メール'));
+  h+=PL([[225,96],[225,176]]);
+  h+=g('lan','<rect x="140" y="152" width="292" height="140" rx="8" fill="'+(hi==='lan'?BLS:'#fff')+'" stroke="'+c('lan')+'" stroke-width="2.2" stroke-dasharray="6 4"/>'+TX(150,172,'社内LAN',{fs:15,b:1,c:c('lan')})+
+    '<rect x="200" y="176" width="50" height="18" rx="3" fill="#fff" stroke="'+INK+'" stroke-width="2"/>'+TX(225,190,'ハブ',{a:'middle',fs:12})+
+    PL([[210,194],[180,226]],{w:2})+PL([[240,194],[270,226]],{w:2})+PL([[250,185],[370,185],[370,214]],{w:2})+PC(180,228,'PC')+PC(270,228,'PC')+SERVER(370,214,'ファイルサーバ'));
+  if(o.marks)h+=MARK(182,46,'①')+MARK(326,112,'②')+MARK(318,248,'③')+MARK(160,232,'④');
+  return SV(440,300,h,'ネットワークの構成図');}
+const figD1=()=>figNet({noWeb:true,marks:true});
+const figD2=()=>'<div style="font-size:15px;line-height:1.5;margin-bottom:6px">ファイアウォールのルール。通信が来たら<b>上から順に</b>見て、<b>最初に当てはまったルール</b>に従います。</div>'+
+  tb('',['順','送り元','あて先','結果'],[['1','インターネット','DMZ の Webサーバ（https）','通す'],['2','社内LAN','インターネット','通す'],['3','社内LAN','DMZ','通す'],['4','上のどれでもない通信','（すべて）','止める']])+
+  '<div style="font-size:14px;color:'+SUB+'">構成は、説明のページの図と同じです（インターネット・DMZ・社内LAN）。</div>';
+
+/* データベース（説明E0・問題E1・E2） */
+const SHOHIN=[[1,'ノート','文具',150],[2,'えんぴつ','文具',80],[3,'おにぎり','食品',130],[4,'消しゴム','文具',100],[5,'お茶','食品',120]];
+const figE1=()=>'<div class="tbrow">'+tb('商品',['番号','名前','分類','値段'],SHOHIN)+'<div class="arrowR">→</div>'+tb('操作のあと',['名前','値段'],SHOHIN.map(r=>[r[1],r[3]]))+'</div>';
+const SEITO2=[[101,'青木',3,'B1'],[102,'井上',2,'B1'],[103,'上田',3,'B2'],[104,'江藤',3,'B1'],[105,'小野',1,'B3']];
+const BUKATSU2=[['B1','サッカー'],['B2','吹奏楽'],['B3','写真']];
+const figE2=()=>'<div class="tbrow">'+tb('生徒',['番号','名前','学年','部活番号'],SEITO2,[3])+tb('部活',['部活番号','部活名'],BUKATSU2,[0])+'</div><div style="font-size:14px;color:'+SUB+'">青い列が、2つの表をつなぐ列です。</div>';
+
+/* 鍵とメール（説明F0・問題F1・F2） */
+const figF1=()=>SV(440,200,
+  PERSON(50,40,'A さん')+PERSON(390,40,'B さん')+
+  '<rect x="185" y="34" width="70" height="86" rx="4" fill="#fff" stroke="'+INK+'" stroke-width="2.2"/><path d="M197 54h46M197 66h46M197 78h30" stroke="'+SUB+'" stroke-width="2"/>'+
+  '<rect x="198" y="90" width="44" height="22" rx="4" fill="'+BLS+'" stroke="'+BL+'" stroke-width="2"/>'+TX(220,106,'署名',{a:'middle',fs:13,b:1,c:BL})+TX(220,140,'文書＋署名',{a:'middle',fs:13})+
+  PL([[80,70],[178,70]])+AH(184,70,'r')+PL([[256,70],[352,70]])+AH(358,70,'r')+
+  MARK(128,46,'①')+TX(128,98,'① の鍵で',{a:'middle',fs:13})+TX(128,114,'署名を作る',{a:'middle',fs:13})+
+  MARK(306,46,'②')+TX(306,98,'② の鍵で',{a:'middle',fs:13})+TX(306,114,'確かめる',{a:'middle',fs:13})+
+  TX(220,176,'A さん本人が送ったか・書きかえがないかを',{a:'middle',fs:13,c:SUB})+TX(220,194,'B さんが確かめる',{a:'middle',fs:13,c:SUB}),'デジタル署名の図');
+const figF2=()=>'<div style="border:2px solid '+LN+';border-radius:10px;overflow:hidden;font-size:17px;max-width:440px">'+
+  '<div style="background:var(--panel);padding:6px 12px;font-weight:700">新しいメール（A さんの画面）</div>'+
+  [['宛先（To）','B さん'],['Cc','C さん'],['Bcc','D さん'],['件名','文化祭の打ち合わせ']].map(r=>'<div style="display:grid;grid-template-columns:110px 1fr;border-top:1px solid '+LN+';padding:6px 12px"><span style="color:'+SUB+';font-weight:700">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+
+  '<div style="border-top:1px solid '+LN+';padding:10px 12px;color:'+SUB+';font-size:15px">明日の放課後、2階の教室に集まってください。</div></div>'+
+  '<div style="font-size:14px;color:'+SUB+';margin-top:6px">A さんがこのメールを送りました。B・C・D さんの3人に届きます。</div>';
+
+/* ===== 問題：o の先頭が正解。pos＝画面での正解の位置（ア〜エが3回ずつ）。ng＝まちがいの選択肢の理由（o[1]〜o[3] の順） ===== */
+const UNITS=[["A","論理回路","AND・OR・NOT の記号を読む"],["B","流れ図","箱と矢印をたどる"],["C","スタックとキュー","出し入れの順番"],["D","ネットワーク構成図","DMZ とファイアウォール"],["E","データベースの表","選択・射影・結合"],["F","鍵とメール","署名の鍵・To/Cc/Bcc"]];
+const QS=[
+ {id:"A1",fig:figA1,pos:2,q:"図の論理回路で、出力 X が 1 になる入力の組み合わせはどれですか。",
+  o:["A＝0、B＝0、C＝1","A＝1、B＝0、C＝1","A＝0、B＝1、C＝1","A＝0、B＝0、C＝0"],
+  ex:"左から順に、1つずつ計算します。A＝0、B＝0 なら OR の出力は 0。NOT で反対になって 1。最後の AND は「1 と C」なので、C＝1 のときだけ X＝1 です。",
+  ng:["A＝1 なので OR の出力は 1、NOT で 0 になり、AND の出力（X）は 0 です。","B＝1 なので OR の出力は 1、NOT で 0 になり、X は 0 です。","NOT の出力は 1 ですが、C＝0 なので AND の出力（X）は 0 です。"]},
+ {id:"A2",fig:figA2,pos:1,q:"図は防犯ブザーの回路です。ブザーが鳴るのはどの場合ですか。",
+  o:["ドアが開いていて、警戒スイッチが ON","窓が開いていて、警戒スイッチが OFF","窓もドアも閉じていて、警戒スイッチが ON","窓とドアが両方開いていて、警戒スイッチが OFF"],
+  ex:"OR は「窓かドアのどちらかが開いている」ときに 1 です。そのあとの AND は「OR が 1、かつ S が 1」のときだけ 1。つまり「警戒中に、窓かドアが開いた」ときに鳴ります。",
+  ng:["窓が開いているので OR は 1 ですが、S＝0（OFF）なので AND は 0。鳴りません。","S は ON ですが、窓もドアも閉じているので OR が 0。AND は 0 で鳴りません。","両方開いていても OR は 1 のまま。S＝0 なので鳴りません。OFF のときは何があっても鳴りません。"]},
+ {id:"B1",fig:figB1,pos:0,q:"図の流れ図を実行したとき、表示される s の値はどれですか。",
+  o:["20","12","30","8"],
+  ex:"i＝1→s＝2、i＝2→s＝6、i＝3→s＝12、i＝4→s＝20。i が 5 になると「i ≤ 4」が「いいえ」になり、s＝20 を表示します。変数の表を書いて1回ずつたどるのが確実です。",
+  ng:["i＝3 で止めた値です。「i ≤ 4」は i＝4 のときも「はい」です（≤ は「以下」）。","i＝5 までくり返した値です。i＝5 のときは「i ≤ 4」が「いいえ」なので、足しません。","最後の1回（i＝4 のとき足した 4×2）だけです。s は前の値に足し続けます。"]},
+ {id:"B2",fig:figB2,pos:3,q:"1 から 10 までの合計を表示したいと考えています。図の（ a ）に入る条件はどれですか。",
+  o:["i ≤ 10","i ＜ 10","i ≥ 10","i ＞ 10"],
+  ex:"ひし形の「はい」に進むと、s に i を足します。足したいのは i が 1〜10 のとき。だから「i が 10 以下なら はい」＝ i ≤ 10 です。i が 11 になったら「いいえ」に進み、表示します。",
+  ng:["i＝10 のときに「いいえ」になり、10 を足さずに終わります。1〜9 の合計 45 が表示されます。","i＝1 のときにいきなり「いいえ」になり、何も足さずに 0 を表示します。","i＝1 のとき「いいえ」になり、0 を表示します。「はい」の向きがどちらかを確かめましょう。"]},
+ {id:"C1",fig:figC1,pos:2,q:"図の操作で、データが取り出された順番はどれですか。",
+  o:["B → C → A","A → B → C","C → B → A","B → A → C"],
+  ex:"スタックは、あとから入れたものが先に出ます（積み重ねた本を上から取るのと同じ）。(3) で上にある B、(5) でそのあと入れた C、(6) で残っていた A が出ます。",
+  ng:["先に入れたものから出る、キューの考え方です。","入れた操作を逆から読んだだけです。(3) の時点では C はまだ入っていません。","(4) で C を入れたことを忘れています。(5) で出るのは、いちばん上の C です。"]},
+ {id:"C2",fig:figC2,pos:0,q:"図の操作で、3回目に取り出されるデータはどれですか。",
+  o:["3","2","4","1"],
+  ex:"キューは、先に入れたものから順に出ます（レジの行列と同じ）。1回目に 1、2回目に 2、3回目に 3 が出ます。(5) で入れた 4 は、3 のうしろに並んでいるので、まだ出ません。",
+  ng:["スタックとして考えた答えです（3 → 4 → 2 の順に出ます）。","4 は最後に並んだので、出るのは 3 よりあとです。","1 は1回目に取り出されます。"]},
+ {id:"D1",fig:figD1,pos:1,q:"学校の Web サイトを、学校の外の人にも見てもらうことにしました。Web サーバを置く場所として最も適切なものはどれですか。",
+  o:["② DMZ の中","① ルータとファイアウォールの間","③ 社内LAN の中","④ 先生の PC の中に Web サーバの機能を入れる"],
+  ex:"DMZ は、外からのアクセスを受ける機器だけを置く「緩衝地帯」です。外の人は Web サーバまでは来られますが、ファイアウォールが社内LAN への通信を止めます。もし Web サーバがのっとられても、社内LAN までは入られにくくなります。",
+  ng:["ファイアウォールの外なので、Web サーバがまったく守られません。","外から社内LAN への通信を通すことになり、Web サーバがのっとられると、社内のファイルサーバや PC まで危なくなります。","社内LAN の中に置くのと同じで、外からの通信を社内に入れることになります。PC がのっとられたら被害が広がります。"]},
+ {id:"D2",fig:figD2,pos:3,q:"このルールのとき、ファイアウォールで止められる通信はどれですか。",
+  o:["インターネットから、社内LAN の PC への通信","社内LAN の PC から、インターネットの Web サイトへの通信","インターネットから、DMZ の Webサーバへの https の通信","社内LAN の PC から、DMZ の Webサーバへの通信"],
+  ex:"インターネットから社内LAN への通信は、ルール1〜3 のどれにも当てはまりません。だからルール4（それ以外は止める）で止められます。外から社内へ直接は入れない、というのが基本の守り方です。",
+  ng:["ルール2（社内LAN → インターネット）に当てはまるので通します。","ルール1 に当てはまるので通します。だから外の人も Web サイトを見られます。","ルール3（社内LAN → DMZ）に当てはまるので通します。"]},
+ {id:"E1",fig:figE1,pos:3,q:"左の「商品」表から、右の表を作りました。この操作はどれですか。",
+  o:["射影","選択","結合","和"],
+  ex:"右の表は、行（5件）はそのままで、列が「名前」と「値段」だけになっています。必要な列だけを取り出す操作を射影といいます。「行が減ったか、列が減ったか」を見るのがコツです。",
+  ng:["選択は、条件に合う「行」を取り出す操作です。右の表は5行全部が残っています。","結合は、2つの表を共通の列でつないで1つにする操作です。ここでは表は1つです。","和は、2つの表の行を合わせる操作です。表は1つで、行も増えていません。"]},
+ {id:"E2",fig:figE2,pos:0,q:"「生徒」表と「部活」表を部活番号で結合し、部活名が「サッカー」で、学年が 3 の行を取り出します。取り出される名前はどれですか。",
+  o:["青木、江藤","青木、井上、江藤","青木、上田、江藤","江藤"],
+  ex:"結合すると、部活番号 B1 の行に「サッカー」がつきます。サッカー部は 青木・井上・江藤。その中で学年が 3 なのは 青木 と 江藤 です。条件が2つあるときは、1つずつしぼります。",
+  ng:["サッカー部の全員です。「学年が 3」の条件を使っていません（井上は2年）。","3年生の全員です。上田は吹奏楽部（B2）なので外れます。","青木も 3年・B1（サッカー）です。表を上から1行ずつ確かめましょう。"]},
+ {id:"F1",fig:figF1,pos:1,q:"デジタル署名の図の ①、② に入る鍵の組み合わせはどれですか。",
+  o:["① A さんの秘密鍵　② A さんの公開鍵","① A さんの公開鍵　② A さんの秘密鍵","① B さんの公開鍵　② B さんの秘密鍵","① B さんの秘密鍵　② B さんの公開鍵"],
+  ex:"署名は「A さん本人にしか作れない」ことが大事です。だから A さんだけが持つ A さんの秘密鍵で作ります。確かめる側の B さんは、だれでも手に入る A さんの公開鍵で確かめます。",
+  ng:["公開鍵はだれでも手に入るので、それで作った署名は、ほかの人にも作れてしまいます。","これは「B さんだけが読める暗号文を送る」ときの使い方です（暗号化）。署名とは目的がちがいます。","B さんの秘密鍵は B さんしか持っていないので、A さんは署名に使えません。"]},
+ {id:"F2",fig:figF2,pos:2,q:"C さんが受け取ったメールを開いたとき、宛先として表示されるのはだれですか。",
+  o:["B さんと C さん","B さんと C さんと D さん","B さんだけ","C さんだけ"],
+  ex:"To と Cc に入れた人は、受け取った全員に表示されます。Bcc に入れた人（D さん）は、ほかの人には表示されません。だから C さんの画面に見えるのは B さんと C さんです。",
+  ng:["Bcc の D さんは、ほかの受け取った人には見えません。おたがいを知らない人たちに一斉に送るときに使います。","Cc の C さん自身も、To の B さんと同じように宛先に表示されます。","To の B さんも表示されます。To と Cc は、受け取った全員に見えます。"]}];
+const K4='アイウエ';
+const OPT=q=>{const d=q.o.slice(1);d.splice(q.pos,0,q.o[0]);return d};   // 画面に出す順
+const WHY=(q,j)=>{if(j===q.pos)return '';const d=j<q.pos?j:j-1;return q.ng[d]};
+const QI=Object.fromEntries(QS.map(q=>[q.id,q]));
+
+/* 記述：[問い, 模範解答, 採点の観点] */
+const KIJU=["学校の Web サーバを DMZ に置くのはなぜですか。「インターネット」「社内LAN」「ファイアウォール」の3つの言葉を使って、60〜120字で説明しなさい。",
+ "Web サーバはインターネットから見られる必要があるが、社内LAN に置くと、のっとられたときに社内まで入られてしまう。DMZ に置けば、外の人は Web サーバまで来られるが、ファイアウォールが社内LAN への通信を止めるので、社内を守れるから。",
+ ["インターネット（外）から Web サーバにアクセスできる必要があることを書いている","ファイアウォールが社内LAN への通信を止めて、社内を守ることを書いている","Web サーバがのっとられても被害が社内LAN に広がりにくい（分けて置く）ことを書いている"]];
+
+/* ページ。tm＝目安の分、note＝先生用のメモ */
+const PAGES=[
+ {id:"hajime",tm:2,title:"はじめに（自習の進め方）",note:"自習です。出席番号を4けたで入れて始めます。全部で22ページ、約45分。説明を読み、図をさわり、問題に答えると「次へ」が押せます。最後のページで必ず提出します。"},
+ {id:"dounyu",tm:3,title:"なぜ「図」で練習するのか",note:"ITパスポート試験では、回路図・流れ図・構成図・表を読んで答える問題が出ます。前回の100問は文章だけの問題でした。今日は図を読む練習です。ためし問題（ランプで2進数）は点数に入りません。"}];
+const EXP={A:{title:"説明：論理回路の記号を読む",note:"AND・OR・NOT の記号と、出力が 1 になる条件。A・B のボタンを押すと、3つの回路の出力が変わります。1回以上押すと次へ進めます。"},
+ B:{title:"説明：流れ図（フローチャート）をたどる",note:"流れ図の4つの記号（端子・処理・判断・矢印）。「1つ進める」を押して、最後まで（終了まで）たどると次へ進めます。最初の値を 2 と 3 で変えると、ひし形のあとの道が変わります。"},
+ C:{title:"説明：スタックとキュー",note:"スタック＝あとから入れたものが先に出る（本を積む）。キュー＝先に入れたものが先に出る（レジの行列）。入れる・取り出すを合わせて3回以上さわると次へ進めます。"},
+ D:{title:"説明：ネットワーク構成図",note:"構成図の機器を3つ以上タップすると次へ進めます。DMZ は「外の人が来てよい部屋」、ファイアウォールは「門番」。"},
+ E:{title:"説明：データベースの表の操作",note:"選択（行をしぼる）・射影（列をしぼる）・結合（表をつなぐ）の3つのボタンを全部押すと、次へ進めます。"},
+ F:{title:"説明：公開鍵暗号とメールの宛先",note:"「1つ進める」で公開鍵暗号の4つの段階を最後まで見ると次へ進めます。署名は鍵の使い方が逆になること、To/Cc/Bcc の見え方も読ませます。"}};
+UNITS.forEach(u=>{PAGES.push({id:u[0]+"0",tm:2,title:EXP[u[0]].title,unit:u[0],note:EXP[u[0]].note});
+  QS.filter(q=>q.id[0]===u[0]).forEach((q,i)=>PAGES.push({id:q.id,tm:1.5,title:u[1]+"の問題 "+(i+1),unit:u[0],q:1,note:"正解は "+K4[q.pos]+"「"+q.o[0]+"」。"+q.ex}));});
+PAGES.push({id:"kiju",tm:5,title:"記述：図の言葉で説明しよう",note:"DMZ に Web サーバを置く理由を、60〜120字で書きます。30字以上書くと次へ進めます。模範解答と観点は先生用ページにあります。"});
+PAGES.push({id:"teishutsu",tm:3,title:"結果と提出（必ず提出します）",note:"結果を見て「先生に送信する」を押します。送れないときは「答えをコピー」して Classroom の非公開コメントに貼ります。"});
+
+/* ===== 状態（この端末に保存） ===== */
+const KEY="itpass-zukai-v1";
+const blank=()=>({p:0,no:"",ans:{},pr:null,touch:{},a:{A:0,B:0},flow:{v:3,k:0},sq:{m:"s",items:[],out:[],next:0,ops:0},dev:[],devHi:"",db:{last:"",done:[]},key:0,kiju:"",sid:"",sent:"",net:""});
+let st=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(blank(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const fixNo=v=>String(v).normalize("NFKC").replace(/\s/g,"");
+const score=()=>QS.filter(q=>st.ans[q.id]===q.pos).length;
+
+/* 提出：共通の受け口（apps-script/提出の受け口.gs）でスプレッドシートに入れる（剛さんの判断 2026-12-01・2026-12-15 自習で提出）。
+   受け口との通信は subFetch の1か所だけ。body があれば提出（POST）、なければ先生の読み出し（GET、合言葉つき） */
+const SUBMIT_URL="https://script.google.com/macros/s/AKfycbylqA6d_MsgU5HTlfhGXjlLC8cjRa0flcf9tAeqVOeHzDyOQQgqcNyCInjbG8hyw5td/exec", SUBMIT_K=FOLDER;
+const subFetch=(q,body,ctl)=>fetch(SUBMIT_URL+q,body?{method:"POST",body,redirect:"follow",signal:ctl?ctl.signal:undefined}:{redirect:"follow"});
+function sendData(){
+  const d={"出席番号":st.no,"点数":score()+" / "+QS.length};
+  QS.forEach(q=>{const a=st.ans[q.id];d[q.id]=a==null?"未回答":(a===q.pos?"○ ":"× ")+K4[a]+" "+OPT(q)[a]});
+  d["記述"]=st.kiju;
+  return d;
+}
+const copyText=()=>{const d=sendData();return TITLE+"（版 "+VER+"）\n"+Object.entries(d).map(([k,v])=>k+"："+v).join("\n")};
+async function submit(){
+  try{if(!st.sid){st.sid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);save()}}catch(e){}
+  try{
+    const ctl=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>ctl&&ctl.abort(),15000);
+    const r=await subFetch("",JSON.stringify({k:SUBMIT_K,t:TITLE,v:VER,id:st.sid+"-"+st.no,who:st.no,data:sendData()}),ctl);clearTimeout(tm);
+    const j=await r.json();return j&&j.ok?"ok":"ng";
+  }catch(e){return "ng"}
+}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const MODE=/sensei\.html$/.test(location.pathname)||/^#ichiran$/.test(location.hash)?"sensei":/jishu\.html$/.test(location.pathname)||/^#jishu$/.test(location.hash)?"jishu":"seito";
+const total=PAGES.reduce((a,p)=>a+p.tm,0);
+let from=0;const start=PAGES.map(p=>{const s=from;from+=p.tm;return s});
+const fm=x=>(Math.round(x*10)/10)+"";
+
+/* ===== 説明ページの動く図 ===== */
+function figA0(){const A=st.a.A,B=st.a.B,v={and:A&&B?1:0,or:A||B?1:0,not:A?0:1},w=x=>x?BL:INK,
+  row=(y,g,ins,out,name,ex)=>TX(8,y-2,name,{fs:15,b:1,c:BL})+TX(8,y+14,ex,{fs:12,c:SUB})+
+   ins.map((n,i)=>{const yy=ins.length===1?y+20:y+10+i*20,val=n==='A'?A:B;return TX(130,yy+5,n+'＝'+val,{fs:14,b:1,c:w(val),a:'end'})+PL([[136,yy],[g==='or'?205:200,yy]],{c:w(val)})}).join('')+
+   (g==='and'?GA(200,y):g==='or'?GO(200,y):GN(200,y))+PL([[g==='and'?248:g==='or'?258:244,y+20],[300,y+20]],{c:w(out)})+TX(308,y+26,'出力 '+out,{fs:18,b:1,c:w(out)});
+  return SV(420,250,row(14,'and',['A','B'],v.and,'AND（論理積）','両方 1 で 1')+row(98,'or',['A','B'],v.or,'OR（論理和）','どちらか 1 で 1')+row(182,'not',['A'],v.not,'NOT（否定）','反対にする'),'AND・OR・NOT');}
+const FLOWK=[['k0','開始'],['k1','x ← 最初の値'],['k2','x ← x × 2'],['k3','x ＞ 5 ?'],['k4','「大きい」と表示'],['k5','「小さい」と表示'],['k6','終了']];
+function flowSteps(v){const x2=v*2;return [{k:'k0',x:'',m:'開始します。'},{k:'k1',x:v,m:'x に '+v+' を入れます。'},{k:'k2',x:x2,m:'x を2倍します。x＝'+x2+'。'},{k:'k3',x:x2,m:x2+' ＞ 5 ですか？ → '+(x2>5?'はい':'いいえ')+'。'},{k:x2>5?'k4':'k5',x:x2,m:'「'+(x2>5?'大きい':'小さい')+'」と表示します。'},{k:'k6',x:x2,m:'終わりです。'}]}
+function figB0(){const s=flowSteps(st.flow.v)[st.flow.k],on=k=>s.k===k?{f:BLS,s:BL,b:1}:{};
+  return SV(420,380,
+   BOX(150,4,110,'開始',Object.assign({r:17},on('k0')))+PL([[150,38],[150,48]])+AH(150,54,'d')+
+   BOX(150,54,170,'x ← 最初の値',on('k1'))+PL([[150,88],[150,98]])+AH(150,104,'d')+
+   BOX(150,104,150,'x ← x × 2',on('k2'))+PL([[150,138],[150,150]])+AH(150,156,'d')+
+   DIA(150,188,150,64,'x ＞ 5',on('k3'))+PL([[150,220],[150,240]])+AH(150,246,'d')+TX(160,238,'はい',{fs:13,c:SUB})+
+   PL([[225,188],[320,188],[320,240]])+AH(320,246,'d')+TX(232,180,'いいえ',{fs:13,c:SUB})+
+   BOX(150,246,150,'「大きい」と表示',on('k4'))+BOX(320,246,150,'「小さい」と表示',on('k5'))+
+   PL([[150,280],[150,322]])+PL([[320,280],[320,302],[150,302]])+AH(150,328,'d')+BOX(150,328,100,'終了',Object.assign({r:17},on('k6')))+
+   '<rect x="300" y="8" width="110" height="70" rx="8" fill="'+YLS+'" stroke="'+YL+'" stroke-width="2"/>'+TX(355,32,'変数 x',{a:'middle',fs:14,c:SUB,b:1})+TX(355,64,s.x===''?'－':s.x,{a:'middle',fs:26,b:1}),'流れ図のたどり方');}
+function figC0(){const s=st.sq;let h='';
+  if(s.m==='s'){h+=PL([[60,30],[60,215],[170,215],[170,30]],{w:3})+TX(115,22,'↓ 入れる　↑ 取り出す',{a:'middle',fs:13,c:SUB});
+    s.items.forEach((t,i)=>{const y=215-36*(i+1);h+='<rect x="66" y="'+(y+2)+'" width="98" height="32" rx="5" fill="'+(i===s.items.length-1?BLS:'#fff')+'" stroke="'+(i===s.items.length-1?BL:INK)+'" stroke-width="2"/>'+TX(115,y+24,t,{a:'middle',fs:18,b:1})});
+    h+=TX(200,70,'スタック',{fs:20,b:1,c:BL})+TX(200,96,'出し入れは上から。',{fs:14})+TX(200,118,'あとから入れたものが',{fs:14})+TX(200,138,'先に出る。',{fs:14})+TX(200,170,'たとえ：積み重ねた本',{fs:14,c:SUB});}
+  else{h+=PL([[20,120],[400,120]],{w:3})+PL([[20,170],[400,170]],{w:3})+TX(20,108,'← 出口（取り出す）',{fs:13,c:SUB})+TX(400,108,'入口（入れる）←',{fs:13,c:SUB,a:'end'});
+    s.items.forEach((t,i)=>{const x=26+i*62;h+='<rect x="'+x+'" y="128" width="56" height="34" rx="5" fill="'+(i===0?BLS:'#fff')+'" stroke="'+(i===0?BL:INK)+'" stroke-width="2"/>'+TX(x+28,151,t,{a:'middle',fs:18,b:1})});
+    h+=TX(20,40,'キュー',{fs:20,b:1,c:BL})+TX(20,64,'先に入れたものが先に出る。',{fs:14})+TX(20,86,'たとえ：レジの行列（先に並んだ人から）',{fs:14,c:SUB});}
+  return SV(420,230,h,s.m==='s'?'スタック':'キュー');}
+const DEVS={inet:["インターネット","学校の外の、世界中のネットワーク。だれがつないでいるか分かりません。"],router:["ルータ","ちがうネットワークどうしをつなぎ、データ（パケット）の行き先を決める機器です。"],fw:["ファイアウォール","「門番」です。決めたルールに合う通信だけを通し、それ以外を止めます。"],dmz:["DMZ（非武装地帯）","外の人が来てよい「応接室」です。Webサーバやメールサーバなど、外からアクセスされる機器だけを置きます。"],lan:["社内LAN","先生の PC や成績のファイルサーバがある「奥の部屋」。外から直接は入れないようにします。"]};
+const DB_SEITO=[[201,'森',3,'B1'],[202,'林',2,'B2'],[203,'川口',3,'B2'],[204,'中村',1,'B1']],DB_BU=[['B1','野球'],['B2','軽音']];
+function dbResult(op){
+  if(op==='sentaku')return ['<b>選択</b>：条件（学年＝3）に合う<b>行</b>だけを取り出しました。列はそのままです。',tb('結果',['番号','名前','学年','部活番号'],DB_SEITO.filter(r=>r[2]===3))];
+  if(op==='shaei')return ['<b>射影</b>：必要な<b>列</b>（名前・学年）だけを取り出しました。行（4件）はそのままです。',tb('結果',['名前','学年'],DB_SEITO.map(r=>[r[1],r[2]]))];
+  if(op==='ketsugou')return ['<b>結合</b>：部活番号をもとに2つの表を<b>つないで</b>、部活名の列が加わりました。',tb('結果',['番号','名前','学年','部活番号','部活名'],DB_SEITO.map(r=>r.concat([DB_BU.find(b=>b[0]===r[3])[1]])),[3,4])];
+  return ['上のボタンを押すと、操作の結果がここに出ます。',''];}
+const KEYSTEP=["B さんは、鍵のペアを作ります。<b>公開鍵</b>（開いた南京錠）と、<b>秘密鍵</b>（それを開ける鍵）です。","B さんは、<b>公開鍵</b>をみんなに配ります。A さんも受け取ります。秘密鍵は B さんだけが持ちます。","A さんは、手紙を <b>B さんの公開鍵</b>で閉じます（暗号化）。途中で盗まれても、開ける鍵がないので読めません。","B さんは、自分だけが持つ <b>B さんの秘密鍵</b>で開けて読みます（復号）。"];
+function figF0(){const k=st.key,hb=i=>k===i?BL:INK;
+  let h=PERSON(56,40,'A さん',k===2?BL:INK)+PERSON(364,40,'B さん',(k===0||k===1||k===3)?BL:INK);
+  h+=LOCK(364,138,true,hb(0))+TX(364,176,'公開鍵',{a:'middle',fs:13,c:hb(0)})+KEYI(354,212,hb(3))+TX(364,240,'秘密鍵（B だけ）',{a:'middle',fs:13,c:hb(3)});
+  if(k>=1)h+=PL([[330,120],[100,120]],{c:hb(1),d:'6 4'})+AH(94,120,'l',hb(1))+LOCK(56,138,true,hb(1))+TX(56,176,'B の公開鍵',{a:'middle',fs:13,c:hb(1)});
+  if(k>=2)h+='<rect x="178" y="190" width="64" height="44" rx="4" fill="#fff" stroke="'+hb(2)+'" stroke-width="2.2"/>'+LOCK(210,200,false,hb(2))+PL([[110,212],[172,212]],{c:hb(2)})+AH(178,212,'r',hb(2))+TX(210,252,'暗号文',{a:'middle',fs:13,c:hb(2)})+TX(210,170,'途中で盗まれても読めない',{a:'middle',fs:12,c:SUB});
+  if(k>=3)h+=PL([[246,212],[330,212]],{c:hb(3)})+AH(336,212,'r',hb(3));
+  return SV(420,262,h,'公開鍵暗号のしくみ');}
+
+/* ===== 4択の部品（図の問題） ===== */
+function zqHTML(q,num,forList){
+  const a=st.ans[q.id],done=a!=null,O=OPT(q);
+  let h='<div class="zq" data-q="'+q.id+'"><div class="fig">'+q.fig()+'</div><div><div class="qt2">'+(num?'<span class="qn">'+num+'</span>':'')+esc(q.q)+'</div><div class="ch">'+
+   O.map((c,j)=>'<button data-j="'+j+'" class="'+(done?(j===q.pos?'ok':j===a?'ng':''):'')+'">'+K4[j]+'　'+esc(c)+'</button>').join('')+'</div>'+
+   (done?'':'<div class="hintb">図を見て、1つ選びましょう。選ぶとすぐに正解と解説が出ます。</div>')+'</div></div>';
+  if(done)h+='<div class="kai"><div class="res '+(a===q.pos?'ok':'ng')+'">'+(a===q.pos?'○ 正解です。':'× 正解は '+K4[q.pos]+'「'+esc(O[q.pos])+'」です。')+'</div><p>'+esc(q.ex)+'</p>'+
+    (a!==q.pos?'<p class="why"><b>あなたが選んだ '+K4[a]+'：</b>'+esc(WHY(q,a))+'</p>':'')+
+    '<p class="why">'+O.map((c,j)=>j===q.pos||j===a?'':K4[j]+'：'+esc(WHY(q,j))).filter(x=>x).join('<br>')+'</p></div>';
+  return h;
+}
+
+/* ===== ページの中身（生徒用） ===== */
+const BODY={
+ hajime:()=>`<p class="setsumei">今日は<b>自習</b>です。先生がいなくても、この画面の説明だけで最後まで進められます。ITパスポート試験に出る<b>「図を読んで解く問題」</b>を、6つのテーマで練習します。</p>
+  <div class="hissu">この課題は<b>提出が必要</b>です。最後のページ（22ページ目）で「先生に送信する」を押してください。<br>提出した内容（点数・答え・記述）が先生に届き、<b>授業の記録</b>になります。</div>
+  <table class="steps">${[["0〜5分","はじめに・導入（ためし問題1問）"],["5〜35分","6つのテーマ × 「説明 → 図の問題2問」"],["35〜40分","記述（60〜120字）"],["40〜45分","結果を見て、提出"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+  <p class="setsumei" style="margin-top:8px">説明の図をさわったり、問題に答えたりすると「次へ」が押せます。まちがえても先へ進めます。途中で閉じても、この Chromebook に残ります。</p>
+  <div class="nobox"><label for="no">出席番号（4けた）</label><input id="no" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(st.no)}"><span id="nomsg" class="small" style="margin:0">例：3年1組1番 → 0101</span></div>`,
+ dounyu:()=>{const pr=st.pr,O=["6","3","110","5"],ok=0;
+  return `<p class="setsumei">前回の100問は、文章だけの問題でした。でも本物の ITパスポート試験には、<b>図・表・流れ図</b>を読んで答える問題がたくさん出ます。図の問題は、文章で暗記していてもまちがえやすい一方、<b>読み方のコツ</b>を知っていれば落ち着いて解けます。</p>
+  <div class="kotsu"><div><b>① 記号を確かめる</b>四角・ひし形・矢印・表の列。何を表す記号かを先に確かめます。</div><div><b>② 順番にたどる</b>入口から1つずつ。頭の中だけでやらず、値をメモします。</div><div><b>③ 選択肢で試す</b>迷ったら、選択肢の値を図に入れて確かめます。</div></div>
+  <div class="units">${UNITS.map(u=>`<div><b>${u[0]}　${u[1]}</b>${u[2]}</div>`).join('')}</div>
+  <div class="zq" style="grid-template-columns:240px 1fr;margin-top:6px"><div class="fig">${SV(300,110,[0,1,2].map(i=>{const on=[1,1,0][i];return '<circle cx="'+(60+i*90)+'" cy="44" r="24" fill="'+(on?YL:'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/>'+TX(60+i*90,100,[4,2,1][i],{a:'middle',fs:24,c:SUB,b:1})}).join(''),'ランプ')}</div>
+   <div><div class="qt2"><span class="qn">ためし</span>点いているランプを 1、消えているランプを 0 とします。下の数は、その桁の重みです。このランプが表す数（10進数）はどれですか。<span style="font-weight:400;color:var(--sub)">（点数には入りません）</span></div>
+   <div class="ch" id="pr" style="grid-template-columns:1fr 1fr">${O.map((c,j)=>`<button data-j="${j}" class="${pr==null?'':j===ok?'ok':j===pr?'ng':''}">${K4[j]}　${c}</button>`).join('')}</div>
+   ${pr!=null?`<div class="kai" style="margin-top:8px"><div class="res ${pr===ok?'ok':'ng'}">${pr===ok?'○ 正解です。':'× 正解は ア「6」です。'}</div>点いているのは 4 と 2。4＋2＝6 です。図に書いてある「重み」を使えば、計算しなくても読めます。<b>図の中のヒントを見落とさない</b>のが1つ目のコツです。</div>`:''}</div></div>`},
+ A0:()=>`<div class="ex2"><div><div class="fig">${figA0()}</div>
+   <div class="tg" id="ab"><button data-k="A" class="${st.a.A?'on':''}">A を ${st.a.A?'0':'1'} にする</button><button data-k="B" class="${st.a.B?'on':''}">B を ${st.a.B?'0':'1'} にする</button></div></div>
+  <div><ul class="pts">
+   <li>論理回路は、0（オフ）と 1（オン）で計算する回路です。左が入力、右が出力です。</li>
+   <li><b>AND（論理積）</b>：平らな背中に丸いおなかの形。入力が<b>両方 1</b> のときだけ 1。スイッチを<b>直列</b>につないだのと同じです。</li>
+   <li><b>OR（論理和）</b>：とがった形。入力の<b>どちらか1つでも 1</b> なら 1。スイッチを<b>並列</b>につないだのと同じです。</li>
+   <li><b>NOT（否定）</b>：三角に小さな丸。入力の<b>反対</b>を出します（0 なら 1、1 なら 0）。</li></ul>
+   <div class="miru"><b>図の問題では</b>：記号がいくつもつながっていても、<b>左から1つずつ</b>出力を書きこめば必ず解けます。左のボタンで A と B を変えて、出力がどう変わるか確かめましょう。</div></div></div>`,
+ B0:()=>{const S=flowSteps(st.flow.v),s=S[st.flow.k];return `<div class="ex2"><div><div class="fig">${figB0()}</div></div>
+  <div><ul class="pts">
+   <li><b>角の丸い箱（端子）</b>：開始と終了。</li><li><b>四角（処理）</b>：計算や代入をします。「x ← x × 2」は「x を2倍して、x に入れ直す」という意味です。</li>
+   <li><b>ひし形（判断）</b>：「はい」か「いいえ」で道が分かれます。<b>どちらの矢印が「はい」か</b>を必ず確かめます。</li>
+   <li>矢印をたどって元にもどる形は、<b>くり返し</b>（ループ）です。</li></ul>
+   <div class="row" style="margin-top:8px"><span style="min-width:0">最初の値</span><div class="seg" id="fv"><button data-v="2" class="${st.flow.v===2?'on':''}">x＝2</button><button data-v="3" class="${st.flow.v===3?'on':''}">x＝3</button></div>
+   <button class="btn pri" id="fstep">${st.flow.k<S.length-1?'1つ進める ▶':'もう一度'}</button></div>
+   <div class="miru"><b>いまの所</b>${esc(s.m)}</div></div></div>`},
+ C0:()=>{const s=st.sq;return `<div class="ex2"><div><div class="fig">${figC0()}</div>
+   <div class="tg"><button id="sqin" ${s.items.length>=5?'disabled':''}>入れる（${'ABCDEFGHIJ'[s.next%10]}）</button><button id="sqout" ${s.items.length?'':'disabled'}>取り出す</button></div>
+   <div class="live">取り出した順：<b>${s.out.length?s.out.join(' → '):'まだありません'}</b></div></div>
+  <div><div class="tg" id="sqm"><button data-m="s" class="${s.m==='s'?'on':''}">スタック</button><button data-m="q" class="${s.m==='q'?'on':''}">キュー</button></div>
+   <ul class="pts">
+   <li><b>スタック</b>：あとから入れたものが先に出ます（後入れ先出し・LIFO）。積み重ねた本は、上からしか取れません。</li>
+   <li><b>キュー</b>：先に入れたものが先に出ます（先入れ先出し・FIFO）。レジの行列は、先に並んだ人から会計します。</li>
+   <li>A・B・C を入れて全部取り出し、出てくる順番が2つでどうちがうか、切りかえて比べましょう。</li></ul>
+   <div class="miru"><b>図の問題では</b>：操作が並んでいたら、箱の絵を自分でかいて、<b>1つの操作ごとに中身を書き直す</b>と確実です。</div></div></div>`},
+ D0:()=>{const d=st.devHi&&DEVS[st.devHi];return `<div class="ex2"><div><div class="fig">${figNet({tap:1,hi:st.devHi})}</div><div class="live">さわった機器：<b>${st.dev.length}</b> / 5</div></div>
+  <div><div class="devinfo">${d?'<b>'+d[0]+'</b>'+d[1]:'<b>図の機器をタップしましょう</b>インターネット・ルータ・ファイアウォール・DMZ・社内LAN の説明が出ます。'}</div>
+   <ul class="pts" style="margin-top:8px">
+   <li>学校や会社のネットワークは、<b>外（インターネット）</b>・<b>DMZ</b>・<b>内（社内LAN）</b>の3つに分けて守ります。</li>
+   <li><b>ファイアウォール</b>は、通信ごとに「通す／止める」を決めるルールの表を持っています。</li></ul>
+   <div class="miru"><b>図の問題では</b>：「その機器は<b>外の人に見せる物か</b>」を考えます。見せる物は DMZ、見せない物は社内LAN です。</div></div></div>`},
+ E0:()=>{const r=dbResult(st.db.last);return `<div class="tbrow">${tb('生徒',['番号','名前','学年','部活番号'],DB_SEITO)}${tb('部活',['部活番号','部活名'],DB_BU)}
+   <div style="flex:1;min-width:260px"><div class="tg" id="dbop">${[['sentaku','選択（学年＝3）'],['shaei','射影（名前・学年）'],['ketsugou','結合（部活番号）']].map(b=>`<button data-op="${b[0]}" class="${st.db.last===b[0]?'on':''}">${b[1]}</button>`).join('')}</div>
+   <div class="live">ためした操作：<b>${st.db.done.length}</b> / 3</div></div></div>
+  <div class="ex2" style="margin-top:6px"><div><div class="miru" style="margin-top:0">${r[0]}</div>${r[1]}</div>
+   <ul class="pts"><li><b>選択</b>：<b>行</b>をしぼる（条件に合う人だけ）。</li><li><b>射影</b>：<b>列</b>をしぼる（見たい項目だけ）。</li><li><b>結合</b>：共通の列（ここでは部活番号）で、2つの表を<b>つなぐ</b>。</li>
+   <li>図の問題では、操作の前とあとの表をくらべ、<b>行が減ったか、列が減ったか、列が増えたか</b>を見ます。</li></ul></div>`},
+ F0:()=>`<div class="ex2"><div><div class="fig">${figF0()}</div>
+   <div class="row" style="margin-top:6px"><button class="btn pri" id="kstep">${st.key<3?'1つ進める ▶':'最初から'}</button><span class="small" style="margin:0">${st.key+1} / 4</span></div>
+   <div class="miru">${KEYSTEP[st.key]}</div></div>
+  <div><ul class="pts">
+   <li><b>暗号化</b>（相手だけに読ませる）：<b>受け取る人</b>の公開鍵で閉じ、受け取る人の秘密鍵で開けます。</li>
+   <li><b>デジタル署名</b>（本人が送ったと証明する）：使い方が<b>逆</b>です。<b>送る人</b>が、自分にしか作れない物を自分の鍵で作り、受け取る人は、だれでも手に入る鍵で確かめます。</li>
+   <li><b>メールの宛先</b>：<b>To</b>＝本来の相手。<b>Cc</b>＝「念のため見ておいて」の相手。To と Cc は受け取った<b>全員に表示</b>されます。<b>Bcc</b> に入れた人は、<b>ほかの人には表示されません</b>。</li></ul></div></div>`,
+ kiju:()=>`<div class="ex2" style="grid-template-columns:330px 1fr"><div class="fig">${figNet({})}</div>
+  <div><div class="q" style="font-size:19px"><span class="n">記述</span>${esc(KIJU[0])}</div>
+  <p class="small" style="margin-top:0">書き方のヒント：「Web サーバは〜必要がある」→「でも社内LAN に置くと〜」→「DMZ に置けば〜」の3つの文で書くと、まとまります。</p></div></div>
+  <textarea class="kakiran" id="kj" rows="4" placeholder="ここに書きます（60〜120字）">${esc(st.kiju)}</textarea><div class="small" id="kjn"></div>`,
+ teishutsu:()=>{const U=UNITS.map(u=>{const qs=QS.filter(q=>q.id[0]===u[0]);return [u[1],qs.filter(q=>st.ans[q.id]===q.pos).length,qs.length]});
+  return `<div class="result"><div>図の問題（12問）<b>${score()} / ${QS.length}</b></div><div>記述<b>${st.kiju.replace(/\s/g,'').length}字</b></div><div>出席番号<b>${esc(st.no)}</b></div></div>
+  <table class="steps">${U.map(r=>`<tr><td>${r[0]}</td><td>${'○'.repeat(r[1])}${'×'.repeat(r[2]-r[1])}　${r[1]} / ${r[2]}</td></tr>`).join('')}</table>
+  <div class="hissu" style="margin-top:10px">「先生に送信する」を押して<b>提出してください（必ず）</b>。送り直すと、前の提出が新しい中身に置きかわります。</div>
+  <p style="margin:10px 0 0"><button class="btn pri" id="send">先生に送信する</button> <button class="btn" id="copy">答えをコピー</button></p>
+  <div class="sendmsg${st.net==='ok'?' ok':''}" id="smsg">${st.net==='ok'?'送信しました（'+esc(st.sent)+'）。この画面を自習監督の先生に見せてください。':st.net==='ng'?'送れませんでした。「答えをコピー」を押して、Classroom の非公開コメントに貼り付けてください。':''}</div>
+  <textarea class="copybox" id="cbox" hidden readonly></textarea>
+  <p class="small">早く終わったら：まちがえたテーマの「説明」にもどって図をさわり直しましょう（「← 前へ」）。前回の100問（itpass）の「まちがえた問題だけ」もおすすめです。</p>`}
+};
+QS.forEach(q=>{BODY[q.id]=()=>zqHTML(q,q.id)});
+
+/* 次へ進める条件 */
+const GATE={
+ hajime:()=>/^\d{4}$/.test(st.no)||'出席番号を4けたで入れてください',
+ dounyu:()=>st.pr!=null||'ためし問題に答えてください',
+ A0:()=>!!st.touch.A0||'A か B のボタンを押してみてください',
+ B0:()=>!!st.touch.B0||'「1つ進める」で終了までたどってください',
+ C0:()=>!!st.touch.C0||'入れる・取り出すを合わせて3回さわってください',
+ D0:()=>!!st.touch.D0||'機器を3つ以上タップしてください',
+ E0:()=>!!st.touch.E0||'3つの操作を全部押してください',
+ F0:()=>!!st.touch.F0||'「1つ進める」で4つ目まで見てください',
+ kiju:()=>st.kiju.replace(/\s/g,'').length>=30||'30字以上書くと進めます'
+};
+QS.forEach(q=>GATE[q.id]=()=>st.ans[q.id]!=null||'答えを1つ選んでください');
+const gateOf=i=>{const g=GATE[PAGES[i].id];const r=g?g():true;return r===true?true:r};
+
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+if(MODE==="sensei"){
+  document.body.classList.add('list');
+  let h='<h1>先生用：図で解く ITパスポート（45分・自習）</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術（高3）　／　生徒用 '+esc(URL_SEITO)+'（22ページ）・自習監督の案内 jishu.html　／　前回の100問とは別のオリジナル問題（すべて図・表つき）</div>';
+  h+='<section><h3>答え（一目で）</h3><div class="top">'+QS.map(q=>'<div>'+q.id+'<b>'+K4[q.pos]+'</b></div>').join('')+'</div>'+
+    '<div><b>採点の目安</b>：図の問題 12問×1点＋記述 3点＝15点。目安は 12点以上＝よくできた、8〜11点＝おおむねできた、7点以下＝説明のページから見直し。テーマごとの○の数は提出の表で見られます。</div></section>';
+  h+='<section><h3>提出を見る（スプレッドシートのシート「'+SUBMIT_K+'」と同じ中身）</h3><div id="tp"><label for="tpKey">合言葉</label> <input id="tpKey" type="password" autocomplete="off"> <button class="btn" id="tpLoad">読み込む</button> <span id="tpMsg"></span><div id="tpOut"></div></div></section>';
+  UNITS.forEach(u=>{h+='<h2 style="font-size:19px;margin:22px 0 8px">'+u[0]+'　'+esc(u[1])+'（'+esc(u[2])+'）</h2>';
+    QS.filter(q=>q.id[0]===u[0]).forEach(q=>{const O=OPT(q);
+      h+='<section><h3>'+q.id+'　'+esc(q.q)+'</h3><div class="zrow"><div>'+q.fig()+'</div><div><div class="seikai">正解 '+K4[q.pos]+'　'+esc(O[q.pos])+'</div><ul class="ochi">'+O.map((c,j)=>'<li class="'+(j===q.pos?'c':'')+'">'+K4[j]+'　'+esc(c)+(j===q.pos?'':'<br><span style="color:var(--sub);font-weight:400">→ '+esc(WHY(q,j))+'</span>')+'</li>').join('')+'</ul><div class="ans"><b>解説</b>'+esc(q.ex)+'</div></div></div></section>';});});
+  h+='<section class="kiju"><h3>記述（3点）</h3><div>'+esc(KIJU[0])+'</div><div class="ans"><b>模範解答</b>'+esc(KIJU[1])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点）<ol style="margin:4px 0 0">'+KIJU[2].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>3つの言葉のどれかが抜けていたら −1点。60字未満・120字を大きくこえるものは −1点。</div></section>';
+  h+='<h2 style="font-size:19px;margin:24px 0 10px">ページごとのメモ（合計 約'+fm(total)+'分）</h2>';
+  PAGES.forEach((p,i)=>{h+='<section><h3>'+(i+1)+'　'+esc(p.title)+'<span class="tm">'+fm(start[i])+'〜'+fm(start[i]+p.tm)+'分</span></h3><div>'+esc(p.note)+'</div></section>'});
+  h+='<section><h3>出題について</h3><div>ITパスポート試験（IPA）のシラバスのテクノロジ系から、図・表を読む形の問題を6テーマ（論理回路・流れ図・スタックとキュー・ネットワーク構成とファイアウォール・関係データベースの演算・デジタル署名とメールの宛先）。問題文・図・数値はすべてオリジナルで、過去問の写しはありません。前回の100問（itpass）は文章だけの問題で、ここと同じ問題はありません。</div></section>';
+  $('list').innerHTML=h;
+  let key='';try{key=localStorage.getItem('itpass-zukai-sensei-key')||''}catch(e){}
+  $('tpKey').value=key;
+  $('tpLoad').onclick=async()=>{const k=$('tpKey').value.trim();if(!k){$('tpMsg').textContent='合言葉を入れてください。';return}
+    try{localStorage.setItem('itpass-zukai-sensei-key',k)}catch(e){}
+    $('tpMsg').textContent='読み込んでいます…';
+    try{const j=await(await subFetch('?k='+encodeURIComponent(SUBMIT_K)+'&key='+encodeURIComponent(k))).json();
+      if(!j.ok){$('tpMsg').textContent='読み込めませんでした：'+(j.error||'');return}
+      const m=new Map();(j.rows||[]).forEach(r=>m.set(String(r['出席番号']),r));const rows=[...m.values()].sort((a,b)=>String(a['出席番号']).localeCompare(String(b['出席番号'])));
+      $('tpMsg').textContent=rows.length+'人（'+new Date().toLocaleTimeString('ja-JP')+'）';
+      $('tpOut').innerHTML=rows.length?'<table><tr><th>出席番号</th><th>点数</th>'+QS.map(q=>'<th>'+q.id+'</th>').join('')+'<th>記述</th></tr>'+rows.map(r=>'<tr><td>'+esc(r['出席番号'])+'</td><td>'+esc(r['点数']||'')+'</td>'+QS.map(q=>'<td>'+(/^○/.test(String(r[q.id]||''))?'○':'×')+'</td>').join('')+'<td>'+esc(r['記述']||'')+'</td></tr>').join('')+'</table>':'';
+    }catch(e){$('tpMsg').textContent='読み込めませんでした。ネットにつながっているか確かめてください。'}};
+}
+
+/* ===== 自習監督の先生への案内（jishu.html） ===== */
+else if(MODE==="jishu"){
+  document.body.classList.add('jishu');
+  const row=(a,b,c)=>'<tr><td style="white-space:nowrap">'+a+'</td><td>'+b+'</td><td>'+c+'</td></tr>';
+  $('jishu').innerHTML='<h1>自習監督の先生へ：コンピュータシステム技術（3年）</h1><div class="meta">図で解く ITパスポート（45分）　／　版 '+VER+'　／　この1枚を読めば進められます。答えを教える必要はありません（説明・答え合わせ・解説は生徒の画面に出ます）。</div>'+
+  '<h2>1. 生徒に開かせるページ</h2><div class="url">'+URL_SEITO+'</div><div>Classroom にリンクがなければ、黒板にこの URL を書いてください（Chromebook で開きます）。</div>'+
+  '<h2>2. 最初の2分で言うこと</h2><div class="y">① 上の URL を開く　② 出席番号を4けたで入れる（例：0101）　③ 画面の説明を読んで、自分で最後まで進める　④ <b>最後のページで「先生に送信する」を押して提出する（必ず）</b></div>'+
+  '<h2>3. 時間の目安（合計45分）</h2><table><tr><th>時間</th><th>生徒がすること</th><th>見回りのポイント</th></tr>'+
+   row('0〜5分','はじめに・導入（ためし問題）','出席番号を入れられたか')+
+   row('5〜35分','6つのテーマ（論理回路・流れ図・スタックとキュー・ネットワーク・データベース・鍵とメール）。それぞれ「説明の図をさわる → 図の問題2問」','「次へ」が押せない生徒は、画面の下に理由が出ています（図をさわる・答えを選ぶ）')+
+   row('35〜40分','記述（60〜120字）','30字以上書かないと次へ進めません')+
+   row('40〜45分','結果と提出','画面に「送信しました」と時刻が出ているかを見て回る')+'</table>'+
+  '<h2>4. 提出の確かめ方</h2><div>提出できた生徒の画面には「<b>送信しました（日時）</b>」と出ます。提出は担当の先生のスプレッドシートに自動で入ります。送り直しても大丈夫です（同じ生徒は1行に上書き）。</div>'+
+  '<h2>5. 困ったとき</h2><table><tr><th>こんなとき</th><th>こうする</th></tr>'+
+   '<tr><td>「送れませんでした」と出る</td><td>「答えをコピー」を押し、Classroom の非公開コメントに貼り付けさせてください。</td></tr>'+
+   '<tr><td>早く終わった</td><td>まちがえたテーマの説明にもどる。または前回の100問 <b>https://snsdpen-luke.github.io/kyouiku/itpass/</b> の「まちがえた問題だけ」。</td></tr>'+
+   '<tr><td>ページを閉じてしまった</td><td>同じ URL を開けば、途中から続きができます（同じ Chromebook のとき）。</td></tr>'+
+   '<tr><td>ちがう Chromebook になった</td><td>最初からになります。出席番号を入れ直して進めさせてください。</td></tr></table>'+
+  '<p style="color:var(--sub);font-size:14px;margin-top:18px">答え（担当の先生向け）：itpass-zukai/sensei.html</p>';
+}
+
+/* ===== 生徒用 ===== */
+else (()=>{
+$('ver').textContent='版 '+VER;
+const vp=$('vp'),stage=$('stage'),pg=$('page');
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('dots').innerHTML=PAGES.map(()=>'<i></i>').join('');
+window.draw=function(){
+  st.p=Math.max(0,Math.min(PAGES.length-1,st.p));
+  const P=PAGES[st.p],sc=pg.scrollTop;
+  pg.innerHTML='<h2><span class="no">'+String(st.p+1).padStart(2,'0')+'</span>'+esc(P.title)+(P.unit?'<span class="lay">'+P.unit+'　'+esc(UNITS.find(u=>u[0]===P.unit)[1])+'</span>':'')+'<span class="meyasu">目安 '+fm(P.tm)+'分</span></h2>'+BODY[P.id]();
+  pg.dataset.id=P.id;
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===st.p));
+  $('pg').textContent=(st.p+1)+' / '+PAGES.length;
+  const g=gateOf(st.p);
+  $('prev').disabled=st.p===0;$('next').disabled=st.p===PAGES.length-1||g!==true;
+  $('gate').textContent=st.p<PAGES.length-1&&g!==true?g:'';
+  $('note').textContent=P.note;
+  wire(P.id);
+  if(pg.dataset.keep===P.id)pg.scrollTop=sc;pg.dataset.keep=P.id;
+};
+function wire(id){
+  pg.querySelectorAll('.zq[data-q]').forEach(d=>d.addEventListener('click',e=>{
+    const b=e.target.closest('.ch button');if(!b||st.ans[d.dataset.q]!=null)return;st.ans[d.dataset.q]=+b.dataset.j;save();draw();showKai();}));
+  if(id==='hajime'){const i=$('no');i.oninput=()=>{st.no=fixNo(i.value);save();const g=gateOf(0);$('next').disabled=g!==true;$('gate').textContent=g===true?'':g;};
+    i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&gateOf(0)===true)go(1)};}
+  if(id==='dounyu')pg.querySelectorAll('#pr button').forEach(b=>b.onclick=()=>{if(st.pr==null){st.pr=+b.dataset.j;save();draw();showKai()}});
+  if(id==='A0')pg.querySelectorAll('#ab button').forEach(b=>b.onclick=()=>{st.a[b.dataset.k]=st.a[b.dataset.k]?0:1;st.touch.A0=true;save();draw()});
+  if(id==='B0'){pg.querySelectorAll('#fv button').forEach(b=>b.onclick=()=>{st.flow.v=+b.dataset.v;st.flow.k=0;save();draw()});
+    $('fstep').onclick=()=>{const n=flowSteps(st.flow.v).length;st.flow.k=st.flow.k<n-1?st.flow.k+1:0;if(st.flow.k===n-1)st.touch.B0=true;save();draw()};}
+  if(id==='C0'){const s=st.sq,t=()=>{s.ops++;if(s.ops>=3)st.touch.C0=true;save();draw()};
+    pg.querySelectorAll('#sqm button').forEach(b=>b.onclick=()=>{s.m=b.dataset.m;s.items=[];s.out=[];s.next=0;save();draw()});
+    $('sqin').onclick=()=>{if(s.items.length<5){s.items.push('ABCDEFGHIJ'[s.next%10]);s.next++;t()}};
+    $('sqout').onclick=()=>{if(s.items.length){s.out.push(s.m==='s'?s.items.pop():s.items.shift());t()}};}
+  if(id==='D0')pg.querySelectorAll('.dev').forEach(g=>g.addEventListener('click',()=>{const k=g.dataset.dev;st.devHi=k;if(!st.dev.includes(k))st.dev.push(k);if(st.dev.length>=3)st.touch.D0=true;save();draw()}));
+  if(id==='E0')pg.querySelectorAll('#dbop button').forEach(b=>b.onclick=()=>{const o=b.dataset.op;st.db.last=o;if(!st.db.done.includes(o))st.db.done.push(o);if(st.db.done.length>=3)st.touch.E0=true;save();draw()});
+  if(id==='F0')$('kstep').onclick=()=>{st.key=st.key<3?st.key+1:0;if(st.key===3)st.touch.F0=true;save();draw()};
+  if(id==='kiju'){const t=$('kj'),c=()=>{$('kjn').textContent=st.kiju.replace(/\s/g,'').length+' 字（60〜120字）';const g=gateOf(st.p);$('next').disabled=g!==true;$('gate').textContent=g===true?'':g};c();
+    t.oninput=()=>{st.kiju=t.value;save();c()};t.onkeydown=e=>e.stopPropagation();}
+  if(id==='teishutsu'){
+    $('send').onclick=async()=>{const b=$('send');b.disabled=true;$('smsg').className='sendmsg';$('smsg').textContent='送信しています…';
+      const net=await submit();st.net=net;if(net==='ok')st.sent=new Date().toLocaleString('ja-JP');save();draw();};
+    $('copy').onclick=()=>{const c=$('cbox');c.hidden=false;c.value=copyText();c.select();
+      try{navigator.clipboard.writeText(c.value).then(()=>{$('smsg').textContent='コピーしました。Classroom の非公開コメントに貼り付けてください。'},()=>{})}catch(e){}};}
+}
+function go(i){st.p=i;save();pg.scrollTop=0;draw()}
+/* 答えたら、解説が画面の外なら見える所までずらす */
+function showKai(){const k=pg.querySelector('.kai');if(k&&typeof k.scrollIntoView==='function')try{k.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+window.go=go;
+$('prev').onclick=()=>go(st.p-1);
+$('next').onclick=()=>{if(gateOf(st.p)===true)go(st.p+1)};
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('textarea,input'))return;
+  if((e.key==='ArrowRight'||e.key==='PageDown')&&!$('next').disabled){e.preventDefault();go(st.p+1)}
+  if((e.key==='ArrowLeft'||e.key==='PageUp')&&st.p>0)go(st.p-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+draw();
+})();
+</script>
+</body>
+</html>
