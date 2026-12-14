@@ -327,6 +327,13 @@ console.log('2c 提出（スプレッドシートへ送信）');
   ok('送る先・形（k・t・v・id・who・data）', sent.length === 1 && sent[0].url === w.eval('SUBMIT_URL') && b.k === 'kuruma' && b.t === 'クルマ電気ラボ' && b.v === w.eval('VER') && /^s[a-z0-9]+$/.test(b.id) && b.who === '99 テスト');
   ok('ヘッダを付けずに POST（事前確認なしで送れる）', sent[0].opt.method === 'POST' && !sent[0].opt.headers);
   ok('中身：車3台・考察・改造の前と後・結果・正解数', /見本/.test(b.data['車1']) && b.data['5. 考察：車にとって何が大事か'] === '軽さが大事' && /改造：.+軽くする/.test(b.data['改造の前と後']) && /【ダッシュ・雪の道】/.test(b.data['実験の結果']) && b.data['確かめ問題 正解数'] === '0' && /出典/.test(b.data['3台のスペック']), Object.keys(b.data));
+  // 2026-12-14 技術者の目（つよしさん：面接・就職に向けて）
+  ok('レポートに技術者の見方5つと問い6', d.querySelectorAll('.rep .mikata li').length === 5 && d.querySelectorAll('.rep .tag').length === 6 && !!d.querySelector('.rep textarea[data-k="eng"]'));
+  ok('12/11 の列名（1〜5）は変えていない', ['1. 予想と結果','2. カタログとのちがい','3. 電気の目で説明する','4. 改造の実験','5. 考察：車にとって何が大事か'].every(k => k in b.data) && '6. ものづくりの技術者に必要なこと' in b.data);
+  { const fu = d.querySelector('.rep .fu[data-k="eng"]'); fu.click(); fu.click();
+    const t6 = d.querySelector('.rep textarea[data-k="eng"]').value;
+    ok('書き出しを入れる（2回押しても1回分）', /わたしがこの授業で学んだのは/.test(t6) && t6.split('わたしがこの授業で学んだのは').length === 2 && /わたしがこの授業で学んだのは/.test(w.eval('S.rep.eng'))); }
+  ok('全文に 6 が入る', /■ 6\. ものづくりの技術者に必要なこと/.test(w.eval('reportText()')));
   ok('中身は1段の表（値は文字か数）', Object.values(b.data).every(v => typeof v === 'string' || typeof v === 'number'));
   ok('送れたら「送信しました」', /送信しました/.test(d.querySelector('#sendMsg').textContent) && !!w.eval('S.sentAt'));
   click(w, '#send'); await new Promise(r => setTimeout(r, 20));
