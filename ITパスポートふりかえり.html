@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>ITパスポート ふりかえり</title>
+<!--
+  コンピュータシステム技術（高3）。前回自習した「ITパスポート模擬問題 テクノロジ系 100問」（itpass/）を、
+  テックリーダーの授業5回（amazon・datacenter・son・musk・futari）とつなげてふりかえる15分の大画面スライド（1024×768 の舞台）。
+  授業の最初に映し、残りの時間はその日の本題に使う。
+  → / Space で次、← で前、N で先生用メモ。新しい5問は押すとすぐ○×と解説。
+  先生用の確認ページ：同じ本体を build.py が itpass-furikaeri/sensei.html にも写す。URL が sensei.html なら一覧になる。
+  見た目は SNSとAIのしくみ.html と同じ（白・ダークグレー・青と黄）。
+-->
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#26292e; --sub:#5d636b; --line:#d9dde3; --panel:#f5f6f8;
+  --blue:#1a5fd0; --blue-soft:#e6eefb; --yellow:#f2c200; --yellow-soft:#fff7d1;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+#ver{position:absolute;right:14px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 16px}
+.slide.on{display:flex}
+.slide h2{margin:0 0 16px;font-size:36px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);font-size:22px;margin-right:12px;font-variant-numeric:tabular-nums}
+.lead{font-size:27px;line-height:1.55;margin:0 0 14px}
+.small{font-size:20px;color:var(--sub);line-height:1.5;margin:8px 0 0}
+mark{background:linear-gradient(transparent 55%,var(--yellow-soft) 55%);color:inherit;font-weight:700}
+.b{color:var(--blue);font-weight:700}
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{color:var(--blue);font-weight:700;font-size:20px;letter-spacing:.05em}
+.cover h1{font-size:56px;line-height:1.35;margin:18px 0}
+.cover p{font-size:26px;color:var(--sub);margin:0}
+.cover .bar{margin-top:30px;height:8px;width:180px;background:var(--yellow);border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{border:2px solid var(--line);border-radius:14px;padding:18px 22px;display:flex;flex-direction:column;gap:8px}
+.card .k{font-size:21px;font-weight:700;color:var(--blue)}
+.card .t{font-size:30px;font-weight:700;line-height:1.4}
+.card .d{font-size:23px;line-height:1.55}
+.card.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.ask{border-left:8px solid var(--yellow);background:var(--yellow-soft);padding:12px 20px;border-radius:0 10px 10px 0;font-size:27px;font-weight:700;line-height:1.5;margin-top:14px}
+.ask small{display:block;font-size:20px;font-weight:400;color:var(--sub);margin-top:4px}
+/* アプリの名前 */
+.apps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:8px 0 6px}
+.apps div{border:2px solid var(--line);border-radius:16px;padding:18px 6px;text-align:center;font-size:21px;font-weight:700}
+/* 4つの層 */
+.layers{display:flex;flex-direction:column;gap:10px}
+.layer{display:grid;grid-template-columns:70px 250px 1fr;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-size:22px;line-height:1.45}
+.layer .n{font-size:30px;font-weight:700;color:var(--blue)}
+.layer b{font-size:26px}
+.layer.y{border-color:var(--yellow);background:var(--yellow-soft)}
+.layer .who{font-size:18px;color:var(--sub);display:block}
+/* 人物 */
+.person{display:grid;grid-template-columns:1fr 330px;gap:22px}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl div{display:grid;grid-template-columns:110px 1fr;font-size:23px;line-height:1.45;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tl div span{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.fact{border:2px solid var(--yellow);background:var(--yellow-soft);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;align-self:start}
+.fact .big{font-size:46px;font-weight:700;line-height:1.15}
+.fact .cap{font-size:19px;color:var(--sub);line-height:1.45}
+.lay{display:inline-block;font-size:17px;font-weight:700;color:var(--blue);border:2px solid var(--blue);border-radius:20px;padding:1px 12px;margin-left:10px;vertical-align:middle}
+/* 帯グラフ */
+.band{display:flex;height:48px;border-radius:8px;overflow:hidden;font-size:18px;font-weight:700;margin-top:6px}
+.band i{font-style:normal;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--blue)}
+.band i.o{background:var(--line);color:var(--ink)}
+/* おすすめAIのワーク */
+.likes{display:flex;gap:10px;align-items:center;font-size:21px;margin-bottom:10px;flex-wrap:wrap}
+.likes span{border:2px solid var(--blue);color:var(--blue);border-radius:20px;padding:2px 12px;font-weight:700}
+.feed{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.feed button{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:104px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.feed button b{font-size:24px;color:var(--blue)}
+.feed button span{font-size:20px;line-height:1.35;font-weight:700}
+.feed button em{font-style:normal;font-size:15px;color:var(--sub)}
+.feed button.pick{border-color:var(--yellow);background:var(--yellow-soft);box-shadow:0 0 0 3px var(--yellow)}
+.cnt{font-size:20px;color:var(--sub);margin-top:8px}
+/* 地図 */
+.map{display:grid;grid-template-columns:200px 1fr;gap:8px}
+.map .h{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:21px;font-weight:700;display:flex;align-items:center}
+.map .p{border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:21px;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map .p span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;background:#fff}
+.q{border:2px solid var(--line);border-radius:12px;padding:14px 20px;margin-bottom:12px;font-size:23px;line-height:1.6}
+.q .n{display:inline-block;background:var(--blue);color:#fff;font-weight:700;border-radius:6px;padding:0 10px;margin-right:8px}
+.q .w{font-weight:700;background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:6px;padding:0 6px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#note{position:absolute;left:16px;right:16px;bottom:58px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:17px;line-height:1.6;z-index:4}
+/* 先生用の確認ページ（sensei.html） */
+body.list{overflow:auto;height:auto}
+body.list #vp{display:none}
+#list{display:none;max-width:900px;margin:0 auto;padding:24px 18px 60px;line-height:1.7;font-size:16px}
+body.list #list{display:block}
+#list h1{font-size:24px;margin:0 0 4px}
+#list .meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+#list section{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 12px;background:#fff}
+#list h3{margin:0 0 6px;font-size:18px}
+#list h3 .tm{font-size:13px;font-weight:400;color:var(--sub);margin-left:8px}
+#list .ans{background:var(--yellow-soft);border-left:5px solid var(--yellow);padding:8px 12px;margin-top:8px;border-radius:0 6px 6px 0}
+#list .ans b{display:block;font-size:14px;color:var(--sub)}
+#list .kiju{border:2px solid var(--blue)}
+.term{margin-top:10px;border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-size:21px;line-height:1.45}
+.term b{color:var(--blue);margin-right:12px}
+.flow{display:flex;align-items:stretch;gap:8px;margin:4px 0 10px}
+.flow .st{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:19px;line-height:1.4}
+.flow .st b{display:block;color:var(--blue);font-size:22px}
+.flow .ar{align-self:center;font-size:24px;color:var(--sub)}
+.slide.scroll{overflow-y:auto}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.qt{font-size:21px;line-height:1.45;font-weight:700;margin-bottom:6px}
+.qt b{display:inline-block;min-width:34px;color:var(--blue)}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ch button{font:inherit;font-size:18px;text-align:left;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ch button.ng{border-color:var(--sub);color:var(--sub);text-decoration:line-through}
+.ex{margin-top:6px;font-size:17px;line-height:1.5;background:var(--yellow-soft);border-radius:6px;padding:6px 10px}
+.reveal{position:absolute;right:28px;bottom:62px;z-index:3;font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:6px 16px;cursor:pointer}
+.kotae{position:absolute;left:28px;right:28px;bottom:108px;z-index:3;border:2px solid var(--blue);background:#f3f7fe;box-shadow:0 4px 16px #0002;border-radius:10px;padding:12px 18px;font-size:22px;line-height:1.55}
+.kotae b{color:var(--blue);margin-right:8px}
+.kakiran{display:block;width:100%;margin-top:8px;font:inherit;font-size:19px;line-height:1.5;border:2px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;color:var(--ink);background:#fff}
+.kakiran:focus{outline:none;border-color:var(--blue)}
+.kbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:16px;color:var(--sub)}
+.mohan{font:inherit;font-size:17px;font-weight:700;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:8px;padding:5px 14px;cursor:pointer}
+.mohanbox{margin-top:8px;background:var(--yellow-soft);border-left:6px solid var(--yellow);border-radius:0 8px 8px 0;padding:10px 14px;font-size:19px;line-height:1.6}
+.mohanbox>b,.kanten b{color:var(--blue);margin-right:8px}
+.kanten{margin-top:6px;font-size:17px}
+.score{font-size:20px;font-weight:700;color:var(--blue);padding:4px 0 8px}
+#list table{border-collapse:collapse;width:100%;font-size:15px}
+#list td,#list th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+#list th{background:var(--panel)}
+/* ふりかえり用 */
+.guess{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0}
+.guess div{border:2px solid var(--line);border-radius:14px;padding:20px 8px;text-align:center;font-size:26px;font-weight:700}
+.map{grid-template-columns:270px 1fr;gap:6px}
+.map .h{font-size:19px;line-height:1.3}
+.map .p{font-size:18px;padding:6px 10px;gap:6px}
+.map .p span{font-size:17px}
+.map .p em{font-style:normal;color:var(--sub);font-size:14px;margin-left:2px}
+.map .p .c{margin-left:auto;font-weight:700;color:var(--blue);border:0;background:none}
+.scene{font-size:22px;line-height:1.5;background:var(--panel);border-radius:10px;padding:10px 16px;margin-bottom:12px}
+.scene b{color:var(--blue);margin-right:12px;font-size:18px}
+.slide h2 .lay{font-size:16px}
+.qi1 .qt{font-size:25px;line-height:1.5;margin-bottom:12px}
+.qi1 .ch{gap:10px}
+.qi1 .ch button{font-size:23px;min-height:60px}
+.qi1 .again{font:inherit;font-size:16px;font-weight:700;margin-left:8px;padding:4px 12px;border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:8px;cursor:pointer}
+.qi1 .ex{font-size:20px;margin-top:10px;padding:10px 14px;line-height:1.55}
+.facts{display:flex;flex-direction:column;gap:8px}
+.facts div{display:grid;grid-template-columns:170px 1fr;font-size:24px;line-height:1.45;border-bottom:1px solid var(--line);padding:6px 0}
+.facts div p{margin:0}
+.facts div>span{color:var(--sub);font-size:19px;font-weight:700;align-self:center}
+.card.y{margin:6px 0 0}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+
+<section class="slide on cover" data-tm="0〜1分" data-note="前回は、ITパスポート模擬問題の100問を自習で解きました。今日の最初の15分は、その100問をふりかえります。テックリーダーの授業5回と、100問をつなげて見ていきます。">
+  <div class="tag">コンピュータシステム技術 ／ ITパスポート ふりかえり（15分）</div>
+  <h1>その言葉、<br>どこかで聞きませんでしたか？</h1>
+  <p>前回の100問と、テックリーダーの5回の授業</p>
+  <div class="bar"></div>
+</section>
+
+<section class="slide" data-tm="1〜2分" data-note="手を挙げてもらいます。100問の中に、テックリーダーの授業（Amazon・データセンター・孫正義・マスク・SNS と AI）で見たしくみの問題は、何問くらいあったと思いますか。ア〜エで手を挙げてください。答えは次のスライドです。" data-ans="ウ（19問）。100問のうち19問、約5問に1問です。">
+  <h2><span class="no">01</span>授業で見たしくみは、何問あった？</h2>
+  <p class="lead">前回の <b class="b">ITパスポート模擬問題 100問</b>。<br>テックリーダーの授業5回で見たしくみの問題は、何問くらいあったでしょう。</p>
+  <div class="guess"><div>ア　5問くらい</div><div>イ　10問くらい</div><div>ウ　20問くらい</div><div>エ　40問くらい</div></div>
+  <div class="ask">ア〜エで、手を挙げてください。<small>100問をどのくらい覚えているかで、予想が変わります。</small></div>
+</section>
+
+<section class="slide" data-tm="2〜4分" data-note="答えは19問、約5問に1問です。授業ではAWS・データセンター・回線の速さ・衛星・SNS と AI を見ました。そこで見たしくみが、試験ではこういう名前で出ています。小さい数字は100問の番号です。たとえば Netflix の配信ゲームで、地域ごとの箱に作品を先に入れておいたのは、試験では CDN という名前です。300km はなして2か所に置いたのは「並列」です。問い：授業で見たときと、試験の問題とで、ちがうところはどこでしょう。" data-ans="授業では場面（Netflix の配信ゲーム・300km はなして2か所に置く）でしくみを見た。試験では場面が短く、しくみの名前（CDN・並列・IaaS）で問われる。名前を場面と結びつけておくと思い出しやすい。">
+  <h2><span class="no">02</span>答え：<span class="b">19問</span>（約5問に1問）</h2>
+  <div class="map" id="map"></div>
+  <div class="ask">授業で見たときと、試験の問題とで、ちがうところは？</div>
+</section>
+
+<section class="slide" data-tm="4〜6分" data-note="ここから5枚は、授業1回ごとに、新しい問題を1問ずつ解きます。100問と同じ形の4択ですが、場面は授業のものです。30秒考えて、手を挙げてもらってから押してください。押すとすぐ○×と解説が出ます。1回目の授業では、Netflix が AWS からサーバーを借りていました。" data-ans="イ　IaaS。">
+  <h2><span class="no">03</span>Amazonの本当の主役は？～AWS～<span class="lay">100問の分野：AI・IoT・クラウド</span></h2>
+  <div class="scene"><b>授業の場面</b>Netflix は、自分ではサーバーを持たず、AWS から借りていました。</div>
+  <div class="qi1" data-q="0"></div>
+</section>
+
+<section class="slide" data-tm="6〜8分" data-note="2回目の授業では、データセンターを300km以上はなして2か所に置きました。写真は3か所以上に写してしまわれていました。1か所が止まっても、もう1か所でサービスを続けるためです。試験では、これを稼働率（正常に動いている時間の割合）の計算で問います。止まっている確率どうしをかけるのがポイントです。" data-ans="ウ　0.9999。">
+  <h2><span class="no">04</span>止まらないデータセンター<span class="lay">100問の分野：システム（稼働率）</span></h2>
+  <div class="scene"><b>授業の場面</b>データセンターを2か所に置けば、1か所が止まってもサービスは続きます。</div>
+  <div class="qi1" data-q="1"></div>
+</section>
+
+<section class="slide" data-tm="8〜10分" data-note="3回目の授業では、回線と送るものを選んで、届くまでの秒数を出しました。式は「MB×8÷Mbps」でした。試験では、ここに伝送効率（回線の速さのうち、実際に使える割合）が加わります。ノートで計算してから手を挙げてもらいます。" data-ans="ア　40秒。150×8＝1,200M ビット、40×0.75＝30M ビット/秒、1,200÷30＝40秒。">
+  <h2><span class="no">05</span>孫正義と2つの賭け<span class="lay">100問の分野：ネットワーク</span></h2>
+  <div class="scene"><b>授業の場面</b>届くまでの秒数＝ MB × 8 ÷ Mbps。ADSL は ISDN の125倍の速さでした。</div>
+  <div class="qi1" data-q="2"></div>
+</section>
+
+<section class="slide" data-tm="10〜11分" data-note="4回目の授業では、衛星の高さで遅延（反応の遅れ）が変わりました。遠くまで行って帰ってくるほど遅れます。それなら、遠くに送らずに近くで処理すれば遅れは小さくなります。試験ではこの考え方に名前がついています。" data-ans="エ　エッジコンピューティング。">
+  <h2><span class="no">06</span>宇宙から届くネット<span class="lay">100問の分野：AI・IoT・クラウド</span></h2>
+  <div class="scene"><b>授業の場面</b>遠くまで行って帰ってくるほど、遅延（反応の遅れ）は大きくなります。</div>
+  <div class="qi1" data-q="3"></div>
+</section>
+
+<section class="slide" data-tm="11〜12分" data-note="5回目の授業では、SNS の②バックエンドで、投稿やフォローがデータベースに記録されていました。データベースは表の集まりで、表どうしは列でつながっています。" data-ans="イ　外部キー。">
+  <h2><span class="no">07</span>SNS と AI<span class="lay">100問の分野：データベース</span></h2>
+  <div class="scene"><b>授業の場面</b>投稿・フォロー・いいねは、データベース（記録の倉庫）にしまわれています。</div>
+  <div class="qi1" data-q="4"></div>
+</section>
+
+<section class="slide" data-tm="12〜13分" data-note="今度は逆の話です。授業ではほとんど出てこなかったのに、試験のテクノロジ系でいちばん多い分野があります。公開されている過去の試験では、テクノロジ系の約45問のうち約18問、約4割がこの分野でした。100問でも24問入れてあります。問い：どの分野でしょう。答えを見てから、100問のアプリでその分野をしぼって、自分の正答率を確かめてもらいます。" data-ans="セキュリティ（フィッシング・ランサムウェア・公開鍵暗号・多要素認証など）。授業の19問の中では、可用性の1問だけでした。">
+  <h2><span class="no">08</span>授業に出てこなかったのに、試験でいちばん多い分野は？</h2>
+  <p class="lead">本物の試験のテクノロジ系 <b class="b">約45問</b> のうち、ある1つの分野が <mark>約4割</mark> をしめています。</p>
+  <div class="band"><i style="width:40%">？？？　約4割</i><i class="o" style="width:60%">ほかの8分野</i></div>
+  <p class="small">100問の分野：基礎理論・アルゴリズム・コンピュータの部品・システム・マルチメディア・データベース・ネットワーク・？？？・AI/IoT/クラウド</p>
+  <div class="ask">どの分野でしょう。<small>授業の19問の中には、この分野は1問しかありません。</small></div>
+</section>
+
+<section class="slide" data-tm="13〜14分" data-note="ITパスポート試験は、IPA（情報処理推進機構）が行う国家試験です。会場のコンピュータで解く CBT 方式で、全国でほぼ毎日受けられます。120分で100問。ストラテジ系（会社と法律）・マネジメント系（開発と管理）・テクノロジ系（技術）の3つの分野があり、総合で1,000点中600点以上、しかも3つの分野それぞれで300点以上をとると合格です。前回の100問はテクノロジ系だけです。高校生も受けられ、就職や進学の書類に書けます。">
+  <h2><span class="no">09</span>ITパスポート試験とは</h2>
+  <div class="facts">
+    <div><span>だれが行う</span><p>国の試験（IPA が実施）</p></div>
+    <div><span>受け方</span><p>会場のコンピュータで解く（CBT）</p></div>
+    <div><span>時間と数</span><p>120分で100問</p></div>
+    <div><span>3つの分野</span><p>ストラテジ系 約35問・マネジメント系 約20問・<b class="b">テクノロジ系 約45問</b></p></div>
+    <div><span>合格</span><p>総合 600点以上（1,000点中）、かつ 各分野 300点以上</p></div>
+  </div>
+  <p class="small">前回の100問は、このうち<b class="b">テクノロジ系</b>だけを集めたものです。</p>
+</section>
+
+<section class="slide" data-tm="14〜15分" data-note="最後に、これからやることです。100問のページは、まちがえた問題だけを解き直せます。分野でしぼれるので、セキュリティから始めるとよいです。学年末考査のテクノロジ系の問題は、この100問がもとになります。答えを覚えるのではなく、今日のように、授業の場面と言葉を結びつけて覚えてください。">
+  <h2><span class="no">10</span>これからやること</h2>
+  <div class="flow">
+    <div class="st"><b>1</b>100問のページを開く</div><span class="ar">→</span>
+    <div class="st"><b>2</b>「まちがえた問題だけ」を解き直す</div><span class="ar">→</span>
+    <div class="st"><b>3</b>分野を<br>セキュリティにしぼる</div>
+  </div>
+  <div class="card y"><span class="k">学年末考査</span><span class="d">テクノロジ系の問題は、この100問がもとになります。</span></div>
+  <div class="ask">答えの記号ではなく、<br>「授業のどの場面の言葉か」と結びつけて覚えましょう。</div>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<div id="list"></div>
+<script>
+const VER = "2026-12-14a";
+
+/* 授業5回で見たしくみと、それが出てくる100問（itpass）の番号。授業で名前を出していない物（IaaS・CDN・並列など）も、しくみを見ていれば入れる。
+   UPS は Amazon の回（データセンターの中）で出した。止まらないデータセンターの回は「300km はなして2か所」「3か所に写す」。番号は ITパスポート風テクノロジ100.html の RAW の並び（1から）。
+   regression-itpass-furikaeri.js が、番号の問題の正解に言葉が入っているかを確かめる */
+const MAP=[
+ ["Amazonの本当の主役は？～AWS～",[[93,"クラウド"],[94,"IaaS"],[95,"SaaS"],[96,"UPS"],[98,"CDN"],[99,"スケールアウト"]]],
+ ["止まらないデータセンター",[[32,"稼働率（並列）"],[31,"稼働率（直列）"],[72,"可用性"],[34,"RAID1"]]],
+ ["孫正義と2つの賭け",[[61,"伝送時間"],[18,"CPU"]]],
+ ["宇宙から届くネット",[[63,"低遅延"],[97,"エッジ"]]],
+ ["SNS と AI",[[51,"データベース"],[100,"フィルターバブル"],[24,"GPU"],[90,"ディープラーニング"],[92,"生成 AI"]]]];
+const NMAP=MAP.reduce((a,m)=>a+m[1].length,0);
+
+/* 新しい5問：[授業, 問い, 選択肢, 正解の番号(0から), 解説, まちがいの選択肢を選んだ人へ] */
+const QS=[
+ ["Amazonの本当の主役は？～AWS～","ある動画配信の会社は、自分ではサーバーを持たず、AWS から仮想サーバーと記憶装置を借りて、その上に自分たちの配信アプリを動かしています。この会社が使っているクラウドの形態はどれですか。",
+  ["SaaS","IaaS","オンプレミス","CDN"],1,
+  "IaaS は、サーバーや記憶装置などの「土台」を借りる形態です。アプリは自分で載せます。SaaS は Gmail や Classroom のように、アプリそのものを使う形態です。",
+  "オンプレミスは、サーバーを自分で持つことです。CDN は、利用者の近くのサーバーから配信するしくみで、借り方の名前ではありません。"],
+ ["止まらないデータセンター","稼働率が 0.99 のデータセンターを2か所使います。どちらか1か所でも動いていればサービスが続くとき、全体の稼働率はどれですか。",
+  ["0.9801","0.99","0.9999","0.999"],2,
+  "2か所とも止まる確率は 0.01×0.01＝0.0001 です。全体の稼働率は 1−0.0001＝0.9999 です。並列にすると、1か所のときより止まりにくくなります。",
+  "0.9801 は 0.99×0.99 で、2か所とも動いていないとだめな「直列」の答えです。"],
+ ["孫正義と2つの賭け","通信速度 40M ビット/秒の回線で、150M バイトの動画を送ります。伝送効率（回線の速さのうち、実際に使える割合）が 75% のとき、送るのにかかる時間はどれですか。",
+  ["40秒","30秒","5秒","3.75秒"],0,
+  "150M バイト×8＝1,200M ビットです。実際の速さは 40×0.75＝30M ビット/秒なので、1,200÷30＝40秒です。",
+  "30秒は伝送効率を使わなかった答え、5秒と3.75秒は ×8（バイトをビットにする）を忘れた答えです。"],
+ ["宇宙から届くネット","工場の検査カメラの映像を、遠くのクラウドに送らず、工場の中にある機器でその場で判定して、不良品をすぐにはじけるようにしました。この考え方はどれですか。",
+  ["クラウドコンピューティング","シンクライアント","スケールアウト","エッジコンピューティング"],3,
+  "エッジコンピューティングは、データを利用者や機器の近く（エッジ＝はし）で処理して、遅延（反応の遅れ）や通信量を小さくする考え方です。",
+  "シンクライアントは、処理をサーバーにまかせる方式で、逆の考え方です。スケールアウトは、サーバーの台数を増やすことです。"],
+ ["SNS と AI","SNS のデータベースの「投稿」表には、投稿した人を表す「ユーザー番号」の列があり、「ユーザー」表の主キーの値を参照しています。この「投稿」表の「ユーザー番号」の列を何といいますか。",
+  ["主キー","外部キー","インデックス","ビュー"],1,
+  "外部キーは、別の表の主キーを参照して、2つの表をつなぐ列です。「投稿」と「ユーザー」がつながるので、だれの投稿かがわかります。",
+  "主キーは、その表の中で1行を1つに決める列です。「投稿」表の主キーは、投稿番号のような列です。"]];
+
+(()=>{
+const $=id=>document.getElementById(id);
+$('ver').textContent='版 '+VER;
+const slides=[...document.querySelectorAll('.slide')];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const K='アイウエ';
+/* ===== 先生用の確認ページ（sensei.html） ===== */
+const LIST=/sensei\.html$/.test(location.pathname)||/^#ichiran$/.test(location.hash);
+if(LIST){
+  document.body.classList.add('list');
+  let h='<h1>先生用：ITパスポート ふりかえり（15分）</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術（高3）。授業の最初の15分に大画面に映す　／　生徒に映すのは index.html（→ で次、N でメモ）　／　前回の100問：itpass/（先生用 itpass/sensei.html）</div>';
+  h+='<section><h3>新しい5問の答え（スライド03〜07）</h3><table><tr><th>スライド</th><th>問い</th><th>答え</th><th>解説</th></tr>'+QS.map((q,i)=>'<tr><td>'+String(i+3).padStart(2,'0')+'<br>'+esc(q[0])+'</td><td>'+esc(q[1])+'<br><span style="color:var(--sub)">'+q[2].map((c,j)=>K[j]+' '+esc(c)).join('　')+'</span></td><td><b>'+K[q[3]]+'</b> '+esc(q[2][q[3]])+'</td><td>'+esc(q[4])+'<br><span style="color:var(--sub)">'+esc(q[5])+'</span></td></tr>').join('')+'</table></section>';
+  h+='<section><h3>授業5回で見たしくみと100問の対応（'+NMAP+'問）</h3><div style="color:var(--sub);font-size:14px">授業で名前を出していない物（IaaS・SaaS・CDN・スケールアウト・並列・RAID1・エッジ・ディープラーニング）は、しくみだけ見ています。UPS は Amazon の回で出しました。</div><table><tr><th>授業</th><th>100問の番号と言葉</th></tr>'+MAP.map(m=>'<tr><td>'+esc(m[0])+'</td><td>'+m[1].map(x=>'問'+x[0]+' '+esc(x[1])).join('、')+'</td></tr>').join('')+'</table></section>';
+  h+='<h2 style="font-size:20px;margin:24px 0 10px">スライドごとのメモと答えの目安</h2>';
+  slides.forEach((s,i)=>{
+    const hh=(s.querySelector('h2')||s.querySelector('h1')).cloneNode(true);hh.querySelectorAll('.no,.lay').forEach(n=>n.remove());
+    h+='<section><h3>'+(i===0?'表紙':String(i).padStart(2,'0'))+'　'+esc(hh.textContent.trim())+'<span class="tm">'+esc(s.dataset.tm||'')+'</span></h3><div>'+esc(s.dataset.note||'')+'</div>'+
+       (s.dataset.ans?'<div class="ans"><b>答えの目安</b>'+esc(s.dataset.ans)+'</div>':'')+'</section>';
+  });
+  h+='<section><h3>事実の出どころ（2026年12月に確認）</h3><div>ITパスポート試験：IPA（情報処理推進機構）の試験案内。CBT 方式・120分・100問、ストラテジ系 約35問・マネジメント系 約20問・テクノロジ系 約45問、合格は総合評価点 600点以上（1,000点満点）かつ 分野別評価点 それぞれ 300点以上。セキュリティが約4割：公開されている過去の試験（令和7・8年度）のテクノロジ系 45〜46問中 18問（100問を作ったときに itpassportsiken.com で数えたもの）。</div></section>';
+  $('list').innerHTML=h;
+  return;
+}
+
+/* スライド02：授業と100問の対応 */
+$('map').innerHTML=MAP.map(m=>'<div class="h">'+esc(m[0])+'</div><div class="p">'+m[1].map(x=>'<span>'+esc(x[1])+'<em>問'+x[0]+'</em></span>').join('')+'<span class="c">'+m[1].length+'問</span></div>').join('');
+
+/* 問い：「答えを見る」で答えを出す（新しい5問のスライドは○×が出るので付けない） */
+slides.forEach(s=>{if(!s.dataset.ans)return;const a=s.querySelector('.ask');if(!a)return;
+  const b=document.createElement('button');b.className='reveal';b.textContent='答えを見る';
+  const k=document.createElement('div');k.className='kotae';k.hidden=true;k.innerHTML='<b>答え</b>'+esc(s.dataset.ans);
+  b.onclick=()=>{k.hidden=!k.hidden;b.textContent=k.hidden?'答えを見る':'答えをかくす'};a.after(b,k);});
+
+/* 新しい5問：選ぶとすぐ○×と解説（押し直しはできない。もう一度は「やり直す」） */
+document.querySelectorAll('.qi1').forEach(d=>{
+  const q=QS[+d.dataset.q];
+  const draw=()=>{d.classList.remove('done');
+    d.innerHTML='<div class="qt">'+esc(q[1])+'</div><div class="ch">'+q[2].map((c,j)=>'<button data-j="'+j+'">'+K[j]+'　'+esc(c)+'</button>').join('')+'</div><div class="ex" hidden></div>';};
+  draw();
+  d.addEventListener('click',e=>{
+    if(e.target.closest('.again')){draw();return}
+    const b=e.target.closest('.ch button');if(!b||d.classList.contains('done'))return;
+    const j=+b.dataset.j,ok=j===q[3];d.classList.add('done');
+    b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[q[3]].classList.add('ok');
+    const ex=d.querySelector('.ex');ex.hidden=false;
+    ex.innerHTML=(ok?'<b>○ 正解。</b>':'<b>× 正解は '+K[q[3]]+'。</b>')+esc(q[4])+'<br>'+esc(q[5])+' <button class="again">やり直す</button>';});
+});
+
+const vp=$('vp'),stage=$('stage');
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>
