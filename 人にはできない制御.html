@@ -117,6 +117,11 @@ pre.code .cm{color:#5d636b}
 </style>
 <style>.ch button{font-size:15px;padding:4px 10px}.ch{gap:4px}.road div{padding:3px 8px;font-size:13.5px;line-height:1.35}.road b{font-size:15px}.road{margin:4px 0}
 .need{border-left:6px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 12px;margin:4px 0}
+@media (max-width:900px){header{flex-wrap:wrap;gap:2px 10px}header .ttl{flex:1 1 100%;font-size:14px}}
+.must{font-size:13px;font-weight:700;background:var(--yel-soft);border:2px solid var(--yel);border-radius:99px;padding:1px 10px;white-space:nowrap}
+.word{border:1px dashed var(--line);border-radius:8px;padding:3px 10px;margin:4px 0;font-size:14.5px;color:#3b4047}
+.word b{color:var(--ink)}
+.how{font-size:14.5px;color:var(--mute);margin:2px 0}
 .ch2{grid-template-columns:1fr 1fr}
 .ch2 button{min-height:44px}
 .side .meters{margin-top:4px}
@@ -124,7 +129,7 @@ pre.code .cm{color:#5d636b}
 </style>
 <body>
 <div class="app">
-<header><span class="ttl">人にはできない制御　振り上げる・2本の棒・先を読む（現代制御 発展）</span><span id="ver"></span></header>
+<header><span class="ttl">人にはできない制御　振り上げる・2本の棒・先を読む（現代制御 発展）</span><span class="must">最後に確認テストを提出（必須）</span><span id="ver"></span></header>
 <main id="main">
   <div class="side"><div class="card" id="scene"></div><div class="card" id="graph" style="margin-top:6px"></div><div class="meters" id="meters"></div></div>
   <div class="card q" id="q"></div>
@@ -132,7 +137,7 @@ pre.code .cm{color:#5d636b}
 </div>
 <script>
 "use strict";
-const VER = "2026-12-14b";
+const VER = "2026-12-14c";
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
@@ -306,6 +311,7 @@ const obsName = x => ({ 35: "1つ目", 65: "2つ目", 95: "3つ目", 120: "4つ�
 
 /* ===== ページ ===== */
 const PAGES = [
+  { k: "start", t: "はじめに：今日は自分で進めます" },
   { k: "game", t: "手で振り上げて、立てろ", sim: "sw", goal: "ぶら下がった棒を、台車をゆらして振り上げ、真上で止める。20秒の間に、棒の先を真上から 20° 以内に入れられたらすごい。" },
   { k: "st1", t: "ステップ1：まず、棒にいきおいをつける", sim: "sw", step: 1, goal: "台車を決まったリズムで左右にゆらして、棒を高く上げる。リズムを2つ以上ためして、いちばん上がるリズムを見つける。" },
   { k: "st2", t: "ステップ2：棒を見て、タイミングを合わせる", sim: "sw", step: 2, goal: "棒の動きを見ながら押して、棒を真上まで上げる。" },
@@ -318,6 +324,7 @@ const PAGES = [
 ];
 const NP = PAGES.length;
 let pg = 1, passed = 0, res = null;
+const LIST_FREE = /^#sensei$/.test(location.hash);   // 先生が中を見るとき：考えように答えなくても進める
 let T1 = "t1", SS = "s90", QE = null, SSLOG = {}, GS = "low", GSLOG = {}, HS = 0.3, HSLOG = {}, Q1 = null, Q2 = null, Q3 = null, Q4 = null, Q5 = null, gameBest = null, lastPoke = -9;
 
 /* ===== 動かす ===== */
@@ -494,27 +501,48 @@ function logTable(LOG, keys, name, head, rf) {
 function body(P) {
   const dis = busy();
   switch (P.k) {
+    case "start": return `<div class="goal"><b>今日の課題（提出が必要です）</b>このページを最初から最後まで自分で進め、<strong>最後の「確認テスト」を提出</strong>します。提出まで終わって、今日の授業は完了です。テストは、出席番号（4けた）を入れて始め、「提出する」ボタンを押すと先生に届きます。</div>
+      <p><b>今日のテーマ：人にはできない制御</b>　前回（レベル1）は、台車の上の1本の棒を、4つの<b>状態</b>（台車の位置・速さ、棒の角度・角速度）をまとめて見て立てました。今日はその先です。人の手ではまず無理な制御を、コンピュータがどうやって実現しているかを、3つの例で体験します。</p>
+      <table class="cmp"><tr><th>ページ</th><th>やること</th><th>目安</th></tr>
+        <tr><td>2</td><td><b>ゲーム</b>：ぶら下がった棒を、自分の指で振り上げて真上で止めてみる（できなくて当たり前です）</td><td>3分</td></tr>
+        <tr><td>3〜6</td><td><b>① 振り上げて立てる</b>：同じことをコンピュータにやらせる。いきなりは無理なので、4つのステップ（ゆらす → 合わせる → 測る → 立てる）で少しずつゴールに近づける</td><td>11分</td></tr>
+        <tr><td>7</td><td><b>② 棒が2本</b>：2本つないだ棒を立てる（二重倒立振子）</td><td>5分</td></tr>
+        <tr><td>8</td><td><b>③ 先を読む</b>：自動運転の車が、未来を計算して障害物をよける（モデル予測制御）</td><td>5分</td></tr>
+        <tr><td>9</td><td>現場ではどこに使われているか</td><td>2分</td></tr>
+        <tr><td>10</td><td><strong>確認テスト（選択8問＋記述3問・50点）→ 提出</strong></td><td>15分</td></tr></table>
+      <div class="step5"><div class="now"><b>進め方</b><span>① 説明を読む　② えらんで「動かす」を押す　③ 結果の表を見る　④「考えよう」に答える　⑤「次へ」。失敗してもかまいません。<b>失敗の理由を読むことが、今日の勉強です。</b></span></div>
+        <div><b>テストに出ます</b><span>各ページの結果（なぜ失敗したか・なぜうまくいったか）と「考えよう」の解説から出題します。記述もあるので、理由を自分の言葉で言えるように読み進めましょう。</span></div></div>`;
     case "game": return `<p>台車の下に、長さ 1m の棒がぶら下がっています。ボタンを<b>押している間だけ</b>、台車がその向きに加速します（キーボードの ← → でも動きます）。ブランコをこぐように台車をゆらして、棒を真上まで振り上げてみましょう。<b>本当の速さ</b>で20秒です。</p>
+      <p class="how">やり方：「スタート」を押す → ← → のボタンを押したりはなしたりして台車をゆらす。棒がふれる向きに合わせるのがコツです。1〜2回やったら、下の「考えよう」に答えて次へ進みます（できなくて当たり前です）。</p>
       ${dis ? `<div class="hold"><button id="hL">← 左へ</button><button id="hR">右へ →</button></div>` : `<div class="nav" style="justify-content:flex-end"><button class="btn pri" id="gameGo">${S ? "もう一度" : "スタート（20秒）"}</button></div>`}
       ${gameBest != null ? `<p class="hint">これまでのいちばん：真上から <b>${gameBest.best.toFixed(0)}°</b> まで近づいた${gameBest.upMax > 0 ? `・真上 20° 以内に <b>${gameBest.upMax.toFixed(1)}秒</b>` : ""}</p>` : ""}
       ${passed >= pg && !dis ? choiceHTML(GAMEQ, Q1, "q1") : ""}`;
     case "st1": return `${road(1)}<p class="need"><b>まず必要なこと：</b>棒を高く上げるには、棒に<b>いきおい（エネルギー）</b>をためる必要があります。いちばんかんたんな方法は、台車を<b>決まったリズム</b>で左右にゆらすことです（時間で動かす）。</p>
+      <p class="word"><b>ことば：エネルギー</b>＝棒の「高さ」と「速さ」を合わせた、いきおいの量。真下で止まっている＝0%、真上でちょうど止まれる＝100%。絵の右の黄色い棒が、いまのエネルギーです。</p>
+      <p class="how">やり方：リズムを1つえらぶ → 「動かす」 → 表を見る。<b>2つ以上</b>ためすと次へ進めます。グラフの山が高いほど、棒が高く上がっています。</p>
       <div class="opts"><b>ゆらすリズム（行って帰る時間）</b>${TIMER_KEYS.map(k => `<button data-t1="${k}" class="${T1 === k ? "sel" : ""}" ${dis ? "disabled" : ""}>${STRAT[k].T}秒</button>`).join("")}</div>
       ${logTable(SSLOG, TIMER_KEYS.filter(k => SSLOG[k]), k => STRAT[k].n, "リズム", resSW)}`;
     case "st2": return `${road(2)}<p class="need"><b>のこった問題：</b>決まったリズムでは、棒が大きくふれるほど、ふれる時間がのびて<b>タイミングがずれました</b>。<br><b>次に必要なこと：</b>時計ではなく<b>棒の動きを見て</b>押す（フィードバック）。ブランコを押すとき、ブランコを見て押すのと同じです。</p>
       <pre class="code" style="white-space:pre-wrap">棒が右へふれている → 台車を左へ加速
 棒が左へふれている → 台車を右へ加速　（強さはいつも同じ）</pre>
+      <p class="word"><b>ことば：フィードバック</b>＝結果（いまの棒の動き）を見て、出力（台車の動かし方）を決め直すこと。ステップ1は時計だけを見ていたので、フィードバックではありません。</p>
+      <p class="how">やり方：「動かす」を押して、棒と右のエネルギーの棒がどうなるかを見ます。</p>
       ${logTable(SSLOG, ["pump"].filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}`;
     case "st3": return `${road(3)}<p class="need"><b>のこった問題：</b>押し続けたので、いきおいがつきすぎて<b>ぐるぐる回りました</b>。<br><b>次に必要なこと：</b>棒の<b>エネルギー</b>（高さ＋速さ）を計算して、「真上でちょうど止まれる分」（100%）にそろえる。</p>
       <pre class="code" style="white-space:pre-wrap">エネルギーが足りない → 足りない分だけ押す
 ちょうど（100%）→ 押さない　／　多すぎる → 逆向きに押してへらす</pre>
+      <p class="how">やり方：「動かす」を押す。エネルギーの棒が青い線（100%）にそろうか、棒が真上で止まれるかを見ます。そのあと「考えよう」に答えます。</p>
       ${logTable(SSLOG, ["swing"].filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}
       ${passed >= pg && !dis ? choiceHTML(ENQ, QE, "qe") : ""}`;
     case "st4": return `${road(4)}<p class="need"><b>のこった問題：</b>真上の近くまでは来ますが、<b>そこで止まれません</b>。<br><b>最後に必要なこと：</b>真上の近くに来たら、レベル1の<b>立てる制御</b>（4つの状態を見る最適制御）にバトンタッチする。では、真上から何度まで近づいたら切りかえますか。</p>
+      <p class="word"><b>ことば：最適制御</b>＝「何を大事にするか」を数（重み）で決めると、4つの状態それぞれにかける強さを、コンピュータが計算で決めてくれる方法（レベル1で使いました）。</p>
+      <p class="how">やり方：角度を1つえらぶ → 「動かす」。失敗したら理由を読んで、ほかの角度をためします。合格したあとも、<b>遠すぎる（90°）と近すぎる（5°）の両方</b>をためしておくと、テストで役に立ちます。</p>
       <div class="ch ch2">${SWITCH_KEYS.map(k => `<button data-ss="${k}" class="${SS === k ? "selc" : ""}" ${dis ? "disabled" : ""}>${esc(STRAT[k].n)}</button>`).join("")}</div>
       ${logTable(SSLOG, SWITCH_KEYS.filter(k => SSLOG[k]), k => STRAT[k].n, "作戦", resSW)}
       ${passed >= pg && !dis ? choiceHTML(SWQ, Q2, "q2") : ""}`;
     case "dp": return `<p>棒を2本、関節でつなぎました（<b>二重倒立振子</b>）。状態は <b>6つ</b>：台車の位置・速さ、下の棒の角度・角速度、上の棒の角度・角速度。かんたんな方から順に、①→②→③ とためしましょう。</p>
+      <p class="word"><b>ことば：状態</b>＝いまの機械のようすを表す数の組。<b>強さ</b>＝それぞれの状態のずれを何倍して台車を動かすか。状態が6つなら、強さも6つ決めます。</p>
+      <p class="how">やり方：①をえらんで「動かす」→ 結果を読む → ②が選べるようになる → ③まで進む。合格したら「つついてみる」もためせます。</p>
       <div class="ch">${GAIN_KEYS.map((k, i) => `<button data-gs="${k}" class="${GS === k ? "selc" : ""}" ${dis || (i > 0 && !GSLOG[GAIN_KEYS[i - 1]]) ? "disabled" : ""}>${esc(GAINS[k].n)}</button>`).join("")}</div>
       <p class="hint">最適制御で計算した6つの強さ：${["位置", "速さ", "下の角度", "下の角速度", "上の角度", "上の角速度"].map((n, i) => `${n} <b>${K2[i].toFixed(1)}</b>`).join("・")}</p>
       ${logTable(GSLOG, GAIN_KEYS.filter(k => GSLOG[k]), k => GAINS[k].n.replace(/（.*/, "").replace(/^. (まず、|次に、)?/, ""), "使った状態", resDP)}
@@ -526,10 +554,11 @@ function body(P) {
         <div><b>② いちばんよいのを選ぶ</b><span>ぶつからない・道の真ん中に近い・急ハンドルが少ない、を点数にして比べる</span></div>
         <div><b>③ 最初だけ使う</b><span>選んだ走り方の最初の 0.1秒だけ実行し、また①から計算し直す</span></div></div>
       <div class="opts"><b>見通す時間</b>${HOPT.map((h, i) => `<button data-hs="${h}" class="${HS === h ? "sel" : ""}" ${dis || (i > 0 && !HSLOG[HOPT[i - 1]]) ? "disabled" : ""}>${h}秒</button>`).join("")}</div>
-      <p class="hint">短い方から順にためします（前の結果が出ると、次が選べます）。</p>
+      <p class="word"><b>ことば：模型（モデル）</b>＝機械の動きを計算で予想するための式。<b>見通す時間</b>＝何秒先の未来まで計算するか。絵の青い帯が、見通している範囲です。</p>
+      <p class="how">やり方：短い方から順にためします（前の結果が出ると、次が選べます）。細い線が「ためした未来」、太い青線が「えらんだ未来」です。</p>
       ${logTable(HSLOG, HOPT.filter(h => HSLOG[h]), h => `${h}秒（${(h * P3.V).toFixed(0)}m 先まで）`, "見通す時間", resCar)}
       ${passed >= pg && !dis ? choiceHTML(MPCQ, Q4, "q4") : ""}`;
-    case "real": return `<p>今日の3つは、どれも現場で使われている考え方です。</p>
+    case "real": return `<p>今日の3つは、どれも現場で使われている考え方です。表を読んで「考えよう」に答えたら、次は<strong>確認テスト（提出）</strong>です。</p>
       <table class="cmp"><tr><th>今日やったこと</th><th>考え方</th><th>現場の例</th></tr>
         <tr><td>振り上げて、立てる</td><td>状況で制御を切りかえる（遠くはエネルギー、近くは最適制御）</td><td>ドローンの離陸 → 飛行 → 着陸のモード切りかえ、ロボットの歩く・走る・立ち上がる</td></tr>
         <tr><td>棒が2本</td><td>状態がふえても、模型と最適制御で強さをいっぺんに計算</td><td>人型ロボット・ロボットアーム（関節がたくさん）、大型ロケットの姿勢</td></tr>
@@ -548,13 +577,15 @@ function choiceHTML(Q, a, key) {
 }
 function render() {
   const P = PAGES[pg - 1];
-  if (P.k === "real") passed = Math.max(passed, pg);
+  if (P.k === "real" || P.k === "start" || LIST_FREE) passed = Math.max(passed, pg);
   $("main").className = P.sim ? "" : "full";
-  const lab = P.k === "game" ? "ゲーム" : P.k === "test" ? "テスト" : P.sim ? "やってみる" : "スライド";
+  const lab = P.k === "start" ? "はじめに" : P.k === "game" ? "ゲーム" : P.k === "test" ? "テスト" : P.sim ? "やってみる" : "スライド";
   let h = `<h2><span class="no">${pg} / ${NP}　${lab}</span>${esc(P.t)}</h2>${P.goal ? `<div class="goal"><b>ゴール（こう動けばOK）</b>${esc(P.goal)}</div>` : ""}` + body(P);
   if (res) h += `<div class="res ${res.cls}">${res.html}</div>`;
   if (["st1", "st2", "st3", "st4", "dp", "mpc"].includes(P.k)) h += `<div class="nav" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" id="sGo" ${busy() ? "disabled" : ""}>動かす（2倍の早送り）</button></div>`;
-  h += nav(passed >= pg);
+  const QA = { game: Q1, st3: QE, st4: Q2, dp: Q3, mpc: Q4, real: Q5 }, needQ = P.k in QA && QA[P.k] == null && !LIST_FREE;
+  if (passed >= pg && needQ && !busy()) h += `<p class="how" style="text-align:right">「考えよう」に答えると、次へ進めます。</p>`;
+  h += nav(passed >= pg && !needQ);
   $("q").innerHTML = h;
   bind();
   draw();
@@ -693,12 +724,12 @@ async function tSend() {
 }
 const tCopyText = () => Object.entries(tData()).map(([k, v]) => k + "：" + v).join("\n");
 function testPage() {
-  if (!TS) return `<p>選択8問（各4点）と記述3問（各6点）、あわせて50点です。目安は <b>${TMIN}分</b>。終わったら「提出する」を押します。提出すると、答え合わせと記述の模範解答が出ます。</p>
+  if (!TS) return `<div class="goal"><b>ここが今日の提出物です</b>このテストを最後まで答えて「提出する」を押すと、先生に届きます。提出して「先生に送信しました」と出たら、今日の課題は完了です。前のページにもどって見直しながら答えてかまいません。</div><p>選択8問（各4点）と記述3問（各6点）、あわせて50点です。目安は <b>${TMIN}分</b>。終わったら「提出する」を押します。提出すると、答え合わせと記述の模範解答が出ます。</p>
     <div class="goal"><b>出席番号（4けた）</b><input id="tno" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:22px;width:120px;padding:4px 8px;border:2px solid var(--line);border-radius:8px"> <span id="tmsg" class="hint"></span></div>
     <div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tStart">はじめる</button></div>`;
   const sent = !!TS.sent, left = Math.max(0, TMIN * 60 - Math.floor((Date.now() - TS.t0) / 1000));
   let h = `<p class="hint">出席番号 <b>${esc(TS.no)}</b>　${sent ? `提出しました（${esc(TS.sent)}）` : `のこり時間の目安 <b id="tleft">${Math.floor(left / 60)}分${String(left % 60).padStart(2, "0")}秒</b>（0 になっても書けます）`}</p>`;
-  if (sent) h += `<div class="res ${TS.net === "ok" ? "ok" : "ng"}"><div class="done-big">選択 ${tScore()} / 32 点</div>${TS.net === "ok" ? "先生に送信しました。記述（18点）は先生が採点します。" : "送信できませんでした。「答えをコピー」を押して、Classroom に貼って提出してください。"}
+  if (sent) h += `<div class="res ${TS.net === "ok" ? "ok" : "ng"}"><div class="done-big">選択 ${tScore()} / 32 点</div>${TS.net === "ok" ? "<b>先生に送信しました。これで今日の課題は完了です。</b>記述（18点）は先生が採点します。下の解説と模範解答を読んで、まちがえた所を確かめましょう。" : "送信できませんでした。「答えをコピー」を押して、Classroom に貼って提出してください。"}
     <div class="nav" style="justify-content:flex-start">${TS.net !== "ok" ? '<button class="btn" id="tResend">もう一度送る</button>' : ""}<button class="btn" id="tCopy">答えをコピー</button><span id="tcmsg" class="hint"></span></div></div>`;
   TC.forEach((Q, i) => { const a = TS.ans[i];
     h += `<div class="tq"><p><b>問${i + 1}</b>　${esc(Q.q)}</p><div class="ch">${Q.o.map((o, k) => `<button data-ta="${i}:${k}" class="${sent ? (k === Q.a ? "ok" : k === a ? "ng" : "") : a === k ? "selc" : ""}" ${sent ? "disabled" : ""}>${"アイウエ"[k]}　${esc(o)}</button>`).join("")}</div>
@@ -707,7 +738,7 @@ function testPage() {
     h += `<div class="tq"><p><b>問${TC.length + i + 1}（記述・${W.pt}点）</b>　${esc(W.q)}</p><textarea data-tw="${i}" rows="3" ${sent ? "disabled" : ""} style="width:100%;font-size:16px;padding:6px;border:2px solid var(--line);border-radius:8px">${esc(TS.w[i] || "")}</textarea>
     ${sent ? `<div class="res ok"><b>模範解答</b>　${esc(W.model)}</div>` : ""}</div>`; });
   const nA = Object.keys(TS.ans).length, nW = TW.filter((W, i) => (TS.w[i] || "").trim()).length;
-  if (!sent) h += `<div class="res run">答えた数：選択 ${nA} / ${TC.length}・記述 ${nW} / ${TW.length}</div><div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tSubmit" ${TS.sending ? "disabled" : ""}>${TS.sending ? "送っています…" : "提出する"}</button></div>`;
+  if (!sent) h += `<div class="res run"><b>書き終わったら、かならず「提出する」を押してください（押さないと先生に届きません）。</b>　答えた数：選択 ${nA} / ${TC.length}・記述 ${nW} / ${TW.length}</div><div class="nav" style="justify-content:flex-end"><button class="btn pri" id="tSubmit" ${TS.sending ? "disabled" : ""}>${TS.sending ? "送っています…" : "提出する"}</button></div>`;
   return h;
 }
 function tBind() {
@@ -738,9 +769,13 @@ function renderList() {
   const QS = [["1 手で振り上げて、立てろ", GAMEQ], ["4 ステップ3（測る）", ENQ], ["5 ステップ4（立てる）", SWQ], ["6 二重倒立振子", DPQ], ["7 モデル予測制御", MPCQ], ["8 現場", REALQ]];
   $("main").innerHTML = `<h1 style="font-size:26px;margin:6px 0">先生用の確認ページ</h1>
     <p>現代制御の発展編です。レベル1（<a href="../feedback3/">feedback3</a>：1本の棒を状態フィードバックで立てる）の先にある「人にはできない制御」を3つ体験します。<b>①振り上げて立てる</b>（4つのステップで少しずつ：ゆらす→合わせる→測る→立てる）、<b>②二重倒立振子</b>（状態6つを最適制御）、<b>③モデル予測制御</b>（自動運転の障害物よけ）。どれも乱数なしの計算なので、同じえらび方なら毎回同じ結果です。判定は動作で行います。</p>
-    <div class="row"><b>授業の流れ（45分＝学習28分＋確認テスト15分）</b>
+    <div class="row" style="border-color:#f5b301;background:#fff6d6"><b>自習用です（版 2026-12-14c）</b><span>生徒だけで最後まで進められる形にしてあります。最初のページ「はじめに」に、今日やること・進め方・<b>提出が必要なこと</b>を書いてあります。導入スライドの内容も「はじめに」に入れたので、スライドを映さなくても始められます。</span>
+      <span><b>生徒に伝えること（黒板や Classroom に書く文の例）</b>：「今日は自習です。次のページを最初から進めて、最後の確認テストを提出してください。提出までが今日の課題です。 https://snsdpen-luke.github.io/kyouiku/feedback3-3/ 」</span>
+      <span><b>提出の確かめ方</b>：スプレッドシート「kyouiku 提出」の <b>${SUBMIT_K}</b> シートに、出席番号・選択の点・選択8問の答え・記述3問が1人1行で入ります。送信できなかった生徒の画面には「答えをコピー」が出て、Classroom に貼って出すよう案内されます。</span>
+      <span><b>しくみ</b>：各ページは、動かして結果を見て「考えよう」に答えないと次へ進めません（確認テストまで飛ばせない）。先生が中身だけ先に見るときは、生徒用の URL の最後に <b>#sensei</b> を付けると、答えずに「次へ」で進めます。</span></div>
+    <div class="row"><b>時間の目安（45分＝学習28分＋確認テスト15分。自習なので生徒の速さで前後します）</b>
       <table><tr><th>分</th><th>ページ</th><th>すること</th></tr>
-      <tr><td>0〜3</td><td>導入スライド</td><td>レベル1のふりかえり → 今日は「人にはできない制御」を3つ見る</td></tr>
+      <tr><td>0〜3</td><td>はじめに</td><td>今日の課題（提出が必要）・レベル1のふりかえり・3つの制御・進め方を読む。授業で使うなら、導入スライドでも同じ内容を話せる</td></tr>
       <tr><td>3〜6</td><td>1 手で振り上げて、立てろ</td><td>ぶら下がった棒を ← → ボタン（キー）で振り上げる。本当の速さで20秒。1回やれば次へ。止められないことを体感させる</td></tr>
       <tr><td>6〜9</td><td>2 ステップ1 ゆらす</td><td>「まず、いきおいをつける」。決まったリズム 1秒・2秒・3秒を2つ以上ためす。2秒がいちばん上がるが、真上までは行かない（ふれが大きいほどリズムがずれる）</td></tr>
       <tr><td>9〜11</td><td>3 ステップ2 合わせる</td><td>棒を見て押す（フィードバック）。真上まで行くが、押し続けるのでぐるぐる回る。右のエネルギーの棒が赤くなるのを見せる</td></tr>
