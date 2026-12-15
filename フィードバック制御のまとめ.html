@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>電子計測制御 フィードバック制御のまとめ ～オン・オフから現代制御まで～</title>
+<!--
+  電子計測制御（3年）12/16（水）1限、45分。教室の大画面に映して先生が話すスライド（14枚）。1024x768 の舞台を画面に合わせて拡大縮小する。
+  2026-12-15 つよしさん「スライド頼む」。前回まで：第1回 feedback1（ドローン）→ 第2回 feedback2（ロボットアーム・ブロック線図・PID）→ 第3回 feedback3（倒立振子・現代制御）・レベル2 feedback3-2・発展 feedback3-3（人にはできない制御・12/14 自習）。
+  今回はその次として、フィードバック制御の単元を1本の流れにまとめ直す（学年末考査に向けて、ことば・しくみ・使い分けを言えるようにする）。
+  方針：シンプル・必要なものだけ。手順や注意は N キーの先生用メモ（口で言う）。答え・時間配分は先生用の確認ページ sensei.html（本体は フィードバック制御のまとめ先生用.html）。
+  グラフ（06 オン・オフ、07 P・I・D）は、ページの中で腕の動きを計算して描く（第2回のロボットアームと同じ考え方の、簡単なモデル）。
+  白地・ほぼ黒の文字・差し色は青と黄。目標値は黄、動きは青。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#26292e; --sub:#5d636b; --line:#d0d7de; --soft:#f5f7f9; --blue:#1a5fd0; --blue-soft:#e3ebfa; --yel:#f2c200; --yel-soft:#fff7d1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#eef1f4;color:var(--ink);font-family:var(--f-body)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:26px 44px 12px}
+.slide.on{display:flex}
+.no{font-weight:700;color:var(--blue);font-size:20px}
+.tag{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:22px}
+h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
+.msg{font-size:30px;line-height:1.5;margin:0}
+.msg b,.pts b,td b{background:linear-gradient(transparent 60%,var(--yel-soft) 60%)}
+.fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.fig svg{display:block;max-width:100%;max-height:100%}
+.pts{display:flex;flex-direction:column;gap:10px;margin:0}
+.pts div{border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:8px 16px;font-size:28px;line-height:1.4}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;flex:1;min-height:0}
+/* タップで答えが出るカード */
+.q{border:2px dashed var(--yel);border-radius:14px;padding:12px 16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center}
+.q .d{font-size:26px;line-height:1.4}
+.q .a{visibility:hidden;font-size:28px;font-weight:700;color:var(--blue);min-height:1.4em;line-height:1.35}
+.q.show{border-style:solid;border-color:var(--blue)}
+.q.show .a{visibility:visible}
+.q .hint{font-size:16px;color:var(--sub)}
+.q.show .hint{display:none}
+/* デモのボタン */
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:22px}
+.btns button{font:inherit;font-weight:700;font-size:22px;min-height:52px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.btns button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.say{font-size:26px;line-height:1.45;min-height:2.9em;margin:8px 0 0}
+table.t{border-collapse:collapse;width:100%;font-size:25px;line-height:1.4}
+table.t th,table.t td{border:2px solid var(--line);padding:8px 12px;text-align:left;vertical-align:middle}
+table.t th{background:var(--soft)}
+table.t td.k{font-weight:700;color:var(--blue);white-space:nowrap}
+.card{border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-size:25px;line-height:1.45}
+.card h3{margin:0 0 6px;font-size:28px;color:var(--blue)}
+.kw{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.kw span{border:2px solid var(--blue);color:var(--blue);border-radius:30px;padding:2px 14px;font-size:22px;font-weight:700}
+.wq{border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:12px 18px;font-size:28px;line-height:1.5}
+.wq .n{color:var(--blue);font-weight:700;margin-right:8px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#ver{font-size:14px;color:var(--sub)}
+#note{position:absolute;left:16px;right:16px;bottom:64px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 01 問い -->
+<section class="slide on" data-note="あいさつのあと、すぐこの問い。この3週間で動かしたもの4つ。「4つに共通していることは？」と聞き、30秒ほど隣と話させる。出なければ「何かを見ていた？」とヒント。カードをタップすると答え。今日はフィードバック制御のまとめの回で、学年末考査の範囲になる、と言う。">
+  <span class="tag">電子計測制御 ／ フィードバック制御のまとめ</span>
+  <h2>この4つ。どれも、何をしていましたか？</h2>
+  <div class="fig">
+    <svg viewBox="0 0 940 290" role="img" aria-label="ドローン、ロボットアーム、倒立振子、自動運転の車">
+      <g font-size="26" font-weight="700" text-anchor="middle" fill="#26292e">
+        <g transform="translate(115,0)">
+          <rect x="-40" y="110" width="80" height="34" rx="10" fill="#5d636b"/>
+          <path d="M-40 118h-36M40 118h36" stroke="#5d636b" stroke-width="6"/>
+          <ellipse cx="-76" cy="106" rx="32" ry="7" fill="#d0d7de"/><ellipse cx="76" cy="106" rx="32" ry="7" fill="#d0d7de"/>
+          <path d="M0 144v26" stroke="#5d636b" stroke-width="3"/><rect x="-20" y="170" width="40" height="32" rx="4" fill="#f2c200"/>
+          <text x="0" y="260">ドローン</text>
+        </g>
+        <g transform="translate(345,0)">
+          <rect x="-60" y="196" width="120" height="16" rx="4" fill="#5d636b"/>
+          <path d="M0 196L-20 120L60 80" fill="none" stroke="#5d636b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="-20" cy="120" r="12" fill="#d0d7de"/><rect x="56" y="84" width="34" height="30" rx="4" fill="#f2c200"/>
+          <text x="0" y="260">ロボットアーム</text>
+        </g>
+        <g transform="translate(580,0)">
+          <path d="M-100 210h200" stroke="#d0d7de" stroke-width="6"/>
+          <rect x="-40" y="168" width="80" height="34" rx="6" fill="#5d636b"/>
+          <circle cx="-22" cy="206" r="8" fill="#26292e"/><circle cx="22" cy="206" r="8" fill="#26292e"/>
+          <path d="M0 170L18 66" stroke="#1a5fd0" stroke-width="10" stroke-linecap="round"/>
+          <text x="0" y="260">倒立振子</text>
+        </g>
+        <g transform="translate(820,0)">
+          <rect x="-90" y="100" width="180" height="110" fill="#f5f7f9"/>
+          <path d="M-60 180q50-10 70-60" fill="none" stroke="#1a5fd0" stroke-width="3" stroke-dasharray="6 5"/>
+          <path d="M-60 180q40-30 90-40" fill="none" stroke="#1a5fd0" stroke-width="3" stroke-dasharray="6 5" opacity=".5"/>
+          <rect x="-78" y="170" width="36" height="22" rx="5" fill="#5d636b"/>
+          <rect x="20" y="150" width="30" height="30" fill="#f2c200"/>
+          <text x="0" y="260">自動運転</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="q" data-q style="min-height:96px"><span class="a">センサで今の様子を<b>はかって</b>、目標と<b>くらべて</b>、ずれを<b>なおす</b>。これをくり返す</span><span class="hint">タップすると答え</span></div>
+</section>
+
+<!-- 02 今日のゴール -->
+<section class="slide" data-note="今日のゴール。新しい制御は出てこない。これまでの4回分を、1本の流れとしてつなぎ直す。最後に、考査で問われる形の問いを考える（選ぶ・書く）。">
+  <span class="no">02</span>
+  <h2>今日のゴール</h2>
+  <div class="fig" style="flex-direction:column;gap:26px;align-items:stretch">
+    <p class="msg" style="font-size:36px;text-align:center"><b>オン・オフ → PID → 現代制御 → 先を読む制御</b></p>
+    <div class="pts">
+      <div>① フィードバック制御のしくみ図を、部の名前で説明できる</div>
+      <div>② オン・オフ制御と P・I・D のちがいを言える</div>
+      <div>③ 現代制御が何を見ているかを言える</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 シーケンスとフィードバック -->
+<section class="slide" data-note="前の単元のシーケンス制御との対比。シーケンス＝決められた順番どおり。フィードバック＝結果をはかって直す。4枚のカードを1枚ずつ「どっち？」と聞いてからタップ。洗濯機は順番（シーケンス）だが、水位センサで水を止める所はフィードバック、と言える生徒がいればほめる。">
+  <span class="no">03</span>
+  <h2>シーケンス制御と、どこがちがう？</h2>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card"><h3>シーケンス制御</h3>決められた<b>順番</b>どおりに進める<br>（前の単元：ラダー図）</div>
+    <div class="card"><h3>フィードバック制御</h3>結果を<b>はかって</b>、目標に合わせ続ける<br>（この単元）</div>
+  </div>
+  <div class="g4">
+    <div class="q" data-q><span class="d">押しボタン式の信号機</span><span class="a">シーケンス</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">エアコンの室温 26℃</span><span class="a">フィードバック</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">車の速さを 80km/h に保つ</span><span class="a">フィードバック</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">エレベーターが 3階 → 1階へ</span><span class="a">順番はシーケンス<br>止まる位置はフィードバック</span><span class="hint">タップ</span></div>
+  </div>
+</section>
+
+<!-- 04 しくみ図 -->
+<section class="slide" data-note="第2回で組んだブロック線図。空いた5か所を、左から順に「ここは何？」と聞いてからタップ。ロボットアームなら、調節部＝マイコン（PID の計算）、操作部＝モーター、制御対象＝腕、検出部＝角度センサ。比較部の符号は「目標 − 今」なので、戻ってくる線はマイナス。">
+  <span class="no">04</span>
+  <h2>しくみ図（ブロック線図）</h2>
+  <div class="fig">
+    <svg id="blk" viewBox="0 0 940 400" role="img" aria-label="フィードバック制御のブロック線図">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#26292e"/></marker></defs>
+      <g fill="none" stroke="#26292e" stroke-width="3" marker-end="url(#ar)">
+        <path d="M10 140h88"/><path d="M142 140h48"/><path d="M340 140h40"/><path d="M530 140h40"/><path d="M720 140h200"/>
+        <path d="M640 40v52"/>
+        <path d="M850 140v170h-90"/><path d="M610 310H120v-126"/>
+      </g>
+      <circle cx="120" cy="140" r="22" fill="#fff" stroke="#26292e" stroke-width="3"/>
+      <text x="96" y="125" font-size="22" font-weight="700" fill="#26292e">＋</text><text x="126" y="178" font-size="26" font-weight="700" fill="#26292e">−</text>
+      <g font-size="22" fill="#5d636b" font-weight="700">
+        <text x="10" y="120">目標値</text><text x="852" y="120">制御量</text><text x="652" y="36">外乱</text>
+        
+      </g>
+      <g data-blk font-size="26" font-weight="700" text-anchor="middle">
+        <g data-b="比較部"><rect x="62" y="200" width="116" height="50" rx="8"/><text x="120" y="234"></text></g>
+        <g data-b="調節部"><rect x="190" y="105" width="150" height="70" rx="10"/><text x="265" y="150"></text></g>
+        <g data-b="操作部"><rect x="380" y="105" width="150" height="70" rx="10"/><text x="455" y="150"></text></g>
+        <g data-b="制御対象"><rect x="570" y="95" width="150" height="90" rx="10"/><text x="645" y="150"></text></g>
+        <g data-b="検出部"><rect x="610" y="270" width="150" height="70" rx="10"/><text x="685" y="315"></text></g>
+      </g>
+    </svg>
+  </div>
+  <p class="say" style="text-align:center;min-height:0">それぞれの箱をタップすると名前が出ます</p>
+</section>
+
+<!-- 05 外乱 -->
+<section class="slide" data-note="第1回のドローン。4秒飛ばすと5mに届く、を思い出させる。重い荷物（外乱）のとき、時間で飛ばすとどうなるか → 届かない。はかって直すから外乱に強い、がフィードバックのいちばんの値打ち。外乱の例は第3回の「つつく」も。">
+  <span class="no">05</span>
+  <h2>なぜ、はかるのか ～外乱～</h2>
+  <div class="g2" style="flex:1;min-height:0">
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h3>時間で飛ばす</h3>
+      <div>「4秒上がれば 5m」と決めておく</div>
+      <div class="q" data-q style="flex:1"><span class="d">重い荷物をのせたら？</span><span class="a">5m に届かない<br>（ずれても直せない）</span><span class="hint">タップ</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h3>はかって飛ばす</h3>
+      <div>高さセンサを見て、低ければ強く</div>
+      <div class="q" data-q style="flex:1"><span class="d">重い荷物をのせたら？</span><span class="a">強く回して 5m に届く<br>（外乱に強い）</span><span class="hint">タップ</span></div>
+    </div>
+  </div>
+  <p class="msg" style="margin-top:12px">予想していない変化＝<b>外乱</b>（荷物・風・つつく）。はかるから直せる。</p>
+</section>
+
+<!-- 06 オン・オフ -->
+<section class="slide" data-note="いちばん単純なフィードバック。ボタンを押すとグラフが出る。二位置（低い＝全力、高い＝止める）は、センサの遅れもあって目標のまわりをゆれ続ける（ハンチング）。三位置（すきまを作り、間は弱い力）にすると落ち着く。身近な例：こたつ・電気ポット・冷蔵庫。">
+  <span class="no">06</span>
+  <h2>オン・オフ制御</h2>
+  <div class="btns" id="ooBtns"><button data-m="oo2">二位置（入・切だけ）</button><button data-m="oo3">三位置（すきまをつくる）</button></div>
+  <div class="fig"><svg id="ooG" viewBox="0 0 900 380"></svg></div>
+  <p class="say" id="ooTxt">ボタンを押すと、腕の角度のグラフが出ます。</p>
+</section>
+
+<!-- 07 PID -->
+<section class="slide" data-note="第2回のロボットアーム（50°に止める）。P → PI → PID の順に押す。P：ゆれたあと、目標の手前で止まる（定常偏差）。PI：50°に届くが、行き過ぎてゆれる。PID：行き過ぎが少なく、すっと 50°。押すたびに「何が変わった？」と聞く。">
+  <span class="no">07</span>
+  <h2>P・I・D を足していく</h2>
+  <div class="btns" id="pidBtns"><button data-m="p">P だけ</button><button data-m="pi">P ＋ I</button><button data-m="pid">P ＋ I ＋ D</button></div>
+  <div class="fig"><svg id="pidG" viewBox="0 0 900 380"></svg></div>
+  <p class="say" id="pidTxt">ボタンを押すと、腕の角度のグラフが出ます。</p>
+</section>
+
+<!-- 08 PID 表 -->
+<section class="slide" data-note="P・I・D を「今・過去・未来」で覚える。右の列を1つずつ「大きすぎると？」と聞いてからタップ。考査では、グラフを見てどれが足りないかを答える問いが出せる。">
+  <span class="no">08</span>
+  <h2>P・I・D は、何を見ている？</h2>
+  <table class="t">
+    <tr><th></th><th>見ているもの</th><th>はたらき</th><th style="width:31%">大きすぎると？</th></tr>
+    <tr><td class="k">P 比例</td><td><b>今</b>のずれ</td><td>ずれに比例した力</td><td><div class="q" data-q style="padding:6px"><span class="a" style="font-size:24px">ゆれる</span><span class="hint">タップ</span></div></td></tr>
+    <tr><td class="k">I 積分</td><td><b>過去</b>のずれの合計</td><td>残ったずれ（定常偏差）を消す</td><td><div class="q" data-q style="padding:6px"><span class="a" style="font-size:24px">行き過ぎる</span><span class="hint">タップ</span></div></td></tr>
+    <tr><td class="k">D 微分</td><td>ずれの<b>変わる速さ</b>（未来）</td><td>ブレーキ。行き過ぎを減らす</td><td><div class="q" data-q style="padding:6px"><span class="a" style="font-size:24px">雑音でがたつく</span><span class="hint">タップ</span></div></td></tr>
+  </table>
+  <div class="kw" style="margin-top:18px"><span>定常偏差</span><span>行き過ぎ（オーバーシュート）</span><span>ゲイン（Kp・Ki・Kd）</span></div>
+</section>
+
+<!-- 09 現代制御 -->
+<section class="slide" data-note="第3回の倒立振子。PID で棒の角度だけ見ると、棒は立つが台車がはしへ流れた。だから、台車の位置・速さ・棒の角度・角速度の4つ（状態）をまとめて見る。これが状態フィードバック。カードをタップ。">
+  <span class="no">09</span>
+  <h2>現代制御 ～「状態」をまとめて見る～</h2>
+  <div class="g2" style="flex:1;min-height:0">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <svg viewBox="0 0 420 250" style="width:100%;height:auto" role="img" aria-label="台車の上に立つ棒">
+        <path d="M10 220h400" stroke="#d0d7de" stroke-width="6"/>
+        <rect x="150" y="170" width="120" height="40" rx="6" fill="#5d636b"/>
+        <circle cx="180" cy="214" r="10" fill="#26292e"/><circle cx="240" cy="214" r="10" fill="#26292e"/>
+        <path d="M210 172L250 50" stroke="#1a5fd0" stroke-width="12" stroke-linecap="round"/>
+        <path d="M210 60v100" stroke="#d0d7de" stroke-width="3" stroke-dasharray="6 6"/>
+        <path d="M210 100a72 72 0 0 1 24 -4" fill="none" stroke="#f2c200" stroke-width="5"/>
+        <path d="M130 240h-90" stroke="#f2c200" stroke-width="5"/><path d="M40 240l14 -8v16z" fill="#f2c200"/>
+      </svg>
+      <div class="q" data-q style="flex:1"><span class="d">角度だけ見る PID では？</span><span class="a">棒は立つが、台車がはしへ流れる</span><span class="hint">タップ</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="pts">
+        <div>台車の<b>位置</b></div><div>台車の<b>速さ</b></div><div>棒の<b>角度</b></div><div>棒の<b>角速度</b></div>
+      </div>
+      <p class="msg" style="font-size:26px">4つ＝<b>状態</b>。全部に強さをかけて足す<br>＝<b>状態フィードバック</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 最適制御とオブザーバ -->
+<section class="slide" data-note="強さ4つを人が1つずつ決めるのは大変。そこで「何をどれだけきらうか」の重みだけ決めて、コンピュータが一番よい強さを計算する＝最適制御（LQR）。レベル2：センサは位置と角度しか測れない。速さは、予想→くらべる→直すで推定する＝オブザーバ（カルマンフィルタ。カーナビも同じ）。">
+  <span class="no">10</span>
+  <h2>最適制御と、オブザーバ</h2>
+  <div class="g2" style="flex:1;min-height:0">
+    <div class="card">
+      <h3>最適制御（LQR）</h3>
+      人は<b>重み</b>だけ決める<br>
+      q＝ずれをどれだけきらうか<br>
+      r＝力をどれだけきらうか<br>
+      → 一番よい強さは<b>コンピュータが計算</b>
+    </div>
+    <div class="card">
+      <h3>オブザーバ</h3>
+      はかれない状態（速さ）を<b>推定</b>する<br>
+      予想する → はかった値とくらべる → 直す<br>
+      <span style="color:var(--sub)">例：カルマンフィルタ・カーナビ</span>
+    </div>
+  </div>
+  <div class="q" data-q style="margin-top:12px;min-height:90px"><span class="d">速さを「位置の差分」で求めると？</span><span class="a">雑音が大きくなって、がたがたになる</span><span class="hint">タップ</span></div>
+</section>
+
+<!-- 11 人にはできない制御 -->
+<section class="slide" data-note="12/14 の自習（人にはできない制御）。①振り上げ：エネルギーを見て振り上げ、真上の近くで立てる制御に切りかえる。②二重倒立振子：状態は6つ。③モデル予測制御（MPC）：未来を何通りも計算して、一番よい操作を選ぶ。自動運転。見通す時間が短いと障害物をよけきれない。">
+  <span class="no">11</span>
+  <h2>人にはできない制御</h2>
+  <div class="g3" style="flex:1;min-height:0">
+    <div class="card"><h3>振り上げ</h3>エネルギーを見て振り上げ、真上の近くで<b>立てる制御に切りかえる</b></div>
+    <div class="card"><h3>二重倒立振子</h3>棒が2本。状態は<b>6つ</b>。全部を見る最適制御で立つ</div>
+    <div class="card"><h3>モデル予測制御</h3>未来を<b>何通りも計算</b>して、一番よい操作を選ぶ（自動運転）</div>
+  </div>
+  <p class="msg" style="margin-top:14px;font-size:28px">共通点：<b>しくみの式（モデル）</b>を使って、コンピュータが計算する</p>
+</section>
+
+<!-- 12 現場では -->
+<section class="slide" data-note="現場ではブロック線図をそのまま組むのではなく、マイコンのプログラムで loop をくり返す。読む→くらべる→出す。温度調節器（SV＝目標、PV＝今）や PLC の PID 命令も現場にある。カードをタップ：エアコンの中の調節部は？ → マイコン。">
+  <span class="no">12</span>
+  <h2>現場では、どう作る？</h2>
+  <div class="g2" style="flex:1;min-height:0">
+    <div class="card" style="font-family:ui-monospace,Consolas,monospace;font-size:24px;line-height:1.6;background:var(--soft)">
+      loop() {<br>
+      &nbsp;&nbsp;今 ＝ センサを<b>読む</b><br>
+      &nbsp;&nbsp;ずれ ＝ 目標 − 今　<span style="color:var(--sub)">// くらべる</span><br>
+      &nbsp;&nbsp;力 ＝ PID(ずれ)<br>
+      &nbsp;&nbsp;モーターに力を<b>出す</b><br>
+      }　<span style="color:var(--sub)">// 何百回／秒</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="pts">
+        <div>マイコン（プログラム）</div>
+        <div>温度調節器（SV＝目標、PV＝今）</div>
+        <div>PLC の PID 命令</div>
+      </div>
+      <div class="q" data-q style="flex:1"><span class="d">エアコンの「調節部」は？</span><span class="a">中のマイコン（プログラム）</span><span class="hint">タップ</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 考えよう -->
+<section class="slide" data-note="考査の選ぶ問いの形。1枚ずつ読んで、指で1〜4を出させてからタップ。答えの理由も聞く。①電気ポットはオン・オフで十分（多少ゆれても困らない）②定常偏差→I ③状態をまとめて見る→現代制御 ④未来を計算→モデル予測制御。">
+  <span class="no">13</span>
+  <h2>考えよう：どの制御？</h2>
+  <div class="g4">
+    <div class="q" data-q><span class="d">① 電気ポットのお湯を 98℃ くらいに保つ。安く作りたい</span><span class="a">オン・オフ制御</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">② P 制御だけでは、目標の 2℃ 手前で止まる</span><span class="a">I（積分）を足す</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">③ 二輪で立つ乗り物。車体の傾きと位置を同時に保つ</span><span class="a">現代制御（状態フィードバック）</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="d">④ 前の障害物を、先回りしてなめらかによける</span><span class="a">モデル予測制御</span><span class="hint">タップ</span></div>
+  </div>
+</section>
+
+<!-- 14 書いてみよう -->
+<section class="slide" data-note="考査の記述の形。ノートに書かせる（各3分）。書けたら隣と見せ合い、2〜3人に読ませる。模範解答と採点の観点は先生用ページ。最後に「次回は模擬テスト」など、次の予定を口で伝える。">
+  <span class="no">14</span>
+  <h2>書いてみよう</h2>
+  <div style="display:flex;flex-direction:column;gap:18px;flex:1;justify-content:center">
+    <div class="wq"><span class="n">問1</span>時間で決めて動かす制御とくらべて、フィードバック制御がすぐれている点を、「外乱」ということばを使って説明しなさい。</div>
+    <div class="wq"><span class="n">問2</span>倒立振子で、棒の角度だけを見る PID ではうまくいかない理由と、現代制御ではどうするかを説明しなさい。</div>
+    <div class="wq"><span class="n">問3</span>P 制御だけで目標に届かないとき、何を足すとよいか。理由とともに書きなさい。</div>
+  </div>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+(()=>{
+const VER="2026-12-15a";
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const BLUE='#1a5fd0',YEL='#f2c200',INK='#26292e',SUB='#5d636b',LINE='#d0d7de';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+
+/* ---- 腕の動き（第2回のロボットアームと同じ考え方の簡単なモデル）。目標 50°。
+   角加速度 = 力 − 荷物の重さ(40) − 2×角速度。6秒を 0.002 秒きざみで計算する。 ---- */
+const ARM={load:40,c:2,T:6,dt:0.002,goal:50};
+function arm(mode){
+  const {load,c,T,dt,goal}=ARM; let th=0,w=0,I=0,pe=null; const pts=[], hist=[];
+  const G={p:[10,0,0],pi:[10,2,0],pid:[10,2,4]}[mode];
+  const delay=Math.round(0.1/dt); // オン・オフはセンサと切りかえの遅れ 0.1 秒
+  for(let k=0;k<=T/dt;k++){
+    hist.push(th);
+    let u;
+    if(mode==='oo2'||mode==='oo3'){
+      const m=hist[Math.max(0,hist.length-1-delay)];
+      if(mode==='oo2')u=m<goal?120:0;
+      else u=m<goal-5?120:(m<=goal+5?load:0); // すきまの中は、荷物の重さとつり合う力
+    }else{
+      const e=goal-th; I+=e*dt; const D=pe===null?0:(e-pe)/dt; pe=e;
+      u=Math.max(-300,Math.min(300,G[0]*e+G[1]*I+G[2]*D));
+    }
+    w+=(u-load-c*w)*dt; th+=w*dt;
+    if(k%10===0)pts.push([k*dt,th]);
+  }
+  return pts;
+}
+window.__arm=arm; // 確認スクリプト用
+function graph(svg,pts,band){
+  svg.innerHTML='';
+  const X0=70,Y0=330,W=800,H=300,xs=t=>X0+t/ARM.T*W,ys=v=>Y0-v/80*H;
+  if(band)el('rect',{x:X0,y:ys(55),width:W,height:ys(45)-ys(55),fill:'#fff7d1'},svg);
+  for(const v of [0,20,40,60,80]){el('path',{d:`M${X0} ${ys(v)}h${W}`,stroke:LINE,'stroke-width':1},svg);
+    el('text',{x:X0-10,y:ys(v)+7,'font-size':20,'text-anchor':'end',fill:SUB},svg).textContent=v+'°'}
+  for(let t=0;t<=6;t++)el('text',{x:xs(t),y:Y0+28,'font-size':20,'text-anchor':'middle',fill:SUB},svg).textContent=t+(t===6?' 秒':'');
+  el('path',{d:`M${X0} ${ys(50)}h${W}`,stroke:YEL,'stroke-width':4,'stroke-dasharray':'12 8'},svg);
+  el('text',{x:X0+W-4,y:ys(50)-10,'font-size':22,'font-weight':700,'text-anchor':'end',fill:INK},svg).textContent='目標 50°';
+  if(!pts)return;
+  const line=el('polyline',{points:pts.map(([t,v])=>xs(t).toFixed(1)+','+ys(Math.max(-5,Math.min(85,v))).toFixed(1)).join(' '),fill:'none',stroke:BLUE,'stroke-width':5,'stroke-linejoin':'round'},svg);
+  const len=line.getTotalLength?line.getTotalLength():0;
+  if(len&&!matchMedia('(prefers-reduced-motion:reduce)').matches){line.style.strokeDasharray=len;line.style.strokeDashoffset=len;line.getBoundingClientRect();line.style.transition='stroke-dashoffset 1.6s linear';line.style.strokeDashoffset=0}
+}
+function demo(btnsId,svgId,txtId,say,band){
+  graph($(svgId),null,false);
+  $(btnsId).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...$(btnsId).children].forEach(x=>x.classList.toggle('on',x===b));
+    graph($(svgId),arm(b.dataset.m),band&&b.dataset.m==='oo3');$(txtId).textContent=say[b.dataset.m]});
+}
+demo('ooBtns','ooG','ooTxt',{
+  oo2:'目標の上と下を、ゆれ続けます。',
+  oo3:'45°〜55° のすきまの中は、重さとつり合う弱い力。すきまの中で落ち着きます。'},true);
+demo('pidBtns','pidG','pidTxt',{
+  p:'ゆれたあと、目標の手前で止まります（定常偏差）。',
+  pi:'50° に届きます。でも行き過ぎて、ゆれます。',
+  pid:'行き過ぎが少なく、すっと 50° に止まります。'});
+
+/* ---- 04 しくみ図：箱をタップすると名前 ---- */
+document.querySelectorAll('[data-b]').forEach(g=>{
+  const r=g.querySelector('rect'),t=g.querySelector('text');
+  r.setAttribute('fill','#fff');r.setAttribute('stroke',YEL);r.setAttribute('stroke-width',3);r.setAttribute('stroke-dasharray','8 6');
+  t.setAttribute('fill',BLUE);t.textContent='？';g.style.cursor='pointer';
+  g.addEventListener('click',()=>{const on=t.textContent==='？';t.textContent=on?g.dataset.b:'？';
+    r.setAttribute('stroke',on?BLUE:YEL);r.setAttribute('stroke-dasharray',on?'':'8 6')});
+});
+
+/* ---- タップで答え ---- */
+document.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('show')));
+
+/* ---- めくる ---- */
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('ver').textContent='版 '+VER;
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+go(0);
+})();
+</script>
+</body>
+</html>

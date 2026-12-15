@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>先生用：フィードバック制御のまとめ（答え・流れ）</title>
+<!-- フィードバック制御のまとめ（スライド フィードバック制御のまとめ.html → feedback-matome/index.html）の先生用の確認ページ。配布は feedback-matome/sensei.html。生徒に見られても困らない中身だけ。 -->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#26292e; --sub:#5d636b; --line:#d0d7de; --soft:#f5f7f9; --blue:#1a5fd0; --blue-soft:#e3ebfa; --yel:#f2c200; --yel-soft:#fff7d1}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 20px 40px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:28px 0 10px;padding-left:10px;border-left:6px solid var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+#ver{color:var(--sub);font-size:14px}
+a{color:var(--blue)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}
+th{background:var(--soft);white-space:nowrap}
+td.n{white-space:nowrap;font-weight:700;color:var(--blue)}
+.ans{font-weight:700;background:var(--yel-soft);padding:0 4px;border-radius:3px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--soft)}
+ul{margin:6px 0;padding-left:1.3em}
+@media print{body{font-size:12px}.wrap{padding:0}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><h1>先生用：フィードバック制御のまとめ ～オン・オフから現代制御まで～</h1><span id="ver"></span></div>
+<p style="margin:4px 0">電子計測制御（3年）・45分。生徒用：<a href="./">feedback-matome/</a>（大画面に映すスライド14枚）。→ / Space で次へ、N キーで話すことのメモ。答えはカードや箱をタップすると出ます。</p>
+
+<h2>ねらい</h2>
+<div class="box">
+  <b>新しい制御は出さない。第1回〜第3回（発展まで）を1本の流れにつなぎ直し、学年末考査で問われることば・しくみ・使い分けを言えるようにする。</b>
+  <ul>
+    <li>ことば：目標値・制御量・ずれ（偏差）・外乱、比較部・調節部・操作部・制御対象・検出部、二位置・三位置、P・I・D、定常偏差・行き過ぎ（オーバーシュート）、状態・状態フィードバック、最適制御（LQR）・重み q・r、オブザーバ、モデル予測制御</li>
+    <li>前の回：<a href="../feedback1/sensei.html">第1回 ドローン</a>／<a href="../feedback2/sensei.html">第2回 ロボットアーム</a>／<a href="../feedback3/sensei.html">第3回 倒立振子</a>／<a href="../feedback3-2/sensei.html">レベル2</a>／<a href="../feedback3-3/sensei.html">人にはできない制御</a></li>
+  </ul>
+</div>
+
+<h2>流れと時間（合計 45分）</h2>
+<table>
+<tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
+<tr><td class="n">01</td><td>2</td><td>ドローン・ロボットアーム・倒立振子・自動運転</td><td>何をしていた？ → <span class="ans">はかって、くらべて、なおす（くり返す）</span></td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日のゴール</td><td>—</td></tr>
+<tr><td class="n">03</td><td>3</td><td>シーケンス制御とのちがい</td><td>信号機 → <span class="ans">シーケンス</span>／エアコン 26℃ → <span class="ans">フィードバック</span>／80km/h に保つ → <span class="ans">フィードバック</span>／エレベーター → <span class="ans">順番はシーケンス、止まる位置はフィードバック</span></td></tr>
+<tr><td class="n">04</td><td>4</td><td>しくみ図（ブロック線図）。箱をタップで名前</td><td>左から <span class="ans">調節部</span>（マイコン・PID の計算）→ <span class="ans">操作部</span>（モーター）→ <span class="ans">制御対象</span>（腕）、戻りの <span class="ans">検出部</span>（センサ）、輪の入口の <span class="ans">比較部</span>（目標 − 今。戻りはマイナス）</td></tr>
+<tr><td class="n">05</td><td>3</td><td>外乱。時間で飛ばす／はかって飛ばす</td><td>重い荷物 → 時間：<span class="ans">届かない</span>、はかる：<span class="ans">強く回して届く</span>。外乱の例：荷物・風・つつく</td></tr>
+<tr><td class="n">06</td><td>4</td><td>オン・オフ制御のグラフ（ボタン2つ）</td><td>二位置 → <span class="ans">目標のまわりをゆれ続ける</span>。三位置（45〜55° はつり合う弱い力）→ <span class="ans">すきまの中で落ち着く</span>。例：こたつ・電気ポット・冷蔵庫</td></tr>
+<tr><td class="n">07</td><td>5</td><td>P → P+I → P+I+D のグラフ（押す順に）</td><td>P → <span class="ans">ゆれたあと 46° で止まる＝定常偏差</span>。PI → <span class="ans">50° に届くが 65° まで行き過ぎる</span>。PID → <span class="ans">行き過ぎ少なく 50° 付近</span></td></tr>
+<tr><td class="n">08</td><td>3</td><td>P・I・D の表（今・過去・未来）</td><td>大きすぎると：P → <span class="ans">ゆれる</span>、I → <span class="ans">行き過ぎる</span>、D → <span class="ans">雑音でがたつく</span></td></tr>
+<tr><td class="n">09</td><td>3</td><td>現代制御：状態4つ</td><td>角度だけの PID → <span class="ans">棒は立つが台車がはしへ流れる</span>。状態＝<span class="ans">位置・速さ・角度・角速度</span></td></tr>
+<tr><td class="n">10</td><td>3</td><td>最適制御（LQR）とオブザーバ</td><td>差分で速さ → <span class="ans">雑音が大きくなり、がたがた</span>。オブザーバは予想→くらべる→直す</td></tr>
+<tr><td class="n">11</td><td>2</td><td>人にはできない制御（振り上げ・二重倒立振子・MPC）</td><td>共通点 → <span class="ans">モデル（しくみの式）を使ってコンピュータが計算</span></td></tr>
+<tr><td class="n">12</td><td>2</td><td>現場の作り方（loop：読む→くらべる→出す）</td><td>エアコンの調節部 → <span class="ans">中のマイコン（プログラム）</span>。温度調節器 SV＝目標・PV＝今、PLC の PID 命令</td></tr>
+<tr><td class="n">13</td><td>4</td><td>考えよう：どの制御？（指で番号）</td><td>① → <span class="ans">オン・オフ制御</span> ② → <span class="ans">I を足す</span> ③ → <span class="ans">現代制御（状態フィードバック）</span> ④ → <span class="ans">モデル予測制御</span></td></tr>
+<tr><td class="n">14</td><td>6</td><td>書いてみよう（ノートに3問・各2分）</td><td>下の模範解答</td></tr>
+</table>
+
+<h2>14 書いてみよう：模範解答と採点の観点</h2>
+<table>
+<tr><th>問</th><th>模範解答</th><th>採点の観点</th></tr>
+<tr><td class="n">問1</td><td>時間で決めて動かすと、重い荷物や風などの<b>外乱</b>で結果がずれても直せない。フィードバック制御は結果をセンサではかって目標とくらべ、ずれを直し続けるので、<b>外乱があっても目標に近づける</b>。</td><td>①外乱でずれることにふれる ②はかって・くらべて・直すことを書く ③その結果、目標に保てると書く</td></tr>
+<tr><td class="n">問2</td><td>棒の角度だけを見ると、棒は立てられても台車の位置や速さを見ていないので、台車がはしへ流れてしまう。現代制御では、台車の位置・速さ・棒の角度・角速度の4つの<b>状態をまとめて見て</b>、それぞれに強さをかけて足す（状態フィードバック）。強さは重みを決めて最適制御で計算する。</td><td>①角度だけでは台車が流れることを書く ②状態（4つ、少なくとも位置と角度の両方）をまとめて見ると書く ③最適制御・重みにふれていれば加点</td></tr>
+<tr><td class="n">問3</td><td><b>I（積分）</b>を足す。P は今のずれに比例した力なので、ずれが小さくなると力も小さくなり、重さとつり合って目標の手前で止まる（定常偏差）。I はずれを時間でためていくので、ずれが残っている限り力がふえ、ずれを消せる。</td><td>①I（積分）と答える ②P だけだと定常偏差が残る理由（ずれが小さいと力も小さい）③I がずれをためて消すしくみ</td></tr>
+</table>
+
+<h2>グラフの数（07・06）</h2>
+<div class="box">
+  腕の角度を、角加速度 ＝ 力 − 荷物の重さ 40 − 2×角速度 で 6秒計算しています（目標 50°）。<br>
+  P（Kp 10）：最大 60°、6秒で 46°（定常偏差 4°）／ PI（Kp 10・Ki 2）：最大 約65°、6秒で 50°／ PID（Kp 10・Ki 2・Kd 4）：最大 約52°、6秒で 51°。<br>
+  オン・オフはセンサの遅れ 0.1秒。二位置（50° より下＝力 120、上＝0）は 3秒以降も 47〜57° をゆれ続ける。三位置（45° より下＝120、45〜55°＝40（重さとつり合う）、上＝0）は すきまの中（約46°）で止まる。
+</div>
+</div>
+<script>
+document.getElementById('ver').textContent='版 2026-12-15a';
+</script>
+</body>
+</html>
