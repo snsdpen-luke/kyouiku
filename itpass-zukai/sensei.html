@@ -199,7 +199,7 @@ body.list #list{display:block}
 .steps{border-collapse:collapse;font-size:18px;width:100%;margin-top:6px}
 .steps td{border-bottom:1px solid var(--line);padding:5px 8px}
 .steps td:first-child{color:var(--blue);font-weight:700;white-space:nowrap}
-.result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.result{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 12px}
 .result div{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;color:var(--sub)}
 .result div b{display:block;font-size:28px;color:var(--ink)}
 .sendmsg{font-size:19px;font-weight:700;margin-top:10px}
@@ -271,6 +271,26 @@ table.tb td.hl,table.tb th.hl{background:var(--blue-soft)}
 .kai p{margin:4px 0}
 .kai .why{color:var(--sub)}
 .hintb{margin-top:8px;font-size:16px;color:var(--sub)}
+/* 例題 */
+.rei{display:grid;grid-template-columns:470px 1fr;gap:18px;align-items:start}
+.rei .rleft svg{display:block;width:100%;height:auto;max-height:330px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.rbox{display:grid;grid-template-columns:240px 1fr;gap:10px;align-items:start}
+.rbox .miru{font-size:15px;padding:6px 10px}
+.rbox table.tb{font-size:15px}
+.rei .tg button.on:disabled{opacity:1}
+.rcap{font-weight:700;font-size:16px;margin:6px 0 2px}
+.rbox svg{max-height:340px}
+.rei .qt2{font-size:19px;line-height:1.5;font-weight:700;margin:0 0 6px}
+.rei .qt2 .qn{display:inline-block;background:var(--yellow);color:var(--ink);border-radius:6px;padding:0 9px;margin-right:8px;font-size:16px}
+.rsteps{margin:0 0 8px;padding-left:1.4em;font-size:16px;line-height:1.5;color:var(--ink)}
+.rsteps li{margin-bottom:2px}
+.rei .ch{grid-template-columns:1fr 1fr}
+.rei .ch button{font-size:17px;min-height:46px}
+.rei .ch button:disabled{opacity:.45;cursor:default}
+.rlab{font-size:15px;font-weight:700;color:var(--sub);align-self:center;min-width:56px}
+.rei .tg button{font-size:15px;min-height:40px}
+.rei .tg button:disabled{opacity:.4}
+#list .rei{grid-template-columns:330px 1fr}
 /* 先生用 */
 #list .zrow{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
 #list .zrow svg{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
@@ -296,7 +316,7 @@ table.tb td.hl,table.tb th.hl{background:var(--blue-soft)}
 <div id="list"></div>
 <div id="jishu"></div>
 <script>
-const VER = "2026-12-15c";
+const VER = "2026-12-15d";
 const FOLDER = "itpass-zukai", TITLE = "図で解く ITパスポート";
 const URL_SEITO = "https://snsdpen-luke.github.io/kyouiku/itpass-zukai/";
 
@@ -457,6 +477,130 @@ const OPT=q=>{const d=q.o.slice(1);d.splice(q.pos,0,q.o[0]);return d};   // 画�
 const WHY=(q,j)=>{if(j===q.pos)return '';const d=j<q.pos?j:j-1;return q.ng[d]};
 const QI=Object.fromEntries(QS.map(q=>[q.id,q]));
 
+/* ===== 例題（2026-12-15d）：図を動かしながら解く。各テーマ「説明 → 例題 → 練習2問」。
+   例題は点数（練習12問）とは別に数える。図を1回以上動かすまで、選択肢は押せない ===== */
+const RX0=()=>({A:{A:0,B:0,C:0},B:{k:0},C:{k:0},D:{from:"",to:"",n:0},E:{k:0},F:{key:""}});
+const RXON='<tspan fill="'+BL+'" font-weight="700">';
+/* A：Y＝(A AND B) OR (NOT C) */
+const reiA=v=>{const and=v.A&&v.B?1:0,nc=v.C?0:1,y=and||nc?1:0;return {and,nc,y}};
+function figRA(){const v=st.rx.A,r=reiA(v),c=x=>x?BL:INK,lab=(x,y,val)=>TX(x,y,String(val),{fs:14,b:1,c:c(val)});
+  return SV(440,200,
+   TX(18,45,'A',{fs:18,b:1})+TX(18,65,'B',{fs:18,b:1})+TX(18,155,'C',{fs:18,b:1})+
+   PL([[36,40],[110,40]],{c:c(v.A)})+lab(80,34,v.A)+PL([[36,60],[110,60]],{c:c(v.B)})+lab(80,76,v.B)+GA(110,30)+TX(132,88,'AND',{a:'middle',fs:12,c:SUB})+
+   PL([[36,150],[110,150]],{c:c(v.C)})+lab(80,144,v.C)+GN(110,130)+TX(128,188,'NOT',{a:'middle',fs:12,c:SUB})+
+   PL([[158,50],[220,50],[220,90],[257,90]],{c:c(r.and)})+lab(188,44,r.and)+
+   PL([[154,150],[220,150],[220,110],[257,110]],{c:c(r.nc)})+lab(188,144,r.nc)+
+   GO(252,80)+TX(281,138,'OR',{a:'middle',fs:12,c:SUB})+PL([[310,100],[360,100]],{c:c(r.y)})+
+   '<circle cx="384" cy="100" r="20" fill="'+(r.y?BLS:'#fff')+'" stroke="'+c(r.y)+'" stroke-width="3"/>'+TX(384,107,'Y＝'+r.y,{a:'middle',fs:15,b:1,c:c(r.y)}),'例題の回路');}
+/* B：s←0、i←1、i≤3 のあいだ s←s+i、i←i+1 */
+const flowK=['st','init','cond','body','inc','out','end'];
+function reiBtrace(){const T=[{k:'st',i:'',s:'',m:'開始します。'},{k:'init',i:1,s:0,m:'s に 0、i に 1 を入れます。'}];let s=0,i=1;
+  for(;;){T.push({k:'cond',i,s,m:'i ≤ 3 ですか？ i＝'+i+' なので「'+(i<=3?'はい':'いいえ')+'」。'});if(i>3)break;
+    s+=i;T.push({k:'body',i,s,m:'s に i を足します。s＝'+s+'。'});i++;T.push({k:'inc',i,s,m:'i を 1 ふやします。i＝'+i+'。'});}
+  T.push({k:'out',i,s,m:'s（＝'+s+'）を表示します。'});T.push({k:'end',i,s,m:'終わりです。'});return T;}
+function figFlowHi(cond,body,hi){const on=k=>hi===k?{f:BLS,s:BL,b:1}:{};
+  return SV(440,470,
+  BOX(170,32,110,'開始',Object.assign({r:17},on('st')))+PL([[170,66],[170,86]])+AH(170,92,'d')+
+  BOX(170,92,170,'s ← 0 、 i ← 1',on('init'))+PL([[170,126],[170,140]])+AH(170,146,'d')+
+  DIA(170,180,170,68,cond,on('cond'))+PL([[170,214],[170,232]])+AH(170,238,'d')+TX(180,230,'はい',{fs:14,c:SUB})+
+  BOX(170,238,190,body,on('body'))+PL([[170,272],[170,286]])+AH(170,292,'d')+
+  BOX(170,292,150,'i ← i ＋ 1',on('inc'))+PL([[170,326],[170,342],[40,342],[40,180],[78,180]])+AH(85,180,'r')+
+  PL([[255,180],[340,180],[340,372]])+AH(340,378,'d')+TX(262,170,'いいえ',{fs:14,c:SUB})+
+  BOX(340,378,130,'s を表示',on('out'))+PL([[340,412],[340,424]])+AH(340,430,'d')+BOX(340,430,100,'終了',Object.assign({r:17},on('end'))),'流れ図');}
+function figRB(){const T=reiBtrace(),k=Math.min(st.rx.B.k,T.length-1),now=T[k];
+  return '<div class="rbox"><div class="rfig">'+figFlowHi('i ≤ 3','s ← s ＋ i',now.k)+'</div><div><div class="miru" style="margin-top:0"><b>いま</b>'+esc(now.m)+'</div>'+
+   tb('変数の表',['手順','i','s'],T.slice(1,k+1).filter(t=>t.k==='init'||t.k==='body'||t.k==='inc').map((t,j)=>[j+1,t.i,t.s]))+'</div></div>';}
+/* C：スタックで操作を1つずつ実行 */
+const OPSC=['入れる X','入れる Y','入れる Z','取り出す','取り出す','入れる W','取り出す'];
+function reiCstate(k){const b=[],out=[];OPSC.slice(0,k).forEach(o=>{if(o[0]==='入')b.push(o.split(' ')[1]);else out.push(b.pop())});return {b,out};}
+function figRC(){const k=st.rx.C.k,S=reiCstate(k);let h='';
+  OPSC.forEach((o,i)=>{const x=10+(i%4)*106,y=10+Math.floor(i/4)*54,cur=i===k,done=i<k;
+    h+='<rect x="'+x+'" y="'+y+'" width="98" height="40" rx="7" fill="'+(cur?BLS:done?'#eef0f3':'#fff')+'" stroke="'+(cur?BL:done?LN:INK)+'" stroke-width="'+(cur?3:2)+'"/>'+TX(x+49,y+26,'('+(i+1)+') '+o,{a:'middle',fs:14,b:1,c:done?SUB:INK})});
+  h+=PL([[60,128],[60,300],[170,300],[170,128]],{w:3})+TX(115,122,'スタック',{a:'middle',fs:14,b:1,c:BL});
+  S.b.forEach((t,i)=>{const y=300-34*(i+1);h+='<rect x="66" y="'+(y+2)+'" width="98" height="30" rx="5" fill="'+(i===S.b.length-1?BLS:'#fff')+'" stroke="'+(i===S.b.length-1?BL:INK)+'" stroke-width="2"/>'+TX(115,y+23,t,{a:'middle',fs:17,b:1})});
+  h+=TX(210,160,'取り出した順',{fs:15,b:1,c:SUB})+TX(210,196,S.out.length?S.out.join(' → '):'まだなし',{fs:24,b:1,c:S.out.length?BL:SUB})+
+    TX(210,240,k<OPSC.length?'次の操作：('+(k+1)+') '+OPSC[k]:'全部の操作が終わりました',{fs:15,c:INK});
+  return SV(440,310,h,'スタックの例題');}
+/* D：ファイアウォールのルールで、通信を送ってみる */
+const DPL={net:'インターネット',lan:'社内LAN',dmz:'DMZ の Webサーバ'};
+const DRULES=[['net','dmz','通す'],['lan','net','通す'],['lan','dmz','通す'],['','','止める']];
+const dJudge=(f,t)=>{for(let i=0;i<3;i++)if(DRULES[i][0]===f&&DRULES[i][1]===t)return i;return 3};
+function figRD(){const d=st.rx.D,hit=d.from&&d.to&&d.n?dJudge(d.from,d.to):-1;
+  return '<div class="tg" id="dfrom"><span class="rlab">送り元</span>'+Object.keys(DPL).map(k=>'<button data-v="'+k+'" class="'+(d.from===k?'on':'')+'">'+DPL[k]+'</button>').join('')+'</div>'+
+   '<div class="tg" id="dto"><span class="rlab">あて先</span>'+Object.keys(DPL).map(k=>'<button data-v="'+k+'" class="'+(d.to===k?'on':'')+'">'+DPL[k]+'</button>').join('')+'</div>'+
+   '<p style="margin:4px 0"><button class="btn pri" id="dsend" '+(d.from&&d.to&&d.from!==d.to?'':'disabled')+'>送ってみる ▶</button></p>'+
+   '<table class="tb"><tr><th>順</th><th>送り元</th><th>あて先</th><th>結果</th></tr>'+[['1','インターネット','DMZ の Webサーバ','通す'],['2','社内LAN','インターネット','通す'],['3','社内LAN','DMZ','通す'],['4','上のどれでもない通信','（すべて）','止める']].map((r,i)=>'<tr>'+r.map(c=>'<td'+(i===hit?' class="hl"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table>'+
+   (hit>=0?'<div class="miru"><b>結果</b>'+DPL[d.from]+' → '+DPL[d.to]+'：上から順に見ると、最初に当てはまるのは<b>ルール'+(hit+1)+'</b>。だから<b>'+DRULES[hit][2]+'</b>。</div>':'<div class="small">送り元とあて先を選んで「送ってみる」を押すと、どのルールに当てはまるかが光ります。</div>');}
+/* E：結合 → 選択 → 射影 を1つずつ */
+const RE_SEITO=[[201,'森',3,'B1'],[202,'林',2,'B2'],[203,'川口',3,'B2'],[204,'中村',1,'B1']],RE_BU=[['B1','野球'],['B2','軽音']];
+function reiEtable(k){let rows=RE_SEITO.map(r=>r.slice()),head=['番号','名前','学年','部活番号'];
+  if(k>=1){head=head.concat(['部活名']);rows=rows.map(r=>r.concat([RE_BU.find(b=>b[0]===r[3])[1]]))}
+  if(k>=2)rows=rows.filter(r=>r[4]==='軽音');
+  if(k>=3){head=['名前'];rows=rows.map(r=>[r[1]])}
+  return [head,rows];}
+function figRE(){const k=st.rx.E.k,[hd,rows]=reiEtable(k),N=['①結合（部活番号で表をつなぐ）','②選択（部活名＝軽音の行だけ）','③射影（名前の列だけ）'];
+  return '<div class="tbrow">'+tb('生徒',['番号','名前','学年','部活番号'],RE_SEITO)+tb('部活',['部活番号','部活名'],RE_BU)+'</div>'+
+   '<div class="tg" id="eops">'+N.map((n,i)=>'<button data-i="'+i+'" class="'+(k>i?'on':'')+'" '+(k===i?'':'disabled')+'>'+n+'</button>').join('')+'<button id="ereset">最初から</button></div>'+
+   '<div class="rcap">'+(k?'いまの結果（'+N[k-1].slice(1,3)+'のあと）':'いまの結果（まだ何もしていない）')+'</div>'+tb('',hd,rows);}
+/* F：どの鍵で閉じる？ */
+const FKEYS={Apub:'A さんの公開鍵',Apri:'A さんの秘密鍵',Bpub:'B さんの公開鍵',Bpri:'B さんの秘密鍵'};
+function reiF(key){if(key==='Bpri')return {can:false,msg:'B さんの秘密鍵は B さんしか持っていません。A さんは使えません。'};
+  const own=key[0],pub=key.slice(1)==='pub';
+  /* X の公開鍵で閉じたら X の秘密鍵でしか開かない。X の秘密鍵で閉じたら、だれでも持てる X の公開鍵で開く */
+  const bOpen=pub?own==='B':true,thief=!pub;
+  return {can:true,bOpen,thief,msg:(pub?FKEYS[own+'pri']+'でしか開けられません。':'公開鍵はだれでも持てるので、'+FKEYS[own+'pub']+'で、だれでも開けられます。')};}
+function figRF(){const k=st.rx.F.key,r=k?reiF(k):null;
+  let h=PERSON(56,30,'A さん')+PERSON(364,30,'B さん')+'<rect x="170" y="40" width="80" height="54" rx="4" fill="#fff" stroke="'+INK+'" stroke-width="2.2"/>'+(k&&r.can?LOCK(210,54,false,BL):'')+TX(210,112,'手紙',{a:'middle',fs:14})+
+   PL([[96,66],[164,66]])+AH(170,66,'r')+PL([[256,66],[322,66]])+AH(328,66,'r')+PERSON(210,150,'途中で盗む人',SUB);
+  if(r&&r.can)h+=TX(268,150,'B さん：'+(r.bOpen?'開けられる ○':'開けられない ×'),{fs:15,b:1,c:r.bOpen?BL:INK})+TX(268,176,'盗む人：'+(r.thief?'読めてしまう ×':'読めない ○'),{fs:15,b:1,c:r.thief?INK:BL});
+  return '<div class="tg" id="fkey"><span class="rlab">閉じる鍵</span>'+Object.keys(FKEYS).map(x=>'<button data-v="'+x+'" class="'+(k===x?'on':'')+'">'+FKEYS[x]+'</button>').join('')+'</div>'+SV(440,230,h,'鍵を選ぶ例題')+
+   (r?'<div class="miru"><b>'+FKEYS[k]+'で閉じると</b>'+esc(r.msg)+'</div>':'<div class="small">鍵を1つずつ選んで、B さんが開けられるか、盗む人に読まれないかを確かめましょう。</div>');}
+
+const REI=[
+ {id:"RA",u:"A",fig:figRA,pos:2,q:"回路の出力 Y が 0 になる入力の組み合わせはどれですか。",
+  o:["A＝1、B＝0、C＝1","A＝1、B＝1、C＝1","A＝0、B＝1、C＝0","A＝0、B＝0、C＝0"],
+  steps:["選択肢の値に合わせて、A・B・C のボタンを押します（青い線が 1）。","途中の線の値を、左から順に見ます。AND の出口と NOT の出口が、両方 0 かどうか。","Y のランプが 0 になる組み合わせが答えです。4つとも試せます。"],
+  ex:"Y は OR の出力なので、Y＝0 になるのは「AND の出口が 0」かつ「NOT の出口が 0」のときだけ。AND が 0 になるのは A と B が両方 1 ではないとき、NOT が 0 になるのは C＝1 のとき。A＝1、B＝0、C＝1 がそれに当たります。",
+  ng:["A＝1・B＝1 なので AND の出口が 1。OR は 1 があれば 1 なので、Y＝1 です。","C＝0 なので NOT の出口が 1。Y＝1 です。","C＝0 なので NOT の出口が 1。Y＝1 です。"]},
+ {id:"RB",u:"B",fig:figRB,pos:0,q:"この流れ図を実行したとき、表示される s の値はどれですか。",
+  o:["6","3","10","5"],
+  steps:["「1つ進める」を押すと、光っている箱が1つずつ進みます。","ひし形では、いまの i で「はい／いいえ」を決めます。","右の変数の表に、i と s の変わり方が残ります。「s を表示」まで進めましょう。"],
+  ex:"i＝1 で s＝1、i＝2 で s＝3、i＝3 で s＝6。i が 4 になると「i ≤ 3」が「いいえ」になって、s＝6 を表示します。変数の表を自分で書いていけば、試験でも同じように解けます。",
+  ng:["i＝2 までで止めた値です。i＝3 のときも「はい」です。","i＝4 まで足した値（1＋2＋3＋4）です。i＝4 では「いいえ」なので足しません。","i＝2 と i＝3 だけを足した値です。i＝1 のときから足します。"]},
+ {id:"RC",u:"C",fig:figRC,pos:3,q:"スタックに図の (1)〜(7) の操作をします。取り出された順番はどれですか。",
+  o:["Z → Y → W","X → Y → Z","Z → Y → X","W → Z → Y"],
+  steps:["「次の操作」を押すと、(1) から順に1つずつ実行されます。","スタックは上から出し入れします。いちばん上が青く光ります。","(7) まで進めたら、「取り出した順」を見ます。"],
+  ex:"(3) までで下から X・Y・Z。(4) で上の Z、(5) で Y が出ます。(6) で W を入れると、いちばん上は W。(7) で W が出ます。だから Z → Y → W です。",
+  ng:["先に入れたものから出す、キューの考え方です。","(6) で W を入れたことを忘れています。(7) で出るのは、いちばん上の W です。","W は (6) で入れたので、(4) の時点ではまだありません。"]},
+ {id:"RD",u:"D",fig:figRD,pos:1,q:"DMZ の Webサーバから、社内LAN への通信はどうなりますか。",
+  o:["ルール4 で止められる","ルール3 で通す","ルール1 で通す","ルール2 で通す"],
+  steps:["送り元とあて先を選んで「送ってみる」を押します。","ルールの表を上から見て、最初に当てはまった行が光ります。","問題の通信（DMZ → 社内LAN）を送って、結果を確かめます。"],
+  ex:"ルール3 は「社内LAN → DMZ」で、向きが逆です。DMZ → 社内LAN はルール1〜3 のどれにも当てはまらないので、ルール4 で止められます。Web サーバがのっとられても、そこから社内LAN へは入れません。これが DMZ を分ける理由です。",
+  ng:["ルール3 は「社内LAN から DMZ へ」の通信です。送り元とあて先の向きが逆です。","ルール1 は「インターネットから DMZ の Webサーバへ」の通信です。","ルール2 は「社内LAN からインターネットへ」の通信です。"]},
+ {id:"RE",u:"E",fig:figRE,pos:3,q:"「部活名が軽音の生徒の名前」を取り出すと、結果はどれですか。",
+  o:["林、川口","森、中村","林","川口"],
+  steps:["①結合を押して、部活名の列を生徒の表につけます。","②選択で、部活名が軽音の行だけを残します。","③射影で、名前の列だけにします。残った名前が答えです。"],
+  ex:"結合すると、部活番号 B2 の行に「軽音」がつきます。選択で B2（軽音）の 林 と 川口 が残り、射影で名前だけになります。「つなぐ → 行をしぼる → 列をしぼる」の順は、試験の SQL の問題でもよく使います。",
+  ng:["森と中村は B1（野球）です。","川口も B2（軽音）です。学年はこの問題の条件ではありません。","林も B2（軽音）です。学年は関係ありません。"]},
+ {id:"RF",u:"F",fig:figRF,pos:0,q:"A さんが、B さんだけが読める手紙を送ります。手紙を閉じる（暗号化する）鍵はどれですか。",
+  o:["B さんの公開鍵","B さんの秘密鍵","A さんの公開鍵","A さんの秘密鍵"],
+  steps:["「閉じる鍵」を1つ選びます。","B さんが開けられるか、途中で盗む人に読まれないかが出ます。","両方とも ○ になる鍵が答えです。4つとも試しましょう。"],
+  ex:"B さんの公開鍵で閉じた手紙は、B さんの秘密鍵でしか開きません。秘密鍵は B さんしか持っていないので、B さんだけが読めます。暗号化は「受け取る人の公開鍵」で閉じます。",
+  ng:["B さんの秘密鍵は B さんしか持っていません。A さんは使えません。","A さんの公開鍵で閉じると、A さんの秘密鍵でしか開きません。B さんが読めません。","秘密鍵で閉じたものは、だれでも持てる公開鍵で開いてしまいます（これは署名の使い方です）。"]}];
+const REII=Object.fromEntries(REI.map(r=>[r.u,r]));
+const reiScore=()=>REI.filter(r=>st.ans[r.id]===r.pos).length;
+const reiTouched=u=>{const x=st.rx[u];return u==='A'?!!st.touch.RA:u==='B'?x.k>0:u==='C'?x.k>0:u==='D'?x.n>0:u==='E'?x.k>0:!!x.key};
+function reiHTML(r,forList){const O=OPT(r),a=st.ans[r.id],done=a!=null,lock=!forList&&!reiTouched(r.u);
+  let h='<div class="rei" data-q="'+r.id+'"><div class="rleft">'+r.fig()+(r.u==='A'?'<div class="tg" id="rab">'+['A','B','C'].map(k=>'<button data-k="'+k+'" class="'+(st.rx.A[k]?'on':'')+'">'+k+' を '+(st.rx.A[k]?'0':'1')+' にする</button>').join('')+'</div>':'')+
+   (r.u==='B'?'<p style="margin:6px 0"><button class="btn pri" id="rbstep">'+(st.rx.B.k<reiBtrace().length-1?'1つ進める ▶':'最初から')+'</button></p>':'')+
+   (r.u==='C'?'<p style="margin:6px 0"><button class="btn pri" id="rcstep">'+(st.rx.C.k<OPSC.length?'次の操作 ▶':'最初から')+'</button></p>':'')+'</div>'+
+   '<div class="rright"><div class="qt2"><span class="qn">例題</span>'+esc(r.q)+'</div><ol class="rsteps">'+r.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+
+   '<div class="ch">'+O.map((c,j)=>'<button data-j="'+j+'" '+(lock&&!done?'disabled':'')+' class="'+(done?(j===r.pos?'ok':j===a?'ng':''):'')+'">'+K4[j]+'　'+esc(c)+'</button>').join('')+'</div>'+
+   (lock&&!done?'<div class="hintb">まず図を動かしましょう。動かすと選べるようになります。</div>':'')+'</div></div>';
+  if(done)h+='<div class="kai"><div class="res '+(a===r.pos?'ok':'ng')+'">'+(a===r.pos?'○ 正解です。':'× 正解は '+K4[r.pos]+'「'+esc(O[r.pos])+'」です。')+'</div><p>'+esc(r.ex)+'</p>'+
+    (a!==r.pos?'<p class="why"><b>あなたが選んだ '+K4[a]+'：</b>'+esc(WHY(r,a))+'</p>':'')+'<p class="why">次は、同じテーマの練習問題を2問解きます。</p></div>';
+  return h;}
+
 /* 記述：[問い, 模範解答, 採点の観点] */
 const KIJU=["学校の Web サーバを DMZ に置くのはなぜですか。「インターネット」「社内LAN」「ファイアウォール」の3つの言葉を使って、60〜120字で説明しなさい。",
  "Web サーバはインターネットから見られる必要があるが、社内LAN に置くと、のっとられたときに社内まで入られてしまう。DMZ に置けば、外の人は Web サーバまで来られるが、ファイアウォールが社内LAN への通信を止めるので、社内を守れるから。",
@@ -464,7 +608,7 @@ const KIJU=["学校の Web サーバを DMZ に置くのはなぜですか。「
 
 /* ページ。tm＝目安の分、note＝先生用のメモ */
 const PAGES=[
- {id:"hajime",tm:2,title:"はじめに（進め方）",note:"出席番号を4けたで入れて始めます。全部で22ページ、約45分。説明を読み、図をさわり、問題に答えると「次へ」が押せます。最後のページで必ず提出します。"},
+ {id:"hajime",tm:2,title:"はじめに（進め方）",note:"出席番号を4けたで入れて始めます。全部で28ページ。各テーマは「説明 → 例題（図を動かして解く）→ 練習2問」。説明を読み、図をさわり、問題に答えると「次へ」が押せます。最後のページで必ず提出します。"},
  {id:"dounyu",tm:3,title:"図の問題の読み方",note:"読み方のコツ3つ・6つのテーマ・ためし問題（ランプで2進数、点数に入りません）。"}];
 const EXP={A:{title:"説明：論理回路の記号を読む",note:"AND・OR・NOT の記号と、出力が 1 になる条件。A・B のボタンを押すと、3つの回路の出力が変わります。1回以上押すと次へ進めます。"},
  B:{title:"説明：流れ図（フローチャート）をたどる",note:"流れ図の4つの記号（端子・処理・判断・矢印）。「1つ進める」を押して、最後まで（終了まで）たどると次へ進めます。最初の値を 2 と 3 で変えると、ひし形のあとの道が変わります。"},
@@ -473,18 +617,20 @@ const EXP={A:{title:"説明：論理回路の記号を読む",note:"AND・OR・N
  E:{title:"説明：データベースの表の操作",note:"選択（行をしぼる）・射影（列をしぼる）・結合（表をつなぐ）の3つのボタンを全部押すと、次へ進めます。"},
  F:{title:"説明：公開鍵暗号とメールの宛先",note:"「1つ進める」で公開鍵暗号の4つの段階を最後まで見ると次へ進めます。署名は鍵の使い方が逆になること、To/Cc/Bcc の見え方も読ませます。"}};
 UNITS.forEach(u=>{PAGES.push({id:u[0]+"0",tm:2,title:EXP[u[0]].title,unit:u[0],note:EXP[u[0]].note});
-  QS.filter(q=>q.id[0]===u[0]).forEach((q,i)=>PAGES.push({id:q.id,tm:1.5,title:u[1]+"の問題 "+(i+1),unit:u[0],q:1,note:"正解は "+K4[q.pos]+"「"+q.o[0]+"」。"+q.ex}));});
+  const r=REII[u[0]];PAGES.push({id:r.id,tm:3,title:"例題：動かしながら解こう",unit:u[0],note:"例題（点数とは別）。図を1回動かすと選択肢が押せます。正解は "+K4[r.pos]+"「"+r.o[0]+"」。"+r.ex});
+  QS.filter(q=>q.id[0]===u[0]).forEach((q,i)=>PAGES.push({id:q.id,tm:1.5,title:"練習問題 "+(i+1),unit:u[0],q:1,note:"正解は "+K4[q.pos]+"「"+q.o[0]+"」。"+q.ex}));});
 PAGES.push({id:"kiju",tm:5,title:"記述：図の言葉で説明しよう",note:"DMZ に Web サーバを置く理由を、60〜120字で書きます。30字以上書くと次へ進めます。"});
 PAGES.push({id:"teishutsu",tm:3,title:"結果と提出（必ず提出します）",note:"結果を見て「送信する」を押します。送れないときは「答えをコピー」して Classroom の非公開コメントに貼ります。"});
 
 /* ===== 状態（この端末に保存） ===== */
 const KEY="itpass-zukai-v1";
-const blank=()=>({p:0,no:"",ans:{},pr:null,touch:{},a:{A:0,B:0},flow:{v:3,k:0},sq:{m:"s",items:[],out:[],next:0,ops:0},dev:[],devHi:"",db:{last:"",done:[]},key:0,kiju:"",sid:"",sent:"",net:""});
+const blank=()=>({p:0,no:"",ans:{},pr:null,touch:{},a:{A:0,B:0},flow:{v:3,k:0},sq:{m:"s",items:[],out:[],next:0,ops:0},dev:[],devHi:"",db:{last:"",done:[]},key:0,kiju:"",rx:RX0(),sid:"",sent:"",net:""});
 let st=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(blank(),s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const fixNo=v=>String(v).normalize("NFKC").replace(/\s/g,"");
 const score=()=>QS.filter(q=>st.ans[q.id]===q.pos).length;
+if(!st.rx||typeof st.rx!=='object')st.rx=RX0();else st.rx=Object.assign(RX0(),st.rx);
 
 /* 提出：共通の受け口（apps-script/提出の受け口.gs）でスプレッドシートに入れる（剛さんの判断 2026-12-01・2026-12-15 自習で提出）。
    受け口との通信は subFetch の1か所だけ。body があれば提出（POST）、なければ先生の読み出し（GET、合言葉つき） */
@@ -493,6 +639,7 @@ const subFetch=(q,body,ctl)=>fetch(SUBMIT_URL+q,body?{method:"POST",body,redirec
 function sendData(){
   const d={"出席番号":st.no,"点数":score()+" / "+QS.length};
   QS.forEach(q=>{const a=st.ans[q.id];d[q.id]=a==null?"未回答":(a===q.pos?"○ ":"× ")+K4[a]+" "+OPT(q)[a]});
+  d["例題"]=reiScore()+" / "+REI.length;REI.forEach(q=>{const a=st.ans[q.id];d["例題"+q.u]=a==null?"未回答":(a===q.pos?"○ ":"× ")+K4[a]+" "+OPT(q)[a]});
   d["記述"]=st.kiju;
   return d;
 }
@@ -570,8 +717,8 @@ function zqHTML(q,num,forList){
 /* ===== ページの中身（生徒用） ===== */
 const BODY={
  hajime:()=>`<p class="setsumei">この画面の説明を読みながら、最後まで進めます。ITパスポート試験に出る<b>「図を読んで解く問題」</b>を、6つのテーマで練習します。</p>
-  <div class="hissu">この課題は<b>提出が必要</b>です。最後のページ（22ページ目）で「送信する」を押してください。<br>提出した内容（点数・答え・記述）は、<b>授業の記録</b>になります。</div>
-  <table class="steps">${[["0〜5分","はじめに・導入（ためし問題1問）"],["5〜35分","6つのテーマ × 「説明 → 図の問題2問」"],["35〜40分","記述（60〜120字）"],["40〜45分","結果を見て、提出"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+  <div class="hissu">この課題は<b>提出が必要</b>です。最後のページ（28ページ目）で「送信する」を押してください。<br>提出した内容（点数・答え・記述）は、<b>授業の記録</b>になります。</div>
+  <table class="steps">${[["1〜2ページ","はじめに・図の問題の読み方（ためし問題1問）"],["3〜26ページ","6つのテーマ。それぞれ「説明 → <b>例題</b>（図を動かしながら解く）→ <b>練習問題2問</b>」"],["27ページ","記述（60〜120字）"],["28ページ","結果を見て、提出"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
   <p class="setsumei" style="margin-top:8px">説明の図をさわったり、問題に答えたりすると「次へ」が押せます。まちがえても先へ進めます。途中で閉じても、この Chromebook に残ります。</p>
   <div class="nobox"><label for="no">出席番号（4けた）</label><input id="no" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(st.no)}"><span id="nomsg" class="small" style="margin:0">例：3年1組1番 → 0101</span></div>`,
  dounyu:()=>{const pr=st.pr,O=["6","3","110","5"],ok=0;
@@ -630,16 +777,17 @@ const BODY={
   <div><div class="q" style="font-size:19px"><span class="n">記述</span>${esc(KIJU[0])}</div>
   <p class="small" style="margin-top:0">書き方のヒント：「Web サーバは〜必要がある」→「でも社内LAN に置くと〜」→「DMZ に置けば〜」の3つの文で書くと、まとまります。</p></div></div>
   <textarea class="kakiran" id="kj" rows="4" placeholder="ここに書きます（60〜120字）">${esc(st.kiju)}</textarea><div class="small" id="kjn"></div>`,
- teishutsu:()=>{const U=UNITS.map(u=>{const qs=QS.filter(q=>q.id[0]===u[0]);return [u[1],qs.filter(q=>st.ans[q.id]===q.pos).length,qs.length]});
-  return `<div class="result"><div>図の問題（12問）<b>${score()} / ${QS.length}</b></div><div>記述<b>${st.kiju.replace(/\s/g,'').length}字</b></div><div>出席番号<b>${esc(st.no)}</b></div></div>
-  <table class="steps">${U.map(r=>`<tr><td>${r[0]}</td><td>${'○'.repeat(r[1])}${'×'.repeat(r[2]-r[1])}　${r[1]} / ${r[2]}</td></tr>`).join('')}</table>
+ teishutsu:()=>{const U=UNITS.map(u=>{const qs=QS.filter(q=>q.id[0]===u[0]),r=REII[u[0]];return [u[1],qs.filter(q=>st.ans[q.id]===q.pos).length,qs.length,st.ans[r.id]===r.pos]});
+  return `<div class="result"><div>練習問題（12問）<b>${score()} / ${QS.length}</b></div><div>例題（6問）<b>${reiScore()} / ${REI.length}</b></div><div>記述<b>${st.kiju.replace(/\s/g,'').length}字</b></div><div>出席番号<b>${esc(st.no)}</b></div></div>
+  <table class="steps">${U.map(r=>`<tr><td>${r[0]}</td><td>例題 ${r[3]?'○':'×'}</td><td>練習 ${'○'.repeat(r[1])}${'×'.repeat(r[2]-r[1])}　${r[1]} / ${r[2]}</td></tr>`).join('')}</table>
   <div class="hissu" style="margin-top:10px">「送信する」を押して<b>提出してください（必ず）</b>。送り直すと、前の提出が新しい中身に置きかわります。</div>
   <p style="margin:10px 0 0"><button class="btn pri" id="send">送信する</button> <button class="btn" id="copy">答えをコピー</button></p>
   <div class="sendmsg${st.net==='ok'?' ok':''}" id="smsg">${st.net==='ok'?'送信しました（'+esc(st.sent)+'）。提出できました。':st.net==='ng'?'送れませんでした。「答えをコピー」を押して、Classroom の非公開コメントに貼り付けてください。':''}</div>
   <textarea class="copybox" id="cbox" hidden readonly></textarea>
-  <p class="small">早く終わったら：まちがえたテーマの「説明」にもどって図をさわり直しましょう（「← 前へ」）。前回の100問（itpass）の「まちがえた問題だけ」もおすすめです。</p>`}
+  <p class="small">早く終わったら：まちがえたテーマの「例題」にもどって、図を動かし直しましょう（「← 前へ」）。前回の100問（itpass）の「まちがえた問題だけ」もおすすめです。</p>`}
 };
-QS.forEach(q=>{BODY[q.id]=()=>zqHTML(q,q.id)});
+QS.forEach(q=>{BODY[q.id]=()=>zqHTML(q,'練習 '+q.id)});
+REI.forEach(r=>{BODY[r.id]=()=>reiHTML(r)});
 
 /* 次へ進める条件 */
 const GATE={
@@ -654,16 +802,18 @@ const GATE={
  kiju:()=>st.kiju.replace(/\s/g,'').length>=30||'30字以上書くと進めます'
 };
 QS.forEach(q=>GATE[q.id]=()=>st.ans[q.id]!=null||'答えを1つ選んでください');
+REI.forEach(r=>GATE[r.id]=()=>!reiTouched(r.u)?'まず図を動かしてください':st.ans[r.id]!=null||'答えを1つ選んでください');
 const gateOf=i=>{const g=GATE[PAGES[i].id];const r=g?g():true;return r===true?true:r};
 
 /* ===== 先生用の確認ページ（sensei.html） ===== */
 if(MODE==="sensei"){
   document.body.classList.add('list');
-  let h='<h1>先生用：図で解く ITパスポート（45分・自習）</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術（高3）　／　生徒用 '+esc(URL_SEITO)+'（22ページ）・自習監督の案内 jishu.html　／　前回の100問とは別のオリジナル問題（すべて図・表つき）</div>';
-  h+='<section><h3>答え（一目で）</h3><div class="top">'+QS.map(q=>'<div>'+q.id+'<b>'+K4[q.pos]+'</b></div>').join('')+'</div>'+
-    '<div><b>採点の目安</b>：図の問題 12問×1点＋記述 3点＝15点。目安は 12点以上＝よくできた、8〜11点＝おおむねできた、7点以下＝説明のページから見直し。テーマごとの○の数は提出の表で見られます。</div></section>';
+  let h='<h1>先生用：図で解く ITパスポート（例題6・練習12・記述1）</h1><div class="meta">版 '+VER+'　／　コンピュータシステム技術（高3）　／　生徒用 '+esc(URL_SEITO)+'（28ページ）・自習監督の案内 jishu.html　／　前回の100問とは別のオリジナル問題（すべて図・表つき）</div>';
+  h+='<section><h3>答え（一目で）</h3><div style="font-size:14px;color:var(--sub)">練習問題 12問</div><div class="top">'+QS.map(q=>'<div>'+q.id+'<b>'+K4[q.pos]+'</b></div>').join('')+'</div><div style="font-size:14px;color:var(--sub)">例題 6問（点数とは別。図を動かしてから選ぶ）</div><div class="top">'+REI.map(q=>'<div>例題'+q.u+'<b>'+K4[q.pos]+'</b></div>').join('')+'</div>'+
+    '<div><b>採点の目安</b>：練習問題 12問×1点＋記述 3点＝15点（例題 6問は練習用で点数に入れない。提出の「例題」列で見られる）。目安は 12点以上＝よくできた、8〜11点＝おおむねできた、7点以下＝例題から見直し。テーマごとの○の数は提出の表で見られます。</div></section>';
   h+='<section><h3>提出を見る（スプレッドシートのシート「'+SUBMIT_K+'」と同じ中身）</h3><div id="tp"><label for="tpKey">合言葉</label> <input id="tpKey" type="password" autocomplete="off"> <button class="btn" id="tpLoad">読み込む</button> <span id="tpMsg"></span><div id="tpOut"></div></div></section>';
   UNITS.forEach(u=>{h+='<h2 style="font-size:19px;margin:22px 0 8px">'+u[0]+'　'+esc(u[1])+'（'+esc(u[2])+'）</h2>';
+    {const r=REII[u[0]],O=OPT(r);h+='<section><h3>例題'+r.u+'（図を動かして解く）　'+esc(r.q)+'</h3><div class="zrow"><div>'+({A:()=>figRA(),B:()=>figFlowHi('i ≤ 3','s ← s ＋ i',''),C:()=>figOps('スタック',OPSC),D:()=>figD2(),E:()=>'<div class="tbrow">'+tb('生徒',['番号','名前','学年','部活番号'],RE_SEITO)+tb('部活',['部活番号','部活名'],RE_BU)+'</div>',F:()=>''})[r.u]()+'</div><div><div class="seikai">正解 '+K4[r.pos]+'　'+esc(O[r.pos])+'</div><ul class="ochi">'+O.map((c,j)=>'<li class="'+(j===r.pos?'c':'')+'">'+K4[j]+'　'+esc(c)+(j===r.pos?'':'<br><span style="color:var(--sub);font-weight:400">→ '+esc(WHY(r,j))+'</span>')+'</li>').join('')+'</ul><div class="ans"><b>解説</b>'+esc(r.ex)+'</div><div style="font-size:14px;color:var(--sub);margin-top:4px">生徒の手順：'+r.steps.map((s,i)=>(i+1)+') '+esc(s)).join('　')+'</div></div></div></section>';}
     QS.filter(q=>q.id[0]===u[0]).forEach(q=>{const O=OPT(q);
       h+='<section><h3>'+q.id+'　'+esc(q.q)+'</h3><div class="zrow"><div>'+q.fig()+'</div><div><div class="seikai">正解 '+K4[q.pos]+'　'+esc(O[q.pos])+'</div><ul class="ochi">'+O.map((c,j)=>'<li class="'+(j===q.pos?'c':'')+'">'+K4[j]+'　'+esc(c)+(j===q.pos?'':'<br><span style="color:var(--sub);font-weight:400">→ '+esc(WHY(q,j))+'</span>')+'</li>').join('')+'</ul><div class="ans"><b>解説</b>'+esc(q.ex)+'</div></div></div></section>';});});
   h+='<section class="kiju"><h3>記述（3点）</h3><div>'+esc(KIJU[0])+'</div><div class="ans"><b>模範解答</b>'+esc(KIJU[1])+'</div><div style="margin-top:6px"><b>採点の観点</b>（各1点）<ol style="margin:4px 0 0">'+KIJU[2].map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>3つの言葉のどれかが抜けていたら −1点。60字未満・120字を大きくこえるものは −1点。</div></section>';
@@ -680,7 +830,7 @@ if(MODE==="sensei"){
       if(!j.ok){$('tpMsg').textContent='読み込めませんでした：'+(j.error||'');return}
       const m=new Map();(j.rows||[]).forEach(r=>m.set(String(r['出席番号']),r));const rows=[...m.values()].sort((a,b)=>String(a['出席番号']).localeCompare(String(b['出席番号'])));
       $('tpMsg').textContent=rows.length+'人（'+new Date().toLocaleTimeString('ja-JP')+'）';
-      $('tpOut').innerHTML=rows.length?'<table><tr><th>出席番号</th><th>点数</th>'+QS.map(q=>'<th>'+q.id+'</th>').join('')+'<th>記述</th></tr>'+rows.map(r=>'<tr><td>'+esc(r['出席番号'])+'</td><td>'+esc(r['点数']||'')+'</td>'+QS.map(q=>'<td>'+(/^○/.test(String(r[q.id]||''))?'○':'×')+'</td>').join('')+'<td>'+esc(r['記述']||'')+'</td></tr>').join('')+'</table>':'';
+      $('tpOut').innerHTML=rows.length?'<table><tr><th>出席番号</th><th>点数</th>'+QS.map(q=>'<th>'+q.id+'</th>').join('')+'<th>例題</th><th>記述</th></tr>'+rows.map(r=>'<tr><td>'+esc(r['出席番号'])+'</td><td>'+esc(r['点数']||'')+'</td>'+QS.map(q=>'<td>'+(/^○/.test(String(r[q.id]||''))?'○':'×')+'</td>').join('')+'<td>'+esc(r['例題']||'')+'</td><td>'+esc(r['記述']||'')+'</td></tr>').join('')+'</table>':'';
     }catch(e){$('tpMsg').textContent='読み込めませんでした。ネットにつながっているか確かめてください。'}};
 }
 
@@ -693,7 +843,7 @@ else if(MODE==="jishu"){
   '<h2>2. 最初の2分で言うこと</h2><div class="y">① 上の URL を開く　② 出席番号を4けたで入れる（例：0101）　③ 画面の説明を読んで、自分で最後まで進める　④ <b>最後のページで「送信する」を押して提出する（必ず）</b></div>'+
   '<h2>3. 時間の目安（合計45分）</h2><table><tr><th>時間</th><th>生徒がすること</th><th>見回りのポイント</th></tr>'+
    row('0〜5分','はじめに・導入（ためし問題）','出席番号を入れられたか')+
-   row('5〜35分','6つのテーマ（論理回路・流れ図・スタックとキュー・ネットワーク・データベース・鍵とメール）。それぞれ「説明の図をさわる → 図の問題2問」','「次へ」が押せない生徒は、画面の下に理由が出ています（図をさわる・答えを選ぶ）')+
+   row('5〜35分','6つのテーマ（論理回路・流れ図・スタックとキュー・ネットワーク・データベース・鍵とメール）。それぞれ「説明 → 例題（図を動かしながら解く）→ 練習問題2問」','「次へ」が押せない生徒は、画面の下に理由が出ています（図を動かす・答えを選ぶ）。全部で28ページあり、時間内に終わらない生徒もいます')+
    row('35〜40分','記述（60〜120字）','30字以上書かないと次へ進めません')+
    row('40〜45分','結果と提出','画面に「送信しました」と時刻が出ているかを見て回る')+'</table>'+
   '<h2>4. 提出の確かめ方</h2><div>提出できた生徒の画面には「<b>送信しました（日時）</b>」と出ます。提出は担当の先生のスプレッドシートに自動で入ります。送り直しても大丈夫です（同じ生徒は1行に上書き）。</div>'+
@@ -727,6 +877,18 @@ window.draw=function(){
   if(pg.dataset.keep===P.id)pg.scrollTop=sc;pg.dataset.keep=P.id;
 };
 function wire(id){
+  pg.querySelectorAll('.rei[data-q]').forEach(d=>d.addEventListener('click',e=>{
+    const b=e.target.closest('.ch button');if(!b||b.disabled||st.ans[d.dataset.q]!=null)return;st.ans[d.dataset.q]=+b.dataset.j;save();draw();showKai();}));
+  const RX=st.rx;
+  if(id==='RA')pg.querySelectorAll('#rab button').forEach(b=>b.onclick=()=>{RX.A[b.dataset.k]=RX.A[b.dataset.k]?0:1;st.touch.RA=true;save();draw()});
+  if(id==='RB')$('rbstep').onclick=()=>{const n=reiBtrace().length;RX.B.k=RX.B.k<n-1?RX.B.k+1:0;if(RX.B.k===0)RX.B.k=1;save();draw()};
+  if(id==='RC')$('rcstep').onclick=()=>{RX.C.k=RX.C.k<OPSC.length?RX.C.k+1:1;save();draw()};
+  if(id==='RD'){pg.querySelectorAll('#dfrom button').forEach(b=>b.onclick=()=>{RX.D.from=b.dataset.v;save();draw()});
+    pg.querySelectorAll('#dto button').forEach(b=>b.onclick=()=>{RX.D.to=b.dataset.v;save();draw()});
+    $('dsend').onclick=()=>{if(RX.D.from&&RX.D.to&&RX.D.from!==RX.D.to){RX.D.n++;save();draw()}};}
+  if(id==='RE'){pg.querySelectorAll('#eops button[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===RX.E.k){RX.E.k++;save();draw()}});
+    $('ereset').onclick=()=>{RX.E.k=0;save();draw()};}
+  if(id==='RF')pg.querySelectorAll('#fkey button').forEach(b=>b.onclick=()=>{RX.F.key=b.dataset.v;save();draw()});
   pg.querySelectorAll('.zq[data-q]').forEach(d=>d.addEventListener('click',e=>{
     const b=e.target.closest('.ch button');if(!b||st.ans[d.dataset.q]!=null)return;st.ans[d.dataset.q]=+b.dataset.j;save();draw();showKai();}));
   if(id==='hajime'){const i=$('no');i.oninput=()=>{st.no=fixNo(i.value);save();const g=gateOf(0);$('next').disabled=g!==true;$('gate').textContent=g===true?'':g;};
