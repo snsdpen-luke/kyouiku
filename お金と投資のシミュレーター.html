@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>18歳からのお金と投資 シミュレーター</title>
+<style>
+/* 大画面に映すスライド（1024x768 の舞台を拡大縮小）。N キーで先生用メモ。
+   同じ本体を build.py で sensei.html にも写し、URL が sensei.html なら先生用の一覧に切りかえる。
+   色：白地・ほぼ黒の文字・差し色は青と黄だけ（プロジェクトの決まり） */
+:root{
+  --bg:#eef1f5; --paper:#fff; --ink:#22262b; --sub:#5d6670; --line:#d6dce3;
+  --blue:#2457c5; --blue-soft:#e6eefb; --yel:#f2c230; --yel-soft:#fff6d6; --panel:#f4f6f9;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%);border-radius:6px}
+#ver{position:absolute;right:12px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:26px 40px 8px;overflow:auto}
+.slide.on{display:flex}
+.slide h2{margin:0 0 14px;font-size:34px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);margin-right:12px;font-size:24px;vertical-align:middle}
+.big{font-size:28px;line-height:1.6;margin:0 0 10px}
+.mid{font-size:23px;line-height:1.55;margin:0 0 8px}
+.sm{font-size:18px;line-height:1.5;margin:0 0 6px}
+.sub{color:var(--sub)}
+b.k{color:var(--blue)}
+mark{background:var(--yel-soft);border-bottom:4px solid var(--yel);color:inherit;padding:0 4px}
+.term{display:inline-block;border:2px solid var(--blue);color:var(--blue);border-radius:6px;padding:0 6px;font-weight:700;margin-right:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.box{border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.box.b{border-color:var(--blue);background:var(--blue-soft)}
+.box.y{border-color:var(--yel);background:var(--yel-soft)}
+.box h3{margin:0 0 6px;font-size:22px}
+.box p{margin:0;font-size:19px;line-height:1.5}
+.warn{font-size:15px;color:var(--sub);border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
+/* 表紙 */
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{font-size:22px;color:var(--blue);font-weight:700;letter-spacing:.08em}
+.cover h1{font-size:56px;line-height:1.25;margin:14px 0 16px}
+.cover p{font-size:26px;margin:0;color:var(--sub)}
+.cover .bar{display:flex;gap:10px;margin:30px 0 18px}
+.cover .bar span{height:10px;flex:1;border-radius:5px;background:var(--line)}
+.cover .bar span:nth-child(odd){background:var(--blue)}
+.cover .bar span:nth-child(3){background:var(--yel)}
+/* 操作部品 */
+.ctl{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:8px;font-size:19px;margin:4px 0}
+.ctl input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.ctl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.res{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.res .v{color:var(--blue)}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+button.btn{font:inherit;font-size:19px;padding:8px 16px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;font-weight:700}
+button.btn.p{background:var(--blue);color:#fff}
+button.btn.on{background:var(--blue);color:#fff}
+.tbl{border-collapse:collapse;width:100%;font-size:19px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel)}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+/* 選ぶ問題 */
+.q{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.q .qt{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.45}
+.q .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q .opts button{font:inherit;font-size:18px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:pointer;line-height:1.4;color:var(--ink)}
+.q .opts button.ok{border-color:var(--blue);background:var(--blue-soft);font-weight:700}
+.q .opts button.ok::after{content:"　○ 正解";color:var(--blue)}
+.q .opts button.ng{border-color:var(--yel);background:var(--yel-soft)}
+.q .opts button.ng::after{content:"　× ちがう";color:#8a6d00}
+.q .ex{display:none;margin-top:8px;font-size:17px;line-height:1.5;color:var(--sub)}
+.q.done .ex{display:block}
+.kaku{border:2px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.kaku .qt{font-size:22px;font-weight:700;line-height:1.45}
+.kaku .qt::before{content:"記述 ";color:var(--blue)}
+.kaku p{margin:6px 0 0;font-size:17px;color:var(--sub)}
+/* 下の操作バー */
+#bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#fff}
+#bar button{font:inherit;font-size:17px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#bar button.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+#dots{flex:1;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots i.on{background:var(--blue)}
+#dots i.h2{outline:1px solid var(--yel)}
+#timer{display:flex;align-items:center;gap:4px}
+#timer button{padding:5px 8px;font-size:15px}
+#tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+#tm.end{color:#fff;background:var(--blue);border-radius:6px}
+#note{display:none;position:absolute;left:16px;right:16px;bottom:64px;max-height:46%;overflow:auto;background:#fffdf3;border:2px solid var(--yel);border-radius:10px;padding:12px 16px;font-size:17px;line-height:1.6;z-index:4;white-space:pre-wrap}
+#note.on{display:block}
+/* 2時間目の追加部品 */
+.mail{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.5;background:#fbfcfe}
+.mail .from{font-size:15px;color:var(--sub)}
+.mail .subj{font-weight:700}
+.tl{list-style:none;margin:0;padding:0;font-size:19px;line-height:1.5}
+.tl li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tl li b{color:var(--blue)}
+.chk{display:flex;align-items:center;gap:10px;font-size:19px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.chk.on{border-color:var(--blue);background:var(--blue-soft)}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.atk{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.atk .r{font-weight:700}
+.atk.safe .r{color:var(--blue)}
+.atk.lost{background:var(--yel-soft);border-color:var(--yel)}
+.order button{display:block;width:100%;font:inherit;font-size:19px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;margin-bottom:6px;cursor:pointer;color:var(--ink)}
+.order button.done{border-color:var(--blue);background:var(--blue-soft)}
+.order button .n{display:inline-block;width:30px;font-weight:700;color:var(--blue)}
+/* ===== 先生用の一覧（sensei.html） ===== */
+body.sensei{height:auto;background:#fff}
+#list{display:none;max-width:980px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:16px}
+body.sensei #list{display:block}
+body.sensei #vp{display:none}
+#list h1{font-size:26px;margin:0 0 4px}
+#list h2{font-size:21px;border-left:6px solid var(--blue);padding-left:10px;margin:30px 0 10px}
+#list h3{font-size:18px;margin:16px 0 4px}
+#list table{border-collapse:collapse;width:100%;margin:6px 0}
+#list th,#list td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+#list th{background:var(--panel);white-space:nowrap}
+#list .ans{color:var(--blue);font-weight:700}
+#list .ver{color:var(--sub);font-size:13px}
+#list .bx{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+@media print{#list h2{break-after:avoid}.bx{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+
+<!-- ================= 1時間目：お金を育てる ================= -->
+<section class="slide cover" data-h="1" data-note="（2分）この授業は2時間続けて行います。1時間目＝お金を育てる（家計・預金・複利・手数料・NISA）、2時間目＝お金を守る（証券口座の乗っ取り・楽天証券の情報漏えい）と、実際に始める手順。
+最初に必ず読む：特定の会社や商品をすすめる授業ではない。投資は元本割れ（入れたお金より減ること）がある。最後に決めるのは自分。">
+  <div class="tag">コンピュータシステム技術　最後の授業（2時間連続）</div>
+  <h1>18歳からの<br>お金と投資シミュレーター</h1>
+  <p>1時間目　お金を育てる ／ 2時間目　お金を守る・はじめる</p>
+  <div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+  <p style="font-size:17px">この教材は授業用です。特定の会社や商品をすすめるものではありません。投資には元本割れ（入れたお金より減ること）があり、判断は自己責任です。数字は2026年12月時点の公的な発表をもとにしています。</p>
+</section>
+
+<section class="slide" data-h="1" data-note="（3分）予想させる。手を挙げさせる：①0人 ②一部 ③半分以上。
+答え：2022年4月から成年年齢は18歳。親の同意なしで、証券口座もクレジットカードも、自分の名前で契約できる。NISA口座は「その年の1月1日に18歳以上」の人が開ける。
+→ 3年生の多くは、早ければ来年（2027年）から自分で NISA 口座を開けるようになる。だから今日。">
+  <h2><span class="no">01</span>きみたちは、もう「契約できる人」</h2>
+  <div class="cols">
+    <div>
+      <p class="big">18歳になると、親の同意なしで、自分の名前で契約できます。</p>
+      <p class="mid"><b class="k">2022年4月</b>から、成年年齢（大人になる年齢）は20歳から<b class="k">18歳</b>になりました。</p>
+      <p class="mid">できるようになること：スマホの契約・一人暮らしの部屋・クレジットカード・<mark>証券口座</mark>（株や投資信託を買うための口座）</p>
+    </div>
+    <div class="box y">
+      <h3>NISA 口座を開ける人</h3>
+      <p style="font-size:22px;line-height:1.6">日本に住んでいて、<b>その年の1月1日に18歳以上</b>の人。</p>
+      <p style="margin-top:10px">→ 2027年1月1日に18歳なら、<b>2027年から</b>自分で開けます。</p>
+      <p style="margin-top:10px" class="sub">出典：金融庁「NISA特設ウェブサイト」</p>
+    </div>
+  </div>
+  <div class="box b" style="margin-top:16px"><p style="font-size:22px"><b>今日のゴール：</b>卒業してから最初の1年で「何を・どの順番で」始めるかを、自分の言葉で書けるようになること。</p></div>
+</section>
+
+<section class="slide" data-h="1" data-note="（10分）生活シミュレーター。ここが授業の入口。
+①進路を選ぶ → 初任給の目安（厚生労働省 令和6年賃金構造基本統計調査、男女計：高校 19.75万円・専門学校 22.28万円・高専短大 22.39万円・大学 24.83万円）。これは額面。
+②手取り：税金と社会保険料（健康保険・年金など）が引かれる。1年目は約85%、2年目からは住民税も引かれて約80%（目安）。「2年目に手取りが減る」。
+③暮らし方を選ぶ：実家・会社の寮・一人暮らし。押すと支出の例が入る。生徒に「スマホ代いくら？」「家にいくら入れる？」と聞いてスライダーを動かす。
+④黄色の「自由に使えるお金」を見る。一人暮らしだとほとんど残らないことに気づかせる。">
+  <h2><span class="no">02</span>生活シミュレーター：働きはじめたら、いくら残る？</h2>
+  <div class="cols" style="grid-template-columns:1.05fr .95fr;gap:14px">
+    <div>
+      <p class="sm" style="margin:0 0 4px"><b>① 進路</b>（初任給の目安・額面）</p>
+      <p style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px" id="lJob"></p>
+      <p class="sm" style="margin:0 0 4px"><b>② 何年目</b>　<button class="btn on" data-yr="1" style="font-size:16px;padding:4px 10px">1年目</button> <button class="btn" data-yr="2" style="font-size:16px;padding:4px 10px">2年目から</button></p>
+      <p class="sm" style="margin:6px 0 4px"><b>③ 暮らし方</b></p>
+      <p style="display:flex;gap:6px;margin:0 0 4px" id="lLive"></p>
+      <div id="kSl"></div>
+    </div>
+    <div>
+      <table class="tbl" style="font-size:18px">
+        <tr><th>額面（会社が払う）</th><td class="n" id="lGaku"></td></tr>
+        <tr><th>引かれる（税金・社会保険料）</th><td class="n" id="lHiku"></td></tr>
+        <tr><th>手取り（口座に入る）</th><td class="n res" id="lTe"></td></tr>
+        <tr><th>生活費</th><td class="n" id="lSei"></td></tr>
+      </table>
+      <div class="box y" style="margin-top:8px;text-align:center"><p style="font-size:19px">自由に使えるお金（毎月）</p><p class="res" style="font-size:40px" id="kRest"></p><p class="sm" id="kMsg"></p></div>
+      <canvas id="kCv" width="420" height="70" style="margin-top:6px"></canvas>
+      <p class="sm sub" style="margin-top:4px">初任給：厚生労働省「令和6年賃金構造基本統計調査」（男女計）。手取りの割合と支出は目安です。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（6分）自由に使えるお金のうち、毎月いくらを「先に」よけるか（先取り）。スライダーの最初の値は、前のスライドの自由に使えるお金の半分。
+銀行（普通預金・年0.2%と仮定）と、投資（仮に年5%。実際はでこぼこ、減る年もある）を、10年・20年・40年で比べる。
+簡単に言うと：銀行＝減らない・いつでも出せる・ほとんど増えない。投資＝増える見込みがある・減ることもある・すぐ使うお金には向かない。
+「この差はどこから来る？」→ 次の複利のスライドへ。">
+  <h2><span class="no">03</span>銀行に貯金する？ 投資する？</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:120px 1fr 110px"><span>毎月よける</span><input type="range" id="vM" min="1000" max="60000" step="1000" value="10000"><output id="vMO"></output></div>
+      <div class="ctl" style="grid-template-columns:120px 1fr 110px"><span>年数</span><input type="range" id="vY" min="1" max="40" step="1" value="20"><output id="vYO"></output></div>
+      <table class="tbl" style="margin-top:6px">
+        <tr><th>入れたお金</th><td class="n" id="vP"></td></tr>
+        <tr><th>銀行（年0.2%）</th><td class="n" id="vB"></td></tr>
+        <tr><th>投資（仮に年5%）</th><td class="n res" id="vI"></td></tr>
+      </table>
+      <canvas id="vCv" width="440" height="120" style="margin-top:8px"></canvas>
+    </div>
+    <div>
+      <table class="tbl">
+        <tr><th></th><th>銀行の預金</th><th>投資</th></tr>
+        <tr><th>減る？</th><td>減らない<br><span class="sub">（1つの銀行で1,000万円とその利息まで国の制度で守られる）</span></td><td><b>減ることがある</b>（元本割れ）</td></tr>
+        <tr><th>増える？</th><td>ほとんど増えない</td><td>長く続けると増える見込みがある</td></tr>
+        <tr><th>すぐ使える？</th><td>いつでも出せる</td><td>売るのに数日。下がっているときに売ると損</td></tr>
+        <tr><th>向いているお金</th><td>すぐ使う・急な出費用</td><td><b>10年以上使わない</b>お金</td></tr>
+      </table>
+      <p class="sm sub" style="margin-top:6px">年0.2%・年5%は比べるための仮の数字です。投資は毎年同じに増えることはありません。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（5分）預金だけでいいのか？を考える。物価（インフレ）が年2%上がると、同じ100万円で買える物が減る。スライダーで物価上昇率と年数を動かして見せる。
+事実：消費者物価指数（総務省）は2022年ごろから毎年2〜3%前後の上昇が続いている。一方、普通預金の金利は多くの銀行で年1%に届かない。
+問い「預金は『減らない』けど『増えない』。これを損と言えるか？」→ 選択肢なしで考えさせる。">
+  <h2><span class="no">04</span>預金は「減らない」けど…</h2>
+  <div class="cols">
+    <div>
+      <div class="ctl"><span>物価の上昇</span><input type="range" id="iR" min="0" max="5" step="0.5" value="2"><output id="iRO"></output></div>
+      <div class="ctl"><span>年数</span><input type="range" id="iY" min="1" max="40" step="1" value="20"><output id="iYO"></output></div>
+      <div class="ctl"><span>預金の金利</span><input type="range" id="iD" min="0" max="2" step="0.1" value="0.2"><output id="iDO"></output></div>
+      <p class="big" style="margin-top:14px">いまの100万円は…</p>
+      <p class="res"><span id="iOut"></span></p>
+    </div>
+    <div>
+      <div class="box y"><h3>インフレ</h3><p>物の値段が上がり続けること。お金の「買う力」が下がります。日本の消費者物価（総務省）は、2022年ごろから毎年2〜3%前後上がっています。</p></div>
+      <div class="box" style="margin-top:12px"><h3>考えよう</h3><p>預金は「減らない」けど「増えない」。物価が上がるとき、預金だけで持つのは安全と言えますか。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（7分）複利のすごさ。まず話：「アインシュタインは『複利は人類最大の発明だ』『宇宙で最も強い力だ』と言った」という有名な話がある。ただし、本人が本当に言ったという確かな記録は見つかっていない（そう伝えられている話）。それでも、お金の世界でずっと語りつがれるくらい、複利は強い。
+単利＝最初の元手にだけ利息がつく。複利＝ついた利息にも、また利息がつく（雪だるま）。
+スライダー：100万円・年7%で、年数を10→30→50と動かす。50年で単利450万円、複利は約2,946万円。「同じ7%なのに6倍以上の差」
+72の法則：72 ÷ 年利(%) ＝ お金が2倍になるおよその年数。7%なら約10年で2倍、20年で4倍、30年で8倍。
+年7%は仮の数字。毎年7%が約束されている商品はない。">
+  <h2><span class="no">06</span>複利は「人類最大の発明」？</h2>
+  <div class="cols" style="grid-template-columns:1.05fr .95fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:90px 1fr 80px"><span>年利（仮）</span><input type="range" id="xR" min="1" max="10" step="1" value="7"><output id="xRO"></output></div>
+      <div class="ctl" style="grid-template-columns:90px 1fr 80px"><span>年数</span><input type="range" id="xY" min="1" max="50" step="1" value="50"><output id="xYO"></output></div>
+      <canvas id="xCv" width="480" height="280"></canvas>
+      <p class="mid" style="margin-top:6px">100万円が… 単利 <b id="xS"></b>　複利 <b class="k" id="xC" style="font-size:30px"></b></p>
+    </div>
+    <div>
+      <div class="box y"><h3>アインシュタインの話</h3><p>「複利は人類最大の発明だ」と言った、という有名な話があります。本人が言った確かな記録は見つかっていませんが、それくらい強い、とお金の世界で語りつがれています。</p></div>
+      <div class="box" style="margin-top:10px"><h3><span class="term">単利</span>と<span class="term">複利</span></h3><p>単利：最初の元手にだけ利息がつく。<br>複利：<b>ついた利息にも、また利息がつく</b>。雪だるまのように増えます。</p></div>
+      <div class="box b" style="margin-top:10px"><h3>72の法則</h3><p style="font-size:21px">72 ÷ 年利(%) ＝ 2倍になる年数<br>年7%なら <b id="x72"></b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（7分）複利シミュレーター。まず「月1万円・年3%・40年」→ 元本480万円が約926万円に。次に「月3万円」「年5%」など生徒に言わせて動かす。
+複利＝増えた分も次の年の元手になり、雪だるまのように増える。年数がいちばん効く（18歳で始めるか30歳で始めるかの差を見せる：開始年齢のスライダー）。
+注意：利回り（1年で増える割合）は仮の数字。実際は毎年でこぼこし、マイナスの年もある。次のスライドで見せる。">
+  <h2><span class="no">06</span>複利シミュレーター：つみたてた結果</h2>
+  <div class="cols" style="grid-template-columns:.9fr 1.1fr">
+    <div>
+      <div class="ctl"><span>毎月</span><input type="range" id="cM" min="1000" max="50000" step="1000" value="10000"><output id="cMO"></output></div>
+      <div class="ctl"><span>年利（仮）</span><input type="range" id="cR" min="0" max="8" step="0.5" value="3"><output id="cRO"></output></div>
+      <div class="ctl"><span>始める年齢</span><input type="range" id="cA" min="18" max="50" step="1" value="18"><output id="cAO"></output></div>
+      <div class="ctl"><span>何歳まで</span><input type="range" id="cE" min="30" max="65" step="1" value="58"><output id="cEO"></output></div>
+      <table class="tbl" style="margin-top:10px">
+        <tr><th>入れたお金（元本）</th><td class="n" id="cP"></td></tr>
+        <tr><th>増えた分（運用益）</th><td class="n" id="cG"></td></tr>
+        <tr><th>合計</th><td class="n res" id="cT"></td></tr>
+      </table>
+    </div>
+    <div><canvas id="cCv" width="520" height="360"></canvas>
+      <p class="sm sub">青＝元本　黄＝増えた分。年利は仮の数字で、毎年同じだけ増えることはありません。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（4分）投資の前にやること。答え：生活防衛資金（せいかつぼうえいしきん）。病気・失業・急な出費に備えて、すぐ引き出せる預金に置いておくお金。目安は生活費の3〜6か月分（よく言われる目安で、法律で決まった数字ではない）。
+なぜ投資より先？→ 投資したお金は、下がっているときに売ると損が確定する。急にお金が要ると、一番悪いときに売ることになる。">
+  <h2><span class="no">03</span>投資の前に「守りのお金」</h2>
+  <div class="q" data-q="q1"></div>
+  <div class="cols">
+    <div class="box b"><h3>生活防衛資金</h3><p>病気・仕事を失う・スマホが壊れた…に備えて、<b>すぐ引き出せる預金</b>に置いておくお金。よく言われる目安は<mark>生活費の3〜6か月分</mark>。</p></div>
+    <div class="box"><h3>なぜ投資より先？</h3><p>投資したお金は、値下がりしているときに売ると損が決まります。急にお金が要ると、<b>いちばん悪いときに売る</b>ことになります。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（4分）言葉の整理。株式＝会社の持ち主の一部になる券。値段は毎日動く。投資信託＝みんなから集めたお金を、専門家（運用会社）がまとめて多くの株や債券に分けて買う商品。1本で何百社・何千社に分けられる。
+インデックスファンド＝日経平均・S&P500・全世界の株などの「指数」と同じ動きを目指す投資信託。アクティブファンド＝指数より上を目指して運用会社が銘柄を選ぶ。手数料が高めのものが多い。
+NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（長期・分散・低い手数料）を満たす投資信託だけ。">
+  <h2><span class="no">05</span>何を買う？ 4つの言葉</h2>
+  <div class="cols">
+    <div class="box"><h3><span class="term">株式</span></h3><p>会社の持ち主の一部になる券。例：トヨタ自動車、ソニーグループ。1社だけだと、その会社が不調になると大きく下がります。</p></div>
+    <div class="box"><h3><span class="term">投資信託</span></h3><p>みんなのお金をまとめて、運用会社が多くの株や債券に分けて買う商品。1本で何百・何千社に分けられます。<b>100円から</b>買える証券会社もあります。</p></div>
+    <div class="box b"><h3><span class="term">インデックスファンド</span></h3><p>日経平均・S&amp;P500（アメリカの大きな会社500社）・全世界株式などの<b>指数</b>（市場全体の平均点のような数字）と同じ動きを目指す投資信託。</p></div>
+    <div class="box"><h3><span class="term">アクティブファンド</span></h3><p>指数より上を目指して、運用会社が会社を選ぶ投資信託。手数料が高めのものが多く、指数に負けることもあります。</p></div>
+  </div>
+  <p class="mid" style="margin-top:12px">NISA の<b class="k">つみたて投資枠</b>で買えるのは、金融庁が決めた条件（長く持つ・分散・手数料が低い）を満たす投資信託だけです。</p>
+</section>
+
+<section class="slide" data-h="1" data-note="（7分）でこぼこシミュレーター。「10人がそれぞれ同じ商品につみたてた」ではなく「同じ人の未来をランダムに10通り試した」と説明。
+押すたびに違う未来が出る。見るところ：①5年で終わると、元本を割る線がある ②20年続けると、割る線が少なくなる（ゼロとは言えない）。
+モデルは仮：平均年5%、1年のぶれ（標準偏差）18%。株式の世界ではリーマン・ショック（2008年）のように1年で3〜4割下がった年がある。
+「下がったときに慌てて売る」が一番の失敗、という話につなげる。">
+  <h2><span class="no">07</span>でこぼこシミュレーター：未来を10通り</h2>
+  <div class="cols" style="grid-template-columns:1.25fr .75fr">
+    <div><canvas id="dCv" width="600" height="400"></canvas></div>
+    <div>
+      <div class="ctl" style="grid-template-columns:80px 1fr 70px"><span>年数</span><input type="range" id="dY" min="1" max="30" value="20"><output id="dYO"></output></div>
+      <p style="display:flex;gap:8px;margin:8px 0"><button class="btn p" id="dGo">未来を10通り試す</button></p>
+      <p class="mid">毎月1万円をつみたて</p>
+      <p class="res">元本割れ <span class="v" id="dLoss">-</span></p>
+      <p class="sm" id="dRange"></p>
+      <p class="sm sub">仮のモデル：平均の年利5%、1年のぶれ18%。実際の将来を示すものではありません。2008年のリーマン・ショックでは、世界の株価が1年で4割ほど下がりました。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（5分）手数料シミュレーター。信託報酬＝投資信託を持っている間、毎日引かれ続ける手数料（年率）。0.1%と1.5%で30年後を比べる。
+例：月1万円・年5%・30年 → 0.1%なら約800万円、1.5%なら約650万円前後。差は100万円以上。「たった1%」が大きい。
+ほかの手数料：買付手数料（買うとき）・信託財産留保額（売るとき）。ネット証券では買付手数料0円の投資信託が多い。">
+  <h2><span class="no">08</span>手数料シミュレーター：「たった1%」の差</h2>
+  <div class="cols">
+    <div>
+      <div class="ctl"><span>信託報酬 A</span><input type="range" id="fA" min="0.05" max="2" step="0.05" value="0.1"><output id="fAO"></output></div>
+      <div class="ctl"><span>信託報酬 B</span><input type="range" id="fB" min="0.05" max="2" step="0.05" value="1.5"><output id="fBO"></output></div>
+      <div class="ctl"><span>年数</span><input type="range" id="fY" min="5" max="40" step="1" value="30"><output id="fYO"></output></div>
+      <p class="sm sub">毎月1万円・運用の年利5%（仮）から手数料を引いて計算</p>
+      <table class="tbl"><tr><th>A</th><td class="n" id="fAR"></td></tr><tr><th>B</th><td class="n" id="fBR"></td></tr><tr><th>差</th><td class="n res" id="fD"></td></tr></table>
+    </div>
+    <div>
+      <div class="box b"><h3><span class="term">信託報酬</span></h3><p>投資信託を持っている間、<b>毎日少しずつ引かれ続ける</b>手数料。年率で書かれます（例：年0.1%）。</p></div>
+      <div class="box" style="margin-top:10px"><h3>ほかの手数料</h3><p><b>買付手数料</b>（買うとき）・<b>信託財産留保額</b>（売るとき）。ネット証券では、買付手数料が0円の投資信託が多くあります。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（6分）分散シミュレーター。同じ100万円を ①1社だけ ②10社 ③全世界の数千社 に分けたとき、ランダムに「倒産・大不調」の会社が出る。押すたびに結果が変わる。
+見るところ：1社だと、0になる（倒産）こともある。数千社なら、1社が倒れても全体への影響は小さい。
+ただし分散しても、世界全体が下がる（リーマン・ショック、コロナ・ショック2020年）ときは一緒に下がる。分散で消せるのは「1社だけの失敗」まで。→ 時間の分散（つみたて）と組み合わせる。">
+  <h2><span class="no">09</span>分散シミュレーター：卵を1つのかごに盛らない</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <p class="mid">100万円を何社に分ける？</p>
+      <p style="display:flex;gap:8px"><button class="btn on" data-n="1">1社</button><button class="btn" data-n="10">10社</button><button class="btn" data-n="3000">約3,000社</button></p>
+      <p style="margin:10px 0"><button class="btn p" id="bGo">10年後を試す</button></p>
+      <p class="res">10年後 <span class="v" id="bOut">-</span></p>
+      <p class="sm" id="bMsg"></p>
+    </div>
+    <div>
+      <canvas id="bCv" width="420" height="240"></canvas>
+      <div class="box y" style="margin-top:8px"><p><span class="term">分散</span>お金を多くの会社・国・時期に分けること。1社だけの失敗の影響は小さくなりますが、<b>世界全体が下がるとき</b>（2008年・2020年）は一緒に下がります。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（6分）税金。ふつうの口座（特定口座・一般口座）で利益が出ると、利益に20.315%（所得税15%＋復興特別所得税0.315%＋住民税5%）の税金がかかる。NISA の口座なら0円。
+スライダーで利益を動かす。例：利益100万円 → 税金20万3,150円。
+新NISA（2024年〜）の枠：つみたて投資枠 年120万円、成長投資枠 年240万円、合わせて年360万円まで。一生で使える枠は1,800万円（そのうち成長投資枠は1,200万円まで）。非課税で持てる期間は無期限。売ると、買ったときの金額分の枠が翌年に戻る。
+2026年度の税制改正で、18歳未満向けの「こどもNISA」をつくることも決まった（細かい条件は金融庁の発表を確認）。">
+  <h2><span class="no">10</span>NISA ＝ 利益に税金がかからない口座</h2>
+  <div class="cols" style="grid-template-columns:.95fr 1.05fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:90px 1fr 120px"><span>利益</span><input type="range" id="tP" min="10000" max="5000000" step="10000" value="1000000"><output id="tPO"></output></div>
+      <table class="tbl"><tr><th>ふつうの口座</th><td class="n">税金 <b id="tT"></b><br>手元 <span id="tK"></span></td></tr><tr><th>NISA 口座</th><td class="n">税金 <b class="k">0円</b><br>手元 <span id="tN"></span></td></tr></table>
+      <p class="sm sub" style="margin-top:6px">税率 20.315%＝所得税15%＋復興特別所得税0.315%＋住民税5%</p>
+    </div>
+    <div>
+      <table class="tbl">
+        <tr><th></th><th>つみたて投資枠</th><th>成長投資枠</th></tr>
+        <tr><th>1年に入れられる額</th><td>120万円</td><td>240万円</td></tr>
+        <tr><th>買えるもの</th><td>国が条件を決めた投資信託</td><td>株式・投資信託など（一部除く）</td></tr>
+        <tr><th>一生の上限</th><td colspan="2">合わせて<b>1,800万円</b>（成長投資枠は1,200万円まで）</td></tr>
+        <tr><th>非課税の期間</th><td colspan="2"><b>無期限</b>（2024年からの新しいNISA）</td></tr>
+        <tr><th>売ったとき</th><td colspan="2">買った金額分の枠が<b>翌年</b>もどる</td></tr>
+      </table>
+      <p class="sm sub" style="margin-top:6px">出典：金融庁「NISA特設ウェブサイト」。NISA 口座は1人1つの金融機関だけで開けます（年ごとに変更可）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（8分）選ぶ問題。生徒に指で数字を出させてから押す。押すと○×と解説が出る。">
+  <h2><span class="no">11</span>確かめよう（1）</h2>
+  <div class="q" data-q="q2"></div>
+  <div class="q" data-q="q3"></div>
+  <div class="q" data-q="q4"></div>
+</section>
+
+<section class="slide" data-h="1" data-note="（3分）続き。">
+  <h2><span class="no">12</span>確かめよう（2）</h2>
+  <div class="q" data-q="q5"></div>
+  <div class="q" data-q="q6"></div>
+</section>
+
+<section class="slide" data-h="1" data-note="（残り時間・約8分）1時間目のワーク。ノートか Classroom に書く。複利シミュレーターに戻って自分の数字を入れてよい。
+採点の目安は先生用ページ。">
+  <h2><span class="no">13</span>1時間目のワーク：月いくら、何に、何年？</h2>
+  <div class="kaku"><div class="qt">記1　生活シミュレーターで、自分の進路と暮らし方を選び、1か月の支出を決めてください。そのうえで「毎月いくらなら、無理なくつみたてられるか」と、その理由を書きなさい。</div><p>見るところ：手取り・固定費（家賃・スマホ）・生活防衛資金</p></div>
+  <div class="kaku"><div class="qt">記2　「月1万円・30年」と「月3万円・10年」は、入れるお金（元本）がほぼ同じです。複利シミュレーターで結果を比べ、差が出る理由を「複利」という言葉を使って説明しなさい。</div></div>
+  <div class="kaku"><div class="qt">記3　友だちが「投資信託は手数料が高いほうが、プロが頑張るからもうかる」と言っています。手数料シミュレーターの結果を使って、どう答えますか。</div></div>
+</section>
+
+<!-- ================= 2時間目：お金を守る・はじめる ================= -->
+<section class="slide cover" data-h="2" data-note="（2分）2時間目。1時間目のふりかえり：生活防衛資金 → 少額・長期・分散・低コスト → NISA。
+今日の後半：その口座が乗っ取られたら？ 2025年〜2026年に、実際に日本の証券会社で起きたことを見る。前回までのセキュリティの授業（パスワード・フィッシング・SQLインジェクション）が、自分のお金の話になる。">
+  <div class="tag">2時間目</div>
+  <h1>そのお金、<br>守れますか？</h1>
+  <p>証券口座の乗っ取りと、楽天証券の情報漏えいから学ぶ</p>
+  <div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<section class="slide" data-h="2" data-note="（4分）証券会社と口座の種類。会社の名前は例で、すすめるものではない。
+証券口座の中に、ふつうの「特定口座」と「NISA口座」を並べて持つイメージ。特定口座（源泉徴収あり）を選ぶと、税金の計算と支払いを証券会社がやってくれるので、確定申告がいらない。
+ネット証券と対面（店舗）の違い：手数料の安さ・商品の数 vs 人に相談できる。銀行でも NISA はできるが、扱う投資信託の数は少なめのことが多い。">
+  <h2><span class="no">14</span>どこで買う？ 証券会社と口座</h2>
+  <div class="cols">
+    <div>
+      <div class="box b"><h3>ネット証券（例）</h3><p>SBI証券・楽天証券・マネックス証券・松井証券・三菱UFJ eスマート証券 など。スマホで口座を開け、手数料が安く、商品が多い。</p></div>
+      <div class="box" style="margin-top:10px"><h3>対面の証券会社・銀行（例）</h3><p>野村證券・大和証券、銀行・ゆうちょ銀行 など。窓口で相談できるが、手数料の高い商品をすすめられることもある。</p></div>
+      <p class="sm sub" style="margin-top:6px">会社名は例です。すすめるものではありません。</p>
+    </div>
+    <div>
+      <table class="tbl">
+        <tr><th>口座の種類</th><th>税金</th></tr>
+        <tr><td><b>特定口座（源泉徴収あり）</b></td><td>証券会社が計算して払ってくれる。確定申告がいらない</td></tr>
+        <tr><td>特定口座（源泉徴収なし）</td><td>証券会社が計算、自分で申告</td></tr>
+        <tr><td>一般口座</td><td>自分で計算して申告</td></tr>
+        <tr><td><b>NISA 口座</b></td><td>利益に税金がかからない</td></tr>
+      </table>
+      <p class="sm" style="margin-top:8px">口座を開くとき：本人確認書類（<b>マイナンバーカード</b>など）と、マイナンバーの届け出が必要です。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（6分）2025年の証券口座の乗っ取り。金融庁の集計（2026年12月11日公表、2025年1月〜2026年11月）。
+2025年だけで：不正アクセス 17,718件、不正取引 9,861件、勝手に売られた額 約3,949億円、勝手に買われた額 約3,468億円。
+手口：本物そっくりの偽サイト（フィッシング）や、パソコン・スマホに入りこむ悪いプログラムで ID・パスワード・取引暗証番号を盗む → 本人の口座で持っている株を勝手に売り、そのお金で、人気のない中国株などを買わせ、値段をつり上げる。犯人は先に買っておいた株を高く売って得をする（相場操縦）。
+楽天証券も2025年3月に被害を発表し、関係しそうな中国株（香港株）582銘柄の買い注文を一時止めた。
+ポイント：犯人はお金を引き出すのではなく「勝手に売り買いする」。出金先の口座を固定していても被害が出た。">
+  <h2><span class="no">15</span>事件1：証券口座が次々と乗っ取られた（2025年）</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <p class="mid">金融庁の集計（2025年1〜12月、証券会社全体）</p>
+      <table class="tbl">
+        <tr><th>不正アクセス</th><td class="n res">17,718 件</td></tr>
+        <tr><th>不正取引</th><td class="n res">9,861 件</td></tr>
+        <tr><th>勝手に売られた額</th><td class="n">約 3,949 億円</td></tr>
+        <tr><th>勝手に買われた額</th><td class="n">約 3,468 億円</td></tr>
+      </table>
+      <p class="sm sub" style="margin-top:6px">出典：金融庁「インターネット取引サービスへの不正アクセス・不正取引による被害が急増しています」（2026年12月11日更新）。2026年1〜11月を加えた累計は不正アクセス19,782件。</p>
+    </div>
+    <div>
+      <ol class="tl" style="counter-reset:a">
+        <li><b>① 盗む</b><span>本物そっくりの偽サイト（<span class="term">フィッシング</span>）や悪いプログラムで、ID・パスワード・取引暗証番号を盗む</span></li>
+        <li><b>② 売る</b><span>本人の口座の株や投資信託を勝手に売る</span></li>
+        <li><b>③ 買わせる</b><span>そのお金で、取引の少ない海外の株を大量に買わせ、値段をつり上げる</span></li>
+        <li><b>④ 犯人が得</b><span>先に買っておいた同じ株を高く売る（<span class="term">相場操縦</span>）</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（6分）フィッシング見分けゲーム。会社はすべて架空（みらい証券）。1通ずつ映し、全員に「本物」「偽物」を指で出させてから押す。
+共通の見分け方：①メールやSMSのリンクから入らない。ブックマークか公式アプリから入る ②「至急」「凍結」「本日中」で急がせる ③差出人の表示名は自由に変えられる ④ドメイン（@の後ろ・URLの最初の部分）を見る。ただし本物そっくりのものもあるので、見分けるより「リンクを使わない」のが確実。
+楽天証券は、メールに URL を載せない・電話で ID やパスワードを聞かないと案内している（2026年11月の発表）。">
+  <h2><span class="no">16</span>見分けゲーム：本物？ 偽物？</h2>
+  <div class="cols" style="grid-template-columns:1.15fr .85fr">
+    <div>
+      <div class="mail" id="mBox"></div>
+      <p style="display:flex;gap:8px;margin:10px 0"><button class="btn" id="mReal">本物</button><button class="btn" id="mFake">偽物</button><button class="btn p" id="mNext">次のメール ▶</button></p>
+      <p class="sm" id="mRes"></p>
+    </div>
+    <div class="box y"><h3>いちばん確実な方法</h3><p>見分けようとするより、<b>メールや SMS のリンクからは、絶対にログインしない</b>。ブックマークか公式アプリから入る。</p><p style="margin-top:8px" class="sub">メールの会社「みらい証券」は架空です。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（7分）事件2：楽天証券の情報漏えい（2026年11月〜12月）。会社の発表（第1報 11/17、第2報 11/24、第3報 12/4）から。
+流れ：10/27 攻撃開始 → 11/8 テスト用の環境（ステージング環境）から内部に侵入 → 11/11、11/15〜16 顧客の情報が持ち出される → 11/16 気づいて遮断 → 11/17 発表 → 11/19 金融庁が報告を命じる（報告徴求命令）。
+漏れた：氏名・住所などの個人情報 約441万件（口座を持つ人 約322万件＋口座を開いていない人 約119万件）、商品ごとの資産残高 約168万口座分、ログインIDとお客様コードだけ 約1,198万口座。
+漏れていない（12/4時点で確認されていない）：ログインパスワード・取引暗証番号。この件による不正取引も確認されていない。
+ここで止めて「パスワードが漏れていないなら、安心？」と聞く → 次のスライド。">
+  <h2><span class="no">17</span>事件2：楽天証券の情報漏えい（2026年11月）</h2>
+  <div class="cols" style="grid-template-columns:.95fr 1.05fr">
+    <ul class="tl">
+      <li><b>10月27日</b><span>攻撃が始まる</span></li>
+      <li><b>11月8日</b><span>テスト用の環境から内部へ侵入</span></li>
+      <li><b>11月11・15〜16日</b><span>顧客の情報が持ち出される</span></li>
+      <li><b>11月16日</b><span>会社が気づき、遮断</span></li>
+      <li><b>11月17日</b><span>第1報を発表</span></li>
+      <li><b>11月19日</b><span>金融庁が報告を命じる</span></li>
+      <li><b>12月4日</b><span>第3報で原因を発表</span></li>
+    </ul>
+    <div>
+      <table class="tbl">
+        <tr><th>氏名・住所などの個人情報</th><td class="n res">約441万件</td></tr>
+        <tr><th>商品ごとの資産残高</th><td class="n">約168万口座</td></tr>
+        <tr><th>ログインIDとお客様コードだけ</th><td class="n">約1,198万口座</td></tr>
+        <tr><th>パスワード・取引暗証番号</th><td>漏えいは確認されていない</td></tr>
+        <tr><th>この件による不正取引</th><td>確認されていない（12月4日時点）</td></tr>
+      </table>
+      <p class="sm sub" style="margin-top:6px">出典：楽天証券の発表 第1報〜第3報（2026年11月17日・24日、12月4日）</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（6分）原因（第3報）。前回までの授業の言葉がそのまま出てくる。
+①ステージング環境（公開前に確かめるためのテスト用のサーバー）で、WAF（ウェブの攻撃を止める壁）を通らないアクセスを止める設定が一部漏れていた ②そこから API の弱いところを突かれ、SQLインジェクション（入力欄などに命令文を混ぜてデータベースを操る攻撃）で入りこまれた ③テストに、本来は加工（名前を消すなど）すべき本番の顧客データを、そのまま使っていた。社内の決まりでは特別な申請と保護が必要だったが、その手続きをしていなかった。
+問い：「どれか1つでも守られていたら、漏れなかった？」→ 何重にも守る（多層防御）の話。">
+  <h2><span class="no">18</span>なぜ漏れた？ 会社の発表した原因</h2>
+  <div class="cols3">
+    <div class="box"><h3>① 壁の設定もれ</h3><p>テスト用のサーバー（<span class="term">ステージング環境</span>）で、<b>WAF</b>（ウェブの攻撃を止める壁）を通らずに入れる道が残っていた。</p></div>
+    <div class="box"><h3>② SQLインジェクション</h3><p>API（ほかの仕組みを呼び出す窓口）の弱いところに命令文を混ぜて送り、<b>データベースを操られた</b>。</p></div>
+    <div class="box y"><h3>③ 本物のデータ</h3><p>テストに、加工していない<b>本番の顧客データ</b>をそのまま使っていた。社内の決まりの手続きもしていなかった。</p></div>
+  </div>
+  <div class="box b" style="margin-top:14px"><p style="font-size:22px"><b>考えよう：</b>①〜③のうち、どれか1つでも守られていたら、441万件は漏れなかったでしょうか。</p></div>
+  <p class="sm sub" style="margin-top:8px">出典：楽天証券 第3報（2026年12月4日）、各社報道</p>
+</section>
+
+<section class="slide" data-h="2" data-note="（5分）パスワードが漏れていなくても危ない理由。名前・住所・電話・メール・資産額の範囲・最終ログイン日がそろうと、犯人は「本物の会社っぽい」連絡を作れる。
+例（架空）：「○○様（本名）、ご資産（500〜1,000万円）の口座に異常なログインがありました。本人確認のため、こちらから…」→ 本名と資産額が当たっていると信じてしまう。
+これを「標的型の詐欺」「便乗詐欺」と呼ぶ。会社も「便乗した不審な連絡に注意」と呼びかけている。
+対策：連絡が来ても、そのリンク・その電話番号を使わない。自分で公式アプリを開くか、公式サイトに載っている番号にかけ直す。">
+  <h2><span class="no">19</span>パスワードが漏れていないなら、安心？</h2>
+  <div class="q" data-q="q7"></div>
+  <div class="cols">
+    <div class="mail"><div class="from">差出人：みらい証券 お客様センター（架空の例）</div><div class="subj">【重要】山田 花子 様　ご資産の保護について</div>
+    山田 花子 様（お住まい：○○県○○市）<br>ご登録の資産（500万円〜1,000万円）に関する口座で、異常なログインを検知しました。本日中に下記から本人確認を…</div>
+    <div class="box y"><h3>漏れた情報で作れる「本物っぽい連絡」</h3><p>本名・住所・資産の額が当たっていると、人は信じやすくなります。これを<b>便乗詐欺</b>と言います。連絡が来ても、そのリンクや電話番号は使わず、<b>自分で公式アプリを開く</b>。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（7分）守りの設定シミュレーター。左で設定をオン・オフ、右で6つの攻撃が成功するか見る。全部オフ → 全部やられる。1つずつオンにしていく。
+パスキー＝パスワードの代わりに、スマホの指紋・顔認証などでログインするしくみ。偽サイトでは使えない（本物のサイトの住所とひもづいている）ので、フィッシングに強い。楽天証券も第2報・第3報でパスキーの設定を呼びかけている。
+多要素認証（二段階認証）＝パスワードに加えて、スマホに届く番号などもう1つで確かめる。ただし、偽サイトにその番号まで入力させる手口（リアルタイムフィッシング）があるので、パスキーがより強い。
+2025年の被害を受けて、証券各社はログイン時の多要素認証を必須にする対応を進めた。">
+  <h2><span class="no">20</span>守りの設定シミュレーター</h2>
+  <div class="cols" style="grid-template-columns:.95fr 1.05fr">
+    <div id="sChk"></div>
+    <div><div id="sAtk"></div><p class="res" style="margin-top:6px">守れた攻撃 <span class="v" id="sScore"></span></p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（6分）始める手順の並べかえ。生徒に「次はどれ？」と聞きながら押していく。正しい順のときだけ番号がつく。
+答え：①生活防衛資金を預金で用意 ②マイナンバーカードを用意 ③証券会社を比べる（手数料・商品の数・パスキーなど守りのしくみ）④スマホで口座を開く（特定口座・源泉徴収あり＋NISA口座）⑤最初にパスキー・多要素認証・通知を設定 ⑥つみたて投資枠で、少額から投資信託の積立を設定 ⑦年1回だけ見直す。下がっても慌てて売らない。
+③の比べ方に「セキュリティ」を入れたのが、今日の授業のポイント。">
+  <h2><span class="no">21</span>まずはここから：始める順番を並べよう</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div class="order" id="oList"></div>
+    <div><p class="mid">押した順に番号がつきます。正しい順番だけ受けつけます。</p><p class="res">できた <span class="v" id="oCnt">0</span> / 7</p><p class="sm" id="oMsg"></p><p><button class="btn" id="oReset">やり直す</button></p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="2" data-note="（7分）選ぶ問題（2時間目）。">
+  <h2><span class="no">22</span>確かめよう（3）</h2>
+  <div class="q" data-q="q8"></div>
+  <div class="q" data-q="q9"></div>
+  <div class="q" data-q="q10"></div>
+</section>
+
+<section class="slide" data-h="2" data-note="（3分）続き。">
+  <h2><span class="no">23</span>確かめよう（4）</h2>
+  <div class="q" data-q="q11"></div>
+  <div class="q" data-q="q12"></div>
+</section>
+
+<section class="slide" data-h="2" data-note="（残り約12分）最後のワーク。Classroom かノートに書く。記6は、この授業の総まとめ。">
+  <h2><span class="no">24</span>2時間目のワーク</h2>
+  <div class="kaku"><div class="qt">記4　楽天証券の件では、パスワードは漏れていないと発表されました。それでも口座を持つ人が気をつけるべきことを、理由とともに2つ書きなさい。</div></div>
+  <div class="kaku"><div class="qt">記5　あなたがこの会社のエンジニアだったら、①〜③の原因のどれを最初に直しますか。理由と、ほかの2つとの関係も書きなさい。</div></div>
+  <div class="kaku"><div class="qt">記6　「18歳からの私のお金プラン」：卒業してから1年の間に、何を・どの順番で・いくらで始めるか。守りの設定も入れて、5行以上で書きなさい。</div><p>入れる言葉：生活防衛資金・NISA（つみたて投資枠）・信託報酬・分散・パスキー（または多要素認証）</p></div>
+</section>
+
+<section class="slide" data-h="2" data-note="（1分）まとめ。最後に一言：「お金を増やす力と、守る力は、セットです。」">
+  <h2><span class="no">25</span>まとめ：増やす力と守る力はセット</h2>
+  <div class="cols">
+    <div class="box b"><h3>増やす</h3><p style="font-size:21px;line-height:1.7">① 生活防衛資金が先<br>② 少額・長期・つみたて<br>③ 分散（インデックスファンド）<br>④ 手数料（信託報酬）は低く<br>⑤ NISA で利益を非課税に</p></div>
+    <div class="box y"><h3>守る</h3><p style="font-size:21px;line-height:1.7">① リンクからログインしない<br>② パスキー・多要素認証<br>③ パスワードを使い回さない<br>④ 通知をオン、ときどき履歴を見る<br>⑤ 「急いで」「本人確認」は疑う</p></div>
+  </div>
+  <p class="sm sub" style="margin-top:12px">この教材は授業用です。特定の会社や商品をすすめるものではありません。投資には元本割れがあり、判断は自己責任です。困ったら：金融庁 金融サービス利用者相談室、消費者ホットライン 188。</p>
+</section>
+
+</div></div>
+
+<div id="list"></div>
+
+<script>
+const VER="2026-12-17b";
+const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
+const man=v=>(v>=1e8?(v/1e8).toFixed(2)+"億円":(Math.round(v/1000)/10).toLocaleString("ja-JP")+"万円");
+
+/* ===== 選ぶ問題（a＝正解の番号、0から） ===== */
+const QS={
+ q1:{t:"投資を始める前に、最初に用意しておくべきものは？",o:["クレジットカード","生活費の3〜6か月分くらいの預金","値上がりしそうな会社の株","スマホの新しい機種"],a:1,ex:"生活防衛資金（すぐ引き出せる預金）が先。急にお金が要ったときに、値下がり中の投資を売らずにすみます。"},
+ q2:{t:"新しいNISA（2024年〜）で、つみたて投資枠に1年に入れられる上限は？",o:["40万円","120万円","240万円","1,800万円"],a:1,ex:"つみたて投資枠は年120万円、成長投資枠は年240万円。一生の上限は合わせて1,800万円（成長投資枠は1,200万円まで）。"},
+ q3:{t:"ふつうの口座（特定口座）で投資信託を売って10万円の利益が出ました。かかる税金はおよそ？",o:["0円","約1万円","約2万円","約5万円"],a:2,ex:"利益に20.315%。10万円×20.315%＝20,315円。NISA口座なら0円です。"},
+ q4:{t:"インデックスファンドの説明として正しいものは？",o:["運用会社が値上がりしそうな数社だけを選ぶ","日経平均や全世界株式などの指数と同じ動きを目指す","元本（入れたお金）が必ず守られる","銀行の定期預金の一種"],a:1,ex:"指数（市場の平均点のような数字）と同じ動きを目指す投資信託。元本は保証されません。"},
+ q5:{t:"信託報酬について正しいものは？",o:["買うときに1回だけ払う","持っている間ずっと、毎日少しずつ引かれる","利益が出たときだけ引かれる","NISAなら0円になる"],a:1,ex:"信託報酬は保有している間ずっとかかります（年率で表示）。NISAでも手数料はかかります。非課税になるのは税金です。"},
+ q6:{t:"でこぼこシミュレーターと分散シミュレーターから言えることとして、最も正しいものは？",o:["分散すれば、絶対に損をしない","長く続けると元本割れの線は減りやすいが、ゼロとは言えない","1社に集中したほうが、いつも多くもうかる","短い期間ほど、元本割れしにくい"],a:1,ex:"時間と銘柄を分散すると、ぶれは小さくなりやすい。ただし「絶対」はありません。世界全体が下がる年は一緒に下がります。"},
+ q7:{t:"パスワードが漏れていなくても、名前・住所・資産の額が漏れると何が危ない？",o:["すぐにお金が引き出される","本名や資産額を入れた『本物っぽい』偽の連絡が来やすくなる","NISAの枠が減る","何も危なくない"],a:1,ex:"便乗詐欺・標的型の詐欺。当たっている情報があると、人は信じやすくなります。連絡のリンク・電話番号は使わず、自分で公式アプリを開きます。"},
+ q8:{t:"2025年の証券口座の乗っ取りで、犯人が主にしたことは？",o:["口座のお金を自分の銀行口座に送金した","本人の株を売り、そのお金で取引の少ない海外の株を買わせて値段をつり上げた","NISAの枠を盗んだ","会社のサーバーを止めた"],a:1,ex:"勝手に売り買いさせる「相場操縦」。出金先を固定していても被害が出たのはこのためです。"},
+ q9:{t:"フィッシングに最も強いログインの方法は？",o:["長いパスワードだけ","パスワード＋秘密の質問","パスキー（スマホの指紋・顔認証などでログイン）","同じパスワードをいろいろなサイトで使う"],a:2,ex:"パスキーは本物のサイトの住所とひもづいていて、偽サイトでは使えません。スマホに届く番号の二段階認証は、偽サイトに入力させる手口があります。"},
+ q10:{t:"楽天証券の第3報で発表された原因に含まれないものは？",o:["テスト用の環境で、WAFを通らない道が残っていた","SQLインジェクションで入りこまれた","加工していない本番の顧客データをテストに使っていた","社員がパスワードを書いた紙を落とした"],a:3,ex:"発表された原因は、WAFの設定もれ・APIの弱点を突いたSQLインジェクション・本番データの扱い。紙を落とした話はありません。"},
+ q11:{t:"「お客様の口座が凍結されます。本日中にこちらから本人確認を」というSMSが来ました。正しい行動は？",o:["急いでリンクから本人確認する","SMSに書いてある電話番号にかける","リンクは使わず、自分で公式アプリかブックマークから入って確かめる","友だちに転送して聞く"],a:2,ex:"リンクやSMSの番号は犯人につながっているかもしれません。自分で公式の入口から確かめます。"},
+ q12:{t:"口座を開くときに「特定口座（源泉徴収あり）」を選ぶと？",o:["税金がかからない","証券会社が税金を計算して払ってくれ、確定申告が原則いらない","NISAが使えなくなる","手数料が0円になる"],a:1,ex:"税金の計算と支払いを証券会社が代わりにしてくれます。NISA口座とは別に、ふつうの口座として持ちます。"}
+};
+/* 記述の模範と採点の目安（先生用） */
+const KAKU=[
+ {t:"記1　毎月いくら無理なくつみたてられるか、その理由",m:"例：高校卒・一人暮らし・1年目 → 手取り約16.8万円、生活費13.7万円 → 自由に使えるお金 約3.1万円。まず生活防衛資金（生活費の3〜6か月＝約40〜80万円）を預金でためるため月2万円、残りのうち月1万円をつみたてにする。急な出費があっても投資を売らずにすむから。",p:"2点：金額と、固定費・生活防衛資金などの根拠がある／1点：金額だけ、理由があいまい／0点：手取りを超える・空欄"},
+ {t:"記2　月1万×30年 と 月3万×10年 の差の理由（複利）",m:"元本はどちらも約360万円だが、年3%なら30年は約583万円、10年は約419万円になる。複利では増えた分も次の年の元手になるので、期間が長いほど増え方が大きくなる。早く始めて長く続けることが大事。",p:"2点：「増えた分がまた増える」「期間が長いほど効く」の両方／1点：どちらか一方／0点：複利に触れない"},
+ {t:"記3　「手数料が高いほうがもうかる」への答え",m:"手数料シミュレーターでは、年0.1%と1.5%で30年後に100万円以上の差が出た。信託報酬は成績に関係なく毎日引かれる。高い手数料のアクティブファンドが指数に勝ち続ける保証はないので、まず手数料の低いインデックスファンドを候補にする。",p:"2点：数字（差）を根拠にし、毎日引かれる・保証がない点に触れる／1点：「手数料は低いほうがよい」だけ／0点：同意する・空欄"},
+ {t:"記4　パスワードが漏れていなくても気をつけること2つ",m:"①名前・資産額を使った本物っぽいメールや電話（便乗詐欺）が来るので、リンクや電話番号を使わず公式アプリから確かめる。②ログインIDが漏れているので、パスワードを使い回していないか見直し、パスキーや多要素認証を設定する。ほか：ログイン履歴・取引の通知を確かめる、心配なら取引・出金の一時停止。",p:"各1点×2（行動と理由がセット）。理由がないものは0.5点"},
+ {t:"記5　エンジニアならどの原因から直すか",m:"例：③本番データをテストに使わない（加工する）を最初に直す。①②が破られても、テスト環境に本物の顧客情報がなければ被害は小さかった。①の設定もれと②のSQLインジェクション対策（入力の確認・プレースホルダ）も合わせて直し、何重にも守る（多層防御）。",p:"2点：1つを選び理由があり、他との関係（何重にも守る）に触れる／1点：選んで理由だけ／0点：理由なし"},
+ {t:"記6　18歳からの私のお金プラン（総まとめ）",m:"例：①最初の半年は月2万円を預金し、生活防衛資金50万円をためる。②マイナンバーカードを用意し、手数料が低くパスキーに対応したネット証券を比べる。③スマホで特定口座（源泉徴収あり）とNISA口座を開き、最初にパスキーと通知を設定する。④つみたて投資枠で、信託報酬の低い全世界株式のインデックスファンドを月1万円積み立てる。⑤年1回だけ見直し、下がっても慌てて売らない。メールのリンクからはログインしない。",p:"指定語5つ×1点＋順番が筋が通っている2点＋守りの設定が入っている1点（8点満点）。特定の商品名でなく条件（低コスト・分散）で書けていればよい"}
+];
+
+/* 問題を描く */
+document.querySelectorAll(".q[data-q]").forEach(el=>{
+  const q=QS[el.dataset.q];
+  el.innerHTML=`<div class="qt">${esc(q.t)}</div><div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${"ABCD"[i]}　${esc(o)}</button>`).join("")}</div><div class="ex">${esc(q.ex)}</div>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;b.classList.add(i===q.a?"ok":"ng");
+    if(i===q.a){el.classList.add("done");el.querySelectorAll("button")[q.a].classList.add("ok")}
+  });
+});
+
+/* ===== 共通：グラフの下地 ===== */
+function axes(cv,maxY,maxX,xl){
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height,L=60,B=28,T=12,R=10;
+  c.clearRect(0,0,W,H);c.font="13px sans-serif";c.fillStyle="#5d6670";c.strokeStyle="#d6dce3";c.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=T+(H-T-B)*(1-k/4);c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(man(maxY*k/4),2,y+4)}
+  for(let k=0;k<=4;k++){const x=L+(W-L-R)*k/4;c.fillText(Math.round(maxX*k/4)+xl,x-10,H-8)}
+  return {c,X:x=>L+(W-L-R)*x/maxX,Y:y=>T+(H-T-B)*(1-y/maxY)};
+}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,2,2.5,5,10])if(v<=m*p)return m*p;return 10*p}
+
+/* ===== 生活シミュレーター ===== */
+const JOBS=[["高校卒で就職",197500],["専門学校卒",222800],["高専・短大卒",223900],["大学卒",248300]]; // 厚労省 令和6年賃金構造基本統計調査（男女計）
+const KI=[["家賃・家に入れる","r",0,100000,5000],["食費","f",0,60000,2000],["水道・電気・ガス","u",0,20000,1000],["スマホ","s",0,12000,500],["サブスク","sb",0,6000,500],["交通・車","c",0,40000,1000],["交際費・趣味","k",0,50000,1000],["日用品・服","n",0,30000,1000]];
+const LIVES={"実家":{r:30000,f:10000,u:0,s:5000,sb:2000,c:5000,k:20000,n:10000},"会社の寮":{r:25000,f:15000,u:3000,s:5000,sb:2000,c:3000,k:15000,n:10000},"一人暮らし":{r:55000,f:35000,u:10000,s:5000,sb:2000,c:5000,k:15000,n:10000}};
+let lJob=0,lYr=1,lLive="実家",lFree=0;
+document.getElementById("lJob").innerHTML=JOBS.map((j,i)=>`<button class="btn${i?"":" on"}" data-job="${i}" style="font-size:16px;padding:4px 10px">${j[0]}<br><small>${(j[1]/10000).toFixed(2)}万円</small></button>`).join("");
+document.getElementById("lLive").innerHTML=Object.keys(LIVES).map((k,i)=>`<button class="btn${i?"":" on"}" data-live="${k}" style="font-size:17px;padding:5px 12px">${k}</button>`).join("");
+const kSl=document.getElementById("kSl");
+kSl.innerHTML=KI.map(k=>`<div class="ctl" style="grid-template-columns:140px 1fr 95px;font-size:17px;margin:1px 0"><span>${k[0]}</span><input type="range" id="k_${k[1]}" min="${k[2]}" max="${k[3]}" step="${k[4]}"><output id="k_${k[1]}O"></output></div>`).join("");
+function lSet(){const L=LIVES[lLive];KI.forEach(k=>document.getElementById("k_"+k[1]).value=L[k[1]]);kCalc()}
+document.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{lJob=+b.dataset.job;document.querySelectorAll("[data-job]").forEach(x=>x.classList.toggle("on",x===b));kCalc()});
+document.querySelectorAll("[data-yr]").forEach(b=>b.onclick=()=>{lYr=+b.dataset.yr;document.querySelectorAll("[data-yr]").forEach(x=>x.classList.toggle("on",x===b));kCalc()});
+document.querySelectorAll("[data-live]").forEach(b=>b.onclick=()=>{lLive=b.dataset.live;document.querySelectorAll("[data-live]").forEach(x=>x.classList.toggle("on",x===b));lSet()});
+function kCalc(){
+  const g=JOBS[lJob][1],te=Math.round(g*(lYr===1?0.85:0.80)/100)*100;
+  document.getElementById("lGaku").textContent=yen(g);document.getElementById("lHiku").textContent="−"+yen(g-te)+(lYr===1?"（約15%）":"（約20%）");document.getElementById("lTe").textContent=yen(te);
+  let sum=0;const parts=KI.map(k=>{const v=+document.getElementById("k_"+k[1]).value;document.getElementById("k_"+k[1]+"O").textContent=yen(v);sum+=v;return [k[0],v]});
+  document.getElementById("lSei").textContent=yen(sum);
+  const rest=te-sum;lFree=rest;document.getElementById("kRest").textContent=yen(rest);
+  document.getElementById("kMsg").innerHTML=rest<0?"<mark>赤字です。どれかを減らしましょう。</mark>":`1年で <b>${man(rest*12)}</b>。生活防衛資金（生活費の3〜6か月分）は ${man(sum*3)}〜${man(sum*6)}。`;
+  const cv=document.getElementById("kCv"),c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.font="13px sans-serif";
+  const tot=Math.max(te,sum),W=cv.width-4;const wl=W*Math.min(sum,tot)/tot;
+  c.fillStyle="#9aa6b4";c.fillRect(2,22,wl,34);c.fillStyle="#f2c230";if(rest>0)c.fillRect(2+wl,22,W*rest/tot,34);
+  c.fillStyle="#22262b";c.fillText("手取りのうち　灰＝生活費　黄＝自由に使えるお金",2,14);
+  const vm=document.getElementById("vM");if(vm&&!vm.dataset.touched){vm.value=Math.max(1000,Math.min(60000,Math.round(Math.max(rest,2000)/2/1000)*1000));vCalc()}
+}
+KI.forEach(k=>document.getElementById("k_"+k[1]).oninput=kCalc);
+
+/* ===== 銀行と投資 ===== */
+function vCalc(){
+  const M=+document.getElementById("vM").value,Y=+document.getElementById("vY").value;
+  document.getElementById("vMO").textContent=yen(M);document.getElementById("vYO").textContent=Y+"年";
+  const P=M*12*Y,B=grow(M,0.2,Y)[Y],I=grow(M,5,Y)[Y];
+  document.getElementById("vP").textContent=yen(P);document.getElementById("vB").textContent=yen(B);document.getElementById("vI").textContent=yen(I);
+  const cv=document.getElementById("vCv"),c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.font="14px sans-serif";
+  [["銀行",B,"#9aa6b4"],["投資",I,"#2457c5"]].forEach((r,i)=>{const w=(cv.width-150)*r[1]/I;c.fillStyle="#22262b";c.fillText(r[0],0,30+i*50);c.fillStyle=r[2];c.fillRect(44,12+i*50,w,28);c.fillStyle="#22262b";c.fillText(man(r[1]),50+w,31+i*50)});
+}
+document.getElementById("vM").oninput=e=>{e.target.dataset.touched=1;vCalc()};document.getElementById("vY").oninput=vCalc;
+
+/* ===== 単利と複利 ===== */
+function xCalc(){
+  const R=+document.getElementById("xR").value,Y=+document.getElementById("xY").value;
+  document.getElementById("xRO").textContent="年"+R+"%";document.getElementById("xYO").textContent=Y+"年";
+  const S=1e6*(1+R/100*Y),C=1e6*Math.pow(1+R/100,Y);
+  document.getElementById("xS").textContent=man(S);document.getElementById("xC").textContent=man(C);
+  document.getElementById("x72").textContent="約"+(72/7).toFixed(0)+"年で2倍、"+"約"+(72/7*2).toFixed(0)+"年で4倍";
+  const g=axes(document.getElementById("xCv"),niceMax(C),Y,"年");
+  [[y=>1e6*(1+R/100*y),"#9aa6b4"],[y=>1e6*Math.pow(1+R/100,y),"#2457c5"]].forEach(f=>{g.c.strokeStyle=f[1];g.c.lineWidth=4;g.c.beginPath();for(let y=0;y<=Y;y++){const X=g.X(y),YY=g.Y(f[0](y));y?g.c.lineTo(X,YY):g.c.moveTo(X,YY)}g.c.stroke()});
+  g.c.fillStyle="#22262b";g.c.fillText("灰＝単利　青＝複利（100万円を1回だけ入れた場合）",66,24);
+}
+document.getElementById("xR").oninput=xCalc;document.getElementById("xY").oninput=xCalc;
+
+/* ===== インフレ ===== */
+function iCalc(){
+  const r=+iR.value,y=+iY.value,d=+iD.value;
+  iRO.textContent="年"+r+"%";iYO.textContent=y+"年";iDO.textContent="年"+d+"%";
+  const real=1e6*Math.pow(1+d/100,y)/Math.pow(1+r/100,y);
+  iOut.innerHTML=`${y}年後、預金は <b class="k">${man(1e6*Math.pow(1+d/100,y))}</b>。でも、いまの値段で言うと <mark>${man(real)}分</mark> の物しか買えません。`;
+}
+const iR=document.getElementById("iR"),iY=document.getElementById("iY"),iD=document.getElementById("iD"),iRO=document.getElementById("iRO"),iYO=document.getElementById("iYO"),iDO=document.getElementById("iDO"),iOut=document.getElementById("iOut");
+[iR,iY,iD].forEach(e=>e.oninput=iCalc);iCalc();
+
+/* ===== 複利 ===== */
+function grow(monthly,ratePct,years){ // 月末に積立、月複利（年利を月に直す）
+  const r=Math.pow(1+ratePct/100,1/12)-1;let v=0;const out=[0];
+  for(let m=1;m<=years*12;m++){v=v*(1+r)+monthly;if(m%12===0)out.push(v)}return out;
+}
+function cCalc(){
+  const M=+cM.value,R=+cR.value;let A=+cA.value,E=+cE.value;if(E<=A){E=A+1;cE.value=E}
+  cMO.textContent=yen(M);cRO.textContent="年"+R+"%";cAO.textContent=A+"歳";cEO.textContent=E+"歳";
+  const Y=E-A,s=grow(M,R,Y),P=M*12*Y,T=s[Y];
+  cP.textContent=yen(P);cG.textContent=yen(T-P);cT.textContent=yen(T);
+  const g=axes(document.getElementById("cCv"),niceMax(Math.max(T,1)),Y,"年");
+  for(let y=1;y<=Y;y++){const p=M*12*y,x0=g.X(y-0.45),x1=g.X(y+0.45)-g.X(y-0.45);g.c.fillStyle="#2457c5";g.c.fillRect(x0,g.Y(p),x1,g.Y(0)-g.Y(p));g.c.fillStyle="#f2c230";g.c.fillRect(x0,g.Y(s[y]),x1,g.Y(p)-g.Y(s[y]))}
+}
+const cM=document.getElementById("cM"),cR=document.getElementById("cR"),cA=document.getElementById("cA"),cE=document.getElementById("cE");
+const cMO=document.getElementById("cMO"),cRO=document.getElementById("cRO"),cAO=document.getElementById("cAO"),cEO=document.getElementById("cEO"),cP=document.getElementById("cP"),cG=document.getElementById("cG"),cT=document.getElementById("cT");
+[cM,cR,cA,cE].forEach(e=>e.oninput=cCalc);cCalc();
+
+lSet();vCalc();xCalc();
+/* ===== でこぼこ ===== */
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const dY=document.getElementById("dY");
+function dRun(){
+  const Y=+dY.value;document.getElementById("dYO").textContent=Y+"年";
+  const mu=0.05,sd=0.18,paths=[];
+  for(let k=0;k<10;k++){let v=0;const p=[0];for(let m=1;m<=Y*12;m++){const r=mu/12+sd/Math.sqrt(12)*gauss();v=Math.max(0,v*(1+r)+10000);if(m%3===0)p.push(v)}paths.push(p)}
+  const P=10000*12*Y,ends=paths.map(p=>p[p.length-1]);
+  const mx=niceMax(Math.max(...ends,P)*1.05);const g=axes(document.getElementById("dCv"),mx,Y,"年");
+  g.c.setLineDash([6,4]);g.c.strokeStyle="#22262b";g.c.lineWidth=2;g.c.beginPath();g.c.moveTo(g.X(0),g.Y(0));g.c.lineTo(g.X(Y),g.Y(P));g.c.stroke();g.c.setLineDash([]);
+  paths.forEach(p=>{const lost=p[p.length-1]<P;g.c.strokeStyle=lost?"#d9a400":"#2457c5";g.c.lineWidth=lost?2.5:1.5;g.c.beginPath();p.forEach((v,i)=>{const x=g.X(i/4),y=g.Y(v);i?g.c.lineTo(x,y):g.c.moveTo(x,y)});g.c.stroke()});
+  g.c.fillStyle="#22262b";g.c.fillText("点線＝入れたお金（元本）　黄＝元本割れ",66,24);
+  const loss=ends.filter(e=>e<P).length;
+  document.getElementById("dLoss").textContent=loss+" / 10";
+  document.getElementById("dRange").innerHTML=`元本 ${man(P)} → いちばん少ない未来 <b>${man(Math.min(...ends))}</b>、いちばん多い未来 <b>${man(Math.max(...ends))}</b>`;
+}
+dY.oninput=dRun;document.getElementById("dGo").onclick=dRun;dRun();
+
+/* ===== 手数料 ===== */
+function fCalc(){
+  const a=+fA.value,b=+fB.value,Y=+fY.value;
+  document.getElementById("fAO").textContent="年"+a.toFixed(2)+"%";document.getElementById("fBO").textContent="年"+b.toFixed(2)+"%";document.getElementById("fYO").textContent=Y+"年";
+  const ra=grow(10000,5-a,Y)[Y],rb=grow(10000,5-b,Y)[Y];
+  document.getElementById("fAR").textContent=yen(ra);document.getElementById("fBR").textContent=yen(rb);document.getElementById("fD").textContent=yen(Math.abs(ra-rb));
+}
+const fA=document.getElementById("fA"),fB=document.getElementById("fB"),fY=document.getElementById("fY");[fA,fB,fY].forEach(e=>e.oninput=fCalc);fCalc();
+
+/* ===== 分散 ===== */
+let bN=1;
+document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{bN=+b.dataset.n;document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("on",x===b));bRun()});
+function oneCo(){ // 1社の10年後の倍率（仮のモデル：8%で倒産、ほかは年平均5%・ぶれ35%）
+  if(Math.random()<0.08)return 0;let v=1;for(let y=0;y<10;y++)v*=Math.max(0.05,1+0.05+0.35*gauss()*0.6);return v;
+}
+function bRun(){
+  const world=Math.exp(10*(0.05-0.5*0.15*0.15)+0.15*Math.sqrt(10)*gauss()*0.6); // 世界全体の動き（共通）
+  const n=bN;const vals=[];const show=Math.min(n,30);
+  let sum=0;for(let i=0;i<n;i++){const v=oneCo();sum+=v;if(i<show)vals.push(v)}
+  const avg=sum/n;
+  const res=1e6*(n>=1000?world:avg);
+  document.getElementById("bOut").textContent=man(res);
+  const z=vals.filter(v=>v===0).length;
+  document.getElementById("bMsg").innerHTML=n===1?(z?"<mark>その1社が倒産。0円になりました。</mark>":"1社だけ。結果のぶれがとても大きくなります。"):n===10?`10社のうち倒産 ${z}社。1社の失敗の影響は小さくなります。`:"約3,000社。1社の倒産はほとんど見えません。世界全体の動きとほぼ同じになります。";
+  const cv=document.getElementById("bCv"),c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.font="13px sans-serif";
+  const bw=(cv.width-20)/show,mx=Math.max(3,...vals);
+  vals.forEach((v,i)=>{const h=(cv.height-40)*v/mx;c.fillStyle=v===0?"#f2c230":"#2457c5";c.fillRect(10+i*bw+1,cv.height-20-h,Math.max(2,bw-2),Math.max(v===0?4:1,h))});
+  c.fillStyle="#22262b";c.fillText(n>30?"（3,000社のうち30社だけ表示）黄＝倒産":"1本＝1社の10年後　黄＝倒産",10,14);
+}
+bRun();document.getElementById("bGo").onclick=bRun;
+
+/* ===== 税金 ===== */
+function tCalc(){const p=+tP.value;document.getElementById("tPO").textContent=man(p);const t=Math.floor(p*0.20315);document.getElementById("tT").textContent=yen(t);document.getElementById("tK").textContent=yen(p-t);document.getElementById("tN").textContent=yen(p)}
+const tP=document.getElementById("tP");tP.oninput=tCalc;tCalc();
+
+/* ===== 2時間目：フィッシング見分け（会社はすべて架空） ===== */
+const MAILS=[
+ {f:"みらい証券 <info@mirai-sec-security.top>",s:"【緊急】お客様の口座が凍結されました",b:"不正なアクセスが確認されたため、お取引を制限しました。24時間以内に下記より本人確認を行わない場合、口座は永久に凍結されます。\nhttps://mirai-sec-security.top/login",fake:true,why:"偽物。「24時間以内」「永久に凍結」で急がせる。ドメインが本物（mirai-sec.co.jp とする）と違う。"},
+ {f:"みらい証券 <no-reply@mirai-sec.co.jp>",s:"積立のお取引が完了しました",b:"12月の積立のご注文が約定しました。くわしくは、アプリまたはウェブサイトにログインしてご確認ください。（このメールにはURLを記載していません）",fake:false,why:"本物の例。リンクを置かず「自分でアプリを開いて」と案内している。それでも、確かめるときは自分で公式アプリから。"},
+ {f:"SMS：+81 80-XXXX-XXXX",s:"（SMS）",b:"【みらい証券】セキュリティ強化のため、パスキーの再登録が必要です。こちらから→ mirai-sec.passkey-update.com",fake:true,why:"偽物。携帯番号からのSMS、知らないドメイン。パスキーは偽サイトでは使えないので、犯人はパスワード入力に誘導しようとする。"},
+ {f:"みらい証券 お客様センター <support@mirai-sec.co.jp>",s:"【重要】ご本人確認のお願い（山田 花子 様）",b:"山田 花子 様\n情報漏えいの影響調査のため、ログインIDとパスワード、取引暗証番号をこのメールに返信してください。",fake:true,why:"偽物。差出人の表示やアドレスは偽れる。証券会社がメールでパスワードや暗証番号を聞くことはない。本名が入っていても信じない。"},
+ {f:"電話：「みらい証券 セキュリティ部の佐藤です」",s:"（電話）",b:"「お客様の情報が漏えいしました。補償の手続きのため、画面共有アプリを入れていただけますか」",fake:true,why:"偽物。漏えいに便乗した電話。画面共有・遠隔操作アプリを入れさせるのは典型的な手口。切って、公式サイトの番号にかけ直す。"}
+];
+let mI=0;
+function mShow(){const m=MAILS[mI];document.getElementById("mBox").innerHTML=`<div class="from">${esc(m.f)}</div><div class="subj">${esc(m.s)}</div><div style="white-space:pre-wrap">${esc(m.b)}</div><div class="from" style="margin-top:4px">${mI+1} / ${MAILS.length}</div>`;document.getElementById("mRes").textContent=""}
+function mAns(f){const m=MAILS[mI];document.getElementById("mRes").innerHTML=(f===m.fake?"<b class='k'>○ 正解</b>　":"<mark>× ちがう</mark>　")+esc(m.why)}
+document.getElementById("mReal").onclick=()=>mAns(false);document.getElementById("mFake").onclick=()=>mAns(true);
+document.getElementById("mNext").onclick=()=>{mI=(mI+1)%MAILS.length;mShow()};mShow();
+
+/* ===== 守りの設定シミュレーター ===== */
+const SETS=[["pk","パスキーでログイン（指紋・顔認証）"],["mfa","多要素認証（スマホに届く番号など）"],["uniq","パスワードを使い回さない"],["link","メール・SMSのリンクからログインしない"],["notify","ログイン・取引の通知をオン"],["call","「急いで」の電話は切って、公式の番号にかけ直す"]];
+const ATKS=[
+ {t:"偽サイトでIDとパスワードを入力させる",by:["pk","link"]},
+ {t:"他のサイトから漏れたパスワードで試す（使い回し狙い）",by:["uniq","pk","mfa"]},
+ {t:"偽サイトで、スマホに届いた番号まで入力させる",by:["pk","link"]},
+ {t:"本名と資産額入りの「本人確認」メール",by:["link"]},
+ {t:"漏えいに便乗して、画面共有アプリを入れさせる電話",by:["call"]},
+ {t:"乗っ取られても、早く気づいて止める",by:["notify"]}
+];
+const sOn={};
+document.getElementById("sChk").innerHTML=SETS.map(s=>`<label class="chk" data-k="${s[0]}"><input type="checkbox">${esc(s[1])}</label>`).join("");
+document.querySelectorAll("#sChk .chk").forEach(l=>{const i=l.querySelector("input");i.onchange=()=>{sOn[l.dataset.k]=i.checked;l.classList.toggle("on",i.checked);sCalc()}});
+function sCalc(){let ok=0;document.getElementById("sAtk").innerHTML=ATKS.map(a=>{const safe=a.by.some(k=>sOn[k]);if(safe)ok++;return `<div class="atk ${safe?"safe":"lost"}"><span>${esc(a.t)}</span><span class="r">${safe?"守れた":"やられた"}</span></div>`}).join("");document.getElementById("sScore").textContent=ok+" / "+ATKS.length}
+sCalc();
+
+/* ===== 始める順番 ===== */
+const STEPS=["生活防衛資金を、預金で用意する","マイナンバーカードを用意する","証券会社を比べる（手数料・商品の数・パスキーなど守りのしくみ）","スマホで口座を開く（特定口座〈源泉徴収あり〉＋NISA口座）","最初にパスキー・多要素認証・通知を設定する","つみたて投資枠で、少額から投資信託の積立を設定する","年1回だけ見直す。下がっても慌てて売らない"];
+let oNext=0;const oOrder=[4,1,6,0,3,5,2];
+function oDraw(){document.getElementById("oList").innerHTML=oOrder.map(i=>`<button data-i="${i}" class="${i<oNext?"done":""}"><span class="n">${i<oNext?i+1:""}</span>${esc(STEPS[i])}</button>`).join("");
+  document.querySelectorAll("#oList button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===oNext){oNext++;document.getElementById("oMsg").textContent=oNext===7?"完成。これが「まずはここから」の順番です。":"○ その通り。"}else if(i>=oNext){document.getElementById("oMsg").textContent="まだです。その前にやることがあります。"}oDraw()});
+  document.getElementById("oCnt").textContent=oNext}
+document.getElementById("oReset").onclick=()=>{oNext=0;document.getElementById("oMsg").textContent="";oDraw()};oDraw();
+
+/* ===== スライドの操作 ===== */
+const stage=document.getElementById("stage");
+document.getElementById("ver").textContent="版 "+VER;
+stage.insertAdjacentHTML("beforeend",`<div id="note"></div><div id="bar">
+<button id="prev" aria-label="前へ">◀ 前へ</button>
+<div id="timer"><button data-m="3">3分</button><button data-m="5">5分</button><button data-m="8">8分</button><span id="tm">--:--</span><button id="tstop" aria-label="タイマーを止める">■</button></div>
+<div id="dots"></div><button id="h2btn">2時間目へ</button><button id="nbtn">メモ N</button><button id="next" class="p">次へ ▶</button></div>`);
+const slides=[...document.querySelectorAll(".slide")];
+{let n=0;slides.forEach(sl=>{const no=sl.querySelector("h2 .no");if(no){n++;no.textContent=String(n).padStart(2,"0")}})}
+let cur=0;
+const dots=document.getElementById("dots");
+dots.innerHTML=slides.map(s=>`<i class="${s.dataset.h==="2"?"h2":""}"></i>`).join("");
+[...dots.children].forEach((d,k)=>d.onclick=()=>show(k));
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";}
+document.getElementById("prev").onclick=()=>show(cur-1);
+document.getElementById("next").onclick=()=>show(cur+1);
+document.getElementById("h2btn").onclick=()=>show(slides.findIndex(s=>s.dataset.h==="2"));
+document.getElementById("nbtn").onclick=()=>document.getElementById("note").classList.toggle("on");
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(["ArrowRight"," ","PageDown"].includes(e.key)){e.preventDefault();show(cur+1)}else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key==="n"||e.key==="N"){document.getElementById("note").classList.toggle("on")}});
+let tEnd=0,tId=0;const tm=document.getElementById("tm");
+function tick(){const s=Math.max(0,Math.round((tEnd-Date.now())/1000));tm.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");tm.classList.toggle("end",s===0);if(s===0){clearInterval(tId);tId=0}}
+document.querySelectorAll("#timer [data-m]").forEach(b=>b.onclick=()=>{tEnd=Date.now()+(+b.dataset.m)*60000;if(tId)clearInterval(tId);tId=setInterval(tick,250);tick()});
+document.getElementById("tstop").onclick=()=>{if(tId)clearInterval(tId);tId=0;tm.textContent="--:--";tm.classList.remove("end")};
+function fit(){const vp=document.getElementById("vp");const k=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener("resize",fit);fit();show((+(location.hash.match(/^#p(\d+)$/)||[])[1]||1)-1);
+
+/* ===== 先生用の一覧 ===== */
+function renderList(){
+  document.body.classList.add("sensei");
+  document.title="先生用｜18歳からのお金と投資シミュレーター";
+  const qrow=(id,n)=>{const q=QS[id];return `<tr><td>${n}</td><td>${esc(q.t)}</td><td class="ans">${"ABCD"[q.a]}　${esc(q.o[q.a])}</td><td>${esc(q.ex)}</td></tr>`};
+  const ids=Object.keys(QS);
+  document.getElementById("list").innerHTML=`
+<h1>18歳からのお金と投資シミュレーター　先生用</h1>
+<div class="ver">版 ${VER}　／　生徒に映すスライド：<a href="./">index.html</a>（N キーで各スライドのメモ・下のバーの「2時間目へ」で後半に飛ぶ）</div>
+
+<h2>ひと目で：2時間の進め方</h2>
+<table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
+<tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／18歳で契約できる・NISAは1月1日に18歳以上</td></tr>
+<tr><td>3〜15分</td><td>02</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 自由に使えるお金</td></tr>
+<tr><td>15〜20分</td><td>03・04</td><td>銀行に貯金 vs 投資（毎月よける額・年数）→ 預金とインフレ</td></tr>
+<tr><td>20〜30分</td><td>05〜08</td><td>複利は人類最大の発明？（アインシュタインの話・単利と複利・72の法則）→ 複利シミュレーター → 生活防衛資金（q1）→ 4つの言葉</td></tr>
+<tr><td>30〜38分</td><td>09〜12</td><td>でこぼこ（元本割れ）→ 手数料 → 分散 → NISAと税金（時間が足りなければ09・11を飛ばす）</td></tr>
+<tr><td>38〜45分</td><td>13〜15</td><td>選ぶ問題 q2〜q6 → 記1〜記3（記述は2時間目の最後にまとめてもよい）</td></tr>
+<tr><td>2時間目 0〜10分</td><td>表紙・16・17</td><td>証券会社と口座 → 事件1：2025年の口座乗っ取り（金融庁の集計）</td></tr>
+<tr><td>10〜25分</td><td>18〜21</td><td>見分けゲーム → 事件2：楽天証券の情報漏えい → 原因 → 便乗詐欺（q7）</td></tr>
+<tr><td>25〜33分</td><td>22・23</td><td>守りの設定シミュレーター → 始める順番の並べかえ</td></tr>
+<tr><td>33〜45分</td><td>24〜27</td><td>選ぶ問題 q8〜q12 → 記4〜記6 → まとめ</td></tr></table>
+
+<h2>選ぶ問題の答え（12問）</h2>
+<table><tr><th>No</th><th>問題</th><th>正解</th><th>解説</th></tr>${ids.map((id,i)=>qrow(id,i+1)).join("")}</table>
+
+<h2>記述の模範解答と採点の目安</h2>
+${KAKU.map(k=>`<div class="bx"><h3>${esc(k.t)}</h3><p><b>模範：</b>${esc(k.m)}</p><p><b>採点：</b>${esc(k.p)}</p></div>`).join("")}
+
+<h2>見分けゲームの答え（会社はすべて架空）</h2>
+<table><tr><th>No</th><th>件名</th><th>答え</th><th>見るところ</th></tr>${MAILS.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(m.s)}</td><td class="ans">${m.fake?"偽物":"本物"}</td><td>${esc(m.why)}</td></tr>`).join("")}</table>
+
+<h2>始める順番の答え</h2>
+<ol>${STEPS.map(s=>"<li>"+esc(s)+"</li>").join("")}</ol>
+
+<h2>シミュレーターの数（確かめ用）</h2>
+<ul>
+<li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。実家の例の生活費 82,000円 → 自由 約85,900円。一人暮らしの例 137,000円 → 自由 約30,900円。2年目からは手取り約158,000円。</li>
+<li>単利と複利：100万円・年7%・50年 → 単利 450万円、複利 約${man(1e6*Math.pow(1.07,50))}。72の法則で7%なら約10年で2倍。</li>
+<li>銀行と投資：月1万円・20年 → 元本240万円、年0.2%で約${man(grow(10000,0.2,20)[20])}、年5%で約${man(grow(10000,5,20)[20])}。</li>
+<li>複利：月1万円・年3%・40年（18→58歳）→ 元本480万円、合計 約${man(grow(10000,3,40)[40])}。月1万円・30年は約${man(grow(10000,3,30)[30])}、月3万円・10年は約${man(grow(30000,3,10)[10])}（年3%）。</li>
+<li>手数料：月1万円・運用5%・30年 → 信託報酬0.1%で約${man(grow(10000,4.9,30)[30])}、1.5%で約${man(grow(10000,3.5,30)[30])}。</li>
+<li>税金：利益100万円 × 20.315% ＝ 203,150円。</li>
+<li>でこぼこ・分散は乱数で毎回変わります（平均年5%・ぶれ18%の仮のモデル）。数字そのものより「元本割れの線が年数とともに減る」「1社だと0になることがある」を見せるためのものです。</li>
+</ul>
+
+<h2>事実と出典（2026年12月時点）</h2>
+<ul>
+<li>NISA：つみたて投資枠 年120万円・成長投資枠 年240万円・生涯1,800万円（成長1,200万円まで）・非課税期間無期限・その年の1月1日に18歳以上。出典：金融庁 NISA特設ウェブサイト。2026年度（令和8年度）税制改正で18歳未満向けの「こどもNISA」創設が決まった（年60万円・上限600万円など。開始時期・条件は金融庁の発表で確認）。</li>
+<li>口座乗っ取り：金融庁「インターネット取引サービスへの不正アクセス・不正取引による被害が急増しています」（2026年12月11日更新の集計表）。2025年1〜12月：不正アクセス17,718件・不正取引9,861件・売却約3,949億円・買付約3,468億円。2025年1月〜2026年11月の累計：不正アクセス19,782件・不正取引10,921件。</li>
+<li>楽天証券（2025年3月25日のお知らせ）：フィッシング等でID・パスワード・取引暗証番号が盗まれ不正取引。中国株（香港株）582銘柄の買付を一時停止。3月23日にリスクベース認証を導入。</li>
+<li>楽天証券の情報漏えい：第1報 2026年11月17日・第2報 11月24日・第3報 12月4日。11月19日に金融庁から報告徴求命令。個人情報 約441万件（口座保有者 約322万・未開設 約119万）、商品別資産残高 約168万口座、ログインID等のみ 約1,198万口座。パスワード・取引暗証番号の漏えい、本件による不正取引は確認されていない（12月4日時点）。原因：ステージング環境でWAFを経由しないアクセスの遮断設定もれ→APIの脆弱性を突いたSQLインジェクション、規定の手続きなしに未加工の本番データを使用。</li>
+<li>授業中の扱い：特定の会社・商品をすすめない。会社名は例として出すだけ。見分けゲームとメールの例は架空の「みらい証券」。</li>
+</ul>`;
+}
+if(IS_SENSEI)renderList();
+</script>
+</body>
+</html>
