@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>セキュリティ会社 起業ゲーム</title>
+<style>
+/* 大画面に映すスライド（1024x768 の舞台を拡大縮小）。手順は N キーの先生用メモ。
+   同じ本体を build.py で sensei.html にも写し、URL が sensei.html なら先生用の一覧に切りかえる。
+   色：白地・ほぼ黒の文字・差し色は青と黄だけ（プロジェクトの決まり） */
+:root{
+  --bg:#eef1f5; --paper:#fff; --ink:#22262b; --sub:#5d6670; --line:#d6dce3;
+  --blue:#2457c5; --blue-soft:#e6eefb; --yel:#f2c230; --yel-soft:#fff6d6; --panel:#f4f6f9;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%);border-radius:6px}
+#ver{position:absolute;right:12px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:30px 44px 10px}
+.slide.on{display:flex}
+.slide h2{margin:0 0 18px;font-size:38px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);margin-right:12px}
+.big{font-size:30px;line-height:1.6;margin:0 0 12px}
+.mid{font-size:25px;line-height:1.55;margin:0 0 10px}
+.sub{color:var(--sub)}
+b.k{color:var(--blue)}
+mark{background:var(--yel-soft);border-bottom:4px solid var(--yel);color:inherit;padding:0 4px}
+/* 表紙 */
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{font-size:22px;color:var(--blue);font-weight:700;letter-spacing:.08em}
+.cover h1{font-size:62px;line-height:1.25;margin:14px 0 18px}
+.cover p{font-size:28px;margin:0;color:var(--sub)}
+.cover .bar{display:flex;gap:10px;margin-top:34px}
+.cover .bar span{height:10px;flex:1;border-radius:5px;background:var(--line)}
+.cover .bar span:nth-child(odd){background:var(--blue)}
+.cover .bar span:nth-child(3){background:var(--yel)}
+/* 図：会社と市場 */
+.market{display:flex;align-items:center;justify-content:center;gap:0;margin:8px 0 18px;flex:1;min-height:0}
+.ring{position:relative;width:520px;height:330px}
+.ring .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:200px;height:120px;border:3px solid var(--blue);border-radius:14px;background:var(--blue-soft);display:grid;place-items:center;text-align:center;font-size:22px;font-weight:700;line-height:1.35}
+.ring .co{position:absolute;width:120px;height:64px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+.ring svg{position:absolute;inset:0}
+.ring .co.y{background:var(--yel-soft);border-color:#c79a00}
+/* 分野カード */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+.field{border:2px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.field .ic{font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px}
+.field .ic i{font-style:normal;width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:22px}
+.field p{margin:0;font-size:21px;line-height:1.5;color:var(--sub)}
+/* 1ラウンドの流れ */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.step{border:2px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.step .t{font-size:18px;color:var(--sub);font-weight:700}
+.step .h{font-size:26px;font-weight:700}
+.step p{margin:0;font-size:19px;line-height:1.5}
+.step.hot{border-color:var(--blue);background:var(--blue-soft)}
+.pts{width:100%;border-collapse:collapse;font-size:23px}
+.pts td{border-bottom:1px solid var(--line);padding:9px 10px}
+.pts td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.pts tr.plus td:last-child{color:var(--blue)}
+/* パスワード表 */
+.pw{width:100%;border-collapse:collapse;font-size:26px;font-variant-numeric:tabular-nums}
+.pw th,.pw td{border:1px solid var(--line);padding:14px 10px;text-align:center}
+.pw th{background:var(--panel);font-size:19px}
+.pw td:first-child{text-align:left;font-weight:700}
+.pw .i{color:var(--sub)}
+.pw .s{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.pw .w{background:var(--yel-soft)}
+.note{font-size:22px;color:var(--sub);margin-top:10px;line-height:1.5}
+/* 事件カード */
+.card{flex:1;min-height:0;display:flex;gap:18px}
+.card .l{flex:1.35;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card .r{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.client{font-size:20px;color:var(--sub);font-weight:700}
+.what{font-size:27px;line-height:1.55;margin:0}
+.ev{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;background:#1f2329;color:#f1f3f5;border-radius:10px;padding:12px 16px;font-size:18px;line-height:1.55;white-space:pre-wrap}
+.ev .y{color:var(--yel)}
+.todo{border:3px solid var(--blue);border-radius:12px;padding:12px 16px}
+.todo h3{margin:0 0 8px;font-size:21px;color:var(--blue)}
+.todo ol{margin:0;padding-left:1.4em;font-size:22px;line-height:1.6}
+.ask{background:var(--yel-soft);border:2px solid var(--yel);border-radius:12px;padding:10px 16px;font-size:20px;line-height:1.5}
+.ask b{display:block;font-size:18px;color:#7a5c00}
+.tagf{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:2px 10px;font-size:17px;font-weight:700;margin:2px 4px 2px 0}
+/* 下のバー */
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 18px;border-top:1px solid var(--line);background:#fafbfc}
+#bar button{font:inherit;font-size:16px;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+#bar button.p{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+#dots{flex:1;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#dots i.on{background:var(--blue)}
+#timer{display:flex;align-items:center;gap:6px}
+#tm{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
+#tm.end{color:#fff;background:var(--blue);border-radius:6px}
+#note{display:none;position:absolute;left:16px;right:16px;bottom:70px;max-height:46%;overflow:auto;background:#fffdf3;border:2px solid var(--yel);border-radius:10px;padding:12px 16px;font-size:17px;line-height:1.6;z-index:4;white-space:pre-wrap}
+#note.on{display:block}
+/* ===== 先生用の一覧（sensei.html） ===== */
+body.sensei{height:auto;background:#fff}
+#list{display:none;max-width:980px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:16px}
+body.sensei #list{display:block}
+body.sensei #vp{display:none}
+#list h1{font-size:26px;margin:0 0 4px}
+#list h2{font-size:21px;border-left:6px solid var(--blue);padding-left:10px;margin:30px 0 10px}
+#list h3{font-size:18px;margin:18px 0 6px}
+#list table{border-collapse:collapse;width:100%;margin:6px 0}
+#list th,#list td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+#list th{background:var(--panel);white-space:nowrap}
+#list .box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+#list .ng{background:var(--yel-soft)}
+#list .ver{color:var(--sub);font-size:13px}
+#list ul{margin:4px 0;padding-left:1.4em}
+@media print{#list h2{break-after:avoid}.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+
+<section class="slide cover" data-note="（2分）問いかけから。「会社のパソコンが乗っ取られたら、だれに電話する？」→ 何人かに聞く。
+「今日は、きみたちがその電話を受ける側。セキュリティ会社の社長になってもらいます」
+これまでの授業（パスワードが破られるまでの時間・ダークウェブ・個人情報の流出・AI とデータセンター）を全部使う、と予告する。">
+  <div class="tag">コンピュータシステム技術　これまでの総まとめ</div>
+  <h1>セキュリティ会社を<br>つくろう</h1>
+  <p>事件を解決して、ネットの市場で「信用」を集める</p>
+  <div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+</section>
+
+<section class="slide" data-note="（2分）班＝1つの会社。市場は、クラス全員で同時に書きこむ1枚のスプレッドシート（Classroom にリンク）。
+・自分の会社の欄だけでなく、他社の欄も見える。ここが「オンラインの市場」。
+・お金ではなく「信用ポイント」で競う。信用＝お客さんが次も頼みたいと思う気持ち。
+・他社の欄を消したり書きかえたりしたら −20（履歴で分かる、と言っておく）。">
+  <h2>きみの班は、1つの会社です</h2>
+  <div class="market">
+    <div class="ring">
+      <svg viewBox="0 0 520 330"><g stroke="#2457c5" stroke-width="3" stroke-dasharray="7 6" fill="none">
+        <line x1="70" y1="40" x2="220" y2="140"/><line x1="450" y1="40" x2="300" y2="140"/>
+        <line x1="70" y1="290" x2="220" y2="190"/><line x1="450" y1="290" x2="300" y2="190"/>
+        <line x1="70" y1="165" x2="160" y2="165"/><line x1="450" y1="165" x2="360" y2="165"/></g></svg>
+      <div class="hub">ネットの市場<br><span style="font-size:17px;font-weight:400">共有スプレッドシート</span></div>
+      <div class="co" style="left:10px;top:8px">A社</div>
+      <div class="co y" style="right:10px;top:8px">B社</div>
+      <div class="co" style="left:10px;top:133px">C社</div>
+      <div class="co" style="right:10px;top:133px">D社</div>
+      <div class="co" style="left:10px;bottom:8px">E社</div>
+      <div class="co y" style="right:10px;bottom:8px">F社</div>
+    </div>
+  </div>
+  <p class="big">集めるのは、お金ではなく <mark>信用ポイント</mark> です。</p>
+</section>
+
+<section class="slide" data-note="（5分）会社をつくる時間。スプレッドシートの「市場」シートに、社名・得意分野・メンバーの出席番号を書く。本名は書かない。
+・得意分野は4つから1つ。同じ分野がかぶってもよいが、かぶりが多いと依頼が取り合いになる、と言う。
+・タイマー：下の「5分」。
+・社名は、他の班が読んで何の会社か分かる名前に（例：カギ守りセキュリティ）。">
+  <h2>得意分野を1つ選んでください</h2>
+  <div class="fields">
+    <div class="field"><div class="ic"><i>1</i>パスワード・本人確認</div><p>破られにくいパスワード、二段階認証、なりすましを見やぶる。</p></div>
+    <div class="field"><div class="ic"><i>2</i>ダークウェブ監視</div><p>盗まれたデータが売られていないか見張る。見つけたら動く。</p></div>
+    <div class="field"><div class="ic"><i>3</i>個人情報・法律</div><p>流出したとき、だれに、いつ、何を知らせるかを決める。</p></div>
+    <div class="field"><div class="ic"><i>4</i>データセンター・AI</div><p>止まらないしくみ、バックアップ、AI を使った攻撃と守り。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-note="（2分）1ラウンド＝約6分。
+①事件カードを映す（30秒で読み上げる）
+②自社の対応を3つ書く（3分）。「まず何をする」「お客さんに何と伝える」「次に起きないように」
+③市場タイム（2分）：他社の対応を読んで1つコメント。得意分野が合う会社に「依頼」してもよい。依頼された会社は返事を書く。
+④先生が対応を0〜3点で採点（次の事件を読んでいる間に先生が入力）。
+コメントしない会社は −5。これが「一人で黙々とやらない」しかけ。">
+  <h2>1つの事件の流れ（約6分）</h2>
+  <div class="flow">
+    <div class="step"><div class="t">30秒</div><div class="h">① 事件</div><p>先生が事件カードを映します。</p></div>
+    <div class="step"><div class="t">3分</div><div class="h">② 対応</div><p>自社の欄に、対応を3つ書きます。</p></div>
+    <div class="step hot"><div class="t">2分</div><div class="h">③ 市場</div><p>他社の対応を読んでコメント。依頼もできます。</p></div>
+    <div class="step"><div class="t">先生</div><div class="h">④ 採点</div><p>信用ポイントが入ります。</p></div>
+  </div>
+  <table class="pts">
+    <tr class="plus"><td>対応の中身（先生が 0〜3 点）</td><td>1点＝10 ポイント</td></tr>
+    <tr class="plus"><td>得意分野が合う会社に依頼して、返事をもらった</td><td>依頼した側 +5／受けた側 +10</td></tr>
+    <tr class="plus"><td>他社の対応の「穴」を見つけたコメント</td><td>+5</td></tr>
+    <tr><td>他社にコメントしなかった</td><td>−5</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-note="（1分・事件1の前に映す）総当たり＝全部の組み合わせを順に試すやり方。1秒に1000億回試せる計算機の目安。
+・見るところ：同じ8文字でも、数字だけ→一瞬、記号まで→約17時間。12文字にすると記号なしでも1000年。
+・「長さ」が一番効く、と気づかせたい。答えは言わず「どの列とどの行を見るとちがいが大きい？」と聞く。
+・辞書にある単語や名前＋誕生日は、長くても一瞬（総当たりの前に辞書で試される）。">
+  <h2>道具：パスワードが破られるまでの時間（目安）</h2>
+  <table class="pw">
+    <tr><th>使う文字</th><th>6文字</th><th>8文字</th><th>10文字</th><th>12文字</th><th>16文字</th></tr>
+    <tr><td>数字だけ</td><td class="i">一瞬</td><td class="i">一瞬</td><td class="i">一瞬</td><td>10秒</td><td>1日</td></tr>
+    <tr><td>英小文字</td><td class="i">一瞬</td><td>2秒</td><td>23分</td><td>11日</td><td class="s">1万年</td></tr>
+    <tr><td>英大文字＋小文字</td><td class="i">一瞬</td><td>9分</td><td>17日</td><td>120年</td><td class="s">9億年</td></tr>
+    <tr><td>英大小＋数字</td><td class="i">一瞬</td><td>36分</td><td>97日</td><td class="s">1000年</td><td class="s">150億年</td></tr>
+    <tr><td>英大小＋数字＋記号</td><td>7秒</td><td>17時間</td><td class="s">17年</td><td class="s">15万年</td><td class="s">10兆年</td></tr>
+  </table>
+  <p class="note">1秒に1000億回ためす計算機で、全部の組み合わせを試しきるまでの時間。<br>
+  <mark>辞書にある単語・名前・誕生日は、長くても一瞬で破られます。</mark></p>
+</section>
+
+<!-- 事件カード（JS で差しこむ） -->
+<div id="cards"></div>
+
+<section class="slide" data-note="（5分）結果発表とふりかえり。
+・「市場」シートの信用ポイントの合計を映して、上位3社を発表。
+・問い：「1社だけで全部守れた会社はありましたか？」→ ない。どの事件も、ちがう得意分野の会社の力が要った。
+・スプレッドシートの「ふりかえり」シートに、班ではなく1人1行で書かせる（出席番号のみ）。この2問は学年末考査の記述の練習になる、と言う。">
+  <h2>ふりかえり（1人1行）</h2>
+  <p class="big">1. 今日の事件で、<b class="k">1社だけでは守れなかった</b>のはどれですか。なぜですか。</p>
+  <p class="big">2. 自分のパスワードを1つ思い浮かべてください。表で見ると、<b class="k">どのくらいで破られますか</b>。どう変えますか。</p>
+  <p class="mid sub">（パスワードそのものは、ぜったいに書かないでください）</p>
+</section>
+
+</div></div>
+
+<div id="list"></div>
+
+<script>
+const VER="2026-12-17a";
+/* ===== 事件カード =====
+   f: 得意分野（1パスワード・本人確認 2ダークウェブ監視 3個人情報・法律 4データセンター・AI）
+   good: 3点の対応（先生用）。ng: やってはいけない対応（先生用）。share: 他社と組むと良い理由 */
+const FIELDS=["","パスワード・本人確認","ダークウェブ監視","個人情報・法律","データセンター・AI"];
+const CASES=[
+ {t:"会員のアカウントが乗っ取られた",client:"お客さん：オンラインゲーム会社「ピクセル星」（架空）",
+  what:"昨夜から、会員300人のアカウントに知らない場所からログインがありました。調べると、乗っ取られた人の多くが「8文字・英小文字だけ」のパスワードでした。",
+  ev:"02:14  login OK  user=hikaru_07   from 海外\n02:14  login OK  user=sora1212    from 海外\n02:15  login NG ×4,812 回\n<span class='y'>同じ IP から 1秒に 2,000 回のログイン試行</span>",
+  ask:"パスワードの表を見て、何文字・どの文字の組み合わせを、お客さんに求めますか。",
+  f:[1],
+  good:["乗っ取られた300人のログインを止め、パスワードを変えてもらう（本人に連絡）","パスワードの決まりを強くする：12文字以上・使い回し禁止。表を根拠に説明できる","二段階認証（スマホに届く番号など）を入れる","短い時間に何回も失敗したらロックする・同じ IP からの大量のログインを止める"],
+  ng:["「パスワードを毎週変えさせる」だけ（覚えられず、短く単純になる）","会員にパスワードをメールで送り返させる"],
+  share:"乗っ取られたアカウントの情報がダークウェブで売られていないか、ダークウェブ監視の会社に依頼できる。"},
+ {t:"ダークウェブで名簿が売られている",client:"お客さん：通販サイト「まるかい市場」（架空）",
+  what:"ダークウェブの掲示板に「まるかい市場の顧客 5万人分。名前・住所・電話・メール。1件10円」という書きこみが見つかりました。見本として20人分が貼られています。",
+  ev:"[SELL] marukai_customers_2026.csv\n50,000 rows / name, address, tel, mail\n<span class='y'>price: 1 record = 10 yen</span>\nsample: 20 rows attached",
+  ask:"犯人から名簿を買い取れば、広まらずにすみますか。",
+  f:[2],
+  good:["見本の20人分が本物の顧客か、社内のデータと照らして確かめる（本物かどうかで対応が変わる）","どこから漏れたかを調べる（不正アクセス・内部の持ち出し・委託先）","警察（サイバー犯罪の窓口）に相談する","本人に知らせ、なりすましの電話やメール（フィッシング）に注意してもらう"],
+  ng:["犯人から買い取る（犯罪にお金を払う。コピーは何個でも作れるので消えない）","ダークウェブの掲示板に自分たちで書きこんで犯人とやりとりする"],
+  share:"本物なら、国（個人情報保護委員会）への報告や本人への連絡が必要。個人情報・法律の会社に依頼できる。"},
+ {t:"成績表がだれでも見られた",client:"お客さん：学習塾「ひかり塾」（架空）",
+  what:"塾の先生が、生徒800人の成績表をクラウドのフォルダに置き、「リンクを知っている人はだれでも見られる」設定にしていました。そのリンクが SNS に貼られていました。",
+  ev:"共有設定：<span class='y'>リンクを知っている全員が閲覧可</span>\nファイル：2026_成績一覧.xlsx（800人）\n閲覧の記録：外部から 1,350 回",
+  ask:"「もう設定を直したので、なかったことにする」でよいですか。",
+  f:[3],
+  good:["すぐ共有の設定を「限られた人だけ」に直し、SNS の投稿の削除を頼む","だれが何回見たか、ダウンロードされたかを記録で確かめる","生徒と保護者に、何が見られたかを正直に知らせる。国（個人情報保護委員会）への報告も考える","次に起きないように：共有の設定の決まりをつくる・2人で確かめる・研修をする"],
+  ng:["設定を直しただけで、だれにも言わない（1,350回見られている＝もう広まっているかもしれない）","SNS に貼った人を見つけて仕返しをする"],
+  share:"同じファイルがコピーされて売られていないか、ダークウェブ監視の会社に依頼できる。"},
+ {t:"AI サービスが全部止まった",client:"お客さん：AI チャット「ことのは AI」（架空）",
+  what:"AI チャットを動かしているデータセンターで停電があり、冷やす装置も止まりました。サービスは丸1日止まり、利用者100万人が使えませんでした。データセンターは1か所だけでした。",
+  ev:"09:02  停電  → 非常用電源に切りかえ\n09:40  冷却装置 停止  GPU 温度 92℃\n<span class='y'>09:41  全サーバー 停止（予備の拠点：なし）</span>",
+  ask:"「停電はめったに起きないので、このままでよい」と社長は言っています。",
+  f:[4],
+  good:["別の地域にもう1か所データセンターを持つ（または借りる）。片方が止まっても続けられる","バックアップを別の場所にとる。戻す練習もする","電源と冷却を二重にする（非常用電源・UPS・冷却の予備）","利用者に、止まった理由と再開の見込みをすぐ知らせる"],
+  ng:["「めったに起きない」で何もしない（100万人が1日使えない損と、もう1か所の費用をくらべていない）","止まったことを知らせずに黙って直す"],
+  share:"止まっている間に「無料で使える代わりの AI」をよそおった偽サイトが出ることがある。パスワード・本人確認の会社と組める。"},
+ {t:"社長の声で「今すぐ振り込んで」",client:"お客さん：部品メーカー「ナガレ工業」（架空）",
+  what:"経理の人に社長から電話があり、「取引先に今すぐ500万円振り込んで。ほかの人には言わないで」と言われました。声は社長そっくりでした。でも社長はその時間、飛行機の中でした。",
+  ev:"着信：非通知\n「急いでいる。今日中に。ほかの人には言わないで」\n<span class='y'>声の分析：AI で作った声の可能性 高</span>",
+  ask:"声がそっくりなら、どうやって本物かどうかを見分けますか。",
+  f:[1,4],
+  good:["一度電話を切り、会社に登録してある社長の番号にかけ直して確かめる","お金を送るときは、2人以上で確かめる決まりにする（1人で決めさせない）","社内で合言葉を決めておく・「急いで」「内緒で」は怪しいと全員に教える","偽の声に使われた社長の声がどこにあるか（動画・SNS）を確かめ、警察に相談する"],
+  ng:["声がそっくりだから振り込む","電話をかけてきた番号にかけ直して確かめる（相手につながるだけ）"],
+  share:"本人確認のしくみはパスワード・本人確認、AI で作った声の見分けはデータセンター・AI の会社。2つの分野の会社が組むと満点にしやすい。"},
+ {t:"データを人質にとられた",client:"お客さん：地域の病院「みなと病院」（架空）",
+  what:"病院のパソコンのファイルが全部開けなくなり、「3日以内に1,000万円分の暗号資産を払えば元に戻す。払わなければ患者のデータをダークウェブで公開する」と表示されました。",
+  ev:"YOUR FILES ARE ENCRYPTED\n<span class='y'>Pay 10,000,000 yen in crypto within 72h\nor we publish patient data on the dark web</span>",
+  ask:"この事件は、1社だけで対応できますか。どの会社と組みますか。",
+  f:[1,2,3,4],
+  good:["すぐネットワークから切りはなして、広がるのを止める","バックアップから戻す（バックアップがネットにつながっていないことが大事）","身代金は払わない。警察に届ける。払っても戻る保証はなく、次も狙われる","患者に知らせる・国に報告する。ダークウェブで公開されていないか見張る"],
+  ng:["すぐ払う（戻る保証がない・犯罪にお金を出す）","病院のパソコンをそのまま使い続ける"],
+  share:"切りはなしと復旧（データセンター・AI）、公開の見張り（ダークウェブ監視）、患者と国への連絡（個人情報・法律）、入りこんだ入口の対策（パスワード・本人確認）。最終ラウンドは2社以上で組む会社に+10。"}
+];
+const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function cardHTML(c,i){
+  const n=i+1;
+  const note=`（約6分）事件${n}「${c.t}」。カードを読み上げる → 下の「3分」で対応を書く → 「2分」で市場タイム。
+依頼チャンス：${c.f.map(x=>FIELDS[x]).join("・")} の会社。
+3点の対応（4つのうち3つ書けていれば3点）：
+${c.good.map((g,k)=>"・"+g).join("\n")}
+やってはいけない：${c.ng.join("／")}
+他社と組むと良い理由：${c.share}`;
+  return `<section class="slide" data-note="${esc(note)}">
+  <h2><span class="no">事件 ${n}</span>${esc(c.t)}</h2>
+  <div class="card"><div class="l">
+    <div class="client">${esc(c.client)}</div>
+    <p class="what">${esc(c.what)}</p>
+    <div class="ev">${c.ev}</div>
+  </div><div class="r">
+    <div class="todo"><h3>御社の対応を3つ書いてください</h3><ol><li>まず何をしますか</li><li>お客さんに何と伝えますか</li><li>次に起きないように何をしますか</li></ol></div>
+    <div class="ask"><b>考えよう</b>${esc(c.ask)}</div>
+    <div><span style="font-size:17px;color:var(--sub)">依頼チャンス：</span>${c.f.map(x=>`<span class="tagf">${FIELDS[x]}</span>`).join("")}</div>
+  </div></div></section>`;
+}
+document.getElementById("cards").outerHTML=CASES.map(cardHTML).join("");
+
+/* ===== スライドの操作 ===== */
+const stage=document.getElementById("stage");
+document.getElementById("ver").textContent="版 "+VER;
+stage.insertAdjacentHTML("beforeend",`<div id="note"></div><div id="bar">
+<button id="prev" aria-label="前へ">◀ 前へ</button>
+<div id="timer"><button data-m="3">3分</button><button data-m="2">2分</button><button data-m="5">5分</button><span id="tm">--:--</span><button id="tstop" aria-label="タイマーを止める">■</button></div>
+<div id="dots"></div><button id="nbtn">メモ N</button><button id="next" class="p">次へ ▶</button></div>`);
+const slides=[...document.querySelectorAll(".slide")];
+let cur=0;
+const dots=document.getElementById("dots");
+dots.innerHTML=slides.map(()=>"<i></i>").join("");
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));const n=document.getElementById("note");n.textContent=slides[cur].dataset.note||"";}
+document.getElementById("prev").onclick=()=>show(cur-1);
+document.getElementById("next").onclick=()=>show(cur+1);
+document.getElementById("nbtn").onclick=()=>document.getElementById("note").classList.toggle("on");
+addEventListener("keydown",e=>{if(["ArrowRight"," ","PageDown"].includes(e.key)){e.preventDefault();show(cur+1)}else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key==="n"||e.key==="N"){document.getElementById("note").classList.toggle("on")}});
+/* タイマー */
+let tEnd=0,tId=0;const tm=document.getElementById("tm");
+function tick(){const s=Math.max(0,Math.round((tEnd-Date.now())/1000));tm.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");tm.classList.toggle("end",s===0);if(s===0){clearInterval(tId);tId=0}}
+document.querySelectorAll("#timer [data-m]").forEach(b=>b.onclick=()=>{tEnd=Date.now()+(+b.dataset.m)*60000;if(tId)clearInterval(tId);tId=setInterval(tick,250);tick()});
+document.getElementById("tstop").onclick=()=>{if(tId)clearInterval(tId);tId=0;tm.textContent="--:--";tm.classList.remove("end")};
+function fit(){const vp=document.getElementById("vp");const k=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener("resize",fit);fit();show(0);
+
+/* ===== 先生用の一覧 ===== */
+function renderList(){
+  document.body.classList.add("sensei");
+  document.title="先生用｜セキュリティ会社 起業ゲーム";
+  const rows=CASES.map((c,i)=>`<div class="box"><h3>事件${i+1}　${esc(c.t)}</h3>
+  <p><b>依頼チャンス：</b>${c.f.map(x=>FIELDS[x]).join("・")}　／　<b>考えよう：</b>${esc(c.ask)}</p>
+  <table><tr><th>3点の対応<br>（4つのうち3つで3点・2つで2点・1つで1点）</th><td><ul>${c.good.map(g=>"<li>"+esc(g)+"</li>").join("")}</ul></td></tr>
+  <tr class="ng"><th>やってはいけない<br>（書いたら −1点）</th><td><ul>${c.ng.map(g=>"<li>"+esc(g)+"</li>").join("")}</ul></td></tr>
+  <tr><th>他社と組む理由</th><td>${esc(c.share)}</td></tr></table></div>`).join("");
+  document.getElementById("list").innerHTML=`
+<h1>セキュリティ会社 起業ゲーム　先生用</h1>
+<div class="ver">版 ${VER}　／　生徒に映すスライド：<a href="./">index.html</a>（N キーで各スライドのメモ）</div>
+
+<h2>ひと目で：45分の進め方</h2>
+<table>
+<tr><th>時間</th><th>すること</th></tr>
+<tr><td>0〜4分</td><td>表紙「会社のパソコンが乗っ取られたら、だれに電話する？」→ 班＝会社・市場＝共有スプレッドシート</td></tr>
+<tr><td>4〜9分</td><td>会社をつくる：「市場」シートに社名・得意分野（4つから1つ）・メンバーの出席番号。ルール（信用ポイント）を説明</td></tr>
+<tr><td>9〜10分</td><td>パスワードの表を見せる</td></tr>
+<tr><td>10〜40分</td><td>事件1〜5（1つ約6分：読む30秒 → 対応3分 → 市場2分 → 採点）。<b>時間が足りなければ事件4を飛ばす。事件6は早く進んだときの最終ラウンド</b></td></tr>
+<tr><td>40〜45分</td><td>結果発表（市場シートの合計）→「ふりかえり」シートに1人1行</td></tr>
+</table>
+
+<h2>信用ポイントのつけ方</h2>
+<table>
+<tr><th>対応の中身</th><td>先生が 0〜3点 × 10。下の「3点の対応」の4つのうち、いくつ書けているかで数える。言いかえ・近い内容でよい。「やってはいけない」を書いたら −1点</td></tr>
+<tr><th>依頼</th><td>得意分野が合う会社に依頼し、返事をもらえたら：依頼した側 +5、受けた側 +10。返事がなければどちらも 0</td></tr>
+<tr><th>コメント</th><td>他社の対応の「穴」（抜けている大事なこと・やってはいけないこと）を指摘したら +5。「いいね」だけは 0。コメントしなかったら −5</td></tr>
+<tr><th>荒らし</th><td>他社の欄を消す・書きかえる：−20（スプレッドシートの変更履歴で確かめられる）</td></tr>
+<tr><th>事件6だけ</th><td>2社以上で組んで対応したら、組んだ全社に +10</td></tr>
+</table>
+<p>採点は、生徒が次の事件を読んでいる間に「事件」シートの「先生の点」列に 0〜3 を入れるだけ。ボーナスの列も先生が入れる。合計は自動で「市場」シートに入る。</p>
+
+<h2>事件カードの答えの目安</h2>
+${rows}
+
+<h2>ふりかえり（1人1行）の答えの目安</h2>
+<table>
+<tr><th>1. 1社だけでは守れなかった事件</th><td>事件5（本人確認＋AI の声）や事件6（切りはなし・復旧・公開の見張り・国への連絡）。理由：1つの事件の中に、ちがう分野の仕事がいくつも入っている。実際のセキュリティも、警察・専門の会社・国（個人情報保護委員会）などが分担して対応する。<br>採点の観点：事件の名前（1点）＋ちがう分野が必要な理由（1点）＋具体的な分野や組んだ相手（1点）</td></tr>
+<tr><th>2. 自分のパスワード</th><td>表の行と列を正しく読めているか（1点）＋長さを増やす・記号を混ぜる・使い回さないなど変え方（1点）＋二段階認証まで書けたら（1点）。<b>パスワードそのものは書かせない</b>。書いてあったら、その場で消させ、本人に変えるよう伝える</td></tr>
+</table>
+
+<h2>パスワードの表の計算</h2>
+<p>1秒に1000億回（10<sup>11</sup>回）ためす計算機で、全部の組み合わせを試しきる時間＝（使う文字の種類）<sup>文字数</sup> ÷ 10<sup>11</sup> 秒。文字の種類：数字10・英小文字26・英大小52・英大小数字62・記号まで94。例：英小文字8文字＝26<sup>8</sup>≒2.1×10<sup>11</sup> → 約2秒。英大小数字12文字＝62<sup>12</sup>≒3.2×10<sup>21</sup> → 約1000年。表は目安で、実際の速さは計算機と保存のしかたで何けたも変わる。</p>
+
+<h2>学年末考査につなげるなら（記述の例）</h2>
+<ul>
+<li>ある会社で、顧客データがダークウェブで売られているのが見つかった。会社が最初にすべきことを2つ挙げ、犯人から買い取ってはいけない理由を書きなさい。</li>
+<li>データセンターを1か所だけで運用する危険と、その対策を書きなさい。</li>
+<li>AI で作った声で振り込みを求められたときに、本物かどうかを確かめる方法を書きなさい。</li>
+</ul>
+`;
+}
+if(IS_SENSEI) renderList();
+</script>
+</body>
+</html>
