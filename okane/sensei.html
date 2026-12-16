@@ -208,42 +208,72 @@ body.sensei #vp{display:none}
   </div>
 </section>
 
-<section class="slide" data-h="1" data-note="（6分）自由に使えるお金のうち、毎月いくらを「先に」よけるか（先取り）。スライダーの最初の値は、前のスライドの自由に使えるお金の半分。
-銀行（普通預金・年0.2%と仮定）と、投資（仮に年5%。実際はでこぼこ、減る年もある）を、10年・20年・40年で比べる。
-簡単に言うと：銀行＝減らない・いつでも出せる・ほとんど増えない。投資＝増える見込みがある・減ることもある・すぐ使うお金には向かない。
-「この差はどこから来る？」→ 次の複利のスライドへ。">
-  <h2><span class="no">03</span>銀行に貯金する？ 投資する？</h2>
+<section class="slide" data-h="1" data-note="（7分）まず銀行だけを見る。銀行のしくみ：みんなが預けたお金を、銀行は会社や家を買う人（住宅ローン）に貸す。借りた人は利息を払う。銀行は、預金の利息より高い利息で貸して、その差（利ざや）でもうける。だから預金者にも少し利息が払える。
+実際の金利（三菱UFJ銀行の例）：普通預金 年0.40%（2026年8月3日から）、スーパー定期1年 年0.70%（2026年11月2日から）。利息にも20.315%の税金がかかる。
+預金保険制度：銀行がつぶれても、1つの銀行につき1人、元本1,000万円とその利息までは守られる（普通預金・定期預金など）。
+スライダー：月の額は、生活シミュレーターの「自由に使えるお金」の半分が最初に入る。年数を動かし、利息がいくらかを読む。「減らない・いつでも出せる」が銀行の強み。">
+  <h2><span class="no">00</span>銀行に預けると、お金はどうなる？</h2>
   <div class="cols" style="grid-template-columns:1fr 1fr">
     <div>
-      <div class="ctl" style="grid-template-columns:120px 1fr 110px"><span>毎月よける</span><input type="range" id="vM" min="1000" max="60000" step="1000" value="10000"><output id="vMO"></output></div>
-      <div class="ctl" style="grid-template-columns:120px 1fr 110px"><span>年数</span><input type="range" id="vY" min="1" max="40" step="1" value="20"><output id="vYO"></output></div>
-      <table class="tbl" style="margin-top:6px">
-        <tr><th>入れたお金</th><td class="n" id="vP"></td></tr>
-        <tr><th>銀行（年0.2%）</th><td class="n" id="vB"></td></tr>
-        <tr><th>投資（仮に年5%）</th><td class="n res" id="vI"></td></tr>
+      <svg viewBox="0 0 460 210" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2457c5"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c79a00"/></marker></defs>
+        <g font-family="sans-serif">
+        <rect x="10" y="70" width="100" height="60" rx="10" fill="#fff" stroke="#22262b" stroke-width="2"/><text x="60" y="106" text-anchor="middle" font-size="17" font-weight="bold">きみ（預金）</text>
+        <rect x="180" y="60" width="100" height="80" rx="10" fill="#e6eefb" stroke="#2457c5" stroke-width="3"/><text x="230" y="106" text-anchor="middle" font-size="19" font-weight="bold" fill="#2457c5">銀行</text>
+        <rect x="350" y="20" width="100" height="56" rx="10" fill="#fff" stroke="#22262b" stroke-width="2"/><text x="400" y="53" text-anchor="middle" font-size="15">会社（貸出）</text>
+        <rect x="350" y="124" width="100" height="56" rx="10" fill="#fff" stroke="#22262b" stroke-width="2"/><text x="400" y="150" text-anchor="middle" font-size="15">家を買う人</text><text x="400" y="168" text-anchor="middle" font-size="13" fill="#5d6670">（住宅ローン）</text>
+        <path d="M110 90 L178 90" stroke="#2457c5" stroke-width="3" marker-end="url(#ar)"/><text x="144" y="82" text-anchor="middle" font-size="13" fill="#2457c5">預ける</text>
+        <path d="M280 85 L348 50" stroke="#2457c5" stroke-width="3" marker-end="url(#ar)"/><path d="M280 115 L348 150" stroke="#2457c5" stroke-width="3" marker-end="url(#ar)"/><text x="312" y="104" text-anchor="middle" font-size="13" fill="#2457c5">貸す</text>
+        <path d="M350 62 L284 96" stroke="#c79a00" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ay)"/><path d="M350 140 L284 108" stroke="#c79a00" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ay)"/>
+        <path d="M178 112 L112 112" stroke="#c79a00" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ay)"/><text x="144" y="130" text-anchor="middle" font-size="13" fill="#8a6d00">少しの利息</text>
+        <text x="230" y="170" text-anchor="middle" font-size="13" fill="#8a6d00">高い利息を受け取る</text><text x="230" y="188" text-anchor="middle" font-size="13" fill="#22262b">その差＝銀行のもうけ（利ざや）</text>
+        </g>
+      </svg>
+      <table class="tbl" style="font-size:17px;margin-top:8px">
+        <tr><th>普通預金</th><td>年0.40%　いつでも出し入れできる</td></tr>
+        <tr><th>定期預金（1年）</th><td>年0.70%　決めた期間は原則出せない</td></tr>
       </table>
-      <canvas id="vCv" width="440" height="120" style="margin-top:8px"></canvas>
+      <p class="sm sub" style="font-size:14px">三菱UFJ銀行の例（普通預金は2026年8月3日から、スーパー定期は11月2日から）。銀行や時期で違います。</p>
     </div>
     <div>
-      <table class="tbl">
-        <tr><th></th><th>銀行の預金</th><th>投資</th></tr>
-        <tr><th>減る？</th><td>減らない<br><span class="sub">（1つの銀行で1,000万円とその利息まで国の制度で守られる）</span></td><td><b>減ることがある</b>（元本割れ）</td></tr>
-        <tr><th>増える？</th><td>ほとんど増えない</td><td>長く続けると増える見込みがある</td></tr>
-        <tr><th>すぐ使える？</th><td>いつでも出せる</td><td>売るのに数日。下がっているときに売ると損</td></tr>
-        <tr><th>向いているお金</th><td>すぐ使う・急な出費用</td><td><b>10年以上使わない</b>お金</td></tr>
+      <div class="ctl" style="grid-template-columns:110px 1fr 100px"><span>毎月預ける</span><input type="range" id="vM" min="1000" max="60000" step="1000" value="10000"><output id="vMO"></output></div>
+      <div class="ctl" style="grid-template-columns:110px 1fr 100px"><span>年数</span><input type="range" id="vY" min="1" max="40" step="1" value="10"><output id="vYO"></output></div>
+      <p style="display:flex;gap:6px;margin:4px 0"><button class="btn on" data-bk="0.4" style="font-size:16px;padding:4px 10px">普通預金 0.40%</button><button class="btn" data-bk="0.7" style="font-size:16px;padding:4px 10px">定期 0.70%</button><button class="btn" data-bk="0.001" style="font-size:16px;padding:4px 10px">昔の普通 0.001%</button></p>
+      <table class="tbl" style="font-size:18px">
+        <tr><th>預けたお金</th><td class="n" id="vP"></td></tr>
+        <tr><th>利息（税金の前）</th><td class="n" id="vB"></td></tr>
+        <tr><th>税金 20.315%</th><td class="n" id="vTx"></td></tr>
+        <tr><th>手元に残る合計</th><td class="n res" id="vI"></td></tr>
       </table>
-      <p class="sm sub" style="margin-top:6px">年0.2%・年5%は比べるための仮の数字です。投資は毎年同じに増えることはありません。</p>
+      <div class="box b" style="margin-top:8px"><h3>銀行の強み</h3><p><b>減らない・いつでも出せる</b>。銀行がつぶれても、1つの銀行につき元本1,000万円とその利息までは<b>預金保険制度</b>で守られます。</p></div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-h="1" data-note="（4分）投資の前にやること。答え：生活防衛資金（せいかつぼうえいしきん）。病気・失業・急な出費に備えて、すぐ引き出せる預金に置いておくお金。目安は生活費の3〜6か月分（よく言われる目安で、法律で決まった数字ではない）。
-なぜ投資より先？→ 投資したお金は、下がっているときに売ると損が確定する。急にお金が要ると、一番悪いときに売ることになる。">
-  <h2><span class="no">03</span>投資の前に「守りのお金」</h2>
-  <div class="q" data-q="q1"></div>
-  <div class="cols">
-    <div class="box b"><h3>生活防衛資金</h3><p>病気・仕事を失う・スマホが壊れた…に備えて、<b>すぐ引き出せる預金</b>に置いておくお金。よく言われる目安は<mark>生活費の3〜6か月分</mark>。</p></div>
-    <div class="box"><h3>なぜ投資より先？</h3><p>投資したお金は、値下がりしているときに売ると損が決まります。急にお金が要ると、<b>いちばん悪いときに売る</b>ことになります。</p></div>
+<section class="slide" data-h="1" data-note="（8分）生活防衛資金（せいかつぼうえいしきん）。投資の前に必ず用意する「守りのお金」。銀行の話の直後に置く＝このお金の置き場所は銀行（普通預金）。
+何に備える？ スマホの故障・買いかえ、病気やけがで働けない、会社を辞める・失業、車の修理、引っ越し、冠婚葬祭。
+いくら？ よく言われる目安は生活費の3〜6か月分（法律で決まった数字ではない）。実家ぐらしなら少なめ、一人暮らし・車持ちなら多め。生活シミュレーターの生活費から自動で計算する。
+なぜ投資より先？ 下の「急に10万円必要」を押す。防衛資金がないと、投資を値下がり中に売る（損が確定）か、借金（クレジットのリボ・カードローン）をすることになる。
+置き場所：給料が入る口座とは別の普通預金。すぐ出せるが、ふだんは手をつけない。">
+  <h2><span class="no">00</span>投資の前に：生活防衛資金</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="box y"><h3>何に備える？</h3><p>スマホの故障・病気やけがで働けない・会社を辞める・車の修理・引っ越し・冠婚葬祭。<b>人生の「急な出費」は必ず来ます</b>。</p></div>
+      <p class="mid" style="margin-top:10px">いくら用意する？（生活費の何か月分）</p>
+      <p style="display:flex;gap:6px"><button class="btn" data-bm="3">3か月</button><button class="btn on" data-bm="6">6か月</button><button class="btn" data-bm="12">12か月</button></p>
+      <table class="tbl" style="margin-top:6px;font-size:18px">
+        <tr><th>あなたの生活費（生活シミュから）</th><td class="n" id="bdL"></td></tr>
+        <tr><th>目標の生活防衛資金</th><td class="n res" id="bdT"></td></tr>
+        <tr><th>毎月 <select id="bdM" style="font:inherit;font-size:17px"><option>10000</option><option selected>20000</option><option>30000</option><option>50000</option></select> 円ためると</th><td class="n" id="bdN"></td></tr>
+      </table>
+      <p class="sm sub" style="font-size:14px">目安は生活費の3〜6か月分とよく言われます（法律の決まりではありません）。一人暮らし・車持ちは多めに。</p>
+    </div>
+    <div>
+      <p class="mid">急に10万円が必要になった！</p>
+      <p style="display:flex;gap:6px"><button class="btn" id="bdA">防衛資金あり</button><button class="btn" id="bdB">防衛資金なし（全部投資）</button></p>
+      <div class="box" id="bdR" style="margin-top:8px;min-height:150px"><p class="sub">どちらかを押してください。</p></div>
+      <div class="box b" style="margin-top:8px"><h3>置き場所は銀行</h3><p>給料が入る口座とは<b>別の普通預金</b>に。すぐ出せるけれど、ふだんは手をつけないお金です。</p></div>
+    </div>
   </div>
 </section>
 
@@ -266,6 +296,58 @@ body.sensei #vp{display:none}
   </div>
 </section>
 
+<section class="slide" data-h="1" data-note="（5分）投資とは何か。誤解させないことが大事。「投資は増える、銀行は増えない」ではない。
+銀行に預ける＝お金を「貸す」。約束どおりの利息がつき、元本は減らない。
+投資＝お金を会社などの「成長に使ってもらい」、その結果を分けてもらう。会社がうまくいけば増え、うまくいかなければ減る。約束はない。
+リスク＝危険という意味ではなく「結果のぶれの大きさ」。リターン＝増えたり減ったりした結果。ぶれ（リスク）を受け入れる代わりに、増える見込み（リターン）を期待する。
+目的で使い分ける：すぐ使う・急な出費 → 銀行。10年以上使わない → 投資を考える。
+問い：「絶対にもうかる投資があります」と言われたら？ → そんなものはない。詐欺を疑う。">
+  <h2><span class="no">00</span>では、投資とは何か？</h2>
+  <div class="cols">
+    <div class="box"><h3>銀行に預ける ＝ お金を<b class="k">貸す</b></h3><p>約束どおりの利息がつく。元本（入れたお金）は減らない。そのかわり、増え方は小さい。</p></div>
+    <div class="box b"><h3>投資 ＝ 会社などの<b class="k">持ち主の一部</b>になる</h3><p>お金を会社の成長に使ってもらい、結果を分けてもらう。うまくいけば増え、うまくいかなければ<b>減る</b>。約束はない。</p></div>
+  </div>
+  <div class="cols" style="margin-top:12px">
+    <div class="box y"><h3><span class="term">リスク</span>＝ぶれの大きさ</h3><p>「危険」ではなく、結果がどれくらい上下にぶれるか。<span class="term">リターン</span>＝その結果（増えた・減った）。ぶれを受け入れる代わりに、増える見込みを期待します。</p></div>
+    <div class="box"><h3>目的で使い分ける</h3><p>すぐ使う・急な出費 → <b>銀行</b><br>10年以上使わない → <b>投資</b>を考える<br><b>「絶対にもうかる」投資はありません。</b>そう言われたら詐欺を疑います。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（7分）株式とは。「次の場面」を押して4場面を進める（動く図）。
+①パン屋さんが新しい工場をつくりたい。お金が足りない ②会社を小さく分けた「株」を売って、お金を集める。買った人は株主（会社の持ち主の一部）③会社がもうかると、もうけの一部が配当として株主に配られる ④会社が人気になると、株そのものの値段（株価）も上がる。逆に不調なら下がる。倒産すれば0。
+買い方：株は東京証券取引所などの市場で売り買いされる。個人は証券会社を通して注文する。日本の株はふつう100株単位なので、1社でも数万〜数十万円かかる。→ 少しずつ多くの会社に分けたいなら投資信託。">
+  <h2><span class="no">00</span>そもそも株式とは？</h2>
+  <div class="cols" style="grid-template-columns:1.2fr .8fr">
+    <div>
+      <svg id="stk" viewBox="0 0 560 360" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff">
+        <style>
+          .lbl{font:bold 17px sans-serif;fill:#22262b}.sl{font:15px sans-serif;fill:#5d6670}
+          .coin{fill:#f2c230;stroke:#c79a00;stroke-width:2}
+          .mv{transition:transform 1.2s ease, opacity .6s}
+          .hide{opacity:0}
+        </style>
+        <!-- 会社 -->
+        <g><rect x="30" y="70" width="170" height="130" rx="10" fill="#e6eefb" stroke="#2457c5" stroke-width="3"/><polygon points="30,70 115,20 200,70" fill="#2457c5"/><text x="115" y="125" text-anchor="middle" class="lbl">パン屋さん</text><text x="115" y="150" text-anchor="middle" class="sl">（株式会社）</text><rect x="95" y="165" width="40" height="35" fill="#fff" stroke="#2457c5" stroke-width="2"/></g>
+        <!-- 株主たち -->
+        <g id="ppl"></g>
+        <!-- 株券 -->
+        <g id="kabu"></g>
+        <!-- お金 -->
+        <g id="okane"></g>
+        <!-- 株価グラフ -->
+        <g id="kGraph" class="hide" style="transition:opacity .6s"><rect x="30" y="230" width="300" height="110" fill="#fff" stroke="#d6dce3"/><polyline id="kLine" points="40,320 90,312 140,300 190,290 240,265 290,250 320,238" fill="none" stroke="#2457c5" stroke-width="4"/><text x="40" y="250" class="sl">株価</text></g>
+        <text id="kCap" x="280" y="352" text-anchor="middle" class="lbl"></text>
+      </svg>
+      <p style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kBack">◀ 前の場面</button><button class="btn p" id="kNext">次の場面 ▶</button><span class="mid" id="kNo" style="margin:0 0 0 8px"></span></p>
+    </div>
+    <div>
+      <div class="box"><h3>株でお金が増える2つの道</h3><p><b>配当</b>：会社のもうけの一部が配られる<br><b>値上がり益</b>：買ったときより高く売れる</p></div>
+      <div class="box y" style="margin-top:8px"><h3>どうやって買う？</h3><p>株は<b>東京証券取引所</b>などで売り買いされます。個人は<b>証券会社</b>に口座を開いて注文します。日本の株はふつう<b>100株単位</b>。1社でも数万〜数十万円かかります。</p></div>
+      <div class="box b" style="margin-top:8px"><p>→ 少しのお金で、たくさんの会社に分けたい。そこで<b>投資信託</b>。</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="slide" data-h="1" data-note="（7分）複利のすごさ。まず話：「アインシュタインは『複利は人類最大の発明だ』『宇宙で最も強い力だ』と言った」という有名な話がある。ただし、本人が本当に言ったという確かな記録は見つかっていない（そう伝えられている話）。それでも、お金の世界でずっと語りつがれるくらい、複利は強い。
 単利＝最初の元手にだけ利息がつく。複利＝ついた利息にも、また利息がつく（雪だるま）。
 スライダー：100万円・年7%で、年数を10→30→50と動かす。50年で単利450万円、複利は約2,946万円。「同じ7%なのに6倍以上の差」
@@ -283,6 +365,44 @@ body.sensei #vp{display:none}
       <div class="box y"><h3>アインシュタインの話</h3><p>「複利は人類最大の発明だ」と言った、という有名な話があります。本人が言った確かな記録は見つかっていませんが、それくらい強い、とお金の世界で語りつがれています。</p></div>
       <div class="box" style="margin-top:10px"><h3><span class="term">単利</span>と<span class="term">複利</span></h3><p>単利：最初の元手にだけ利息がつく。<br>複利：<b>ついた利息にも、また利息がつく</b>。雪だるまのように増えます。</p></div>
       <div class="box b" style="margin-top:10px"><h3>72の法則</h3><p style="font-size:21px">72 ÷ 年利(%) ＝ 2倍になる年数<br>年7%なら <b id="x72"></b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（6分）投資と複利をつなぐ。株（や投資信託）で増える分は、①会社の成長で株価が上がる分 ②配当。配当を使ってしまうと増え方は単利に近い。配当をまた同じ株（投資信託）に入れ直す（再投資）と、増えた分がまた増える＝複利になる。
+仮の数字：100万円、株価の上昇 年3%、配当 年2%。30年で、配当を毎年使う → 株は約243万円＋使った配当。配当を再投資 → 約440万円。
+投資信託の多くは、配当を自動で入れ直す「分配金を出さない（再投資）」タイプ。NISAのつみたて投資枠でもこの形が多い。
+ただし数字は仮。毎年3%・2%は約束されない → 次のでこぼこへ。">
+  <h2><span class="no">00</span>投資と複利：なぜ増えていくのか</h2>
+  <div class="cols" style="grid-template-columns:1.1fr .9fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:150px 1fr 70px"><span>株価の上昇（仮）</span><input type="range" id="jG" min="0" max="8" step="0.5" value="3"><output id="jGO"></output></div>
+      <div class="ctl" style="grid-template-columns:150px 1fr 70px"><span>配当（仮）</span><input type="range" id="jD" min="0" max="5" step="0.5" value="2"><output id="jDO"></output></div>
+      <canvas id="jCv" width="500" height="300"></canvas>
+    </div>
+    <div>
+      <div class="box"><h3>株で増える2つの分</h3><p>① 会社が成長して<b>株価が上がる</b><br>② もうけの一部が<b>配当</b>として配られる</p></div>
+      <div class="box b" style="margin-top:8px"><h3>配当を入れ直す（<span class="term">再投資</span>）</h3><p>増えた分で、また同じものを買う。<b>増えた分がまた増える＝複利</b>。投資信託の多くは、自動で入れ直すしくみです。</p></div>
+      <table class="tbl" style="margin-top:8px;font-size:18px"><tr><th>30年後：配当を使う</th><td class="n" id="jA"></td></tr><tr><th>30年後：再投資</th><td class="n res" id="jB"></td></tr></table>
+      <p class="sm sub" style="font-size:14px">100万円で買った場合。数字は仮で、毎年同じには増えません。「使う」は手元の株の価値だけ（使った配当は含めない）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（7分）でこぼこシミュレーター。「10人がそれぞれ同じ商品につみたてた」ではなく「同じ人の未来をランダムに10通り試した」と説明。
+押すたびに違う未来が出る。見るところ：①5年で終わると、元本を割る線がある ②20年続けると、割る線が少なくなる（ゼロとは言えない）。
+モデルは仮：平均年5%、1年のぶれ（標準偏差）18%。株式の世界ではリーマン・ショック（2008年）のように1年で3〜4割下がった年がある。
+「下がったときに慌てて売る」が一番の失敗、という話につなげる。">
+  <h2><span class="no">07</span>でこぼこシミュレーター：未来を10通り</h2>
+  <div class="cols" style="grid-template-columns:1.25fr .75fr">
+    <div><canvas id="dCv" width="600" height="400"></canvas></div>
+    <div>
+      <div class="ctl" style="grid-template-columns:80px 1fr 70px"><span>年数</span><input type="range" id="dY" min="1" max="30" value="20"><output id="dYO"></output></div>
+      <p style="display:flex;gap:8px;margin:8px 0"><button class="btn p" id="dGo">未来を10通り試す</button></p>
+      <p class="mid">毎月1万円をつみたて</p>
+      <p class="res">元本割れ <span class="v" id="dLoss">-</span></p>
+      <p class="sm" id="dRange"></p>
+      <p class="sm sub">仮のモデル：平均の年利5%、1年のぶれ18%。実際の将来を示すものではありません。2008年のリーマン・ショックでは、世界の株価が1年で4割ほど下がりました。</p>
     </div>
   </div>
 </section>
@@ -325,41 +445,6 @@ Aさん：22歳から月1万円を65歳まで。Bさん：22歳から月3万円�
   </div>
 </section>
 
-<section class="slide" data-h="1" data-note="（7分）株式とは。「次の場面」を押して4場面を進める（動く図）。
-①パン屋さんが新しい工場をつくりたい。お金が足りない ②会社を小さく分けた「株」を売って、お金を集める。買った人は株主（会社の持ち主の一部）③会社がもうかると、もうけの一部が配当として株主に配られる ④会社が人気になると、株そのものの値段（株価）も上がる。逆に不調なら下がる。倒産すれば0。
-買い方：株は東京証券取引所などの市場で売り買いされる。個人は証券会社を通して注文する。日本の株はふつう100株単位なので、1社でも数万〜数十万円かかる。→ 少しずつ多くの会社に分けたいなら投資信託。">
-  <h2><span class="no">00</span>そもそも株式とは？</h2>
-  <div class="cols" style="grid-template-columns:1.2fr .8fr">
-    <div>
-      <svg id="stk" viewBox="0 0 560 360" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff">
-        <style>
-          .lbl{font:bold 17px sans-serif;fill:#22262b}.sl{font:15px sans-serif;fill:#5d6670}
-          .coin{fill:#f2c230;stroke:#c79a00;stroke-width:2}
-          .mv{transition:transform 1.2s ease, opacity .6s}
-          .hide{opacity:0}
-        </style>
-        <!-- 会社 -->
-        <g><rect x="30" y="70" width="170" height="130" rx="10" fill="#e6eefb" stroke="#2457c5" stroke-width="3"/><polygon points="30,70 115,20 200,70" fill="#2457c5"/><text x="115" y="125" text-anchor="middle" class="lbl">パン屋さん</text><text x="115" y="150" text-anchor="middle" class="sl">（株式会社）</text><rect x="95" y="165" width="40" height="35" fill="#fff" stroke="#2457c5" stroke-width="2"/></g>
-        <!-- 株主たち -->
-        <g id="ppl"></g>
-        <!-- 株券 -->
-        <g id="kabu"></g>
-        <!-- お金 -->
-        <g id="okane"></g>
-        <!-- 株価グラフ -->
-        <g id="kGraph" class="hide" style="transition:opacity .6s"><rect x="30" y="230" width="300" height="110" fill="#fff" stroke="#d6dce3"/><polyline id="kLine" points="40,320 90,312 140,300 190,290 240,265 290,250 320,238" fill="none" stroke="#2457c5" stroke-width="4"/><text x="40" y="250" class="sl">株価</text></g>
-        <text id="kCap" x="280" y="352" text-anchor="middle" class="lbl"></text>
-      </svg>
-      <p style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kBack">◀ 前の場面</button><button class="btn p" id="kNext">次の場面 ▶</button><span class="mid" id="kNo" style="margin:0 0 0 8px"></span></p>
-    </div>
-    <div>
-      <div class="box"><h3>株でお金が増える2つの道</h3><p><b>配当</b>：会社のもうけの一部が配られる<br><b>値上がり益</b>：買ったときより高く売れる</p></div>
-      <div class="box y" style="margin-top:8px"><h3>どうやって買う？</h3><p>株は<b>東京証券取引所</b>などで売り買いされます。個人は<b>証券会社</b>に口座を開いて注文します。日本の株はふつう<b>100株単位</b>。1社でも数万〜数十万円かかります。</p></div>
-      <div class="box b" style="margin-top:8px"><p>→ 少しのお金で、たくさんの会社に分けたい。そこで<b>投資信託</b>。</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="slide" data-h="1" data-note="（4分）言葉の整理。株式＝会社の持ち主の一部になる券。値段は毎日動く。投資信託＝みんなから集めたお金を、専門家（運用会社）がまとめて多くの株や債券に分けて買う商品。1本で何百社・何千社に分けられる。
 インデックスファンド＝日経平均・S&P500・全世界の株などの「指数」と同じ動きを目指す投資信託。アクティブファンド＝指数より上を目指して運用会社が銘柄を選ぶ。手数料が高めのものが多い。
 NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（長期・分散・低い手数料）を満たす投資信託だけ。">
@@ -387,24 +472,6 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
       <div class="box b"><h3>インデックス投資</h3><p>市場全体（たとえば世界の数千社）を<b>丸ごと少しずつ</b>買う。「平均点」をとる作戦です。</p></div>
       <div class="box" style="margin-top:8px"><h3>平均点が強い理由</h3><p>① 手数料が安い（毎年の差が複利で広がる）<br>② 勝ち続けるプロを前もって選ぶのは難しい<br>③ 手間がかからず、続けやすい</p></div>
       <div class="box y" style="margin-top:8px"><p>基本形：<b>低コストのインデックスファンドを、長く、つみたてる</b>。何に連動するか（全世界・アメリカ・日本）で中身とぶれ方が変わります。</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-h="1" data-note="（7分）でこぼこシミュレーター。「10人がそれぞれ同じ商品につみたてた」ではなく「同じ人の未来をランダムに10通り試した」と説明。
-押すたびに違う未来が出る。見るところ：①5年で終わると、元本を割る線がある ②20年続けると、割る線が少なくなる（ゼロとは言えない）。
-モデルは仮：平均年5%、1年のぶれ（標準偏差）18%。株式の世界ではリーマン・ショック（2008年）のように1年で3〜4割下がった年がある。
-「下がったときに慌てて売る」が一番の失敗、という話につなげる。">
-  <h2><span class="no">07</span>でこぼこシミュレーター：未来を10通り</h2>
-  <div class="cols" style="grid-template-columns:1.25fr .75fr">
-    <div><canvas id="dCv" width="600" height="400"></canvas></div>
-    <div>
-      <div class="ctl" style="grid-template-columns:80px 1fr 70px"><span>年数</span><input type="range" id="dY" min="1" max="30" value="20"><output id="dYO"></output></div>
-      <p style="display:flex;gap:8px;margin:8px 0"><button class="btn p" id="dGo">未来を10通り試す</button></p>
-      <p class="mid">毎月1万円をつみたて</p>
-      <p class="res">元本割れ <span class="v" id="dLoss">-</span></p>
-      <p class="sm" id="dRange"></p>
-      <p class="sm sub">仮のモデル：平均の年利5%、1年のぶれ18%。実際の将来を示すものではありません。2008年のリーマン・ショックでは、世界の株価が1年で4割ほど下がりました。</p>
     </div>
   </div>
 </section>
@@ -474,6 +541,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 
 <section class="slide" data-h="1" data-note="（8分）選ぶ問題。生徒に指で数字を出させてから押す。押すと○×と解説が出る。">
   <h2><span class="no">11</span>確かめよう（1）</h2>
+  <div class="q" data-q="q1"></div>
   <div class="q" data-q="q2"></div>
   <div class="q" data-q="q3"></div>
   <div class="q" data-q="q4"></div>
@@ -677,7 +745,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17d";
+const VER="2026-12-17f";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -762,7 +830,7 @@ function kCalc(){
   const tot=Math.max(te,sum),W=cv.width-4;const wl=W*Math.min(sum,tot)/tot;
   c.fillStyle="#9aa6b4";c.fillRect(2,22,wl,34);c.fillStyle="#f2c230";if(rest>0)c.fillRect(2+wl,22,W*rest/tot,34);
   c.fillStyle="#22262b";c.fillText("手取りのうち　灰＝生活費　黄＝自由に使えるお金",2,14);
-  sDraw(te);
+  sDraw(te);if(window.bdCalc)bdCalc();
   const vm=document.getElementById("vM");if(vm&&!vm.dataset.touched){vm.value=Math.max(1000,Math.min(60000,Math.round(Math.max(rest,2000)/2/1000)*1000));vCalc()}
 }
 KI.forEach(k=>document.getElementById("k_"+k[1]).oninput=kCalc);
@@ -781,16 +849,41 @@ function sDraw(te){
   document.getElementById("sTbl").innerHTML="<tr><th></th>"+STY.map(t=>"<th>"+t+"</th>").join("")+"</tr><tr><th>毎月残る</th>"+sums.map(v=>`<td class="n">${yen(te-v)}</td>`).join("")+"</tr><tr><th>1年で</th>"+sums.map(v=>`<td class="n">${man((te-v)*12)}</td>`).join("")+"</tr><tr><th>10年で</th>"+sums.map(v=>`<td class="n"><b>${man((te-v)*120)}</b></td>`).join("")+"</tr>";
 }
 
-/* ===== 銀行と投資 ===== */
+/* ===== 銀行 ===== */
+let bkR=0.4;
+document.querySelectorAll("[data-bk]").forEach(b=>b.onclick=()=>{bkR=+b.dataset.bk;document.querySelectorAll("[data-bk]").forEach(x=>x.classList.toggle("on",x===b));vCalc()});
 function vCalc(){
   const M=+document.getElementById("vM").value,Y=+document.getElementById("vY").value;
   document.getElementById("vMO").textContent=yen(M);document.getElementById("vYO").textContent=Y+"年";
-  const P=M*12*Y,B=grow(M,0.2,Y)[Y],I=grow(M,5,Y)[Y];
-  document.getElementById("vP").textContent=yen(P);document.getElementById("vB").textContent=yen(B);document.getElementById("vI").textContent=yen(I);
-  const cv=document.getElementById("vCv"),c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.font="14px sans-serif";
-  [["銀行",B,"#9aa6b4"],["投資",I,"#2457c5"]].forEach((r,i)=>{const w=(cv.width-150)*r[1]/I;c.fillStyle="#22262b";c.fillText(r[0],0,30+i*50);c.fillStyle=r[2];c.fillRect(44,12+i*50,w,28);c.fillStyle="#22262b";c.fillText(man(r[1]),50+w,31+i*50)});
+  // 利息は毎年つき、そのつど税金が引かれる（年1回の複利で近似）
+  const r=bkR/100*(1-0.20315);let v=0,gross=0;
+  for(let y=1;y<=Y;y++){const add=M*12;const intr=(v+add/2)*bkR/100;gross+=intr;v=v+add+intr*(1-0.20315)}
+  const P=M*12*Y;
+  document.getElementById("vP").textContent=yen(P);document.getElementById("vB").textContent=yen(gross);document.getElementById("vTx").textContent="−"+yen(gross*0.20315);document.getElementById("vI").textContent=yen(v);
 }
 document.getElementById("vM").oninput=e=>{e.target.dataset.touched=1;vCalc()};document.getElementById("vY").oninput=vCalc;
+
+
+/* ===== 生活防衛資金 ===== */
+let bdMon=6;
+function bdCalc(){const life=KI.reduce((t,k)=>t+(+document.getElementById("k_"+k[1]).value),0);const T=life*bdMon,M=+document.getElementById("bdM").value;
+  document.getElementById("bdL").textContent=yen(life)+"／月";document.getElementById("bdT").textContent=man(T);document.getElementById("bdN").textContent=Math.ceil(T/M)+"か月でたまる"}
+document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{bdMon=+b.dataset.bm;document.querySelectorAll("[data-bm]").forEach(x=>x.classList.toggle("on",x===b));bdCalc()});
+document.getElementById("bdM").onchange=bdCalc;
+document.getElementById("bdA").onclick=()=>{document.getElementById("bdR").innerHTML="<h3 style='color:#2457c5'>落ち着いて対応できる</h3><p>普通預金から10万円を出すだけ。投資はそのまま続けられ、複利も止まりません。あとで少しずつ防衛資金をため直します。</p>"};
+document.getElementById("bdB").onclick=()=>{document.getElementById("bdR").innerHTML="<h3><mark>どれを選んでも苦しい</mark></h3><p>① 値下がり中の投資を売る：たとえば2割下がっていたら、<b>損が確定</b>します。<br>② リボ払い・カードローンで借りる：<b>年15%前後の利息</b>がかかることも。複利が逆向きに働きます。</p>"};
+
+/* ===== 投資と複利 ===== */
+function jCalc(){
+  const G=+document.getElementById("jG").value,D=+document.getElementById("jD").value;
+  document.getElementById("jGO").textContent=G+"%";document.getElementById("jDO").textContent=D+"%";
+  const A=y=>1e6*Math.pow(1+G/100,y),B=y=>1e6*Math.pow((1+G/100)*(1+D/100),y);
+  document.getElementById("jA").textContent=man(A(30));document.getElementById("jB").textContent=man(B(30));
+  const g=axes(document.getElementById("jCv"),niceMax(B(30)),30,"年");
+  [[A,"#9aa6b4"],[B,"#2457c5"]].forEach(f=>{g.c.strokeStyle=f[1];g.c.lineWidth=4;g.c.beginPath();for(let y=0;y<=30;y++){const X=g.X(y),YY=g.Y(f[0](y));y?g.c.lineTo(X,YY):g.c.moveTo(X,YY)}g.c.stroke()});
+  g.c.fillStyle="#22262b";g.c.fillText("灰＝配当を使う　青＝配当を再投資",66,24);
+}
+document.getElementById("jG").oninput=jCalc;document.getElementById("jD").oninput=jCalc;
 
 /* ===== 単利と複利 ===== */
 function xCalc(){
@@ -832,7 +925,7 @@ const cM=document.getElementById("cM"),cR=document.getElementById("cR"),cA=docum
 const cMO=document.getElementById("cMO"),cRO=document.getElementById("cRO"),cAO=document.getElementById("cAO"),cEO=document.getElementById("cEO"),cP=document.getElementById("cP"),cG=document.getElementById("cG"),cT=document.getElementById("cT");
 [cM,cR,cA,cE].forEach(e=>e.oninput=cCalc);cCalc();
 
-lSet();vCalc();xCalc();
+lSet();vCalc();xCalc();jCalc();bdCalc();
 /* ===== でこぼこ ===== */
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const dY=document.getElementById("dY");
@@ -1015,9 +1108,10 @@ function renderList(){
 <table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
 <tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／18歳で契約できる・NISAは1月1日に18歳以上</td></tr>
 <tr><td>3〜18分</td><td>02・03</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 節約家・ふつう・ぜいたく → 16項目のスライダー → 自由に使えるお金。続けて「家計を知っている人が貯まる」（3人比較グラフ・固定費と変動費・家計簿アプリ）。ここを一番厚く</td></tr>
-<tr><td>15〜20分</td><td>03〜05</td><td>銀行に貯金 vs 投資 → 生活防衛資金（q1）→ 預金とインフレ</td></tr>
-<tr><td>20〜30分</td><td>06〜09</td><td>複利は人類最大の発明？（アインシュタインの話・単利と複利・72の法則）→ 複利シミュレーター → ふつうの人が続けたら（4人の例）</td></tr>
-<tr><td>30〜40分</td><td>10〜13</td><td>株式とは（動く図4場面・取引所と証券会社・100株単位）→ 4つの言葉 → プロ vs 平均点（SPIVA 79%）→ でこぼこ</td></tr>
+<tr><td>18〜25分</td><td>04〜06</td><td>銀行のしくみ（貸して利ざや・実際の金利・利息の税金・預金保険）と預金シミュ → 生活防衛資金（何に備える・何か月分・「急に10万円」の比較）→ インフレ</td></tr>
+<tr><td>25〜33分</td><td>07〜10</td><td>投資とは（貸す vs 持ち主・リスク＝ぶれ）→ 株式とは（動く図）→ 複利は人類最大の発明？ → 投資と複利（配当の再投資）</td></tr>
+<tr><td>33〜40分</td><td>11〜13</td><td>でこぼこ（元本割れ）→ 複利シミュレーター → ふつうの人4例</td></tr>
+<tr><td>40〜45分＋</td><td>14〜15</td><td>4つの言葉 → プロ vs 平均点（インデックス投資）</td></tr>
 <tr><td>（つづき）</td><td>14〜16</td><td>分散 → 手数料 → NISAと税金（時間が足りなければ分散・手数料は2時間目の最初に）</td></tr>
 <tr><td>38〜45分</td><td>13〜15</td><td>選ぶ問題 q2〜q6 → 記1〜記3（記述は2時間目の最後にまとめてもよい）</td></tr>
 <tr><td>2時間目 0〜10分</td><td>表紙・16・17</td><td>証券会社と口座 → 事件1：2025年の口座乗っ取り（金融庁の集計）</td></tr>
@@ -1041,7 +1135,7 @@ ${KAKU.map(k=>`<div class="bx"><h3>${esc(k.t)}</h3><p><b>模範：</b>${esc(k.m)
 <ul>
 <li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。一人暮らし・ふつうの生活費 162,000円 → 自由 約5,900円（節約家 93,500円 → 約74,400円、ぜいたく ${yen(lSum('一人暮らし',2))}）。実家・ふつう ${yen(lSum('実家',1))}。2年目からは手取り約158,000円。</li>
 <li>単利と複利：100万円・年7%・50年 → 単利 450万円、複利 約${man(1e6*Math.pow(1.07,50))}。72の法則で7%なら約10年で2倍。</li>
-<li>銀行と投資：月1万円・20年 → 元本240万円、年0.2%で約${man(grow(10000,0.2,20)[20])}、年5%で約${man(grow(10000,5,20)[20])}。</li>
+
 <li>複利：月1万円・年3%・40年（18→58歳）→ 元本480万円、合計 約${man(grow(10000,3,40)[40])}。月1万円・30年は約${man(grow(10000,3,30)[30])}、月3万円・10年は約${man(grow(30000,3,10)[10])}（年3%）。</li>
 <li>手数料：月1万円・運用5%・30年 → 信託報酬0.1%で約${man(grow(10000,4.9,30)[30])}、1.5%で約${man(grow(10000,3.5,30)[30])}。</li>
 <li>税金：利益100万円 × 20.315% ＝ 203,150円。</li>
