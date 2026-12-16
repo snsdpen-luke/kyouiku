@@ -164,7 +164,7 @@ body.sensei #vp{display:none}
 ②手取り：税金と社会保険料（健康保険・年金など）が引かれる。1年目は約85%、2年目からは住民税も引かれて約80%（目安）。「2年目に手取りが減る」。
 ③暮らし方を選ぶ：実家・会社の寮・一人暮らし。押すと支出の例が入る。生徒に「スマホ代いくら？」「家にいくら入れる？」と聞いてスライダーを動かす。
 ④黄色の「自由に使えるお金」を見る。一人暮らしだとほとんど残らないことに気づかせる。">
-  <h2><span class="no">02</span>生活シミュレーター：働きはじめたら、いくら残る？</h2>
+  <h2 style="font-size:30px;margin-bottom:8px"><span class="no">02</span>生活シミュレーター：働きはじめたら、いくら残る？</h2>
   <div class="cols" style="grid-template-columns:1.05fr .95fr;gap:14px">
     <div>
       <p class="sm" style="margin:0 0 4px"><b>① 進路</b>（初任給の目安・額面）</p>
@@ -172,7 +172,7 @@ body.sensei #vp{display:none}
       <p class="sm" style="margin:0 0 4px"><b>② 何年目</b>　<button class="btn on" data-yr="1" style="font-size:16px;padding:4px 10px">1年目</button> <button class="btn" data-yr="2" style="font-size:16px;padding:4px 10px">2年目から</button></p>
       <p class="sm" style="margin:6px 0 4px"><b>③ 暮らし方</b></p>
       <p style="display:flex;gap:6px;margin:0 0 4px" id="lLive"></p>
-      <div id="kSl"></div>
+      <p class="sm" style="margin:6px 0 4px"><b>④ お金の使い方</b>　<span id="lSty"></span></p>
     </div>
     <div>
       <table class="tbl" style="font-size:18px">
@@ -181,9 +181,29 @@ body.sensei #vp{display:none}
         <tr><th>手取り（口座に入る）</th><td class="n res" id="lTe"></td></tr>
         <tr><th>生活費</th><td class="n" id="lSei"></td></tr>
       </table>
-      <div class="box y" style="margin-top:8px;text-align:center"><p style="font-size:19px">自由に使えるお金（毎月）</p><p class="res" style="font-size:40px" id="kRest"></p><p class="sm" id="kMsg"></p></div>
-      <canvas id="kCv" width="420" height="70" style="margin-top:6px"></canvas>
-      <p class="sm sub" style="margin-top:4px">初任給：厚生労働省「令和6年賃金構造基本統計調査」（男女計）。手取りの割合と支出は目安です。</p>
+      <div class="box y" style="margin-top:6px;text-align:center;padding:6px 10px"><p style="font-size:18px">自由に使えるお金（毎月）</p><p class="res" style="font-size:36px;margin:0" id="kRest"></p><p class="sm" id="kMsg"></p></div>
+      <canvas id="kCv" width="420" height="60" style="display:none"></canvas>
+    </div>
+  </div>
+  <div id="kSl" style="display:grid;grid-template-columns:1fr 1fr;column-gap:22px;margin-top:4px"></div>
+  <p class="sm sub" style="margin:2px 0 0;font-size:14px">初任給：厚生労働省「令和6年賃金構造基本統計調査」（男女計）。手取りの割合と支出の例は目安です。スライダーで自分の数字に直せます。</p>
+</section>
+
+<section class="slide" data-h="1" data-note="（8分）ここが一番大事、と言い切る。お金が貯まるかどうかは、投資の上手下手より先に「家計を知っているか」で決まる。
+グラフ：前のスライドで選んだ暮らし方のまま、節約家・ふつう・ぜいたくの3人を並べる。1か月の差 → 1年の差 → 10年の差を読む。
+固定費（毎月ほぼ同じ：家賃・スマホ・ネット・サブスク・保険・車）と変動費（月で変わる：食費・外食・趣味・服）。見直すなら固定費から。一度下げると、何もしなくてもずっと効く（例：スマホを大手から格安プランへ → 月数千円 × 12か月 × 何十年）。
+家計のつけ方：①家計簿アプリ（例：マネーフォワード ME、Zaim など。銀行やカードとつなぐと自動で記録）②キャッシュレスにまとめて履歴を見る ③給料日に先取りで貯金を別口座へ。
+問い：自分の今のスマホ代・サブスク代を言えますか？">
+  <h2><span class="no">00</span>お金が貯まる人は、家計を知っている</h2>
+  <div class="cols" style="grid-template-columns:1.1fr .9fr">
+    <div>
+      <canvas id="sCv" width="520" height="330"></canvas>
+      <table class="tbl" style="font-size:17px;margin-top:6px" id="sTbl"></table>
+    </div>
+    <div>
+      <div class="box b"><h3><span class="term">固定費</span>から見直す</h3><p>毎月ほぼ同じ額：家賃・スマホ・ネット・サブスク・保険・車。<b>一度下げると、ずっと効く</b>。<br><span class="term">変動費</span>：食費・外食・趣味・服など、月で変わるお金。</p></div>
+      <div class="box" style="margin-top:8px"><h3>家計のつけ方</h3><p>① 家計簿アプリ（例：マネーフォワード ME、Zaim）で、銀行やカードの記録を自動で集める<br>② 支払いをまとめて、履歴を見る<br>③ 給料日に<b>先取り</b>で貯金を別の口座へ</p></div>
+      <div class="box y" style="margin-top:8px"><p><b>考えよう：</b>自分の今の「スマホ代」と「サブスク代」を、すぐに言えますか。</p></div>
     </div>
   </div>
 </section>
@@ -657,7 +677,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17c";
+const VER="2026-12-17d";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -710,14 +730,24 @@ function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m o
 
 /* ===== 生活シミュレーター ===== */
 const JOBS=[["高校卒で就職",197500],["専門学校卒",222800],["高専・短大卒",223900],["大学卒",248300]]; // 厚労省 令和6年賃金構造基本統計調査（男女計）
-const KI=[["家賃・家に入れる","r",0,100000,5000],["食費","f",0,60000,2000],["水道・電気・ガス","u",0,20000,1000],["スマホ","s",0,12000,500],["サブスク","sb",0,6000,500],["交通・車","c",0,40000,1000],["交際費・趣味","k",0,50000,1000],["日用品・服","n",0,30000,1000]];
-const LIVES={"実家":{r:30000,f:10000,u:0,s:5000,sb:2000,c:5000,k:20000,n:10000},"会社の寮":{r:25000,f:15000,u:3000,s:5000,sb:2000,c:3000,k:15000,n:10000},"一人暮らし":{r:55000,f:35000,u:10000,s:5000,sb:2000,c:5000,k:15000,n:10000}};
+// [名前, id, 最大, 刻み, 固定費か]
+const KI=[["家賃・家に入れる","r",100000,1000,1],["食費（自炊）","f",50000,1000,0],["外食・コンビニ","g",50000,1000,0],["電気","e",15000,500,0],["ガス","ga",10000,500,0],["水道","w",6000,500,0],["スマホ","s",15000,500,1],["ネット回線","net",8000,500,1],["サブスク","sb",8000,500,1],["交通・車","c",60000,1000,1],["趣味・推し活","h",50000,1000,0],["交際費","k",40000,1000,0],["日用品","n",10000,500,0],["服・美容・化粧品","fu",30000,1000,0],["医療・保険","i",10000,500,1],["予備費（家電・冠婚葬祭）","y",15000,1000,0]];
+// [節約家, ふつう, ぜいたく]。暮らし方で変わる項目だけ上書き
+const BASE={g:[5000,15000,35000],s:[1000,4000,10000],sb:[0,2000,6000],c:[3000,8000,40000],h:[3000,10000,30000],k:[3000,10000,25000],n:[2000,4000,6000],fu:[2000,6000,20000],i:[1000,3000,5000],y:[2000,5000,10000]};
+const LIVES={
+ "実家":Object.assign({},BASE,{r:[20000,30000,40000],f:[0,0,0],e:[0,0,0],ga:[0,0,0],w:[0,0,0],net:[0,0,0]}),
+ "会社の寮":Object.assign({},BASE,{r:[15000,20000,25000],f:[5000,8000,10000],e:[1000,2000,3000],ga:[0,0,0],w:[0,0,0],net:[0,0,0]}),
+ "一人暮らし":Object.assign({},BASE,{r:[45000,55000,75000],f:[20000,25000,30000],e:[3000,5000,7000],ga:[2000,3500,5000],w:[1500,2000,3000],net:[0,4500,5500]})};
+const STY=["節約家","ふつう","ぜいたく"];let lSty=1;
 let lJob=0,lYr=1,lLive="実家",lFree=0;
-document.getElementById("lJob").innerHTML=JOBS.map((j,i)=>`<button class="btn${i?"":" on"}" data-job="${i}" style="font-size:16px;padding:4px 10px">${j[0]}<br><small>${(j[1]/10000).toFixed(2)}万円</small></button>`).join("");
+document.getElementById("lJob").innerHTML=JOBS.map((j,i)=>`<button class="btn${i?"":" on"}" data-job="${i}" style="font-size:15px;padding:3px 8px">${j[0]}<br><small>${(j[1]/10000).toFixed(2)}万円</small></button>`).join("");
 document.getElementById("lLive").innerHTML=Object.keys(LIVES).map((k,i)=>`<button class="btn${i?"":" on"}" data-live="${k}" style="font-size:17px;padding:5px 12px">${k}</button>`).join("");
 const kSl=document.getElementById("kSl");
-kSl.innerHTML=KI.map(k=>`<div class="ctl" style="grid-template-columns:140px 1fr 95px;font-size:17px;margin:1px 0"><span>${k[0]}</span><input type="range" id="k_${k[1]}" min="${k[2]}" max="${k[3]}" step="${k[4]}"><output id="k_${k[1]}O"></output></div>`).join("");
-function lSet(){const L=LIVES[lLive];KI.forEach(k=>document.getElementById("k_"+k[1]).value=L[k[1]]);kCalc()}
+kSl.innerHTML=KI.map(k=>`<div class="ctl" style="grid-template-columns:160px 1fr 82px;font-size:15px;margin:0;gap:6px"><span>${k[0]}${k[4]?"<small style=\"color:#2457c5\">［固定］</small>":""}</span><input type="range" id="k_${k[1]}" min="0" max="${k[2]}" step="${k[3]}" style="height:22px"><output id="k_${k[1]}O"></output></div>`).join("");
+document.getElementById("lSty").innerHTML=STY.map((t,i)=>`<button class="btn${i===1?" on":""}" data-sty="${i}" style="font-size:16px;padding:4px 10px">${t}</button>`).join(" ");
+document.querySelectorAll("[data-sty]").forEach(b=>b.onclick=()=>{lSty=+b.dataset.sty;document.querySelectorAll("[data-sty]").forEach(x=>x.classList.toggle("on",x===b));lSet()});
+function lSet(){const L=LIVES[lLive];KI.forEach(k=>document.getElementById("k_"+k[1]).value=L[k[1]][lSty]);kCalc()}
+function lSum(live,sty){return KI.reduce((t,k)=>t+LIVES[live][k[1]][sty],0)}
 document.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{lJob=+b.dataset.job;document.querySelectorAll("[data-job]").forEach(x=>x.classList.toggle("on",x===b));kCalc()});
 document.querySelectorAll("[data-yr]").forEach(b=>b.onclick=()=>{lYr=+b.dataset.yr;document.querySelectorAll("[data-yr]").forEach(x=>x.classList.toggle("on",x===b));kCalc()});
 document.querySelectorAll("[data-live]").forEach(b=>b.onclick=()=>{lLive=b.dataset.live;document.querySelectorAll("[data-live]").forEach(x=>x.classList.toggle("on",x===b));lSet()});
@@ -732,9 +762,24 @@ function kCalc(){
   const tot=Math.max(te,sum),W=cv.width-4;const wl=W*Math.min(sum,tot)/tot;
   c.fillStyle="#9aa6b4";c.fillRect(2,22,wl,34);c.fillStyle="#f2c230";if(rest>0)c.fillRect(2+wl,22,W*rest/tot,34);
   c.fillStyle="#22262b";c.fillText("手取りのうち　灰＝生活費　黄＝自由に使えるお金",2,14);
+  sDraw(te);
   const vm=document.getElementById("vM");if(vm&&!vm.dataset.touched){vm.value=Math.max(1000,Math.min(60000,Math.round(Math.max(rest,2000)/2/1000)*1000));vCalc()}
 }
 KI.forEach(k=>document.getElementById("k_"+k[1]).oninput=kCalc);
+
+/* ===== 家計をつける：3人の比較 ===== */
+function sDraw(te){
+  const cv=document.getElementById("sCv");if(!cv)return;const c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);c.font="14px sans-serif";
+  const L=LIVES[lLive],sums=[0,1,2].map(i=>lSum(lLive,i)),fix=[0,1,2].map(i=>KI.filter(k=>k[4]).reduce((t,k)=>t+L[k[1]][i],0));
+  const mx=Math.max(te,...sums)*1.1,H=250,base=280;
+  c.fillStyle="#22262b";c.fillText(lLive+"・"+JOBS[lJob][0]+"・"+(lYr===1?"1年目":"2年目から")+"　手取り "+yen(te),10,16);
+  const yT=base-H*te/mx;c.setLineDash([6,4]);c.strokeStyle="#2457c5";c.lineWidth=2;c.beginPath();c.moveTo(10,yT);c.lineTo(cv.width-10,yT);c.stroke();c.setLineDash([]);c.fillStyle="#2457c5";c.fillText("手取り",cv.width-58,yT-6);
+  [0,1,2].forEach(i=>{const x=60+i*150,w=100,hf=H*fix[i]/mx,hv=H*(sums[i]-fix[i])/mx;
+    c.fillStyle="#5d6670";c.fillRect(x,base-hf,w,hf);c.fillStyle="#b9c3cf";c.fillRect(x,base-hf-hv,w,hv);
+    c.fillStyle="#22262b";c.font="bold 16px sans-serif";c.fillText(STY[i],x+22,base+20);c.fillText(man(sums[i]),x+14,base-hf-hv-8);c.font="14px sans-serif"});
+  c.fillStyle="#5d6670";c.fillRect(10,base+30,12,12);c.fillStyle="#22262b";c.fillText("固定費",26,base+41);c.fillStyle="#b9c3cf";c.fillRect(90,base+30,12,12);c.fillStyle="#22262b";c.fillText("変動費",106,base+41);
+  document.getElementById("sTbl").innerHTML="<tr><th></th>"+STY.map(t=>"<th>"+t+"</th>").join("")+"</tr><tr><th>毎月残る</th>"+sums.map(v=>`<td class="n">${yen(te-v)}</td>`).join("")+"</tr><tr><th>1年で</th>"+sums.map(v=>`<td class="n">${man((te-v)*12)}</td>`).join("")+"</tr><tr><th>10年で</th>"+sums.map(v=>`<td class="n"><b>${man((te-v)*120)}</b></td>`).join("")+"</tr>";
+}
 
 /* ===== 銀行と投資 ===== */
 function vCalc(){
@@ -969,7 +1014,7 @@ function renderList(){
 <h2>ひと目で：2時間の進め方</h2>
 <table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
 <tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／18歳で契約できる・NISAは1月1日に18歳以上</td></tr>
-<tr><td>3〜15分</td><td>02</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 自由に使えるお金</td></tr>
+<tr><td>3〜18分</td><td>02・03</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 節約家・ふつう・ぜいたく → 16項目のスライダー → 自由に使えるお金。続けて「家計を知っている人が貯まる」（3人比較グラフ・固定費と変動費・家計簿アプリ）。ここを一番厚く</td></tr>
 <tr><td>15〜20分</td><td>03〜05</td><td>銀行に貯金 vs 投資 → 生活防衛資金（q1）→ 預金とインフレ</td></tr>
 <tr><td>20〜30分</td><td>06〜09</td><td>複利は人類最大の発明？（アインシュタインの話・単利と複利・72の法則）→ 複利シミュレーター → ふつうの人が続けたら（4人の例）</td></tr>
 <tr><td>30〜40分</td><td>10〜13</td><td>株式とは（動く図4場面・取引所と証券会社・100株単位）→ 4つの言葉 → プロ vs 平均点（SPIVA 79%）→ でこぼこ</td></tr>
@@ -994,7 +1039,7 @@ ${KAKU.map(k=>`<div class="bx"><h3>${esc(k.t)}</h3><p><b>模範：</b>${esc(k.m)
 
 <h2>シミュレーターの数（確かめ用）</h2>
 <ul>
-<li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。実家の例の生活費 82,000円 → 自由 約85,900円。一人暮らしの例 137,000円 → 自由 約30,900円。2年目からは手取り約158,000円。</li>
+<li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。一人暮らし・ふつうの生活費 162,000円 → 自由 約5,900円（節約家 93,500円 → 約74,400円、ぜいたく ${yen(lSum('一人暮らし',2))}）。実家・ふつう ${yen(lSum('実家',1))}。2年目からは手取り約158,000円。</li>
 <li>単利と複利：100万円・年7%・50年 → 単利 450万円、複利 約${man(1e6*Math.pow(1.07,50))}。72の法則で7%なら約10年で2倍。</li>
 <li>銀行と投資：月1万円・20年 → 元本240万円、年0.2%で約${man(grow(10000,0.2,20)[20])}、年5%で約${man(grow(10000,5,20)[20])}。</li>
 <li>複利：月1万円・年3%・40年（18→58歳）→ 元本480万円、合計 約${man(grow(10000,3,40)[40])}。月1万円・30年は約${man(grow(10000,3,30)[30])}、月3万円・10年は約${man(grow(30000,3,10)[10])}（年3%）。</li>
