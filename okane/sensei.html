@@ -166,7 +166,7 @@ body.sensei #vp{display:none}
 
 <section class="slide" data-h="1" data-note="（12分）生活シミュレーター。ここが授業の入口。上のタブを左から1つずつ進める（「次へ進む」ボタンでもよい）。
 ①収入：進路を選ぶ → 初任給の目安（厚生労働省 令和6年賃金構造基本統計調査、男女計：高校 19.75万円・専門学校 22.28万円・高専短大 22.39万円・大学 24.83万円）。これは額面。1年目は手取り約85%、2年目からは住民税も引かれて約80%（目安）。
-②住まい：実家・会社の寮・一人暮らし。
+②住まい：実家・会社の寮・一人暮らし。一人暮らしなら地域（地方 4.5万・地方都市 5.5万・東京23区 10万が「ふつう」の家賃）と会社の家賃補助（なし〜3万円）も選ぶ。家賃は補助なしの目安。
 ③〜⑥：項目ごとに「節約家・ふつう・ぜいたく」の3枚から選ぶ。カードに具体例（Netflix・ゲーム課金・ブランド服・デパコスなど）が書いてある。生徒に「自分ならどれ？」と聞きながら押す。
 右の「残り」が少しずつ減っていくのを見せる。⑦結果で、どこにお金を使ったかのグラフ。
 金額はすべて目安。サブスクの料金は2026年12月時点の例で、変わることがある。">
@@ -742,7 +742,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17h";
+const VER="2026-12-17i";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -797,7 +797,7 @@ function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m o
 const JOBS=[["高校卒で就職",197500],["専門学校卒",222800],["高専・短大卒",223900],["大学卒",248300]]; // 厚労省 令和6年賃金構造基本統計調査（男女計）
 // [名前, id, 固定費か, [節約家の例, ふつうの例, ぜいたくの例]]
 const KI=[
- ["家賃・家に入れるお金","r",1,["地方の古めの1K・駅から遠い／実家なら少なめに入れる","駅から歩いて10分くらいの1K／実家なら月3万円","都市部の新しい1LDK・オートロック／実家なら多めに"]],
+ ["家賃・家に入れるお金","r",1,["古めの1K・駅から遠い（実家なら少なめに入れる）","駅から歩いて10分くらいの1K（実家なら月3万円）","新しい1LDK・駅近・オートロック（実家なら多めに）"]],
  ["食費（自炊）","f",0,["まとめ買い・お米を炊く・お弁当を持っていく","ふつうに自炊、ときどきお総菜","ちょっと良い肉や国産の食材、ネットスーパー"]],
  ["外食・コンビニ","g",0,["外食は月2〜3回だけ","コンビニの昼食が週3回＋外食月4回","毎日コンビニ・カフェ、飲み会も多い"]],
  ["電気","e",0,["こまめに消す・エアコン控えめ","ふつうに使う","エアコンつけっぱなし・ゲーミングPC"]],
@@ -822,12 +822,15 @@ const LIVES={
  "会社の寮":Object.assign({},BASE,{r:[15000,20000,25000],f:[5000,8000,10000],e:[1000,2000,3000],ga:[0,0,0],w:[0,0,0],net:[0,0,0]}),
  "一人暮らし":Object.assign({},BASE,{r:[45000,55000,75000],f:[20000,25000,30000],e:[3000,5000,7000],ga:[2000,3500,5000],w:[1500,2000,3000],net:[0,4500,5500]})};
 const STY=["節約家","ふつう","ぜいたく"];
-const STEPS_L=[["① 収入",null],["② 住まい",null],["③ 食べる・光熱",["r","f","g","e","ga","w"]],["④ スマホ・サブスク",["s","net","sb","gm"]],["⑤ 楽しむ・きれい",["h","k","fu","bi"]],["⑥ その他",["n","c","i","y"]],["⑦ 結果",null]];
-let lJob=0,lYr=1,lLive="実家",lFree=0,lStep=0;const lPickI={};
+const STEPS_L=[["① 収入",null],["② 住まい",null],["③ 家賃・食・光熱",["r","f","g","e","ga","w"]],["④ スマホ・サブスク",["s","net","sb","gm"]],["⑤ 楽しむ・きれい",["h","k","fu","bi"]],["⑥ その他",["n","c","i","y"]],["⑦ 結果",null]];
+let lJob=0,lYr=1,lLive="実家",lFree=0,lStep=0,lArea=1,lHojo=0;
+const AREAS=[["地方（町・郊外）",[38000,45000,60000]],["地方都市（県庁所在地など）",[45000,55000,75000]],["首都圏（東京23区）",[80000,100000,130000]]];
+const HOJO=[0,10000,20000,30000];const lPickI={};
 KI.forEach(k=>lPickI[k[1]]=1);
-const KV=id=>LIVES[lLive][id][lPickI[id]];
+function LV(id,i){if(id==="r"&&lLive==="一人暮らし")return Math.max(0,AREAS[lArea][1][i]-lHojo);return LIVES[lLive][id][i]}
+const KV=id=>LV(id,lPickI[id]);
 function lifeSum(){return KI.reduce((t,k)=>t+KV(k[1]),0)}
-function lSum(live,sty){return KI.reduce((t,k)=>t+LIVES[live][k[1]][sty],0)}
+function lSum(live,sty){return KI.reduce((t,k)=>t+(k[1]==="r"&&live==="一人暮らし"?Math.max(0,AREAS[lArea][1][sty]-lHojo):LIVES[live][k[1]][sty]),0)}
 function lTe(){return Math.round(JOBS[lJob][1]*(lYr===1?0.85:0.80)/100)*100}
 function lRender(){
   document.getElementById("lTabs").innerHTML=STEPS_L.map((t,i)=>`<button class="btn${i===lStep?" on":""}" data-ls="${i}" style="font-size:14px;padding:5px 4px;flex:1;white-space:nowrap">${t[0]}</button>`).join("");
@@ -837,14 +840,19 @@ function lRender(){
     <p class="mid" style="margin-top:12px">何年目？　<button class="btn${lYr===1?" on":""}" data-yr="1">1年目</button> <button class="btn${lYr===2?" on":""}" data-yr="2">2年目から</button></p>
     <div class="box y"><p><span class="term">額面</span>${yen(JOBS[lJob][1])}　→　税金・社会保険料 −${yen(JOBS[lJob][1]-lTe())}（${lYr===1?"約15%":"約20%"}）　→　<span class="term">手取り</span><b style="font-size:24px">${yen(lTe())}</b><br><span class="sub">2年目からは住民税も引かれるので、手取りが減ります。</span></p></div>`}
   else if(lStep===1){B.innerHTML=`<p class="mid">どこに住む？</p><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${Object.keys(LIVES).map(k=>`<button class="btn${k===lLive?" on":""}" data-live="${k}" style="font-size:22px;padding:16px 8px">${k}<br><small style="font-size:15px">${{"実家":"家にお金を入れる・光熱費は家族","会社の寮":"寮費が安い・光熱費込みが多い","一人暮らし":"家賃・光熱費・ネットが全部自分"}[k]}</small></button>`).join("")}</div>
-    <p class="mid" style="margin-top:14px">まとめて決める（あとで1つずつ変えられます）</p><p style="display:flex;gap:8px">${STY.map((t,i)=>`<button class="btn" data-sty="${i}" style="font-size:20px;padding:8px 18px">ぜんぶ「${t}」</button>`).join("")}</p>`}
-  else if(st[1]){B.innerHTML=st[1].map(id=>{const k=KI.find(x=>x[1]===id);const v=LIVES[lLive][id];
-      return `<div style="display:grid;grid-template-columns:118px 1fr 1fr 1fr;gap:6px;align-items:stretch;margin-bottom:6px"><div style="font-weight:700;font-size:17px;align-self:center">${k[0]}${k[2]?'<br><small style="color:#2457c5;font-size:12px">固定費</small>':""}</div>${[0,1,2].map(i=>`<button data-pk="${id}" data-i="${i}" style="font:inherit;text-align:left;padding:5px 8px;border-radius:8px;cursor:pointer;border:2px solid ${lPickI[id]===i?"#2457c5":"#d6dce3"};background:${lPickI[id]===i?"#e6eefb":"#fff"};color:#22262b"><b style="font-size:13px;color:#5d6670">${STY[i]}</b> <b style="font-size:17px">${v[i]?yen(v[i]):"0円"}</b><br><span style="font-size:12.5px;line-height:1.35;display:block">${v[i]||i?esc(k[3][i]):"実家・寮なら家族や会社が払う"}</span></button>`).join("")}</div>`}).join("")}
+    ${lLive==="一人暮らし"?`<p class="sm" style="margin:10px 0 4px"><b>地域</b>（家賃が変わります）</p><p style="display:flex;gap:6px">${AREAS.map((a,i)=>`<button class="btn${i===lArea?" on":""}" data-area="${i}" style="font-size:15px;padding:5px 8px">${a[0]}<br><small>ふつう ${(a[1][1]/10000)}万円</small></button>`).join("")}</p>
+    <p class="sm" style="margin:8px 0 4px"><b>会社の家賃補助（住宅手当）</b>　${HOJO.map(h=>`<button class="btn${h===lHojo?" on":""}" data-hojo="${h}" style="font-size:15px;padding:4px 10px">${h?h/10000+"万円":"なし"}</button>`).join(" ")}</p>
+    <p class="sm sub" style="font-size:13px">家賃は補助なしの目安です。補助は会社によってある・ないが違います。東京23区のシングル向けマンションの平均募集家賃は月11万円台という調査もあります（アットホーム、2026年）。</p>`:""}
+    <p class="mid" style="margin-top:10px">まとめて決める（あとで1つずつ変えられます）</p><p style="display:flex;gap:8px">${STY.map((t,i)=>`<button class="btn" data-sty="${i}" style="font-size:20px;padding:8px 18px">ぜんぶ「${t}」</button>`).join("")}</p>`}
+  else if(st[1]){B.innerHTML=st[1].map(id=>{const k=KI.find(x=>x[1]===id);const v=[0,1,2].map(i=>LV(id,i));
+      return `<div style="display:grid;grid-template-columns:118px 1fr 1fr 1fr;gap:6px;align-items:stretch;margin-bottom:6px"><div style="font-weight:700;font-size:17px;align-self:center">${k[0]}${id==="r"&&lLive==="一人暮らし"?`<br><small style="font-size:12px;color:#5d6670">${AREAS[lArea][0].replace(/（.*）/,"")}${lHojo?"・補助"+lHojo/10000+"万円を引いた額":"・補助なし"}</small>`:""}${k[2]?'<br><small style="color:#2457c5;font-size:12px">固定費</small>':""}</div>${[0,1,2].map(i=>`<button data-pk="${id}" data-i="${i}" style="font:inherit;text-align:left;padding:5px 8px;border-radius:8px;cursor:pointer;border:2px solid ${lPickI[id]===i?"#2457c5":"#d6dce3"};background:${lPickI[id]===i?"#e6eefb":"#fff"};color:#22262b"><b style="font-size:13px;color:#5d6670">${STY[i]}</b> <b style="font-size:17px">${v[i]?yen(v[i]):"0円"}</b><br><span style="font-size:12.5px;line-height:1.35;display:block">${v[i]||i?esc(k[3][i]):"実家・寮なら家族や会社が払う"}</span></button>`).join("")}</div>`}).join("")}
   else{const L=KI.map(k=>[k[0],KV(k[1])]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);const mx=L.length?L[0][1]:1;
     B.innerHTML=`<p class="mid">お金の行き先（多い順）</p>${L.map(x=>`<div style="display:grid;grid-template-columns:170px 1fr 90px;gap:8px;align-items:center;font-size:16px;margin:2px 0"><span>${x[0]}</span><div style="height:16px;background:#2457c5;border-radius:4px;width:${100*x[1]/mx}%"></div><b style="text-align:right">${yen(x[1])}</b></div>`).join("")}`}
   document.querySelectorAll("#lBody [data-job]").forEach(b=>b.onclick=()=>{lJob=+b.dataset.job;kCalc();lRender()});
   document.querySelectorAll("#lBody [data-yr]").forEach(b=>b.onclick=()=>{lYr=+b.dataset.yr;kCalc();lRender()});
   document.querySelectorAll("#lBody [data-live]").forEach(b=>b.onclick=()=>{lLive=b.dataset.live;kCalc();lRender()});
+  document.querySelectorAll("#lBody [data-area]").forEach(b=>b.onclick=()=>{lArea=+b.dataset.area;kCalc();lRender()});
+  document.querySelectorAll("#lBody [data-hojo]").forEach(b=>b.onclick=()=>{lHojo=+b.dataset.hojo;kCalc();lRender()});
   document.querySelectorAll("#lBody [data-sty]").forEach(b=>b.onclick=()=>{KI.forEach(k=>lPickI[k[1]]=+b.dataset.sty);kCalc();lRender()});
   document.querySelectorAll("#lBody [data-pk]").forEach(b=>b.onclick=()=>{lPickI[b.dataset.pk]=+b.dataset.i;kCalc();lRender()});
   document.getElementById("lPrev").style.visibility=lStep?"visible":"hidden";document.getElementById("lNext").style.visibility=lStep<6?"visible":"hidden";
@@ -1167,7 +1175,7 @@ ${KAKU.map(k=>`<div class="bx"><h3>${esc(k.t)}</h3><p><b>模範：</b>${esc(k.m)
 
 <h2>シミュレーターの数（確かめ用）</h2>
 <ul>
-<li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。一人暮らしの生活費の例：節約家 ${yen(lSum('一人暮らし',0))}・ふつう ${yen(lSum('一人暮らし',1))}・ぜいたく ${yen(lSum('一人暮らし',2))}。実家・ふつう ${yen(lSum('実家',1))}。2年目からは手取り約158,000円。</li>
+<li>生活：高校卒・1年目の手取り 197,500×0.85≒167,900円。一人暮らし（地方都市・補助なし）の生活費の例：節約家 ${yen(lSum('一人暮らし',0))}・ふつう ${yen(lSum('一人暮らし',1))}・ぜいたく ${yen(lSum('一人暮らし',2))}。実家・ふつう ${yen(lSum('実家',1))}。2年目からは手取り約158,000円。</li>
 <li>単利と複利：100万円・年7%・50年 → 単利 450万円、複利 約${man(1e6*Math.pow(1.07,50))}。72の法則で7%なら約10年で2倍。</li>
 
 <li>複利：月1万円・年3%・40年（18→58歳）→ 元本480万円、合計 約${man(grow(10000,3,40)[40])}。月1万円・30年は約${man(grow(10000,3,30)[30])}、月3万円・10年は約${man(grow(30000,3,10)[10])}（年3%）。</li>
