@@ -210,18 +210,21 @@ body.sensei #vp{display:none}
   </div>
 </section>
 
-<section class="slide" data-h="1" data-note="（10分）なぜ貯金が必要なのか。人生の大きな出費（ライフイベント）を、年齢の線の上に置く。左のボタンで「する・しない」や年齢・人数を変えると、右のグラフが変わる。
-数字（目安・出典）：結婚式（挙式・披露宴）平均343.9万円（ゼクシィ結婚トレンド調査2024）／出産 正常分娩の平均 約52万円、出産育児一時金 原則50万円が出る（厚生労働省、令和6年度）／子どもの教育費 幼稚園〜高校すべて公立で約600万円（文部科学省 子供の学習費調査の目安）＋国立大学4年 約243万円（授業料の標準額＋入学金）／家 頭金：中古戸建 約261万円・建売住宅 約429万円（フラット35利用者調査 2025年度。ほかに毎月のローン返済）／車 軽自動車〜普通車 150〜300万円の目安／老後 65歳以上の夫婦のみの無職世帯は毎月 約4.2万円の赤字（総務省 家計調査）→ 30年で約1,500万円。
-青い線＝毎月の貯金を、銀行に置いたまま（利息ほぼ0）で積み上げた額。黄色の棒＝その年代までに必要になるお金の合計。線が棒の上なら足りる、下なら足りない。
-「足りない」が出たら：①毎月の貯金を増やす（家計を見直す）②働き方・収入を上げる ③時間を味方にする（次の授業：投資と複利）。">
+<section class="slide" data-h="1" data-note="（10分）なぜ貯金が必要なのか。グラフは「通帳の残高」1本だけ。22歳から毎月の貯金で右上に増え、人生の出来事（ライフイベント）で下にガクッと減る。黄色＝マイナス（貯金が足りず借金になる）。
+進め方：①まず「出来事」を全部オフにして、貯金だけなら増え続けることを見せる ②車 → 結婚 → 子ども → 家 → 老後 と1つずつオンにしていく。そのたびに「どこで足りなくなる？」と聞く ③毎月の貯金を動かして、マイナスにならない額をさがす。
+数字（目安・出典）：結婚式 平均343.9万円（ゼクシィ結婚トレンド調査2024）／出産 約52万円、出産育児一時金 原則50万円（厚生労働省 令和6年度）／子ども 高校までの費用は毎月の家計から（すべて公立で約600万円の目安）、大学（国立4年 約243万円）は貯金から／家の頭金 建売住宅 約429万円（フラット35利用者調査 2025年度）／車 軽自動車 150万円・10年ごとに買いかえ／老後 夫婦のみの無職世帯は毎月 約4.2万円の赤字（総務省 家計調査）→ 65〜95歳の30年で約1,500万円。
+ふだんの生活費・家賃・ローン返済は「毎月の貯金」の外で払っている前提。">
   <h2><span class="no">00</span>なぜ貯金が必要？ 人生のお金シミュレーター</h2>
-  <div class="cols" style="grid-template-columns:.95fr 1.05fr;gap:14px">
-    <div id="evBox" style="display:flex;flex-direction:column;gap:6px;font-size:16px"></div>
+  <div style="display:grid;grid-template-columns:270px 1fr;gap:14px;flex:1;min-height:0">
     <div>
-      <div class="ctl" style="grid-template-columns:130px 1fr 90px;font-size:17px"><span>毎月の貯金</span><input type="range" id="evSave" min="0" max="100000" step="5000" value="30000"><output id="evSaveO"></output></div>
-      <canvas id="evCv" width="540" height="330"></canvas>
-      <p class="mid" id="evMsg" style="margin-top:6px"></p>
-      <p class="sm sub" style="font-size:13px">黄の棒＝その年齢までに必要なお金の合計（目安）。青い線＝毎月の貯金を銀行に置いたまま積み上げた額（22歳から65歳まで）。ふだんの生活費・家賃・ローンの返済は含みません。</p>
+      <div class="ctl" style="grid-template-columns:1fr;gap:2px;font-size:18px"><span>毎月の貯金　<b id="evSaveO" style="color:#2457c5;font-size:22px"></b></span><input type="range" id="evSave" min="0" max="100000" step="5000" value="30000"></div>
+      <p class="sm" style="margin:8px 0 4px"><b>人生の出来事</b>（押してオン・オフ）</p>
+      <div id="evBox" style="display:flex;flex-direction:column;gap:5px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <div id="evMsg" style="border-radius:12px;padding:8px 12px;text-align:center;font-size:24px;font-weight:700;margin-bottom:6px"></div>
+      <canvas id="evCv" width="640" height="420"></canvas>
+      <p class="sm sub" style="font-size:13px;margin-top:4px">線＝通帳の残高（22歳から毎月の貯金を銀行に置いたまま。利息・インフレは考えない）。絵＝出来事でお金が出ていくとき。黄色＝マイナス（足りない）。</p>
     </div>
   </div>
 </section>
@@ -789,7 +792,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17n";
+const VER="2026-12-17p";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -1168,47 +1171,40 @@ document.getElementById("rvBtn").onclick=()=>{rvN=Math.min(6,rvN+1);rvDraw()};do
 
 
 /* ===== 人生のお金シミュレーター ===== */
-const EV={car:{on:1,age:23,opt:0},mar:{on:1,age:29,opt:0},kid:{n:2,age:31},house:{opt:1,age:36},old:{on:1}};
-const CAR=[["軽自動車",1500000],["普通車",3000000]],MAR=[["結婚式をする",3439000],["小さな式・食事会",700000]],HOUSE=[["賃貸のまま",0],["中古の家（頭金）",2614000],["建売住宅（頭金）",4288000]];
+// [キー, 絵, 名前, 説明, 最初オンか]
+const EVS=[["car","🚗","車（軽自動車）","23歳で150万円、10年ごとに買いかえ（63歳まで）",0],["mar","💍","結婚式","29歳で343.9万円（平均）",0],["kid","👶","子ども2人","31歳・33歳で出産（自己負担 約2万円）。大学（国立4年 約243万円）は貯金から。高校までは毎月の家計から",0],["house","🏠","家（建売住宅の頭金）","36歳で約429万円",0],["old","👴","老後","65歳から毎月約4.2万円の赤字が30年",0]];
+const EVON={};EVS.forEach(e=>EVON[e[0]]=e[4]);
 function evList(){const L=[];
- if(EV.car.on){L.push([EV.car.age,"車",CAR[EV.car.opt][1]]);L.push([EV.car.age+10,"車の買いかえ",CAR[EV.car.opt][1]])}
- if(EV.mar.on)L.push([EV.mar.age,"結婚",MAR[EV.mar.opt][1]]);
- for(let c=0;c<EV.kid.n;c++){const a=EV.kid.age+c*2;L.push([a,"出産（一時金50万円を引いた分）",20000]);
-   for(let y=3;y<=17;y++)L.push([a+y,"教育費（公立）",6000000/15]);for(let y=18;y<=21;y++)L.push([a+y,"大学（国立）",2430000/4])}
- if(HOUSE[EV.house.opt][1])L.push([EV.house.age,"家",HOUSE[EV.house.opt][1]]);
- if(EV.old.on)for(let a=65;a<95;a++)L.push([a,"老後の赤字",42400*12]);
+ if(EVON.car)for(let a=23;a<=63;a+=10)L.push([a,1500000,"🚗"]);
+ if(EVON.mar)L.push([29,3439000,"💍"]);
+ if(EVON.kid)[31,33].forEach(a=>{L.push([a,20000,"👶"]);for(let y=18;y<=21;y++)L.push([a+y,607500,y===18?"🎓":""])});
+ if(EVON.house)L.push([36,4288000,"🏠"]);
+ if(EVON.old)for(let a=65;a<95;a++)L.push([a,508800,a===65?"👴":""]);
  return L}
 function evRender(){
- const row=(t,body)=>`<div style="border:2px solid var(--line);border-radius:10px;padding:6px 10px"><b>${t}</b>　${body}</div>`;
- const b=(k,v,txt,on)=>`<button class="btn${on?" on":""}" data-ev="${k}" data-v="${v}" style="font-size:14px;padding:3px 8px">${txt}</button>`;
- document.getElementById("evBox").innerHTML=
-  row("🚗 車",b("car.on",0,"持たない",!EV.car.on)+CAR.map((c,i)=>b("car.opt",i,c[0]+" "+c[1]/10000+"万",EV.car.on&&EV.car.opt===i)).join("")+`<br><small class="sub">${EV.car.age}歳で買い、10年ごとに買いかえ</small>`)+
-  row("💍 結婚",b("mar.on",0,"しない",!EV.mar.on)+MAR.map((c,i)=>b("mar.opt",i,c[0],EV.mar.on&&EV.mar.opt===i)).join("")+`<br>年齢 ${[25,29,33].map(a=>b("mar.age",a,a+"歳",EV.mar.age===a)).join("")}<small class="sub">　結婚式の平均 343.9万円</small>`)+
-  row("👶 子ども",[0,1,2,3].map(n=>b("kid.n",n,n+"人",EV.kid.n===n)).join("")+`<br><small class="sub">出産 約52万円（一時金50万円）／高校まで公立 約600万円＋国立大学 約243万円（1人あたり）</small>`)+
-  row("🏠 家",HOUSE.map((c,i)=>b("house.opt",i,c[0],EV.house.opt===i)).join("")+`<br><small class="sub">頭金のほかに、毎月のローン返済（約9〜13万円）が35年ほど続く</small>`)+
-  row("👴 老後",b("old.on",1,"考える",EV.old.on)+b("old.on",0,"考えない",!EV.old.on)+`<br><small class="sub">夫婦の無職世帯は毎月 約4.2万円の赤字 → 30年で約1,500万円</small>`);
- document.querySelectorAll("[data-ev]").forEach(x=>x.onclick=()=>{const [k,f]=x.dataset.ev.split(".");const v=+x.dataset.v;
-   if(f==="opt"){EV[k].opt=v;if("on"in EV[k])EV[k].on=1}else EV[k][f]=v;evRender()});
+ document.getElementById("evBox").innerHTML=EVS.map(e=>`<button data-ev="${e[0]}" style="font:inherit;text-align:left;padding:6px 10px;border-radius:10px;cursor:pointer;border:2px solid ${EVON[e[0]]?"#2457c5":"#d6dce3"};background:${EVON[e[0]]?"#e6eefb":"#fff"};color:#22262b"><b style="font-size:17px">${e[1]} ${e[2]}</b> <span style="float:right;font-weight:700;color:${EVON[e[0]]?"#2457c5":"#9aa6b4"}">${EVON[e[0]]?"オン":"オフ"}</span><br><span style="font-size:13px;color:#5d6670">${e[3]}</span></button>`).join("");
+ document.querySelectorAll("[data-ev]").forEach(x=>x.onclick=()=>{EVON[x.dataset.ev]=EVON[x.dataset.ev]?0:1;evRender()});
  evCalc()}
 function evCalc(){
  const M=+document.getElementById("evSave").value;document.getElementById("evSaveO").textContent=yen(M);
- const L=evList(),decs=[[20,29],[30,39],[40,49],[50,59],[60,69],[70,95]];
- const need=decs.map(d=>L.filter(e=>e[0]>=d[0]&&e[0]<=d[1]).reduce((t,e)=>t+e[2],0));
- const cum=[];let c=0;need.forEach(v=>{c+=v;cum.push(c)});
- const sav=a=>M*12*Math.max(0,Math.min(a,65)-22);
+ const L=evList();const bal=[];let v=0,minA=-1;
+ for(let a=22;a<=95;a++){if(a<65)v+=M*12;L.filter(e=>e[0]===a).forEach(e=>v-=e[1]);bal.push([a,v]);if(v<0&&minA<0)minA=a}
  const cv=document.getElementById("evCv"),g=cv.getContext("2d");g.clearRect(0,0,cv.width,cv.height);g.font="13px sans-serif";
- const mx=niceMax(Math.max(cum[5],sav(95),1)),L0=60,B=40,T=14,W=cv.width-L0-10,H=cv.height-B-T;
- const Y=v=>T+H*(1-v/mx);
- for(let k=0;k<=4;k++){const y=T+H*(1-k/4);g.strokeStyle="#d6dce3";g.beginPath();g.moveTo(L0,y);g.lineTo(cv.width-10,y);g.stroke();g.fillStyle="#5d6670";g.fillText(man(mx*k/4),2,y+4)}
- const bw=W/6;
- decs.forEach((d,i)=>{const x=L0+i*bw+8;g.fillStyle="#f2c230";g.fillRect(x,Y(cum[i]),bw-16,Y(0)-Y(cum[i]));g.fillStyle="#22262b";g.fillText(i<5?d[0]+"代":"70歳〜",x+4,cv.height-B+16);
-   const ok=sav(d[1])>=cum[i];g.font="bold 13px sans-serif";g.fillStyle=ok?"#2457c5":"#8a6d00";g.fillText(ok?"足りる":"足りない",x+2,cv.height-B+32);g.font="13px sans-serif"});
- g.strokeStyle="#2457c5";g.lineWidth=4;g.beginPath();decs.forEach((d,i)=>{const x=L0+i*bw+bw/2,y=Y(sav(d[1]));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1;
- const bad=decs.findIndex((d,i)=>sav(d[1])<cum[i]);
- document.getElementById("evMsg").innerHTML=bad<0?`<b class="k">この計画なら、ずっと足ります。</b>（95歳までに必要 約${man(cum[5])}）`:`<mark>${bad<5?decs[bad][0]+"代":"70歳以降"}で足りなくなります。</mark> 95歳までに必要なお金は 約${man(cum[5])}。`;
+ const vs=bal.map(b=>b[1]);const hi=Math.max(...vs,1e6),lo=Math.min(...vs,0);const top=niceMax(hi),bot=lo<0?-niceMax(-lo):0;
+ const L0=66,R=10,T=30,B=30,W=cv.width-L0-R,H=cv.height-T-B;const X=a=>L0+W*(a-18)/(95-18),Y=v=>T+H*(top-v)/(top-bot);
+ for(let k=0;k<=4;k++){const val=bot+(top-bot)*k/4,y=Y(val);g.strokeStyle="#e3e8ee";g.beginPath();g.moveTo(L0,y);g.lineTo(cv.width-R,y);g.stroke();g.fillStyle="#5d6670";g.fillText(man(val),2,y+4)}
+ [20,30,40,50,60,70,80,90].forEach(a=>{g.fillStyle="#5d6670";g.fillText(a+"歳",X(a)-12,cv.height-10)});
+ g.strokeStyle="#22262b";g.lineWidth=1.5;g.beginPath();g.moveTo(L0,Y(0));g.lineTo(cv.width-R,Y(0));g.stroke();g.fillStyle="#22262b";g.fillText("0円",L0+4,Y(0)-4);
+ // マイナス部分を黄色に
+ g.fillStyle="rgba(242,194,48,.55)";g.beginPath();g.moveTo(X(22),Y(0));bal.forEach(b=>g.lineTo(X(b[0]),Y(Math.min(0,b[1]))));g.lineTo(X(95),Y(0));g.closePath();g.fill();
+ g.strokeStyle="#2457c5";g.lineWidth=3.5;g.beginPath();bal.forEach((b,i)=>{i?g.lineTo(X(b[0]),Y(b[1])):g.moveTo(X(b[0]),Y(b[1]))});g.stroke();
+ g.font="20px sans-serif";L.filter(e=>e[2]).forEach(e=>{const b=bal.find(x=>x[0]===e[0]);if(b)g.fillText(e[2],X(e[0])-10,Math.max(22,Y(b[1])-10))});
+ g.font="13px sans-serif";
+ const m=document.getElementById("evMsg");const end=bal[bal.length-1][1];
+ if(minA<0){m.style.background="#e6eefb";m.style.border="3px solid #2457c5";m.innerHTML=`<span style="color:#2457c5">95歳まで、通帳はマイナスになりません</span><br><span style="font-size:16px;font-weight:400">95歳での残り 約${man(end)}</span>`}
+ else{m.style.background="#fff6d6";m.style.border="3px solid #f2c230";m.innerHTML=`<mark>${minA}歳で、通帳がマイナスになります</mark><br><span style="font-size:16px;font-weight:400">いちばん少ないとき 約${man(Math.min(...vs))}。毎月の貯金を増やすと？</span>`}
 }
 document.getElementById("evSave").oninput=evCalc;evRender();
-
 
 /* ===== 物価タイムマシン ===== */
 const TM=[["ラーメン1杯",1000],["おにぎり1個",180],["スマホ1台",150000],["一人暮らしの1か月の生活費",150000],["軽自動車1台",1800000]];
@@ -1257,7 +1253,7 @@ function renderList(){
 <table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
 <tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／導入「お金の話は好き嫌いに関係なくやってくる」（見せるボタンで1つずつ：問い→給料日・支払い・引かれるお金・お誘い→結論）</td></tr>
 <tr><td>3〜18分</td><td>02・03</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 節約家・ふつう・ぜいたく → 16項目のスライダー → 自由に使えるお金。続けて「家計を知っている人が貯まる」（3人比較グラフ・固定費と変動費・家計簿アプリ）。ここを一番厚く</td></tr>
-<tr><td>（追加）</td><td>04</td><td>なぜ貯金が必要？ 人生のお金シミュレーター（車・結婚・子ども・家・老後を選ぶ → 年代ごとの必要額と毎月の貯金の比較）</td></tr>
+<tr><td>（追加）</td><td>04</td><td>なぜ貯金が必要？ 人生のお金シミュレーター（通帳の残高の線1本。出来事を1つずつオンにして、何歳でマイナスになるかを見る → 毎月の貯金を動かす）</td></tr>
 <tr><td>18〜25分</td><td>04〜06</td><td>銀行のしくみ（貸して利ざや・実際の金利・利息の税金・預金保険）と預金シミュ → 生活防衛資金（何に備える・何か月分・「急に10万円」の比較）→ インフレ</td></tr>
 <tr><td>25〜33分</td><td>07〜10</td><td>投資とは（貸す vs 持ち主・リスク＝ぶれ）→ 株式とは（動く図）→ 複利は人類最大の発明？ → 投資と複利（配当の再投資）</td></tr>
 <tr><td>33〜40分</td><td>11〜13</td><td>でこぼこ（元本割れ）→ 複利シミュレーター → ふつうの人4例</td></tr>
