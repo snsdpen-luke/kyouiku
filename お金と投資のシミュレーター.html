@@ -108,6 +108,9 @@ button.btn.on{background:var(--blue);color:#fff}
 .order button{display:block;width:100%;font:inherit;font-size:19px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;margin-bottom:6px;cursor:pointer;color:var(--ink)}
 .order button.done{border-color:var(--blue);background:var(--blue-soft)}
 .order button .n{display:inline-block;width:30px;font-weight:700;color:var(--blue)}
+/* 1つずつ見せる */
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.rv.show{opacity:1;transform:none}
 /* ===== 先生用の一覧（sensei.html） ===== */
 body.sensei{height:auto;background:#fff}
 #list{display:none;max-width:980px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:16px}
@@ -139,24 +142,26 @@ body.sensei #vp{display:none}
   <p style="font-size:17px">この教材は授業用です。特定の会社や商品をすすめるものではありません。投資には元本割れ（入れたお金より減ること）があり、判断は自己責任です。数字は2026年12月時点の公的な発表をもとにしています。</p>
 </section>
 
-<section class="slide" data-h="1" data-note="（3分）予想させる。手を挙げさせる：①0人 ②一部 ③半分以上。
-答え：2022年4月から成年年齢は18歳。親の同意なしで、証券口座もクレジットカードも、自分の名前で契約できる。NISA口座は「その年の1月1日に18歳以上」の人が開ける。
-→ 3年生の多くは、早ければ来年（2027年）から自分で NISA 口座を開けるようになる。だから今日。">
-  <h2><span class="no">01</span>きみたちは、もう「契約できる人」</h2>
-  <div class="cols">
-    <div>
-      <p class="big">18歳になると、親の同意なしで、自分の名前で契約できます。</p>
-      <p class="mid"><b class="k">2022年4月</b>から、成年年齢（大人になる年齢）は20歳から<b class="k">18歳</b>になりました。</p>
-      <p class="mid">できるようになること：スマホの契約・一人暮らしの部屋・クレジットカード・<mark>証券口座</mark>（株や投資信託を買うための口座）</p>
+<section class="slide" data-h="1" data-note="（4分）導入。「見せる」を押すたびに1つずつ出る。
+1回目：問い「お金の勉強、学校でちゃんと習った？」→ 手を挙げさせる（ほとんど挙がらない）。
+2〜5回目：卒業してからの1年に、必ずやってくる4つの場面。給料日（自分の口座にお金が入る）／毎月の支払い（家賃・スマホ・サブスク、全部自分の名前で契約）／税金と社会保険（給与明細から引かれる）／お誘い（「絶対もうかる」投資話・カードのリボ払い）。
+6回目：結論「お金に興味があってもなくても、お金はきみに関係してくる」。好き嫌いではなく、全員に必要な「生きる技術」。
+補足（言うだけ）：2022年4月から18歳で成人。親の同意なしで契約できる。NISA口座は、その年の1月1日に18歳以上なら開ける。">
+  <h2><span class="no">01</span>お金の話は、好き嫌いに関係なくやってくる</h2>
+  <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-height:0">
+    <div class="rv" data-r="1" style="text-align:center;font-size:34px;font-weight:700;margin:4px 0">お金の勉強、学校でちゃんと習いましたか？</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="rv box" data-r="2" style="text-align:center"><div style="font-size:46px">💴</div><h3>給料日</h3><p>自分の口座に、自分のお金が入る</p></div>
+      <div class="rv box" data-r="3" style="text-align:center"><div style="font-size:46px">📱</div><h3>毎月の支払い</h3><p>家賃・スマホ・サブスク。<b>全部自分の名前</b>で契約</p></div>
+      <div class="rv box" data-r="4" style="text-align:center"><div style="font-size:46px">🧾</div><h3>引かれるお金</h3><p>税金・社会保険料が給料から先に引かれる</p></div>
+      <div class="rv box" data-r="5" style="text-align:center"><div style="font-size:46px">📩</div><h3>お誘い</h3><p>「絶対もうかる」投資話、カードのリボ払い</p></div>
     </div>
-    <div class="box y">
-      <h3>NISA 口座を開ける人</h3>
-      <p style="font-size:22px;line-height:1.6">日本に住んでいて、<b>その年の1月1日に18歳以上</b>の人。</p>
-      <p style="margin-top:10px">→ 2027年1月1日に18歳なら、<b>2027年から</b>自分で開けます。</p>
-      <p style="margin-top:10px" class="sub">出典：金融庁「NISA特設ウェブサイト」</p>
+    <div class="rv" data-r="6" style="margin-top:6px;border:3px solid var(--blue);border-radius:14px;padding:18px;text-align:center;background:var(--blue-soft)">
+      <p style="font-size:32px;font-weight:700;margin:0;line-height:1.45">お金に興味があっても、なくても、<br><mark>お金は全員にやってくる</mark></p>
+      <p style="font-size:20px;margin:8px 0 0" class="sub">だから、好き嫌いではなく「生きるための技術」として学びます。</p>
     </div>
+    <p style="text-align:center;margin-top:auto"><button class="btn p" id="rvBtn" style="font-size:22px;padding:10px 30px">見せる ▶</button> <button class="btn" id="rvAll">全部見せる</button></p>
   </div>
-  <div class="box b" style="margin-top:16px"><p style="font-size:22px"><b>今日のゴール：</b>卒業してから最初の1年で「何を・どの順番で」始めるかを、自分の言葉で書けるようになること。</p></div>
 </section>
 
 <section class="slide" data-h="1" data-note="（12分）生活シミュレーター。ここが授業の入口。上のタブを左から1つずつ進める（「次へ進む」ボタンでもよい）。
@@ -737,7 +742,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17g";
+const VER="2026-12-17h";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -1092,6 +1097,11 @@ document.getElementById("kNext").onclick=()=>{kS=Math.min(3,kS+1);kDraw()};docum
   if(t<40){t++;requestAnimationFrame(draw)}}
  window.aRun=()=>{t=0;draw()};draw();})();
 
+
+/* ===== 導入：1つずつ見せる ===== */
+let rvN=0;function rvDraw(){document.querySelectorAll(".rv").forEach(e=>e.classList.toggle("show",+e.dataset.r<=rvN));document.getElementById("rvBtn").style.visibility=rvN>=6?"hidden":"visible"}
+document.getElementById("rvBtn").onclick=()=>{rvN=Math.min(6,rvN+1);rvDraw()};document.getElementById("rvAll").onclick=()=>{rvN=rvN>=6?0:6;rvDraw()};rvDraw();
+
 /* ===== スライドの操作 ===== */
 const stage=document.getElementById("stage");
 document.getElementById("ver").textContent="版 "+VER;
@@ -1130,7 +1140,7 @@ function renderList(){
 
 <h2>ひと目で：2時間の進め方</h2>
 <table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
-<tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／18歳で契約できる・NISAは1月1日に18歳以上</td></tr>
+<tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／導入「お金の話は好き嫌いに関係なくやってくる」（見せるボタンで1つずつ：問い→給料日・支払い・引かれるお金・お誘い→結論）</td></tr>
 <tr><td>3〜18分</td><td>02・03</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 節約家・ふつう・ぜいたく → 16項目のスライダー → 自由に使えるお金。続けて「家計を知っている人が貯まる」（3人比較グラフ・固定費と変動費・家計簿アプリ）。ここを一番厚く</td></tr>
 <tr><td>18〜25分</td><td>04〜06</td><td>銀行のしくみ（貸して利ざや・実際の金利・利息の税金・預金保険）と預金シミュ → 生活防衛資金（何に備える・何か月分・「急に10万円」の比較）→ インフレ</td></tr>
 <tr><td>25〜33分</td><td>07〜10</td><td>投資とは（貸す vs 持ち主・リスク＝ぶれ）→ 株式とは（動く図）→ 複利は人類最大の発明？ → 投資と複利（配当の再投資）</td></tr>
