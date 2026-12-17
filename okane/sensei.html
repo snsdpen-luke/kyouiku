@@ -210,6 +210,22 @@ body.sensei #vp{display:none}
   </div>
 </section>
 
+<section class="slide" data-h="1" data-note="（10分）なぜ貯金が必要なのか。人生の大きな出費（ライフイベント）を、年齢の線の上に置く。左のボタンで「する・しない」や年齢・人数を変えると、右のグラフが変わる。
+数字（目安・出典）：結婚式（挙式・披露宴）平均343.9万円（ゼクシィ結婚トレンド調査2024）／出産 正常分娩の平均 約52万円、出産育児一時金 原則50万円が出る（厚生労働省、令和6年度）／子どもの教育費 幼稚園〜高校すべて公立で約600万円（文部科学省 子供の学習費調査の目安）＋国立大学4年 約243万円（授業料の標準額＋入学金）／家 頭金：中古戸建 約261万円・建売住宅 約429万円（フラット35利用者調査 2025年度。ほかに毎月のローン返済）／車 軽自動車〜普通車 150〜300万円の目安／老後 65歳以上の夫婦のみの無職世帯は毎月 約4.2万円の赤字（総務省 家計調査）→ 30年で約1,500万円。
+青い線＝毎月の貯金を、銀行に置いたまま（利息ほぼ0）で積み上げた額。黄色の棒＝その年代までに必要になるお金の合計。線が棒の上なら足りる、下なら足りない。
+「足りない」が出たら：①毎月の貯金を増やす（家計を見直す）②働き方・収入を上げる ③時間を味方にする（次の授業：投資と複利）。">
+  <h2><span class="no">00</span>なぜ貯金が必要？ 人生のお金シミュレーター</h2>
+  <div class="cols" style="grid-template-columns:.95fr 1.05fr;gap:14px">
+    <div id="evBox" style="display:flex;flex-direction:column;gap:6px;font-size:16px"></div>
+    <div>
+      <div class="ctl" style="grid-template-columns:130px 1fr 90px;font-size:17px"><span>毎月の貯金</span><input type="range" id="evSave" min="0" max="100000" step="5000" value="30000"><output id="evSaveO"></output></div>
+      <canvas id="evCv" width="540" height="330"></canvas>
+      <p class="mid" id="evMsg" style="margin-top:6px"></p>
+      <p class="sm sub" style="font-size:13px">黄の棒＝その年齢までに必要なお金の合計（目安）。青い線＝毎月の貯金を銀行に置いたまま積み上げた額（22歳から65歳まで）。ふだんの生活費・家賃・ローンの返済は含みません。</p>
+    </div>
+  </div>
+</section>
+
 <section class="slide" data-h="1" data-note="（7分）まず銀行だけを見る。銀行のしくみ：みんなが預けたお金を、銀行は会社や家を買う人（住宅ローン）に貸す。借りた人は利息を払う。銀行は、預金の利息より高い利息で貸して、その差（利ざや）でもうける。だから預金者にも少し利息が払える。
 実際の金利（三菱UFJ銀行の例）：普通預金 年0.40%（2026年8月3日から）、スーパー定期1年 年0.70%（2026年11月2日から）。利息にも20.315%の税金がかかる。
 預金保険制度：銀行がつぶれても、1つの銀行につき1人、元本1,000万円とその利息までは守られる（普通預金・定期預金など）。
@@ -279,7 +295,33 @@ body.sensei #vp{display:none}
   </div>
 </section>
 
-<section class="slide" data-h="1" data-note="（5分）預金だけでいいのか？を考える。物価（インフレ）が年2%上がると、同じ100万円で買える物が減る。スライダーで物価上昇率と年数を動かして見せる。
+<section class="slide" data-h="1" data-note="（8分）インフレはとても大事。じっくり。
+インフレ＝物やサービスの値段が、全体として上がり続けること。逆に下がり続けるのはデフレ。日本は1990年代後半から長くデフレぎみだったが、2022年ごろから物価が毎年2〜3%前後上がるようになった（総務省 消費者物価指数）。身近な例：お米5kgの店頭価格は、2024年春の約2,000円台から、2025年5月には約4,200円台に（農林水産省の調査）。
+なぜ起きる？ ①欲しい人が多く物が足りない ②原材料やエネルギーが高くなる（円安で輸入品が高くなる）③人件費が上がる。
+日本銀行は「物価が毎年2%くらい上がる」状態を目標にしている（物価安定の目標）。ゆるやかなインフレは、給料も上がっていくなら悪いことではない。
+困るのは「お金をそのまま置いておく人」：値段が上がると、同じお金で買える量が減る。
+物価タイムマシン：年数とインフレ率を動かす。ラーメン1,000円は、年2%で20年後に約1,486円。100万円で食べられる杯数は1,000杯 → 約673杯。">
+  <h2><span class="no">00</span>インフレ：お金の「買う力」が減っていく</h2>
+  <div class="cols" style="grid-template-columns:1.1fr .9fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:120px 1fr 80px"><span>インフレ率</span><input type="range" id="tmR" min="0" max="5" step="0.5" value="2"><output id="tmRO"></output></div>
+      <div class="ctl" style="grid-template-columns:120px 1fr 80px"><span>何年後</span><input type="range" id="tmY" min="0" max="40" step="1" value="20"><output id="tmYO"></output></div>
+      <table class="tbl" style="font-size:18px;margin-top:6px" id="tmT"></table>
+      <p class="mid" style="margin:10px 0 4px">100万円で食べられるラーメン（1杯1,000円から）</p>
+      <div style="display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:16px">
+        <b>いま</b><div style="height:26px;background:#2457c5;border-radius:5px;color:#fff;font-weight:700;padding:2px 8px">1,000杯</div>
+        <b id="tmL">20年後</b><div style="background:#f4f6f9;border-radius:5px"><div id="tmBar" style="height:26px;background:#f2c230;border-radius:5px;font-weight:700;padding:2px 8px;white-space:nowrap;transition:width .5s"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="box y"><h3><span class="term">インフレ</span></h3><p>物の値段が全体として上がり続けること。お金の<b>「買う力」が下がります</b>。日本は2022年ごろから、毎年2〜3%前後の上昇が続いています。<br><span class="sub" style="font-size:16px">例：お米5kg　約2,000円台（2024年春）→ 約4,200円台（2025年5月）農林水産省の調査</span></p></div>
+      <div class="box" style="margin-top:8px"><h3>なぜ起きる？</h3><p>① 欲しい人が多く、物が足りない<br>② 原材料・エネルギーが高くなる（円安で輸入品も高く）<br>③ 働く人の給料（人件費）が上がる</p></div>
+      <div class="box b" style="margin-top:8px"><p>日本銀行は「物価が毎年<b>2%</b>くらい上がる」状態を目標にしています。<b>困るのは、お金をそのまま置いておく人</b>です。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-h="1" data-note="（5分）預金だけでいいのか？を考える。実質の金利＝預金の金利−物価の上昇率。普通預金0.4%・物価2%なら実質−1.6%＝数字は減らないが、買える物は毎年減る。物価（インフレ）が年2%上がると、同じ100万円で買える物が減る。スライダーで物価上昇率と年数を動かして見せる。
 事実：消費者物価指数（総務省）は2022年ごろから毎年2〜3%前後の上昇が続いている。一方、普通預金の金利は多くの銀行で年1%に届かない。
 問い「預金は『減らない』けど『増えない』。これを損と言えるか？」→ 選択肢なしで考えさせる。">
   <h2><span class="no">04</span>預金は「減らない」けど…</h2>
@@ -287,12 +329,12 @@ body.sensei #vp{display:none}
     <div>
       <div class="ctl"><span>物価の上昇</span><input type="range" id="iR" min="0" max="5" step="0.5" value="2"><output id="iRO"></output></div>
       <div class="ctl"><span>年数</span><input type="range" id="iY" min="1" max="40" step="1" value="20"><output id="iYO"></output></div>
-      <div class="ctl"><span>預金の金利</span><input type="range" id="iD" min="0" max="2" step="0.1" value="0.2"><output id="iDO"></output></div>
+      <div class="ctl"><span>預金の金利</span><input type="range" id="iD" min="0" max="2" step="0.1" value="0.4"><output id="iDO"></output></div>
       <p class="big" style="margin-top:14px">いまの100万円は…</p>
       <p class="res"><span id="iOut"></span></p>
     </div>
     <div>
-      <div class="box y"><h3>インフレ</h3><p>物の値段が上がり続けること。お金の「買う力」が下がります。日本の消費者物価（総務省）は、2022年ごろから毎年2〜3%前後上がっています。</p></div>
+      <div class="box y"><h3><span class="term">実質</span>で考える</h3><p>実質の金利 ＝ 預金の金利 − 物価の上昇率。<br>普通預金 0.4%、物価 2% なら <b>実質 −1.6%</b>。通帳の数字は減らなくても、<b>買える物は毎年減っています</b>。</p></div>
       <div class="box" style="margin-top:12px"><h3>考えよう</h3><p>預金は「減らない」けど「増えない」。物価が上がるとき、預金だけで持つのは安全と言えますか。</p></div>
     </div>
   </div>
@@ -747,7 +789,7 @@ NISA のつみたて投資枠で買えるのは、金融庁が決めた条件（
 <div id="list"></div>
 
 <script>
-const VER="2026-12-17k";
+const VER="2026-12-17n";
 const IS_SENSEI=/sensei\.html$/.test(location.pathname)||location.hash==="#sensei-list";
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
@@ -953,7 +995,7 @@ function iCalc(){
   const r=+iR.value,y=+iY.value,d=+iD.value;
   iRO.textContent="年"+r+"%";iYO.textContent=y+"年";iDO.textContent="年"+d+"%";
   const real=1e6*Math.pow(1+d/100,y)/Math.pow(1+r/100,y);
-  iOut.innerHTML=`${y}年後、預金は <b class="k">${man(1e6*Math.pow(1+d/100,y))}</b>。でも、いまの値段で言うと <mark>${man(real)}分</mark> の物しか買えません。`;
+  iOut.innerHTML=`${y}年後、預金は <b class="k">${man(1e6*Math.pow(1+d/100,y))}</b>。でも、いまの値段で言うと <mark>${man(real)}分</mark> の物しか買えません。<br><span style="font-size:20px">実質の金利 ＝ 預金の金利 ${d}% − 物価 ${r}% ＝ <b>${(d-r).toFixed(1)}%</b>（${d-r<0?"実質では毎年減っている":"実質でも増えている"}）</span>`;
 }
 const iR=document.getElementById("iR"),iY=document.getElementById("iY"),iD=document.getElementById("iD"),iRO=document.getElementById("iRO"),iYO=document.getElementById("iYO"),iDO=document.getElementById("iDO"),iOut=document.getElementById("iOut");
 [iR,iY,iD].forEach(e=>e.oninput=iCalc);iCalc();
@@ -1124,20 +1166,71 @@ document.getElementById("kNext").onclick=()=>{kS=Math.min(3,kS+1);kDraw()};docum
 let rvN=0;function rvDraw(){document.querySelectorAll(".rv").forEach(e=>e.classList.toggle("show",+e.dataset.r<=rvN));document.getElementById("rvBtn").style.visibility=rvN>=6?"hidden":"visible"}
 document.getElementById("rvBtn").onclick=()=>{rvN=Math.min(6,rvN+1);rvDraw()};document.getElementById("rvAll").onclick=()=>{rvN=rvN>=6?0:6;rvDraw()};rvDraw();
 
+
+/* ===== 人生のお金シミュレーター ===== */
+const EV={car:{on:1,age:23,opt:0},mar:{on:1,age:29,opt:0},kid:{n:2,age:31},house:{opt:1,age:36},old:{on:1}};
+const CAR=[["軽自動車",1500000],["普通車",3000000]],MAR=[["結婚式をする",3439000],["小さな式・食事会",700000]],HOUSE=[["賃貸のまま",0],["中古の家（頭金）",2614000],["建売住宅（頭金）",4288000]];
+function evList(){const L=[];
+ if(EV.car.on){L.push([EV.car.age,"車",CAR[EV.car.opt][1]]);L.push([EV.car.age+10,"車の買いかえ",CAR[EV.car.opt][1]])}
+ if(EV.mar.on)L.push([EV.mar.age,"結婚",MAR[EV.mar.opt][1]]);
+ for(let c=0;c<EV.kid.n;c++){const a=EV.kid.age+c*2;L.push([a,"出産（一時金50万円を引いた分）",20000]);
+   for(let y=3;y<=17;y++)L.push([a+y,"教育費（公立）",6000000/15]);for(let y=18;y<=21;y++)L.push([a+y,"大学（国立）",2430000/4])}
+ if(HOUSE[EV.house.opt][1])L.push([EV.house.age,"家",HOUSE[EV.house.opt][1]]);
+ if(EV.old.on)for(let a=65;a<95;a++)L.push([a,"老後の赤字",42400*12]);
+ return L}
+function evRender(){
+ const row=(t,body)=>`<div style="border:2px solid var(--line);border-radius:10px;padding:6px 10px"><b>${t}</b>　${body}</div>`;
+ const b=(k,v,txt,on)=>`<button class="btn${on?" on":""}" data-ev="${k}" data-v="${v}" style="font-size:14px;padding:3px 8px">${txt}</button>`;
+ document.getElementById("evBox").innerHTML=
+  row("🚗 車",b("car.on",0,"持たない",!EV.car.on)+CAR.map((c,i)=>b("car.opt",i,c[0]+" "+c[1]/10000+"万",EV.car.on&&EV.car.opt===i)).join("")+`<br><small class="sub">${EV.car.age}歳で買い、10年ごとに買いかえ</small>`)+
+  row("💍 結婚",b("mar.on",0,"しない",!EV.mar.on)+MAR.map((c,i)=>b("mar.opt",i,c[0],EV.mar.on&&EV.mar.opt===i)).join("")+`<br>年齢 ${[25,29,33].map(a=>b("mar.age",a,a+"歳",EV.mar.age===a)).join("")}<small class="sub">　結婚式の平均 343.9万円</small>`)+
+  row("👶 子ども",[0,1,2,3].map(n=>b("kid.n",n,n+"人",EV.kid.n===n)).join("")+`<br><small class="sub">出産 約52万円（一時金50万円）／高校まで公立 約600万円＋国立大学 約243万円（1人あたり）</small>`)+
+  row("🏠 家",HOUSE.map((c,i)=>b("house.opt",i,c[0],EV.house.opt===i)).join("")+`<br><small class="sub">頭金のほかに、毎月のローン返済（約9〜13万円）が35年ほど続く</small>`)+
+  row("👴 老後",b("old.on",1,"考える",EV.old.on)+b("old.on",0,"考えない",!EV.old.on)+`<br><small class="sub">夫婦の無職世帯は毎月 約4.2万円の赤字 → 30年で約1,500万円</small>`);
+ document.querySelectorAll("[data-ev]").forEach(x=>x.onclick=()=>{const [k,f]=x.dataset.ev.split(".");const v=+x.dataset.v;
+   if(f==="opt"){EV[k].opt=v;if("on"in EV[k])EV[k].on=1}else EV[k][f]=v;evRender()});
+ evCalc()}
+function evCalc(){
+ const M=+document.getElementById("evSave").value;document.getElementById("evSaveO").textContent=yen(M);
+ const L=evList(),decs=[[20,29],[30,39],[40,49],[50,59],[60,69],[70,95]];
+ const need=decs.map(d=>L.filter(e=>e[0]>=d[0]&&e[0]<=d[1]).reduce((t,e)=>t+e[2],0));
+ const cum=[];let c=0;need.forEach(v=>{c+=v;cum.push(c)});
+ const sav=a=>M*12*Math.max(0,Math.min(a,65)-22);
+ const cv=document.getElementById("evCv"),g=cv.getContext("2d");g.clearRect(0,0,cv.width,cv.height);g.font="13px sans-serif";
+ const mx=niceMax(Math.max(cum[5],sav(95),1)),L0=60,B=40,T=14,W=cv.width-L0-10,H=cv.height-B-T;
+ const Y=v=>T+H*(1-v/mx);
+ for(let k=0;k<=4;k++){const y=T+H*(1-k/4);g.strokeStyle="#d6dce3";g.beginPath();g.moveTo(L0,y);g.lineTo(cv.width-10,y);g.stroke();g.fillStyle="#5d6670";g.fillText(man(mx*k/4),2,y+4)}
+ const bw=W/6;
+ decs.forEach((d,i)=>{const x=L0+i*bw+8;g.fillStyle="#f2c230";g.fillRect(x,Y(cum[i]),bw-16,Y(0)-Y(cum[i]));g.fillStyle="#22262b";g.fillText(i<5?d[0]+"代":"70歳〜",x+4,cv.height-B+16);
+   const ok=sav(d[1])>=cum[i];g.font="bold 13px sans-serif";g.fillStyle=ok?"#2457c5":"#8a6d00";g.fillText(ok?"足りる":"足りない",x+2,cv.height-B+32);g.font="13px sans-serif"});
+ g.strokeStyle="#2457c5";g.lineWidth=4;g.beginPath();decs.forEach((d,i)=>{const x=L0+i*bw+bw/2,y=Y(sav(d[1]));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.lineWidth=1;
+ const bad=decs.findIndex((d,i)=>sav(d[1])<cum[i]);
+ document.getElementById("evMsg").innerHTML=bad<0?`<b class="k">この計画なら、ずっと足ります。</b>（95歳までに必要 約${man(cum[5])}）`:`<mark>${bad<5?decs[bad][0]+"代":"70歳以降"}で足りなくなります。</mark> 95歳までに必要なお金は 約${man(cum[5])}。`;
+}
+document.getElementById("evSave").oninput=evCalc;evRender();
+
+
+/* ===== 物価タイムマシン ===== */
+const TM=[["ラーメン1杯",1000],["おにぎり1個",180],["スマホ1台",150000],["一人暮らしの1か月の生活費",150000],["軽自動車1台",1800000]];
+function tmCalc(){const r=+document.getElementById("tmR").value,y=+document.getElementById("tmY").value;document.getElementById("tmRO").textContent="年"+r+"%";document.getElementById("tmYO").textContent=y+"年";
+ const f=Math.pow(1+r/100,y);document.getElementById("tmT").innerHTML="<tr><th>いまの値段（例）</th><th>"+y+"年後</th></tr>"+TM.map(t=>`<tr><td>${t[0]}　${yen(t[1])}</td><td class="n"><b>${yen(t[1]*f)}</b></td></tr>`).join("");
+ const n=Math.floor(1000/f);document.getElementById("tmL").textContent=y+"年後";const b=document.getElementById("tmBar");b.style.width=(100*n/1000)+"%";b.textContent=n.toLocaleString()+"杯"}
+document.getElementById("tmR").oninput=tmCalc;document.getElementById("tmY").oninput=tmCalc;tmCalc();
+
 /* ===== スライドの操作 ===== */
 const stage=document.getElementById("stage");
 document.getElementById("ver").textContent="版 "+VER;
 stage.insertAdjacentHTML("beforeend",`<div id="note"></div><div id="bar">
 <button id="prev" aria-label="前へ">◀ 前へ</button>
 <div id="timer"><button data-m="3">3分</button><button data-m="5">5分</button><button data-m="8">8分</button><span id="tm">--:--</span><button id="tstop" aria-label="タイマーを止める">■</button></div>
-<div id="dots"></div><button id="h2btn">2時間目へ</button><button id="nbtn">メモ N</button><button id="next" class="p">次へ ▶</button></div>`);
+<div id="dots"></div><span id="pg" style="font-size:16px;font-weight:700;min-width:64px;text-align:center"></span><button id="h2btn">2時間目へ</button><button id="nbtn">メモ N</button><button id="next" class="p">次へ ▶</button></div>`);
 const slides=[...document.querySelectorAll(".slide")];
 {let n=0;slides.forEach(sl=>{const no=sl.querySelector("h2 .no");if(no){n++;no.textContent=String(n).padStart(2,"0")}})}
 let cur=0;
 const dots=document.getElementById("dots");
 dots.innerHTML=slides.map(s=>`<i class="${s.dataset.h==="2"?"h2":""}"></i>`).join("");
 [...dots.children].forEach((d,k)=>d.onclick=()=>show(k));
-function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";if(slides[cur].querySelector("#aCv")&&window.aRun)aRun();}
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";document.getElementById("pg").textContent=(cur+1)+" / "+slides.length;if(slides[cur].querySelector("#aCv")&&window.aRun)aRun();}
 document.getElementById("prev").onclick=()=>show(cur-1);
 document.getElementById("next").onclick=()=>show(cur+1);
 document.getElementById("h2btn").onclick=()=>show(slides.findIndex(s=>s.dataset.h==="2"));
@@ -1164,6 +1257,7 @@ function renderList(){
 <table><tr><th>時間</th><th>スライド</th><th>すること</th></tr>
 <tr><td>1時間目 0〜5分</td><td>表紙・01</td><td>注意書き（勧誘ではない・元本割れあり）／導入「お金の話は好き嫌いに関係なくやってくる」（見せるボタンで1つずつ：問い→給料日・支払い・引かれるお金・お誘い→結論）</td></tr>
 <tr><td>3〜18分</td><td>02・03</td><td>生活シミュレーター：進路（初任給の目安）→ 1年目／2年目の手取り → 実家・寮・一人暮らし → 節約家・ふつう・ぜいたく → 16項目のスライダー → 自由に使えるお金。続けて「家計を知っている人が貯まる」（3人比較グラフ・固定費と変動費・家計簿アプリ）。ここを一番厚く</td></tr>
+<tr><td>（追加）</td><td>04</td><td>なぜ貯金が必要？ 人生のお金シミュレーター（車・結婚・子ども・家・老後を選ぶ → 年代ごとの必要額と毎月の貯金の比較）</td></tr>
 <tr><td>18〜25分</td><td>04〜06</td><td>銀行のしくみ（貸して利ざや・実際の金利・利息の税金・預金保険）と預金シミュ → 生活防衛資金（何に備える・何か月分・「急に10万円」の比較）→ インフレ</td></tr>
 <tr><td>25〜33分</td><td>07〜10</td><td>投資とは（貸す vs 持ち主・リスク＝ぶれ）→ 株式とは（動く図）→ 複利は人類最大の発明？ → 投資と複利（配当の再投資）</td></tr>
 <tr><td>33〜40分</td><td>11〜13</td><td>でこぼこ（元本割れ）→ 複利シミュレーター → ふつうの人4例</td></tr>
