@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>NISA実践編　18歳からの非課税のつみたて</title>
+<style>
+/* 大画面に映すスライド（1024x768 の舞台を拡大縮小）。N キーで先生用メモ。
+   同じ本体を build.py で okane/nisa/sensei.html にも写し、URL が sensei.html なら先生用の一覧に切りかえる。
+   色：白地・ほぼ黒の文字・差し色は青と黄だけ（プロジェクトの決まり） */
+:root{
+  --bg:#eef1f5; --paper:#fff; --ink:#22262b; --sub:#5d6670; --line:#d6dce3;
+  --blue:#2457c5; --blue-soft:#e6eefb; --yel:#f2c230; --yel-soft:#fff6d6; --panel:#f4f6f9;
+  --f:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%);border-radius:6px}
+#ver{position:absolute;right:12px;top:8px;font-size:12px;color:var(--sub);z-index:3}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:26px 40px 8px;overflow:auto}
+.slide.on{display:flex}
+.slide h2{margin:0 0 14px;font-size:34px;font-weight:700;line-height:1.3}
+.slide h2 .no{color:var(--blue);margin-right:12px;font-size:24px;vertical-align:middle}
+.big{font-size:28px;line-height:1.6;margin:0 0 10px}
+.mid{font-size:23px;line-height:1.55;margin:0 0 8px}
+.sm{font-size:18px;line-height:1.5;margin:0 0 6px}
+.sub{color:var(--sub)}
+b.k{color:var(--blue)}
+mark{background:var(--yel-soft);border-bottom:4px solid var(--yel);color:inherit;padding:0 4px}
+.term{display:inline-block;border:2px solid var(--blue);color:var(--blue);border-radius:6px;padding:0 6px;font-weight:700;margin-right:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:0}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.box{border:2px solid var(--line);border-radius:12px;padding:12px 16px}
+.box.b{border-color:var(--blue);background:var(--blue-soft)}
+.box.y{border-color:var(--yel);background:var(--yel-soft)}
+.box h3{margin:0 0 6px;font-size:22px}
+.box p{margin:0;font-size:19px;line-height:1.5}
+.warn{font-size:15px;color:var(--sub);border-top:1px solid var(--line);padding-top:6px;margin-top:auto}
+/* 表紙 */
+.cover{justify-content:center;padding:0 70px}
+.cover .tag{font-size:22px;color:var(--blue);font-weight:700;letter-spacing:.08em}
+.cover h1{font-size:56px;line-height:1.25;margin:14px 0 16px}
+.cover p{font-size:26px;margin:0;color:var(--sub)}
+.cover .bar{display:flex;gap:10px;margin:30px 0 18px}
+.cover .bar span{height:10px;flex:1;border-radius:5px;background:var(--line)}
+.cover .bar span:nth-child(odd){background:var(--blue)}
+.cover .bar span:nth-child(3){background:var(--yel)}
+/* 操作部品 */
+.ctl{display:grid;grid-template-columns:150px 1fr 120px;align-items:center;gap:8px;font-size:19px;margin:4px 0}
+.ctl input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.ctl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.res{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.res .v{color:var(--blue)}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+button.btn{font:inherit;font-size:19px;padding:8px 16px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;font-weight:700}
+button.btn.p{background:var(--blue);color:#fff}
+button.btn.on{background:var(--blue);color:#fff}
+.tbl{border-collapse:collapse;width:100%;font-size:19px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel)}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+/* 選ぶ問題 */
+.q{border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.q .qt{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.45}
+.q .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q .opts button{font:inherit;font-size:18px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:pointer;line-height:1.4;color:var(--ink)}
+.q .opts button.ok{border-color:var(--blue);background:var(--blue-soft);font-weight:700}
+.q .opts button.ok::after{content:"　○ 正解";color:var(--blue)}
+.q .opts button.ng{border-color:var(--yel);background:var(--yel-soft)}
+.q .opts button.ng::after{content:"　× ちがう";color:#8a6d00}
+.q .ex{display:none;margin-top:8px;font-size:17px;line-height:1.5;color:var(--sub)}
+.q.done .ex{display:block}
+.kaku{border:2px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.kaku .qt{font-size:22px;font-weight:700;line-height:1.45}
+.kaku .qt::before{content:"記述 ";color:var(--blue)}
+.kaku p{margin:6px 0 0;font-size:17px;color:var(--sub)}
+/* 下の操作バー */
+#bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#fff}
+#bar button{font:inherit;font-size:17px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#bar button.p{background:var(--blue);color:#fff;border-color:var(--blue)}
+#dots{flex:1;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots i.on{background:var(--blue)}
+#dots i.h2{outline:1px solid var(--yel)}
+#timer{display:flex;align-items:center;gap:4px}
+#timer button{padding:5px 8px;font-size:15px}
+#tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+#tm.end{color:#fff;background:var(--blue);border-radius:6px}
+#note{display:none;position:absolute;left:16px;right:16px;bottom:64px;max-height:46%;overflow:auto;background:#fffdf3;border:2px solid var(--yel);border-radius:10px;padding:12px 16px;font-size:17px;line-height:1.6;z-index:4;white-space:pre-wrap}
+#note.on{display:block}
+/* 2時間目の追加部品 */
+.mail{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:18px;line-height:1.5;background:#fbfcfe}
+.mail .from{font-size:15px;color:var(--sub)}
+.mail .subj{font-weight:700}
+.tl{list-style:none;margin:0;padding:0;font-size:19px;line-height:1.5}
+.tl li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tl li b{color:var(--blue)}
+.chk{display:flex;align-items:center;gap:10px;font-size:19px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.chk.on{border-color:var(--blue);background:var(--blue-soft)}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.atk{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.atk .r{font-weight:700}
+.atk.safe .r{color:var(--blue)}
+.atk.lost{background:var(--yel-soft);border-color:var(--yel)}
+.order button{display:block;width:100%;font:inherit;font-size:19px;text-align:left;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:#fff;margin-bottom:6px;cursor:pointer;color:var(--ink)}
+.order button.done{border-color:var(--blue);background:var(--blue-soft)}
+.order button .n{display:inline-block;width:30px;font-weight:700;color:var(--blue)}
+/* 1つずつ見せる */
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.rv.show{opacity:1;transform:none}
+/* ===== 先生用の一覧（sensei.html） ===== */
+body.sensei{height:auto;background:#fff}
+#list{display:none;max-width:980px;margin:0 auto;padding:24px 20px 60px;line-height:1.7;font-size:16px}
+body.sensei #list{display:block}
+body.sensei #vp{display:none}
+#list h1{font-size:26px;margin:0 0 4px}
+#list h2{font-size:21px;border-left:6px solid var(--blue);padding-left:10px;margin:30px 0 10px}
+#list h3{font-size:18px;margin:16px 0 4px}
+#list table{border-collapse:collapse;width:100%;margin:6px 0}
+#list th,#list td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+#list th{background:var(--panel);white-space:nowrap}
+#list .ans{color:var(--blue);font-weight:700}
+#list .ver{color:var(--sub);font-size:13px}
+#list .bx{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+@media print{#list h2{break-after:avoid}.bx{break-inside:avoid}}
+/* ===== NISA実践編の追加部品 ===== */
+.bars{display:flex;flex-direction:column;gap:10px;margin:6px 0}
+.hb{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:18px}
+.hb .track{height:34px;background:var(--panel);border-radius:6px;overflow:hidden}
+.hb .fill{height:100%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width .8s}
+.hb .fill.y{background:var(--yel);color:var(--ink)}
+.waku{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.waku .w{border:3px solid var(--blue);border-radius:12px;padding:10px 14px;text-align:center}
+.waku .w.g{border-color:var(--yel);background:var(--yel-soft)}
+.waku .w .amt{font-size:34px;font-weight:700;color:var(--blue)}
+.waku .w.g .amt{color:#7a5d00}
+.bucket{position:relative;height:46px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;margin:6px 0}
+.bucket .used{position:absolute;left:0;top:0;bottom:0;background:var(--blue);transition:width .7s}
+.bucket .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;mix-blend-mode:normal}
+.stepmsg{font-size:19px;line-height:1.55;min-height:88px;border-left:6px solid var(--yel);padding:4px 12px;background:var(--yel-soft);border-radius:0 8px 8px 0}
+.fail{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fail button{font:inherit;text-align:left;border:2px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;cursor:pointer;color:var(--ink);min-height:150px;display:flex;flex-direction:column;gap:6px}
+.fail button .h{font-size:22px;font-weight:700}
+.fail button .h::before{content:"× ";color:#8a6d00}
+.fail button .a{display:none;font-size:17px;line-height:1.5}
+.fail button .t{font-size:15px;color:var(--blue);margin-top:auto}
+.fail button.open{border-color:var(--blue);background:var(--blue-soft)}
+.fail button.open .a{display:block}
+.fail button.open .t{display:none}
+.big2{font-size:40px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.leg{display:flex;gap:16px;font-size:15px;color:var(--sub);margin:4px 0}
+.tight .q{padding:8px 14px;margin-bottom:6px}
+.tight .q .qt{font-size:20px;margin-bottom:6px}
+#pinBox{position:absolute;inset:0;background:rgba(34,38,43,.45);display:none;align-items:center;justify-content:center;z-index:9}
+#pinBox.on{display:flex}
+#pinBox .in{background:#fff;border-radius:12px;padding:20px 24px;font-size:20px;min-width:320px}
+#pinBox input{font:inherit;font-size:24px;width:10em;margin:10px 0;padding:6px 8px}
+#ver{cursor:default;user-select:none}
+.leg i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="ver"></div>
+
+<!-- 表紙 -->
+<section class="slide cover" data-note="（1分）前回（12/17）は「インデックスファンドに投資するのがよい」という結論まで話した。今日は、それを「どの口座で」「どう始めるか」。NISA の話は今日が初めて。
+最初に必ず読む：特定の会社や商品をすすめる授業ではない。投資は元本割れ（入れたお金より減ること）がある。最後に決めるのは自分。">
+  <div class="tag">コンピュータシステム技術　お金と投資の続き（1時間）</div>
+  <h1>NISA 実践編<br>18歳からの「税金がかからない」つみたて</h1>
+  <p>なぜインデックス？ → 税金 → NISA のしくみ → 自分のプラン → 始め方</p>
+  <div class="bar"><span></span><span></span><span></span><span></span><span></span></div>
+  <p style="font-size:17px">この教材は授業用です。特定の会社や商品をすすめるものではありません。投資には元本割れ（入れたお金より減ること）があり、判断は自己責任です。数字は2026年12月時点の公的な発表をもとにしています。</p>
+</section>
+
+<!-- 01 なぜインデックス -->
+<section class="slide" data-note="（6分）前回の結論「インデックスファンドがよい」の理由を3つだけ確かめる。「見せる」を押すたびに1つずつ出る。出す前に「なぜだと思う？」と1〜2人に聞く。
+① プロに勝てない：SPIVA（S&P ダウ・ジョーンズ・インデックス社の調査、2025年末）で、アメリカの大型株のアクティブファンドの79%が、2025年の1年間で S&P500 に負けた。期間が長いほど負ける割合は高くなる傾向。
+② 手数料が安い：信託報酬（持っている間ずっと引かれる手数料）。下の数は月1万円・年5%（仮）・30年で、0.1%と1.1%を比べたもの。
+③ 分けて持てる：1本で世界の数千社に分けて持てる。1社がつぶれても全体への影響は小さい。
+しめ：ただし「これを買え」ではない。何に連動するか（全世界・アメリカ・日本）で中身とぶれ方が変わる。">
+  <h2><span class="no">01</span>前回の結論「インデックスがよい」。なぜ？</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <p class="mid"><span class="term">インデックスファンド</span>市場全体の平均（指数）と同じ動きをめざす投資信託。</p>
+      <div class="box rv" data-r="1" style="margin-top:8px"><h3>① プロの約8割が、平均に負けた</h3>
+        <div class="hb"><span>負けたプロ</span><div class="track"><div class="fill" style="width:79%">79%</div></div></div>
+        <p class="sm sub" style="margin-top:4px">アメリカの大型株のアクティブファンド、2025年の1年間（SPIVA 2025年末）</p></div>
+    </div>
+    <div>
+      <div class="box rv" data-r="2"><h3>② 手数料が安い</h3><p>信託報酬 0.1% と 1.1%。月1万円・30年で<br>差は <b class="k" id="i1Fee"></b>（年5%で運用できたと仮定）</p></div>
+      <div class="box rv" data-r="3" style="margin-top:10px"><h3>③ 1本で数千社に分けて持てる</h3><p>1社がつぶれても、全体への影響は小さい。</p></div>
+      <p style="margin-top:12px"><button class="btn p rvb">見せる</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 税金 -->
+<section class="slide" data-note="（5分）利益には税金がかかる。ふつうの口座（特定口座・一般口座）で利益が出て売ると、利益に20.315%（所得税15%＋復興特別所得税0.315%＋住民税5%）。
+スライダーで利益を動かす。例：利益100万円 → 税金20万3,150円。「約2割を国と市にわたす」と言いかえる。
+最後に「見せる」で問いを出す：「税金がかからない方法は、ないのか？」→ 次のページ。">
+  <h2><span class="no">02</span>利益が出たら、税金がかかる</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <div class="ctl" style="grid-template-columns:90px 1fr 120px"><span>利益</span><input type="range" id="tP" min="10000" max="5000000" step="10000" value="1000000" aria-label="利益"><output id="tPO"></output></div>
+      <div class="bars" style="margin-top:14px">
+        <div class="hb"><span>手元に残る</span><div class="track"><div class="fill" id="tKB" style="width:80%"></div></div></div>
+        <div class="hb"><span>税金</span><div class="track"><div class="fill y" id="tTB" style="width:20%"></div></div></div>
+      </div>
+      <p class="res" style="margin-top:10px">税金 <span class="v" id="tT"></span></p>
+      <p class="sm sub">税率 20.315%＝所得税15%＋復興特別所得税0.315%＋住民税5%</p>
+    </div>
+    <div>
+      <div class="box"><h3>ふつうの口座で投資すると</h3><p>投資信託や株を売って<b>利益</b>（もうけ）が出たら、そのおよそ<b>2割</b>が税金です。配当（会社が配るもうけ）にも同じ税金がかかります。</p></div>
+      <div class="box y rv" data-r="1" style="margin-top:12px"><h3>考えよう</h3><p style="font-size:22px">税金がかからない方法は、ないのでしょうか？</p></div>
+      <p style="margin-top:12px"><button class="btn p rvb">見せる</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 NISAのしくみ -->
+<section class="slide" data-note="（7分）NISA（ニーサ）＝少額投資非課税制度。国がつくった「利益に税金がかからない口座」。2024年から今の形（新しいNISA）。
+上：2つの枠。つみたて投資枠 年120万円（国が条件を決めた投資信託だけ。長く・分けて・手数料が低いもの）、成長投資枠 年240万円（株や投資信託。毎月分配型などは買えない）。合わせて年360万円。一生の上限は1,800万円（成長投資枠はそのうち1,200万円まで）。非課税で持てる期間は無期限。
+下：「次へ」を押して、枠のしくみを3つの場面で見せる。ポイントは「売ると、買ったときの金額の分だけ、翌年に枠がもどる」。利益の分はもどらない（数えない）。
+NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。">
+  <h2><span class="no">03</span>NISA ＝ 利益に税金がかからない口座</h2>
+  <div class="waku">
+    <div class="w"><div>つみたて投資枠</div><div class="amt">年120万円</div><div class="sm">国が条件を決めた投資信託だけ<br>（長く・分けて・手数料が低い）</div></div>
+    <div class="w g"><div>成長投資枠</div><div class="amt">年240万円</div><div class="sm">株・投資信託など<br>（毎月分配型などは買えない）</div></div>
+  </div>
+  <p class="mid" style="margin:10px 0 2px">一生で使える枠は <b class="k">1,800万円</b>（成長投資枠はそのうち1,200万円まで）・非課税の期間は <b class="k">無期限</b></p>
+  <div class="bucket"><div class="used" id="bkU" style="width:0"></div><div class="lab" id="bkL"></div></div>
+  <div style="display:grid;grid-template-columns:1fr 170px;gap:12px;align-items:start">
+    <div class="stepmsg" id="bkM"></div>
+    <div><button class="btn p" id="bkN" style="width:100%">次へ</button><button class="btn" id="bkR" style="width:100%;margin-top:6px">はじめから</button></div>
+  </div>
+  <p class="sm sub" style="margin-top:4px">出典：金融庁「NISA特設ウェブサイト」。NISA 口座は1人1つの金融機関だけで開けます（年ごとに変更できます）。</p>
+</section>
+
+<!-- 04 プランシミュ -->
+<section class="slide" data-note="（9分）この授業の中心。自分のNISAプラン。
+まず先生が「月1万円・20歳から・30年・年3%」を見せる：元本360万円 → 約579万円。ふつうの口座で最後に全部売ると、利益約219万円に税金約44万円。NISAならその分が手元に残る。
+次に生徒に数字を言わせて動かす：「月3万円にしたら？」「年数を40年にしたら？」「年0%（増えなかった）なら？」→ 利益がなければ税金もないので、NISAの得もない。NISA は「増やす魔法」ではなく「増えた分を守る入れ物」。
+月10万円を超えると、つみたて投資枠（年120万円）だけでは入らない（成長投資枠も使えば年360万円まで）。元本が1,800万円を超えた分は、ふつうの口座に入れたとして計算している。
+年利は仮の数。でこぼこはこのグラフには出ていない（実際は上がったり下がったりしながら進む）。">
+  <h2><span class="no">04</span>自分の NISA プランシミュレーター</h2>
+  <div class="cols" style="grid-template-columns:1fr 1.05fr">
+    <div>
+      <div class="ctl"><span>毎月</span><input type="range" id="pM" min="1000" max="100000" step="1000" value="10000" aria-label="毎月の額"><output id="pMO"></output></div>
+      <div class="ctl"><span>始める年齢</span><input type="range" id="pA" min="18" max="40" step="1" value="20" aria-label="始める年齢"><output id="pAO"></output></div>
+      <div class="ctl"><span>続ける年数</span><input type="range" id="pY" min="1" max="45" step="1" value="30" aria-label="続ける年数"><output id="pYO"></output></div>
+      <div class="ctl"><span>年利（仮）</span><input type="range" id="pR" min="0" max="7" step="0.5" value="3" aria-label="年利"><output id="pRO"></output></div>
+      <table class="tbl" style="margin-top:6px">
+        <tr><th>入れたお金（元本）</th><td class="n" id="pP"></td></tr>
+        <tr><th><span id="pEndAge"></span>のとき</th><td class="n res"><span class="v" id="pV"></span></td></tr>
+        <tr><th>ふつうの口座なら税金</th><td class="n" id="pT"></td></tr>
+        <tr><th>NISA で守れたお金</th><td class="n res"><span class="v" id="pS"></span></td></tr>
+      </table>
+    </div>
+    <div>
+      <canvas id="pCv" width="460" height="270" aria-label="資産の育ち方のグラフ"></canvas>
+      <div class="leg"><span><i style="background:var(--blue)"></i>NISA</span><span><i style="background:var(--yel)"></i>ふつうの口座（税金を引いたあと）</span><span><i style="background:#9aa3ad"></i>元本</span></div>
+      <p class="sm" style="margin:4px 0 2px">一生の枠 1,800万円のうち、使う枠</p>
+      <div class="bucket" style="height:30px"><div class="used" id="pBk"></div><div class="lab" id="pBkL" style="font-size:16px"></div></div>
+      <p class="sm sub" id="pMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 いつから -->
+<section class="slide" data-note="（3分）いつから NISA 口座を開けるか。条件は「口座を開く年の1月1日に、18歳以上」。
+このクラス（2008年4月2日〜2009年4月1日生まれ）では：2008年4月〜12月生まれと、2009年1月1日生まれ → 2027年1月から。2009年1月2日〜4月1日生まれ → 2028年1月から。
+（法律では、誕生日の前の日が終わったときに1つ年をとる。だから1月1日生まれは、前の年の12月31日で18歳になる。4月1日生まれが早い学年になるのと同じ理由。）
+こどもNISA：2027年1月（来月）から始まる。0〜17歳、年60万円・上限600万円、つみたてで投資信託だけ。親などが口座を管理し、12歳から条件つきで引き出せる。18歳になると大人の NISA に移る。">
+  <h2><span class="no">05</span>あなたは、いつから始められる？</h2>
+  <p class="big">条件：口座を開く年の <mark>1月1日に18歳以上</mark></p>
+  <table class="tbl" style="font-size:21px">
+    <tr><th>生まれた日（このクラス）</th><th>NISA 口座を開けるのは</th></tr>
+    <tr><td>2008年4月2日 〜 2009年1月1日</td><td><b class="k">2027年1月から</b>（来月）</td></tr>
+    <tr><td>2009年1月2日 〜 2009年4月1日</td><td><b class="k">2028年1月から</b></td></tr>
+  </table>
+  <div class="box b" style="margin-top:14px"><h3>来月から：こどもNISA（2027年1月スタート）</h3><p>0〜17歳が対象。年60万円・上限600万円。つみたてで投資信託だけ。18歳になると、大人の NISA に移ります。弟や妹がいる人は、家の人と話してみてもよいかもしれません。</p></div>
+  <p class="warn">出典：金融庁「NISA特設ウェブサイト」、令和8年度税制改正。こどもNISAの細かい条件は、始まる前に金融庁の発表で確かめてください。</p>
+</section>
+
+<!-- 06 始める手順 -->
+<section class="slide" data-note="（5分）始める手順の並べかえ。生徒に「次はどれ？」と聞きながら押していく。正しい順のときだけ番号がつく。
+ポイント：①投資より先に生活防衛資金（生活費の3〜6か月分の預金）。②口座を開いたら、お金を入れる前にパスキー・多要素認証・通知。③始めたら年1回の見直しだけ。下がっても慌てて売らない。
+会社の名前は出さない。比べるところは「手数料・商品の数・守りのしくみ（パスキーに対応しているか）」。">
+  <h2><span class="no">06</span>始める順番を並べよう</h2>
+  <div class="cols" style="grid-template-columns:1.4fr .6fr">
+    <div class="order" id="oList"></div>
+    <div><p class="mid">正しい順に押す</p><p class="res"><span class="v" id="oCnt">0</span> / 7</p><p class="sm" id="oMsg"></p><button class="btn" id="oReset">やり直す</button></div>
+  </div>
+</section>
+
+<!-- 07 よくある失敗 -->
+<section class="slide" data-note="（5分）よくある失敗4つ。カードを押すと「なぜダメか」が出る。1枚ずつ、生徒に「なぜダメだと思う？」と聞いてから押す。
+① 下がって慌てて売る：2020年のコロナ・ショックでは、世界の株は1か月ほどで約3割下がり、その年のうちに元の水準まで戻った。下がったときに売ると損が確定する。つみたては、安いときに多くの口数を買える。
+② 手数料：月1万円・30年・年5%（仮）で、信託報酬0.1%と1.1%の差（01と同じ数）。
+③ 毎月分配型：分配金をもらうと、増えた分が外に出て複利が効きにくい。元本の一部を払い戻しているだけのこともある（特別分配金）。NISA ではどちらの枠でも買えない。
+④ 枠のかんちがい：その年に使わなかった枠は翌年にくり越せない（あせって使い切る必要もない）。NISA で出た損は、ほかの口座の利益と相殺できない（損益通算できない）。時間が足りなければ①と③だけ。">
+  <h2><span class="no">07</span>よくある失敗 4つ（押すと理由が出ます）</h2>
+  <div class="fail">
+    <button data-f="1"><span class="h">下がったので、慌てて売る</span><span class="a">売った時点で損が<b>確定</b>します。2020年のコロナ・ショックでは、世界の株が1か月ほどで約3割下がり、その年のうちに元の水準まで戻りました。つみたてなら、安いときに多く買えます。</span><span class="t">押して理由を見る</span></button>
+    <button data-f="2"><span class="h">手数料を見ないで選ぶ</span><span class="a">信託報酬は、持っている間ずっと引かれます。0.1% と 1.1% で、月1万円・30年なら差は <b id="i7Fee"></b>（年5%と仮定）。</span><span class="t">押して理由を見る</span></button>
+    <button data-f="3"><span class="h">「毎月お金がもらえる」に飛びつく</span><span class="a">毎月分配型は、増えた分を外に出すので<b>複利が効きにくく</b>なります。元本を払い戻しているだけのこともあります。NISA では、どちらの枠でも買えません。</span><span class="t">押して理由を見る</span></button>
+    <button data-f="4"><span class="h">NISA の枠をかんちがいする</span><span class="a">使わなかった枠は、<b>翌年にくり越せません</b>。また、NISA で出た損は、ほかの口座の利益と差し引きできません。NISA は「元本保証」ではありません。</span><span class="t">押して理由を見る</span></button>
+  </div>
+</section>
+
+<!-- 08 守る -->
+<section class="slide" data-note="（4分）守る話は1枚だけ。12/17 の授業に詳しいページがある（/kyouiku/okane/ の2時間目：事件1・見分けゲーム・楽天証券の情報漏えい・守りの設定シミュレーター）。時間が余ったらそちらを開く。
+金融庁の集計（2026年12月11日更新）：2025年1〜12月の証券会社全体で、不正アクセス17,718件・不正取引9,861件。犯人は、偽サイトや悪いプログラムで ID・パスワードを盗み、本人の株を勝手に売って、取引の少ない海外の株を買わせて値段をつり上げた（相場操縦）。
+パスキー：スマホの指紋・顔認証でログインするしくみ。本物のサイトとひもづいているので、偽サイトでは使えない。">
+  <h2><span class="no">08</span>増やす前に、守る</h2>
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div>
+      <p class="mid">証券口座の乗っ取り（2025年・証券会社全体）</p>
+      <table class="tbl"><tr><th>不正アクセス</th><td class="n res">17,718 件</td></tr><tr><th>不正取引</th><td class="n res">9,861 件</td></tr></table>
+      <p class="sm sub" style="margin-top:6px">出典：金融庁「インターネット取引サービスへの不正アクセス・不正取引による被害が急増しています」（2026年12月11日更新）</p>
+    </div>
+    <div>
+      <div class="box b"><h3>口座を開いたら、お金を入れる前に</h3><p style="font-size:21px;line-height:1.7">① <b>パスキー</b>（指紋・顔認証）か多要素認証<br>② ログイン・取引の<b>通知</b>をオン<br>③ メール・SMS の<b>リンクからログインしない</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 確かめよう -->
+<section class="slide tight" data-note="（6分）選ぶ問題。生徒に指で A〜D を出させてから押す。押すと○×と解説が出る。">
+  <h2><span class="no">09</span>確かめよう</h2>
+  <div class="q" data-q="q1"></div>
+  <div class="q" data-q="q2"></div>
+  <div class="q" data-q="q3"></div>
+</section>
+<section class="slide tight" data-note="（3分）続き。">
+  <h2><span class="no">10</span>確かめよう（つづき）</h2>
+  <div class="q" data-q="q4"></div>
+  <div class="q" data-q="q5"></div>
+</section>
+
+<!-- 記述＋まとめ -->
+<section class="slide" data-note="（6分）記述。ノートか Classroom に書く。ねらい：「NISA＝元本保証」というよくある誤解を、自分の言葉で正せるか。04のシミュレーターで年0%にしたときを思い出させる。
+最後に一言：「インデックスで増やす、NISA で守る、パスキーで守る。」">
+  <h2><span class="no">11</span>記述とまとめ</h2>
+  <div class="kaku"><div class="qt">友だちが「NISA は国がやっているから、損しないんでしょ？」と言っています。今日学んだことを使って、正しく説明しなさい（3〜4文）。</div><p>使う言葉：口座（入れ物）・元本割れ・税金・インデックスファンド</p></div>
+  <div class="cols3" style="margin-top:8px">
+    <div class="box b"><h3>何を買う</h3><p>低コストのインデックスファンドを、長くつみたてる</p></div>
+    <div class="box y"><h3>どこで買う</h3><p>NISA 口座。増えた分に税金がかからない</p></div>
+    <div class="box"><h3>どう守る</h3><p>生活防衛資金が先。パスキーと通知。下がっても慌てない</p></div>
+  </div>
+  <p class="warn">特定の会社や商品をすすめるものではありません。困ったら：金融庁 金融サービス利用者相談室、消費者ホットライン 188。</p>
+</section>
+
+</div></div>
+
+<div id="list"></div>
+<script>
+const VER="2026-12-19b";
+// 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を5回続けて押し、暗証番号を入れると先生用）。
+// 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
+const SENSEI_ON="okane-nisa-sensei-on";
+const SENSEI_HASH="3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
+const IS_SENSEI=(()=>{try{if(sessionStorage.getItem(SENSEI_ON)==="1")return true}catch(e){}return window.name===SENSEI_ON})();
+function senseiSet(on){try{if(on)sessionStorage.setItem(SENSEI_ON,"1");else sessionStorage.removeItem(SENSEI_ON)}catch(e){}window.name=on?SENSEI_ON:"";location.reload()}
+async function senseiCheck(pin){try{const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("kyouiku-amazon-sensei"),iterations:200000,hash:"SHA-256"},k,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")===SENSEI_HASH}catch(e){return null}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const yen=v=>Math.round(v).toLocaleString("ja-JP")+"円";
+const man=v=>(v>=1e8?(v/1e8).toFixed(2)+"億円":(Math.round(v/1000)/10).toLocaleString("ja-JP")+"万円");
+const TAX=0.20315, LIFE=18000000;
+
+/* ===== 計算（月末に積立・月複利。前回の教材と同じ式） ===== */
+function grow(monthly,ratePct,years){
+  const r=Math.pow(1+ratePct/100,1/12)-1;let v=0;const out=[0];
+  for(let m=1;m<=years*12;m++){v=v*(1+r)+monthly;if(m%12===0)out.push(v)}return out;
+}
+/* NISA プラン：元本が一生の枠に届くまでは NISA、超えた分はふつうの口座 */
+function plan(monthly,ratePct,years){
+  const r=Math.pow(1+ratePct/100,1/12)-1;let n=0,t=0,np=0,tp=0;const rows=[{P:0,V:0,A:0}];
+  for(let m=1;m<=years*12;m++){
+    n*=1+r;t*=1+r;
+    const toN=Math.min(monthly,Math.max(0,LIFE-np));n+=toN;np+=toN;t+=monthly-toN;tp+=monthly-toN;
+    if(m%12===0){const tax=Math.max(0,(n-np))*TAX+Math.max(0,(t-tp))*TAX; // ふつうの口座だけで持っていたら
+      const taxReal=Math.max(0,(t-tp))*TAX; // 実際（NISA＋超えた分）
+      rows.push({P:np+tp,V:n+t,A:n+t-taxReal,F:n+t-tax,np,tax,taxReal});}
+  }
+  return rows;
+}
+const FEE_DIFF=grow(10000,4.9,30)[30]-grow(10000,3.9,30)[30];
+document.getElementById("i1Fee").textContent="約"+man(FEE_DIFF);
+document.getElementById("i7Fee").textContent="約"+man(FEE_DIFF);
+
+/* ===== 選ぶ問題（a＝正解の番号、0から） ===== */
+const QS={
+ q1:{t:"ふつうの口座で投資信託を売り、50万円の利益が出ました。税金はおよそいくら？ NISA 口座ならどうなる？",o:["ふつう 約5万円／NISA 約5万円","ふつう 約10万円／NISA 0円","ふつう 0円／NISA 約10万円","ふつう 約25万円／NISA 0円"],a:1,ex:"利益に20.315%。50万円×20.315%＝101,575円。NISA 口座なら0円です。"},
+ q2:{t:"今の NISA（2024年〜）で、一生のうちに使える枠（元本の上限）は？",o:["360万円","600万円","1,800万円","上限はない"],a:2,ex:"一生で1,800万円（成長投資枠はそのうち1,200万円まで）。1年では、つみたて投資枠120万円＋成長投資枠240万円＝360万円まで。600万円はこどもNISAの上限です。"},
+ q3:{t:"NISA 口座で、100万円で買った投資信託が150万円になり、全部売りました。枠はどうなる？",o:["枠はもどらない","次の年に、100万円分の枠がもどる","次の年に、150万円分の枠がもどる","売ったその日に、150万円分の枠がもどる"],a:1,ex:"もどるのは「買ったときの金額」の分で、翌年です。利益の50万円は数えません。"},
+ q4:{t:"NISA 口座を開けるのはいつから？",o:["高校を卒業した日から","20歳の誕生日から","口座を開く年の1月1日に18歳以上なら、その年から","18歳の誕生日の次の日から"],a:2,ex:"条件は「その年の1月1日に18歳以上」。このクラスでは、2009年1月1日生まれまでが2027年から、それより後の人は2028年からです。"},
+ q5:{t:"つみたて中に、世界の株が大きく下がりました。前回と今日の話から、最も筋の通った行動は？",o:["損を広げないよう、すぐ全部売る","毎月分配型の商品に乗りかえる","NISA をやめて、ふつうの口座に移す","つみたてを止めず、そのまま続ける"],a:3,ex:"下がったときに売ると損が確定します。つみたては、安いときに多く買えます（時間の分散）。生活防衛資金があれば、売らずにすみます。"}
+};
+const KAKU=[
+ {t:"記述　「NISA は国がやっているから、損しないんでしょ？」に正しく説明する（3〜4文）",
+  m:"NISA は、国がつくった「利益に税金がかからない口座（入れ物）」で、中身の投資信託や株の値段を国が守ってくれるわけではない。だから、買った値段より下がる元本割れは NISA でも起こる。NISA の得は「増えた分に約2割の税金がかからない」ことで、増えなければ得もない。だから中身は、手数料の低いインデックスファンドを長くつみたてるのがよい。",
+  p:"4点満点。①NISA は口座（入れ物）であり商品ではない 1点 ②元本割れは起こる（保証はない）1点 ③得は税金がかからないこと（約20%）1点 ④中身の選び方（低コストのインデックス・長く・つみたて）につなげている 1点。指定語を使っていても、①②の誤りが残っていれば②は0点"}
+];
+document.querySelectorAll(".q[data-q]").forEach(el=>{
+  const q=QS[el.dataset.q];
+  el.innerHTML=`<div class="qt">${esc(q.t)}</div><div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${"ABCD"[i]}　${esc(o)}</button>`).join("")}</div><div class="ex">${esc(q.ex)}</div>`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;b.classList.add(i===q.a?"ok":"ng");
+    if(i===q.a){el.classList.add("done");el.querySelectorAll("button")[q.a].classList.add("ok")}
+  });
+});
+
+/* ===== 1つずつ見せる（ページごと） ===== */
+document.querySelectorAll(".slide").forEach(sl=>{
+  const b=sl.querySelector(".rvb");if(!b)return;let n=0;const items=[...sl.querySelectorAll(".rv")];const max=Math.max(...items.map(e=>+e.dataset.r));
+  b.onclick=()=>{n=Math.min(max,n+1);items.forEach(e=>e.classList.toggle("show",+e.dataset.r<=n));if(n>=max)b.style.visibility="hidden"};
+});
+
+/* ===== 02 税金 ===== */
+const tP=document.getElementById("tP");
+function tCalc(){const p=+tP.value,t=Math.floor(p*TAX);document.getElementById("tPO").textContent=man(p);document.getElementById("tT").textContent=yen(t);
+  const kb=document.getElementById("tKB"),tb=document.getElementById("tTB");kb.style.width="79.685%";tb.style.width="20.315%";kb.textContent=man(p-t);tb.textContent=""}
+tP.oninput=tCalc;tCalc();
+
+/* ===== 03 枠のしくみ（3つの場面） ===== */
+const BK=[
+ {u:0,m:"はじめ：一生の枠 1,800万円は、まだ全部空いています。"},
+ {u:500,m:"① 毎年100万円ずつ、5年買いました。使った枠は <b>500万円</b>。値上がりして、中身は600万円になりました（値上がりの分は枠を使いません）。"},
+ {u:500,m:"② 6年目に、<b>買ったときの値段で200万円分</b>を売りました。値上がりしていたので、300万円で売れました。利益100万円に税金はかかりません。この年、使った枠はまだ500万円のまま。"},
+ {u:300,m:"③ 7年目：売った分の<b>買ったときの金額200万円</b>の枠がもどり、使った枠は <b>300万円</b>。また使えます。もどるのは翌年で、利益の分は数えません。"}
+];let bkI=0;
+function bkDraw(){const s=BK[bkI];document.getElementById("bkU").style.width=(s.u/1800*100)+"%";document.getElementById("bkL").textContent=`使った枠 ${s.u.toLocaleString()}万円 ／ 1,800万円`;document.getElementById("bkL").style.color=s.u/1800>.5?"#fff":"var(--ink)";document.getElementById("bkM").innerHTML=s.m;document.getElementById("bkN").disabled=bkI>=BK.length-1}
+document.getElementById("bkN").onclick=()=>{bkI=Math.min(BK.length-1,bkI+1);bkDraw()};
+document.getElementById("bkR").onclick=()=>{bkI=0;bkDraw()};bkDraw();
+
+/* ===== 04 プランシミュ ===== */
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,2,2.5,5,10])if(v<=m*p)return m*p;return 10*p}
+const pM=document.getElementById("pM"),pA=document.getElementById("pA"),pY=document.getElementById("pY"),pR=document.getElementById("pR");
+function pCalc(){
+  const M=+pM.value,A=+pA.value,Y=+pY.value,R=+pR.value;
+  document.getElementById("pMO").textContent=yen(M);document.getElementById("pAO").textContent=A+"歳";document.getElementById("pYO").textContent=Y+"年";document.getElementById("pRO").textContent="年"+R+"%";
+  const rows=plan(M,R,Y),e=rows[Y];
+  document.getElementById("pP").textContent=man(e.P);
+  document.getElementById("pEndAge").textContent=(A+Y)+"歳";
+  document.getElementById("pV").textContent=man(e.V);
+  document.getElementById("pT").textContent=e.tax>0?"約"+man(e.tax):"0円（利益がない）";
+  document.getElementById("pS").textContent=man(e.tax-e.taxReal);
+  const used=Math.min(LIFE,e.np);document.getElementById("pBk").style.width=(used/LIFE*100)+"%";
+  const L=document.getElementById("pBkL");L.textContent=man(used)+" ／ 1,800万円";L.style.color=used/LIFE>.5?"#fff":"var(--ink)";
+  let msg="";
+  if(M*12>1200000)msg="年120万円を超えるので、つみたて投資枠だけでは入りません（成長投資枠も使えば年360万円まで）。";
+  if(e.P>LIFE)msg+="元本が1,800万円を超えた分は、ふつうの口座で計算しています（その分には税金がかかります）。";
+  if(R===0)msg+="年0%：増えないので利益もなく、NISA の得もありません。NISA は「増えた分を守る入れ物」です。";
+  if(!msg&&e.np<LIFE){const yy=Math.ceil(LIFE/(M*12));msg=yy>45?"このペースなら、一生かけても1,800万円の枠は使い切りません。枠はたっぷりあります。":`このペースなら、1,800万円の枠を使い切るのに ${yy}年 かかります。`}
+  document.getElementById("pMsg").textContent=msg;
+  // グラフ
+  const cv=document.getElementById("pCv"),c=cv.getContext("2d"),W=cv.width,H=cv.height,Lm=62,B=28,T=12,Rm=10;
+  const maxY=niceMax(Math.max(...rows.map(r=>r.V)));
+  c.clearRect(0,0,W,H);c.font="13px sans-serif";c.fillStyle="#5d6670";c.strokeStyle="#d6dce3";c.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=T+(H-T-B)*(1-k/4);c.beginPath();c.moveTo(Lm,y);c.lineTo(W-Rm,y);c.stroke();c.fillText(man(maxY*k/4),2,y+4)}
+  const X=i=>Lm+(W-Lm-Rm)*i/Y,Yp=v=>T+(H-T-B)*(1-v/maxY);
+  [0,Y/2,Y].forEach((i,k)=>{const a=A+Math.round(i);c.textAlign=["left","center","right"][k];c.fillText(a+"歳",X(Math.round(i)),H-8)});c.textAlign="left";
+  // NISA の面
+  c.beginPath();c.moveTo(X(0),Yp(0));rows.forEach((r,i)=>c.lineTo(X(i),Yp(r.A)));c.lineTo(X(Y),Yp(0));c.closePath();c.fillStyle="rgba(36,87,197,.16)";c.fill();
+  const line=(k,col,w,dash)=>{c.beginPath();rows.forEach((r,i)=>i?c.lineTo(X(i),Yp(r[k])):c.moveTo(X(i),Yp(r[k])));c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.stroke();c.setLineDash([])};
+  line("A","#2457c5",3);line("F","#e0ad00",3,[7,5]);line("P","#9aa3ad",2);
+}
+[pM,pA,pY,pR].forEach(e=>e.oninput=pCalc);pCalc();
+
+/* ===== 06 始める順番 ===== */
+const STEPS=["生活防衛資金（生活費の3〜6か月分）を、預金で用意する","マイナンバーカードを用意する","証券会社を比べる（手数料・商品の数・パスキーなど守りのしくみ）","スマホで口座を開く（特定口座〈源泉徴収あり〉＋NISA口座）","お金を入れる前に、パスキー・多要素認証・通知を設定する","つみたて投資枠で、少額から投資信託の積立を設定する","年1回だけ見直す。下がっても慌てて売らない"];
+let oNext=0;const oOrder=[4,1,6,0,3,5,2];
+function oDraw(){document.getElementById("oList").innerHTML=oOrder.map(i=>`<button data-i="${i}" class="${i<oNext?"done":""}"><span class="n">${i<oNext?i+1:""}</span>${esc(STEPS[i])}</button>`).join("");
+  document.querySelectorAll("#oList button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===oNext){oNext++;document.getElementById("oMsg").textContent=oNext===7?"完成。これが「まずはここから」の順番です。":"○ その通り。"}else if(i>=oNext){document.getElementById("oMsg").textContent="まだです。その前にやることがあります。"}oDraw()});
+  document.getElementById("oCnt").textContent=oNext}
+document.getElementById("oReset").onclick=()=>{oNext=0;document.getElementById("oMsg").textContent="";oDraw()};oDraw();
+
+/* ===== 07 失敗カード ===== */
+document.querySelectorAll(".fail button").forEach(b=>b.onclick=()=>b.classList.toggle("open"));
+
+/* ===== スライドの操作 ===== */
+const stage=document.getElementById("stage");
+document.getElementById("ver").textContent="版 "+VER;
+stage.insertAdjacentHTML("beforeend",`<div id="note"></div><div id="bar">
+<button id="prev" aria-label="前へ">◀ 前へ</button>
+<div id="timer"><button data-m="3">3分</button><button data-m="5">5分</button><button data-m="6">6分</button><span id="tm">--:--</span><button id="tstop" aria-label="タイマーを止める">■</button></div>
+<div id="dots"></div><span id="pg" style="font-size:16px;font-weight:700;min-width:64px;text-align:center"></span>${IS_SENSEI?'<button id="nbtn">メモ N</button><button id="lbtn">答え一覧</button><button id="obtn">生徒用へ</button>':""}<button id="next" class="p">次へ ▶</button></div>`);
+const slides=[...document.querySelectorAll(".slide")];
+{let n=0;slides.forEach(sl=>{const no=sl.querySelector("h2 .no");if(no){n++;no.textContent=String(n).padStart(2,"0")}})}
+let cur=0;
+const dots=document.getElementById("dots");
+dots.innerHTML=slides.map(()=>`<i></i>`).join("");
+[...dots.children].forEach((d,k)=>d.onclick=()=>show(k));
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";document.getElementById("pg").textContent=(cur+1)+" / "+slides.length}
+document.getElementById("prev").onclick=()=>show(cur-1);
+document.getElementById("next").onclick=()=>show(cur+1);
+if(IS_SENSEI){document.getElementById("nbtn").onclick=()=>document.getElementById("note").classList.toggle("on");
+  document.getElementById("lbtn").onclick=()=>{renderList();scrollTo(0,0)};
+  document.getElementById("obtn").onclick=()=>senseiSet(false);
+  document.getElementById("ver").textContent="先生用　版 "+VER;}
+else{let n=0,t0=0;const box=document.createElement("div");box.id="pinBox";box.innerHTML=`<div class="in">番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" aria-label="番号"><br><button class="btn p" id="pinOk">入る</button> <button class="btn" id="pinNo">やめる</button><div id="pinMsg" class="sm" style="margin-top:6px"></div></div>`;stage.appendChild(box);
+  const close=()=>{box.classList.remove("on");document.getElementById("pinIn").value="";document.getElementById("pinMsg").textContent=""};
+  document.getElementById("pinNo").onclick=close;
+  document.getElementById("pinOk").onclick=async()=>{const r=await senseiCheck(document.getElementById("pinIn").value.trim());if(r===true)senseiSet(true);else document.getElementById("pinMsg").textContent=r===null?"この画面では入れません。":"番号がちがいます。"};
+  document.getElementById("pinIn").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")document.getElementById("pinOk").click()};
+  document.getElementById("ver").addEventListener("click",()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<5)return;n=0;box.classList.add("on");setTimeout(()=>document.getElementById("pinIn").focus(),50)});}
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(["ArrowRight"," ","PageDown"].includes(e.key)){e.preventDefault();show(cur+1)}else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(cur-1)}else if(IS_SENSEI&&(e.key==="n"||e.key==="N")){document.getElementById("note").classList.toggle("on")}});
+let tEnd=0,tId=0;const tm=document.getElementById("tm");
+function tick(){const s=Math.max(0,Math.round((tEnd-Date.now())/1000));tm.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");tm.classList.toggle("end",s===0);if(s===0){clearInterval(tId);tId=0}}
+document.querySelectorAll("#timer [data-m]").forEach(b=>b.onclick=()=>{tEnd=Date.now()+(+b.dataset.m)*60000;if(tId)clearInterval(tId);tId=setInterval(tick,250);tick()});
+document.getElementById("tstop").onclick=()=>{if(tId)clearInterval(tId);tId=0;tm.textContent="--:--";tm.classList.remove("end")};
+function fit(){const vp=document.getElementById("vp");const k=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener("resize",fit);fit();show((+(location.hash.match(/^#p(\d+)/)||[])[1]||1)-1);
+
+/* ===== 先生用の一覧（sensei.html） ===== */
+function renderList(){
+  document.body.classList.add("sensei");document.getElementById("vp").style.display="none";
+  document.title="先生用｜NISA実践編";
+  const ids=Object.keys(QS);
+  const qrow=(id,n)=>{const q=QS[id];return `<tr><td>${n}</td><td>${esc(q.t)}</td><td class="ans">${"ABCD"[q.a]}　${esc(q.o[q.a])}</td><td>${esc(q.ex)}</td></tr>`};
+  const ex=(m,y,r)=>{const e=plan(m,r,y)[y];return `<tr><td>月${(m/10000)}万円・${y}年・年${r}%</td><td>${man(e.P)}</td><td>${man(e.V)}</td><td>${e.tax>0?"約"+man(e.tax):"0円"}</td><td>${man(e.tax-e.taxReal)}</td></tr>`};
+  document.getElementById("list").innerHTML=`
+<h1>NISA 実践編　先生用</h1>
+<p><button class="btn p" id="lBack">スライドにもどる</button></p><div class="ver">版 ${VER}　／　先生用は、スライドの右上の版の表示を5回押して番号を入れると開きます（リンクは生徒と同じ1つ）。先生用では、下のバーの「メモ N」で各ページのメモ、「答え一覧」でこのページ。<code>#p4</code> のように付けるとそのページから開く。／　前回の教材：<a href="../">18歳からのお金と投資シミュレーター</a></div>
+
+<h2>ひと目で：50分の進め方</h2>
+<table><tr><th>時間</th><th>ページ</th><th>すること</th></tr>
+<tr><td>0〜1分</td><td>表紙</td><td>注意書き（勧誘ではない・元本割れあり）。前回は「インデックスがよい」の結論まで、今日は「どの口座で・どう始めるか」</td></tr>
+<tr><td>1〜7分</td><td>01</td><td>なぜインデックス？ 3つ（プロの79%が負け・手数料・分散）。「見せる」で1つずつ。出す前に生徒に聞く</td></tr>
+<tr><td>7〜12分</td><td>02</td><td>利益に20.315%の税金。スライダーで動かす →「税金がかからない方法は？」</td></tr>
+<tr><td>12〜19分</td><td>03</td><td>NISA のしくみ：2つの枠・年360万円・一生1,800万円・無期限。「次へ」で枠が翌年もどる3場面</td></tr>
+<tr><td>19〜28分</td><td>04</td><td><b>中心</b>。自分の NISA プラン。先生が月1万・20歳・30年・年3%を見せ、生徒の数字で動かす。年0%も必ず見せる</td></tr>
+<tr><td>28〜31分</td><td>05</td><td>いつから開ける（1月1日に18歳以上）・こどもNISA（来月から）</td></tr>
+<tr><td>31〜36分</td><td>06</td><td>始める順番の並べかえ</td></tr>
+<tr><td>36〜41分</td><td>07</td><td>よくある失敗4つ（時間がなければ①③だけ）</td></tr>
+<tr><td>41〜44分</td><td>08</td><td>守る話1枚。時間が余れば前回の教材の2時間目のページを開く</td></tr>
+<tr><td>44〜50分</td><td>09〜11</td><td>選ぶ5問 → 記述1問とまとめ（記述は宿題にしてもよい）</td></tr>
+</table>
+
+<h2>選ぶ問題の答え（5問）</h2>
+<table><tr><th>No</th><th>問題</th><th>正解</th><th>解説</th></tr>${ids.map((id,i)=>qrow(id,i+1)).join("")}</table>
+
+<h2>記述の模範解答と採点の目安</h2>
+${KAKU.map(k=>`<div class="bx"><b>${esc(k.t)}</b><br><span class="ans">模範：</span>${esc(k.m)}<br><b>採点：</b>${esc(k.p)}</div>`).join("")}
+<div class="bx"><b>よくある誤答</b>：「国が保証してくれるから損しない」「NISA は投資信託の名前」「NISA にすると手数料が0円になる」（非課税なのは税金。信託報酬はかかる）</div>
+
+<h2>始める順番の答え</h2>
+<ol>${STEPS.map(s=>"<li>"+esc(s)+"</li>").join("")}</ol>
+
+<h2>よくある失敗4つ（07）の要点</h2>
+<ol><li>下がって売る：損が確定。2020年は約3割下がり、その年のうちに戻った</li><li>手数料：0.1%と1.1%で、月1万円・30年・年5%なら差は約${man(FEE_DIFF)}</li><li>毎月分配型：複利が効きにくい・元本の払い戻しのことも。NISA ではどちらの枠でも買えない</li><li>枠のかんちがい：くり越しなし・損益通算できない・元本保証ではない</li></ol>
+
+<h2>シミュレーターの数（確かめ用）</h2>
+<p>月末に積み立て、年利を月の利率に直して毎月ふやす（前回の教材と同じ式）。「ふつうの口座なら税金」＝最後に全部売ったとしたときの（利益）×20.315%。元本が1,800万円を超えた分はふつうの口座に入れて計算。</p>
+<table><tr><th>条件</th><th>元本</th><th>最後の金額</th><th>ふつうの口座なら税金</th><th>NISA で守れたお金</th></tr>
+${ex(10000,30,3)}${ex(30000,30,3)}${ex(10000,40,5)}${ex(50000,30,5)}${ex(10000,30,0)}</table>
+
+<h2>事実と出典（2026年12月時点）</h2>
+<ul>
+<li>NISA の枠：つみたて投資枠 年120万円・成長投資枠 年240万円・一生1,800万円（成長は1,200万円まで）・非課税期間は無期限・売ると買値の分が翌年もどる・口座は1人1金融機関（年ごとに変更可）・口座を開く年の1月1日に18歳以上（金融庁 NISA特設ウェブサイト）</li>
+<li>成長投資枠では、毎月分配型・高レバレッジ型などは買えない（金融庁）</li>
+<li>こどもNISA：2027年1月開始・0〜17歳・年60万円・上限600万円・つみたてで投資信託のみ・12歳から条件つきで引き出し可・18歳で大人の NISA へ（令和8年度税制改正。金融機関の解説で確認）</li>
+<li>税率 20.315%（所得税15%＋復興特別所得税0.315%＋住民税5%）</li>
+<li>SPIVA U.S. Scorecard 2025年末：米大型株アクティブファンドの79%が S&amp;P500 に負けた（1年）</li>
+<li>金融庁「インターネット取引サービスへの不正アクセス・不正取引による被害が急増しています」（2026年12月11日更新）：2025年 不正アクセス17,718件・不正取引9,861件</li>
+<li>2020年コロナ・ショック：世界株（MSCI ACWI）は2〜3月に約3割下落し、同年中に下落前の水準を回復</li>
+</ul>`;
+  document.getElementById("lBack").onclick=()=>{document.body.classList.remove("sensei");document.getElementById("vp").style.display="";fit()};
+}
+
+</script>
+</body>
+</html>
