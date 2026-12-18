@@ -359,8 +359,8 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 
 <div id="list"></div>
 <script>
-const VER="2026-12-19b";
-// 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を5回続けて押し、暗証番号を入れると先生用）。
+const VER="2026-12-19c";
+// 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を3回続けて押し、暗証番号を入れると先生用）。
 // 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
 const SENSEI_ON="okane-nisa-sensei-on";
 const SENSEI_HASH="3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
@@ -510,7 +510,7 @@ else{let n=0,t0=0;const box=document.createElement("div");box.id="pinBox";box.in
   document.getElementById("pinNo").onclick=close;
   document.getElementById("pinOk").onclick=async()=>{const r=await senseiCheck(document.getElementById("pinIn").value.trim());if(r===true)senseiSet(true);else document.getElementById("pinMsg").textContent=r===null?"この画面では入れません。":"番号がちがいます。"};
   document.getElementById("pinIn").onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")document.getElementById("pinOk").click()};
-  document.getElementById("ver").addEventListener("click",()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<5)return;n=0;box.classList.add("on");setTimeout(()=>document.getElementById("pinIn").focus(),50)});}
+  document.getElementById("ver").addEventListener("click",()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<3)return;n=0;box.classList.add("on");setTimeout(()=>document.getElementById("pinIn").focus(),50)});}
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(["ArrowRight"," ","PageDown"].includes(e.key)){e.preventDefault();show(cur+1)}else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();show(cur-1)}else if(IS_SENSEI&&(e.key==="n"||e.key==="N")){document.getElementById("note").classList.toggle("on")}});
 let tEnd=0,tId=0;const tm=document.getElementById("tm");
 function tick(){const s=Math.max(0,Math.round((tEnd-Date.now())/1000));tm.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");tm.classList.toggle("end",s===0);if(s===0){clearInterval(tId);tId=0}}
@@ -528,7 +528,7 @@ function renderList(){
   const ex=(m,y,r)=>{const e=plan(m,r,y)[y];return `<tr><td>月${(m/10000)}万円・${y}年・年${r}%</td><td>${man(e.P)}</td><td>${man(e.V)}</td><td>${e.tax>0?"約"+man(e.tax):"0円"}</td><td>${man(e.tax-e.taxReal)}</td></tr>`};
   document.getElementById("list").innerHTML=`
 <h1>NISA 実践編　先生用</h1>
-<p><button class="btn p" id="lBack">スライドにもどる</button></p><div class="ver">版 ${VER}　／　先生用は、スライドの右上の版の表示を5回押して番号を入れると開きます（リンクは生徒と同じ1つ）。先生用では、下のバーの「メモ N」で各ページのメモ、「答え一覧」でこのページ。<code>#p4</code> のように付けるとそのページから開く。／　前回の教材：<a href="../">18歳からのお金と投資シミュレーター</a></div>
+<p><button class="btn p" id="lBack">スライドにもどる</button></p><div class="ver">版 ${VER}　／　先生用は、スライドの右上の版の表示を3回押して番号を入れると開きます（リンクは生徒と同じ1つ）。先生用では、下のバーの「メモ N」で各ページのメモ、「答え一覧」でこのページ。<code>#p4</code> のように付けるとそのページから開く。／　前回の教材：<a href="../">18歳からのお金と投資シミュレーター</a></div>
 
 <h2>ひと目で：50分の進め方</h2>
 <table><tr><th>時間</th><th>ページ</th><th>すること</th></tr>
