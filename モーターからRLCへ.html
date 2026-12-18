@@ -12,7 +12,7 @@
   流れ：じくを回すと LED が光る → 本物のモーター（固定子・回転子、うすい鉄板を重ねる、3つのなかま、ブラシレス）→ 電磁誘導（ファラデー・レンツ）→ モーター＝発電機
        → 自己誘導・インダクタンス L → R・L・C の性格 → 交流を入れると（RLC の入口）→ ワーク14問 → まとめ。計算はしない（磁気の話と同じ方針）。
   色は磁気の話と同じ：電流＝赤、磁界＝青、力＝黄、N 極＝青、S 極＝黄。専門用語は青い太字＋ふりがな（TERMS）。
-  手順・注意は N キーの先生用メモ。先生用はリンク1つの中の先生モード（右下の版の表示を5回押して暗証番号。巨大なAmazon と同じ番号）：先生用ページ（流れ・発問と答え・ワークの答え）・ページへ飛ぶ・答えが最初から出る（メモは N キー）。
+  手順・注意は N キーの先生用メモ。先生用はリンク1つの中の先生モード（右上の版の表示を3回押して暗証番号。巨大なAmazon と同じ番号）：先生用ページ（流れ・発問と答え・ワークの答え）・ページへ飛ぶ・答えが最初から出る（メモは N キー）。
 -->
 <style>
 :root{color-scheme:light;
@@ -79,7 +79,7 @@ nav button:disabled{opacity:.4;cursor:default}
 .dots{display:flex;gap:8px}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--blue)}
-#ver{font-size:14px;color:var(--sub);cursor:pointer;padding:6px 2px;user-select:none}
+#ver{position:absolute;top:6px;right:12px;font-size:14px;color:var(--sub);cursor:pointer;padding:6px 8px;user-select:none;z-index:5}
 #note{position:absolute;left:16px;right:16px;bottom:64px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
 .needle{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
 @media (prefers-reduced-motion:reduce){.needle{transition:none}}
@@ -403,13 +403,14 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <div id="note" hidden></div>
+<span id="ver"></span>
 <div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
-<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
 </div></div>
 
 <script>
 (()=>{
-const VER="2026-12-19b";
+const VER="2026-12-19c";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -422,7 +423,7 @@ const onSlide=svg=>svg.closest('.slide').classList.contains('on');
 const R2D=180/Math.PI;
 
 /* ---- 先生モード（2026-12-18 つよしさん：全教材で、リンクは1つ。暗証番号で先生用が開く）。
-   右下の版の表示を5回続けて押し、番号を入れる。番号は巨大なAmazon と同じ（コードにはハッシュだけ。本当の鍵ではない）。
+   右上の版の表示を3回続けて押し、番号を入れる。番号は巨大なAmazon と同じ（コードにはハッシュだけ。本当の鍵ではない）。
    先生用：最初に「先生用」ページ・どのページへもすぐ飛べる・メモが最初から出る・タップの答えとワークの正解が出ている。
    この教材には「操作しないと次へ進めない」所はない ---- */
 const SENSEI_ON="motor-sensei-on";
@@ -823,7 +824,7 @@ addEventListener('keydown',e=>{
 if(SENSEI){const b=$('sbar');b.hidden=false;$('dots').style.display='none';
   b.innerHTML='<b>先生用</b><select id="sJump" aria-label="ページへ">'+slides.map((x,k)=>'<option value="'+k+'">'+(k===0?'先生用：流れと答え':k+'. '+(x.querySelector('h2')||{}).textContent)+'</option>').join('')+'</select><button id="sNote">メモ</button><button id="sBack">生徒用にもどる</button>';
   $('sJump').onchange=e=>go(+e.target.value);$('sNote').onclick=()=>{$('note').hidden=!$('note').hidden};$('sBack').onclick=()=>senseiSet(false);
-}else{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<5)return;n=0;
+}else{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<3)return;n=0;
   ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off">',async()=>{
     const v=($('pinIn')||{}).value||'',r=await senseiCheck(v.trim());
     if(r===true)senseiSet(true);else tell(r===null?'この画面では入れません。':'番号がちがいます。')},'入る');
