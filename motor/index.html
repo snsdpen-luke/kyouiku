@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>電気回路α モーターから RLC へ ～回す・生む・ためる～</title>
+<!--
+  電気回路α「モーターから RLC へ」（45分）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（16枚）。1024x768 の舞台を画面に合わせて拡大縮小する。
+  2026-12-18 つよしさん（音声）「次はコイルというかモーターの話。モーターがどう作られるか、原理。そのあと RLC 回路に入るのかな。その導入」。
+  前提：12/8「磁気の話」（jiki/）でモーターが回るしくみ（電磁力・フレミング左手・整流子）は済み。予告は「次回：発電機」。そのあと クルマ電気ラボ（kuruma/）2コマ。
+  流れ：じくを回すと LED が光る → 本物のモーター（固定子・回転子、うすい鉄板を重ねる、3つのなかま、ブラシレス）→ 電磁誘導（ファラデー・レンツ）→ モーター＝発電機
+       → 自己誘導・インダクタンス L → R・L・C の性格 → 交流を入れると（RLC の入口）→ ワーク14問 → まとめ。計算はしない（磁気の話と同じ方針）。
+  色は磁気の話と同じ：電流＝赤、磁界＝青、力＝黄、N 極＝青、S 極＝黄。専門用語は青い太字＋ふりがな（TERMS）。
+  手順・注意は N キーの先生用メモ。答え・時間配分は先生用の確認ページ sensei.html（本体 モーターからRLCへ先生用.html）。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#26292e; --sub:#5d636b; --line:#d0d7de; --soft:#f5f7f9; --blue:#1a5fd0; --blue-soft:#e3ebfa; --yel:#f2c200; --yel-soft:#fff7d1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#eef1f4;color:var(--ink);font-family:var(--f-body)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:26px 44px 12px}
+.slide.on{display:flex}
+.no{font-weight:700;color:var(--blue);font-size:20px}
+h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
+.msg{font-size:30px;line-height:1.5;margin:0}
+.msg b,.pt b{background:linear-gradient(transparent 60%,var(--yel-soft) 60%)}
+.fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.fig svg{display:block;max-width:100%;max-height:100%}
+.row{display:flex;gap:18px;align-items:stretch}
+.pt{font-size:28px;line-height:1.45;margin:0}
+.pts{display:flex;flex-direction:column;gap:10px;margin:0}
+.pts div{border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:8px 16px;font-size:28px;line-height:1.4}
+.tag{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:22px}
+/* タップで答えが出るカード */
+.q{border:2px dashed var(--yel);border-radius:14px;padding:12px 16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center}
+.q .a{visibility:hidden;font-size:28px;font-weight:700;color:var(--blue);min-height:1.4em}
+.q.show{border-style:solid;border-color:var(--blue)}
+.q.show .a{visibility:visible}
+.q .hint{font-size:16px;color:var(--sub)}
+.q.show .hint{display:none}
+/* デモのボタン */
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:22px}
+.btns b{font-size:22px;margin-right:2px}
+.btns button{font:inherit;font-weight:700;font-size:22px;min-height:52px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.btns button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
+.q .d{font-size:24px;line-height:1.4}
+.q .a.big{font-size:34px}
+.ni{font-size:28px;font-weight:700}
+.ni span{color:var(--blue)}
+#wkList{flex:1;min-height:0;overflow:auto;padding-right:6px;font-size:20px;line-height:1.55}
+#wkList h3{font-size:22px;margin:14px 0 4px;padding-left:10px;border-left:6px solid var(--blue)}
+#wkList .lead{margin:2px 0 6px;color:var(--sub);font-size:18px}
+#wkList .card{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;gap:14px;align-items:flex-start}
+#wkList .card svg{flex:none;width:140px;height:auto}
+#wkList .body{flex:1;min-width:0}
+#wkList .qt{margin:0 0 8px;font-weight:700}
+#wkList .qt .n{color:var(--blue);margin-right:6px}
+#wkList .ch{display:flex;flex-wrap:wrap;gap:8px}
+#wkList .ch button{font:inherit;font-size:20px;min-height:50px;padding:6px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+#wkList .ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#wkList .ch button.ng{border-color:var(--sub);background:var(--soft);color:var(--sub);text-decoration:line-through}
+#wkList .ex{display:none;margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--yel-soft);font-size:18px}
+#wkList .card.done .ex{display:block}
+#wkList .mark{font-weight:700;margin-right:6px}
+.wkfoot{display:flex;gap:12px;align-items:center;margin:12px 0 6px}
+.wkfoot button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.term{color:var(--blue);font-weight:700}
+ruby{ruby-align:center}
+ruby rt{font-size:max(13px,.5em);font-weight:400;color:var(--sub);letter-spacing:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#ver{font-size:14px;color:var(--sub)}
+#note{position:absolute;left:16px;right:16px;bottom:64px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
+.needle{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.needle{transition:none}}
+.step{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:24px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.step .sn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:22px}
+.fx{font-size:40px;font-weight:700;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 22px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.frac i{font-style:normal;padding:0 4px}
+.frac i:first-child{border-bottom:3px solid var(--ink)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 01 問い -->
+<section class="slide on" data-note="あいさつのあと、すぐこの問い。前回のモーターは「電気を入れると回る」物でした。では逆に、モーターのじくを手で回すと、つないだ LED はどうなる？ 先に予想させてから「じくを回す」を押す。光る＝モーターは発電機にもなる。今日は「本物のモーターのつくり」→「回すと電気が生まれるしくみ（電磁誘導）」→「コイルのもう1つの顔（電流の変化をきらう＝L）」→「R・L・C がそろい、次から RLC 回路へ」と進む、と伝える。">
+  <span class="tag">電気回路α ／ モーターから RLC へ</span>
+  <h2>モーターのじくを、手で回すと？</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.4"><svg id="hook" viewBox="0 0 560 400" role="img" aria-label="モーターのじくにハンドルをつけ、LEDをつないだ図"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <p class="msg">モーターに LED をつなぎ、電池はつながずに、じくを手で回します。</p>
+      <div class="btns"><button id="hookGo">じくを回す</button></div>
+      <p class="pt" id="hookTxt" style="min-height:3em">LED は光るでしょうか？ 先に予想しましょう。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 ゴール -->
+<section class="slide" data-note="今日のゴール。①本物のモーターのつくりと、どう作るか・どんな種類があるか ②磁石を動かすと電流が生まれる（電磁誘導）＝発電機 ③コイルは自分の電流の変化をきらう（自己誘導・インダクタンス L）。これで R・L・C の3つの性格がそろい、次から RLC 回路（交流）に入る。計算はしない。図の色は前回と同じ。">
+  <span class="no">02</span>
+  <h2>今日のゴール</h2>
+  <p class="msg" style="font-size:30px;margin-bottom:14px"><b>回す</b>（モーター）→ <b>生む</b>（発電機）→ <b>ためる・きらう</b>（コイル L）→ RLC へ</p>
+  <div class="pts">
+    <div>① 本物のモーターの<b>つくり</b>と<b>種類</b>を言える</div>
+    <div>② 磁石を動かすと電流が生まれる<b>電磁誘導</b>を説明できる</div>
+    <div>③ コイルが<b>電流の変化をきらう</b>ことを知り、R・L・C の性格をくらべられる</div>
+  </div>
+  <p class="pt" style="margin-top:14px">計算はしません。最後に Chromebook でワークをします。</p>
+  <p class="pt" style="margin-top:8px;font-size:22px;color:var(--sub)">図の色：<b style="color:#d62828">電流＝赤</b>　<b style="color:#1a5fd0">磁界・磁力線＝青</b>　<b style="color:#8a6a00">力＝黄</b>　N 極＝青・S 極＝黄</p>
+</section>
+
+<!-- 03 前回のふりかえり -->
+<section class="slide" data-note="前回（磁気の話）のふりかえり。カードを読み、名前を全員で言わせてからタップ。①電流のまわりに磁界（右ねじの法則）②電線を巻くとコイル＝電磁石 ③磁界の中の電流は力を受ける（電磁力・フレミングの左手）④整流子で半回転ごとに電流を入れかえて回り続ける。ここは2分で流す。">
+  <span class="no">03</span>
+  <h2>前回のふりかえり：モーターが回るまで</h2>
+  <div class="g2">
+    <div class="q" data-q><span class="d">電流のまわりにできる磁界の向き（右手）</span><span class="a big">右ねじの法則</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">電線を巻いて、電流で磁石にする部品</span><span class="a big">コイル（電磁石）</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">磁界の中の電流が受ける力（左手）</span><span class="a big">電磁力</span><span class="hint">タップすると名前</span></div>
+    <div class="q" data-q><span class="d">半回転ごとに電流の向きを入れかえる部品</span><span class="a big">整流子</span><span class="hint">タップすると名前</span></div>
+  </div>
+</section>
+
+<!-- 04 本物のモーターの中身 -->
+<section class="slide" data-note="本物のモーターを輪切りにした図（軸の方向から見る）。ボタンを順に押して部品を光らせる。固定子（ステータ）＝ケースに固定されて動かない外側。鉄心の歯にコイルが巻いてある。回転子（ロータ）＝内側で回る部分。この図は磁石つきの回転子。軸と軸受け（ベアリング）＝回転子を支えてなめらかに回す。前回のおもちゃのモーターは「外が磁石・中がコイル」。本物の多くは逆で「外がコイル・中が磁石」。コイルが外で動かないので、電線をつなぐのが楽（ブラシがいらない）。">
+  <span class="no">04</span>
+  <h2>本物のモーターの中身（輪切り）</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.2"><svg id="cut" viewBox="0 0 440 440" role="img" aria-label="モーターを輪切りにした図。外側に固定子、内側に回転子"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="btns" id="cutBtns" style="flex-direction:column;align-items:stretch">
+        <button data-p="st">固定子（ステータ）</button>
+        <button data-p="ro">回転子（ロータ）</button>
+        <button data-p="sh">軸と軸受け</button>
+      </div>
+      <p class="pt" id="cutTxt" style="min-height:4.4em">ボタンを押すと、その部品が光ります。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 どう作る -->
+<section class="slide" data-note="工場でモーターを作る流れ（どのメーカーでもだいたい同じ）。①うすい鉄板（電磁鋼板、0.2〜0.5mm くらい。表面に絶縁の膜）を歯の形に打ち抜く ②何百枚も重ねて鉄心にする ③エナメル線を機械で歯に巻く（巻線）④回転子を作る（磁石をうめこむ、またはアルミのかご）⑤軸受け・ケースと組み立て ⑥回して、音・ゆれ・電流を検査。下の問い「なぜ1つの鉄のかたまりにしないで、うすい板を重ねる？」は答えを言わずに残す。10枚目で答えが出る（電磁誘導でうず電流が流れて熱くなるのを防ぐ）。">
+  <span class="no">05</span>
+  <h2>モーターは、どう作る？</h2>
+  <div class="g3" style="flex:none">
+    <div class="step"><span class="sn">1</span><span><b>うすい鉄板</b>を歯の形に打ち抜く</span></div>
+    <div class="step"><span class="sn">2</span><span>何百枚も<b>重ねて</b>鉄心にする</span></div>
+    <div class="step"><span class="sn">3</span><span><b>エナメル線</b>を機械で歯に巻く</span></div>
+    <div class="step"><span class="sn">4</span><span><b>回転子</b>を作る（磁石をうめこむ）</span></div>
+    <div class="step"><span class="sn">5</span><span>軸受け・ケースと<b>組み立て</b></span></div>
+    <div class="step"><span class="sn">6</span><span>回して、音・ゆれ・電流を<b>検査</b></span></div>
+  </div>
+  <div class="q" data-q style="margin-top:16px;flex:1">
+    <span class="d" style="font-size:28px">なぜ、鉄のかたまり1つにしないで、<b>うすい板を重ねる</b>の？</span>
+    <span class="a" style="font-size:26px">答えは 10 枚目で。今日の「電磁誘導」がかぎです。</span>
+    <span class="hint">考えてから、タップ</span>
+  </div>
+</section>
+
+<!-- 06 モーターのなかま -->
+<section class="slide" data-note="モーターの3つのなかま。①ブラシ付き DC モーター：前回のもの。安くて簡単。ブラシがこすれてすり減る・火花が出る。おもちゃ・電動歯ブラシ・車のパワーウインドウ。②ブラシレス DC モーター：整流子とブラシのかわりに電子回路で電流を切りかえる。長持ち・静か・効率がよい。ドローン・パソコンのファン・エアコン・多くの EV。③誘導モーター：交流で動き、回転子に磁石がいらない。回転子に電磁誘導で電流が生まれて回る（名前の由来は今日の電磁誘導）。じょうぶ。工場の機械・換気扇・ポンプ・一部の EV。カードは使われている所を予想させてからタップ。">
+  <span class="no">06</span>
+  <h2>モーターの3つのなかま</h2>
+  <div class="g3">
+    <div class="q" data-q style="justify-content:flex-start"><span class="ni"><span>①</span> ブラシ付き DC</span><span class="d">前回のモーター。整流子とブラシで切りかえる。安い。ブラシがすり減る。</span><span class="a" style="font-size:24px">おもちゃ・電動歯ブラシ・パワーウインドウ</span><span class="hint">タップすると使われている所</span></div>
+    <div class="q" data-q style="justify-content:flex-start"><span class="ni"><span>②</span> ブラシレス DC</span><span class="d"><b>電子回路</b>で電流を切りかえる。長持ち・静か・むだが少ない。</span><span class="a" style="font-size:24px">ドローン・パソコンのファン・エアコン・多くの EV</span><span class="hint">タップすると使われている所</span></div>
+    <div class="q" data-q style="justify-content:flex-start"><span class="ni"><span>③</span> 誘導モーター</span><span class="d"><b>交流</b>で回る。回転子に磁石がいらない。じょうぶ。</span><span class="a" style="font-size:24px">工場の機械・換気扇・ポンプ・一部の EV</span><span class="hint">タップすると使われている所</span></div>
+  </div>
+</section>
+
+<!-- 07 ブラシレスのしくみ -->
+<section class="slide" data-note="ブラシレスモーターのしくみ。外側の6つのコイル（固定子）は動かない。電子回路が、向かい合う2つのコイルに順番に電流を流し、片方を N 極、反対側を S 極にする。N 極・S 極の位置が順にずれていくので、中の磁石（回転子）が引っぱられて追いかけて回る。「回す」で動かし、「速く切りかえる」で回転が速くなること、「逆回り」で切りかえの順番を逆にすると逆に回ることを見せる。整流子の仕事を電子回路がしている、と結ぶ。">
+  <span class="no">07</span>
+  <h2>ブラシレス：電子回路で磁石を追いかけさせる</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.2"><svg id="bldc" viewBox="0 0 440 440" role="img" aria-label="外側の6つのコイルが順にN極とS極になり、中の磁石が追いかけて回る図"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="btns" id="bldcBtns" style="flex-direction:column;align-items:stretch">
+        <button data-b="go">回す</button>
+        <button data-b="fast">速く切りかえる</button>
+        <button data-b="rev">逆回り</button>
+      </div>
+      <p class="pt" id="bldcTxt" style="min-height:4.4em;font-size:26px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 電磁誘導のデモ -->
+<section class="slide" data-note="ここから後半。1枚目の「回すと LED が光る」の正体。コイルに検流計（小さな電流の向きと大きさを見るメーター）をつなぎ、棒磁石の N 極を出し入れする。ボタンを1つずつ押し、そのたびに針を予想させる。①近づける→右にふれる ②中で止める→0（動かしていないと電流は流れない！ここが一番大事）③遠ざける→左（逆向き）④速く近づける→大きくふれる ⑤巻き数を2倍→大きくふれる。コイルの右はしの極（近づけると N＝磁石をおし返す、遠ざけると S＝引きとめる）は次の枚のレンツの法則で使う。">
+  <span class="no">08</span>
+  <h2>磁石を動かすと、電流が生まれる？</h2>
+  <div class="fig" style="flex:1"><svg id="ind" viewBox="0 0 900 330" role="img" aria-label="コイルと検流計と棒磁石。磁石を出し入れすると針がふれる"></svg></div>
+  <div class="btns" id="indBtns">
+    <button data-m="in">近づける</button>
+    <button data-m="stay">中で止める</button>
+    <button data-m="out">遠ざける</button>
+    <button data-m="fast">速く近づける</button>
+    <button data-m="turn">巻き数 2 倍</button>
+  </div>
+  <p class="pt" id="indTxt" style="min-height:2.9em;margin-top:8px;font-size:26px"></p>
+</section>
+
+<!-- 09 ファラデーとレンツ -->
+<section class="slide" data-note="法則の名前と中身。電磁誘導：コイルを通る磁束（磁力線のたば）が変わると、コイルに電圧（誘導起電力）が生まれ、電流（誘導電流）が流れる。ファラデーの電磁誘導の法則＝大きさ：磁束の変化が速いほど、巻き数が多いほど大きい。式は形だけ見せる（計算はしない。マイナスがレンツ）。レンツの法則＝向き：磁束の変化をじゃまする向き。近づけると、コイルは N 極になって磁石をおし返す。遠ざけると S 極になって引きとめる。コイルは「変化がきらい」。この性格が後半のコイル（L）の話につながる。">
+  <span class="no">09</span>
+  <h2>電磁誘導の2つの法則</h2>
+  <div class="pts">
+    <div><b>電磁誘導</b>：コイルを通る<b>磁束が変わる</b>と、電圧が生まれて電流が流れる</div>
+    <div><b>ファラデーの法則</b>（大きさ）：磁束の変化が<b>速い</b>ほど、<b>巻き数</b>が多いほど大きい</div>
+    <div><b>レンツの法則</b>（向き）：磁束の<b>変化をじゃまする</b>向きに流れる</div>
+  </div>
+  <div class="row" style="margin-top:16px;align-items:center;gap:26px">
+    <div class="fx"><span>e</span> = − <span>N</span> × <span class="frac"><i>ΔΦ</i><i>Δt</i></span></div>
+    <p class="pt" style="font-size:22px;flex:1;color:var(--sub)">e：生まれる電圧［V］　N：巻き数<br>ΔΦ／Δt：磁束が変わる速さ［Wb/s］<br>マイナス＝変化をじゃまする向き（レンツ）</p>
+  </div>
+  <p class="msg" style="font-size:28px;margin-top:14px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">コイルは<b>変化がきらい</b>。この性格をおぼえておきましょう。</p>
+</section>
+
+<!-- 10 モーター＝発電機 -->
+<section class="slide" data-note="モーターと発電機は同じつくり。電気を入れると回る＝モーター（電磁力）。回すと電気が生まれる＝発電機（電磁誘導）。1枚目の LED はこれ。例：EV・ハイブリッド車の回生ブレーキ（減速のときモーターを発電機にして電池にもどす。クルマ電気ラボで出てきた）、自転車のライト、発電所（タービンで大きな発電機を回す）。5枚目の答え：鉄心の中でも磁束が変わるので、鉄の中にうずを巻く電流（うず電流）が流れて熱になる＝むだ。うすい板を絶縁して重ねると、うず電流が流れにくい。誘導モーターの『誘導』も電磁誘導の誘導。">
+  <span class="no">10</span>
+  <h2>モーターと発電機は、同じつくり</h2>
+  <div class="fig" style="flex:none;height:190px"><svg id="mg" viewBox="0 0 900 190" role="img" aria-label="電気を入れると回るのがモーター、回すと電気が出るのが発電機"></svg></div>
+  <p class="pt" style="margin:6px 0 10px">例：電気自動車の<b>回生ブレーキ</b>・自転車のライト・発電所</p>
+  <div class="g2" style="flex:1">
+    <div class="q" data-q><span class="d">5枚目：なぜ鉄心は、うすい板を重ねる？</span><span class="a" style="font-size:24px;line-height:1.4">鉄の中にも電磁誘導で<b>うず電流</b>が流れて熱になる。うすい板に分けると流れにくい。</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">6枚目：「誘導モーター」の「誘導」とは？</span><span class="a" style="font-size:24px;line-height:1.4">電磁誘導のこと。回転子に電流が<b>生まれて</b>回る。</span><span class="hint">タップすると答え</span></div>
+  </div>
+</section>
+
+<!-- 11 自己誘導のデモ -->
+<section class="slide" data-note="コイル自身にも電磁誘導が起きる＝自己誘導。電池・スイッチ・電球の回路で、まん中を「抵抗」と「コイル」で入れかえてくらべる。抵抗：スイッチを入れた瞬間に電流が流れ、切るとすぐ0。コイル：入れても電流はゆっくりしかふえない（電流がふえる＝磁束がふえる → それをじゃまする電圧が自分に生まれる）。切ると、電流が急にへるのをじゃまして大きな電圧が生まれ、スイッチに火花が飛ぶことがある。グラフ（横＝時間、たて＝電流）で形をくらべる。リレーやモーターの電源を切るとき火花・ノイズが出るのはこれ（だからダイオードで守る：シーケンス制御の話とつながる）。">
+  <span class="no">11</span>
+  <h2>コイルは、自分の電流の変化もきらう</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1"><svg id="self" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・抵抗またはコイル・電球の回路と、電流のグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="selfPart"><b>まん中：</b><button data-k="R">抵抗</button><button data-k="L">コイル</button></div>
+      <div class="btns"><button id="selfSw" style="min-width:220px">スイッチを入れる</button></div>
+      <div class="fig" style="flex:none"><svg id="selfG" viewBox="0 0 440 210" role="img" aria-label="電流と時間のグラフ"></svg></div>
+      <p class="pt" id="selfTxt" style="min-height:3em;font-size:23px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 インダクタンス -->
+<section class="slide" data-note="名前のまとめ。自己誘導：自分の電流が変わると、自分にそれをじゃまする電圧（逆起電力）が生まれる。その起きやすさがインダクタンス、記号 L、単位 H（ヘンリー）。前回出てきた「コイル＝L・H」の L はこれ。巻き数が多いほど、鉄心があるほど L は大きい（前回の電磁石を強くする方法と同じ）。L が大きいほど、電流の変化を強くきらう。たとえ：重い台車はおしても急には動き出さず、動き出すと急には止まらない。電流にとってのコイルは、重い台車のようなもの。">
+  <span class="no">12</span>
+  <h2>コイルの性格の強さ＝インダクタンス L</h2>
+  <div class="pts">
+    <div><b>自己誘導</b>：自分の電流が変わると、それを<b>じゃまする電圧</b>が自分に生まれる</div>
+    <div>その強さが<b>インダクタンス</b>。記号 <b>L</b>・単位 <b>H</b>（ヘンリー）</div>
+    <div>巻き数が多いほど・鉄心があるほど、L は<b>大きい</b></div>
+  </div>
+  <div class="row" style="margin-top:16px;flex:1;min-height:0">
+    <div class="q" data-q style="flex:1"><span class="d" style="font-size:26px">L が大きいコイルは、電流を…</span><span class="a" style="font-size:28px">急にふやしにくく、急に止めにくい</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="flex:1"><span class="d" style="font-size:26px">リレーやモーターの電源を切ったとき、スイッチに出るのは？</span><span class="a" style="font-size:28px">火花（大きな電圧）</span><span class="hint">タップすると答え</span></div>
+  </div>
+</section>
+
+<!-- 13 R・L・C -->
+<section class="slide" data-note="これで電気をコントロールする3つの部品の性格がそろった。R 抵抗：電流をいつも同じようにじゃまして、電気を熱にする。L コイル：磁界にエネルギーをためる。電流の急な変化をきらう。C コンデンサ：電界にためる（コンデンサの回で学んだ）。電圧の急な変化をきらう（充電に時間がかかる）。L と C は「ためる」なかまで、きらうものが電流と電圧で対になっている。カードをタップして性格を答えさせる。">
+  <span class="no">13</span>
+  <h2>R・L・C の性格がそろいました</h2>
+  <div class="g3">
+    <div class="q" data-q><span class="ni"><span>R</span> 抵抗［Ω］</span><svg viewBox="0 0 160 50" width="160" aria-hidden="true"><path d="M0 25H30M130 25H160" stroke="#26292e" stroke-width="4"/><rect x="30" y="12" width="100" height="26" fill="#fff" stroke="#26292e" stroke-width="4"/></svg><span class="a" style="font-size:24px;line-height:1.4">いつも同じように<br>じゃまする・熱にする</span><span class="hint">タップすると性格</span></div>
+    <div class="q" data-q><span class="ni"><span>L</span> コイル［H］</span><svg viewBox="0 0 160 50" width="160" aria-hidden="true"><path d="M0 30H20a15 15 0 0 1 30 0a15 15 0 0 1 30 0a15 15 0 0 1 30 0a15 15 0 0 1 30 0H160" fill="none" stroke="#26292e" stroke-width="4"/></svg><span class="a" style="font-size:24px;line-height:1.4">磁界にためる<br><b>電流</b>の急な変化をきらう</span><span class="hint">タップすると性格</span></div>
+    <div class="q" data-q><span class="ni"><span>C</span> コンデンサ［F］</span><svg viewBox="0 0 160 50" width="160" aria-hidden="true"><path d="M0 25H72M88 25H160M72 5V45M88 5V45" stroke="#26292e" stroke-width="4"/></svg><span class="a" style="font-size:24px;line-height:1.4">電界にためる<br><b>電圧</b>の急な変化をきらう</span><span class="hint">タップすると性格</span></div>
+  </div>
+</section>
+
+<!-- 14 交流を入れると -->
+<section class="slide" data-note="次からの RLC 回路への入口。交流は、電流の向きが1秒に何回も入れかわる電気（家のコンセントは東日本 50 回・西日本 60 回）。1秒に入れかわる回数が周波数［Hz］。同じ電圧の交流を R・L・C それぞれ1つにつないで、周波数を変える。R：周波数に関係なく同じ電流。L：周波数が高い（変化が速い）ほど電流が流れにくい＝変化がきらいだから。C：周波数が高いほど電流が流れやすい（ためる前に向きが変わるので、ずっと出入りしている）。L と C は逆の性格。この2つを組み合わせると、ある周波数だけを選ぶ回路が作れる（ラジオ・スマホ・ワイヤレス充電）→ 次から RLC 回路。グラフの高さは R を基準にした目安。">
+  <span class="no">14</span>
+  <h2>次の入口：交流を入れると、どうなる？</h2>
+  <p class="pt" style="margin-bottom:8px">向きが入れかわる電気（交流）。1秒に入れかわる回数＝<b>周波数</b>［Hz］</p>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.3"><svg id="acBar" viewBox="0 0 520 380" role="img" aria-label="周波数を変えたときの R・L・C の電流の棒グラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="btns" id="acBtns" style="flex-direction:column;align-items:stretch">
+        <button data-f="0">周波数：低い</button>
+        <button data-f="1">周波数：ふつう</button>
+        <button data-f="2">周波数：高い</button>
+      </div>
+      <p class="pt" id="acTxt" style="min-height:4.4em;font-size:25px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 15 ワーク -->
+<section class="slide" data-note="ワーク（8分）。生徒は自分のタブのこのページで解く（スクロールして14問）。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">15</span><h2 style="flex:1">ワーク：14問（8分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして14問。まちがえたら解説を読みましょう。</p></div>
+  <div class="wkfoot"><button id="wkAgain">はじめからやり直す</button><span id="wkAll" style="font-weight:700"></span></div>
+</section>
+
+<!-- 16 まとめ -->
+<section class="slide" data-note="まとめ。本物のモーターは固定子（外・コイル）と回転子（内・磁石）。うすい鉄板を重ねて作る。ブラシ付き・ブラシレス・誘導の3つ。磁束が変わるとコイルに電圧が生まれる（電磁誘導）＝発電機。コイルは自分の電流の変化もきらう（自己誘導、その強さがインダクタンス L）。R・L・C の性格がそろった。次回から：交流と RLC 回路。">
+  <span class="no">16</span>
+  <h2>まとめ</h2>
+  <div class="fig" style="flex-direction:column;align-items:stretch;gap:12px">
+    <div class="pts">
+      <div>本物のモーター＝<b>固定子</b>（外）＋<b>回転子</b>（内）。うすい鉄板を重ねて作る</div>
+      <div>ブラシ付き・<b>ブラシレス</b>（電子回路で切りかえ）・<b>誘導</b>（交流）</div>
+      <div>磁束が変わると電圧が生まれる＝<b>電磁誘導</b>（モーター＝発電機）</div>
+      <div>コイルは自分の電流の変化もきらう＝<b>自己誘導</b>。強さは <b>L</b>［H］</div>
+    </div>
+    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回から：交流を入れると、L と C は逆の性格。<b>RLC 回路</b>へ。</p>
+  </div>
+</section>
+
+<div id="note" hidden></div>
+<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+(()=>{
+const VER="2026-12-19a";
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const txt=(parent,x,y,s,opt={})=>{const t=el('text',Object.assign({x,y,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:INK},opt),parent);t.textContent=s;return t};
+function arrowHead(parent,x,y,ang,size,color){
+  el('path',{d:`M${size} 0L${-size*.7} ${-size*.7}L${-size*.7} ${size*.7}z`,fill:color,transform:`translate(${x},${y}) rotate(${ang})`},parent);
+}
+const onSlide=svg=>svg.closest('.slide').classList.contains('on');
+const R2D=180/Math.PI;
+
+/* ---- 01 モーターのじくを回すと LED が光る ---- */
+(function(){
+  const s=$('hook');
+  // モーター（横向きの円柱）
+  el('rect',{x:70,y:130,width:200,height:140,rx:10,fill:'#d0d7de',stroke:INK,'stroke-width':3},s);
+  el('ellipse',{cx:270,cy:200,rx:22,ry:70,fill:'#e9edf1',stroke:INK,'stroke-width':3},s);
+  txt(s,160,210,'モーター',{'font-size':28});
+  el('rect',{x:288,y:193,width:70,height:14,fill:'#8a9099'},s);  // じく
+  const crank=el('g',{transform:'translate(370,200)'},s);
+  el('circle',{r:46,fill:'#fff',stroke:INK,'stroke-width':4},crank);
+  const arm=el('g',{},crank);
+  el('line',{x1:0,y1:0,x2:0,y2:-40,stroke:INK,'stroke-width':8,'stroke-linecap':'round'},arm);
+  el('circle',{cx:0,cy:-40,r:11,fill:BLUE},arm);
+  txt(s,370,272,'ハンドル',{'font-size':20,fill:SUB});
+  // 導線と LED
+  el('path',{d:'M110 270V350H500V325M230 270V330H480V325',fill:'none',stroke:RED,'stroke-width':4},s);
+  const glow=el('circle',{cx:490,cy:300,r:46,fill:YEL,opacity:0},s);
+  el('path',{d:'M472 325V302a18 18 0 0 1 36 0V325z',fill:'#fff',stroke:INK,'stroke-width':3},s);
+  txt(s,490,262,'LED',{'font-size':22});
+  const st={run:false,a:0,last:0};
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(st.run&&onSlide(s)){st.a+=dt*360;arm.setAttribute('transform',`rotate(${st.a})`);glow.setAttribute('opacity',(.55+.25*Math.abs(Math.sin(st.a*Math.PI/180))).toFixed(2))}
+    requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+  $('hookGo').onclick=()=>{st.run=!st.run;$('hookGo').textContent=st.run?'回すのをやめる':'じくを回す';$('hookGo').classList.toggle('on',st.run);
+    if(!st.run)glow.setAttribute('opacity',0);
+    $('hookTxt').innerHTML=st.run?'<b>光りました。</b>電池がないのに、電気が生まれています。モーターは<b>発電機</b>にもなります。':'回すのをやめると、消えます。'};
+})();
+
+/* ---- 04 モーターの輪切り ---- */
+(function(){
+  const s=$('cut'),c=220;
+  const gSt=el('g',{},s),gRo=el('g',{},s),gSh=el('g',{},s);
+  el('circle',{cx:c,cy:c,r:205,fill:'#fff',stroke:INK,'stroke-width':3},gSt); // ケース
+  el('circle',{cx:c,cy:c,r:190,fill:'#8a9099'},gSt);
+  el('circle',{cx:c,cy:c,r:162,fill:'#fff'},gSt);
+  for(let k=0;k<6;k++){const g=el('g',{transform:`rotate(${k*60} ${c} ${c})`},gSt);
+    el('rect',{x:c+108,y:c-16,width:58,height:32,fill:'#8a9099'},g);              // 歯
+    el('rect',{x:c+104,y:c-26,width:10,height:52,rx:3,fill:'#8a9099'},g);          // 歯の先
+    el('rect',{x:c+120,y:c-28,width:40,height:56,rx:8,fill:'#e7c9a0',stroke:'#8a5a2b','stroke-width':2},g); // 巻いた線
+    for(let i=0;i<4;i++)el('line',{x1:c+126+i*9,y1:c-28,x2:c+126+i*9,y2:c+28,stroke:'#8a5a2b','stroke-width':1.5},g);
+  }
+  el('circle',{cx:c,cy:c,r:94,fill:'#d0d7de',stroke:INK,'stroke-width':2},gRo);
+  el('path',{d:`M${c} ${c-94}A94 94 0 0 0 ${c} ${c+94}L${c} ${c+76}A76 76 0 0 1 ${c} ${c-76}z`,fill:BLUE},gRo);
+  el('path',{d:`M${c} ${c-94}A94 94 0 0 1 ${c} ${c+94}L${c} ${c+76}A76 76 0 0 0 ${c} ${c-76}z`,fill:YEL},gRo);
+  txt(gRo,c-60,c+9,'N',{'font-size':28,fill:'#fff'});txt(gRo,c+60,c+9,'S',{'font-size':28});
+  el('circle',{cx:c,cy:c,r:30,fill:'#fff',stroke:INK,'stroke-width':3,'stroke-dasharray':'5 4'},gSh);
+  el('circle',{cx:c,cy:c,r:18,fill:INK},gSh);
+  const parts={st:gSt,ro:gRo,sh:gSh};
+  const T={st:'<b>固定子（ステータ）</b>：ケースに固定され、<b>動かない</b>。鉄心の歯にコイルが巻いてあります。',
+           ro:'<b>回転子（ロータ）</b>：内側で<b>回る</b>部分。この図は磁石つき。前回のおもちゃとは、磁石とコイルの場所が逆です。',
+           sh:'<b>軸と軸受け</b>：回転子を支え、なめらかに回します。軸受け（ベアリング）は点線の輪。'};
+  $('cutBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;
+    [...$('cutBtns').children].forEach(x=>x.classList.toggle('on',x===b));
+    for(const k in parts)parts[k].setAttribute('opacity',k===p?1:.22);
+    $('cutTxt').innerHTML=T[p]});
+})();
+
+/* ---- 07 ブラシレスモーター。外の6つのコイルのうち、角度 φ のコイルを N、反対側を S にする。
+   回転子の磁石の S 端が φ を向くよう引っぱられる（N 端は φ+180°）。φ を 60° ずつずらすと回る ---- */
+(function(){
+  const s=$('bldc'),c=220;
+  const st={run:false,fast:false,dir:1,k:0,th:180,last:0,acc:0};
+  const coils=[];
+  for(let k=0;k<6;k++){const g=el('g',{transform:`rotate(${k*60} ${c} ${c})`},s);
+    el('rect',{x:c+150,y:c-20,width:50,height:40,fill:'#8a9099'},g);
+    const r=el('rect',{x:c+112,y:c-34,width:44,height:68,rx:10,fill:'#e3e7eb',stroke:INK,'stroke-width':2},g);
+    const t=el('text',{x:c+134,y:c+10,'font-size':28,'font-weight':700,'text-anchor':'middle',fill:INK,transform:`rotate(${-k*60} ${c+134} ${c})`},g);
+    coils.push({r,t});
+  }
+  const rot=el('g',{},s);
+  el('rect',{x:c-80,y:c-22,width:80,height:44,fill:YEL},rot);
+  el('rect',{x:c,y:c-22,width:80,height:44,fill:BLUE},rot);
+  const tS=txt(rot,c-50,c+10,'S',{'font-size':26}), tN=txt(rot,c+50,c+10,'N',{'font-size':26,fill:'#fff'});
+  el('circle',{cx:c,cy:c,r:10,fill:INK},s);
+  function paint(){
+    const phi=((st.k*st.dir)%6+6)%6;
+    coils.forEach((o,i)=>{const isN=st.run&&i===phi,isS=st.run&&i===(phi+3)%6;
+      o.r.setAttribute('fill',isN?BLUE:isS?YEL:'#e3e7eb');o.t.textContent=isN?'N':isS?'S':'';o.t.setAttribute('fill',isN?'#fff':INK)});
+    rot.setAttribute('transform',`rotate(${st.th} ${c} ${c})`);
+    tS.setAttribute('transform',`rotate(${-st.th} ${c-50} ${c})`);tN.setAttribute('transform',`rotate(${-st.th} ${c+50} ${c})`);
+  }
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(onSlide(s)){
+      if(st.run){st.acc+=dt;const per=st.fast?.18:.75;if(st.acc>=per){st.acc=0;st.k++}}
+      const phi=((st.k*st.dir)%6+6)%6*60, target=st.run?phi+180:st.th;
+      let d=((target-st.th)%360+540)%360-180; st.th+=d*Math.min(1,dt*(st.fast?14:6));
+      paint();
+    }
+    requestAnimationFrame(step)}
+  function say(){
+    $('bldcTxt').innerHTML=!st.run?'電流なし：コイルは磁石になっていません。':
+      (st.fast?'切りかえが<b>速い</b>ほど、<b>速く</b>回ります。':'電子回路が、コイルを<b>順番に</b> N 極・S 極にします。中の磁石が<b>追いかけて</b>回ります。')+(st.dir<0?'<br>順番を逆にすると、<b>逆に</b>回ります。':'');
+    const B=$('bldcBtns').children;B[0].textContent=st.run?'止める':'回す';B[0].classList.toggle('on',st.run);
+    B[1].classList.toggle('on',st.fast);B[2].classList.toggle('on',st.dir<0);
+    [B[1],B[2]].forEach(b=>{b.disabled=!st.run;b.style.opacity=st.run?1:.4});
+  }
+  $('bldcBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    const k=b.dataset.b;if(k==='go'){st.run=!st.run;if(!st.run){st.fast=false;st.dir=1}}
+    if(k==='fast')st.fast=!st.fast;
+    if(k==='rev'){st.dir=-st.dir;st.k=-st.k}
+    say()});
+  paint();say();requestAnimationFrame(step);
+})();
+
+/* ---- コイルのつる巻き（横から見る）。磁気の話と同じ形 ---- */
+function helix(x0,x1,cy,r,turns){
+  const p=(x1-x0)/turns, e=p*.55, front=[], back=[];
+  const pt=(i,th)=>[x0+p*(i+th/(2*Math.PI))+e*Math.sin(th), cy+r*Math.cos(th)];
+  const seg=(i,a,b)=>{let d='';for(let k=0;k<=16;k++){const [x,y]=pt(i,a+(b-a)*k/16);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+  for(let i=0;i<turns;i++){front.push(seg(i,0,Math.PI));back.push(seg(i,Math.PI,2*Math.PI))}
+  return {front,back,start:pt(0,0),end:pt(turns-1,2*Math.PI)};
+}
+
+/* ---- 08 電磁誘導。磁石の N 極の先の位置 xm。コイルを通る磁束 Φ(xm)（中に入るほど大きい）。
+   針のふれ ∝ 巻き数 × dΦ/dt。Φ がふえる（近づける）と右、へる（遠ざける）と左。
+   レンツ：Φ がふえるとき、コイルの右はし（磁石側）は N 極になっておし返す。へるときは S 極で引きとめる ---- */
+(function(){
+  const s=$('ind'),x0=330,x1=600,cy=140,r=62,FAR=760,IN=440;
+  const Phi=x=>{const u=Math.max(0,x-IN);return 1/(1+(u/90)**2)};
+  const st={xm:FAR,turns:6,anim:null,needle:0,rate:0,last:0,msg:''};
+  const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
+  // 目安：ふつうに近づけたときの針の最大が 24° になるように K を決める
+  let peak=0;for(let i=1;i<=200;i++){const a=FAR+(IN-FAR)*ease((i-1)/200),b=FAR+(IN-FAR)*ease(i/200);peak=Math.max(peak,(Phi(b)-Phi(a))/(1.6/200))}
+  const K=24/(peak*6);
+  const back=el('g',{},s),mag=el('g',{},s),front=el('g',{},s),lab=el('g',{},s),stat=el('g',{},s);
+  // 検流計
+  const mx=130,my=210;
+  el('path',{d:`M${mx-95} ${my}A95 95 0 0 1 ${mx+95} ${my}Z`,fill:'#fff',stroke:INK,'stroke-width':3},stat);
+  for(let a=-60;a<=60;a+=20){const t=(a-90)/R2D;el('line',{x1:mx+80*Math.cos(t),y1:my+80*Math.sin(t),x2:mx+90*Math.cos(t),y2:my+90*Math.sin(t),stroke:INK,'stroke-width':a?2:3},stat)}
+  txt(stat,mx,my+30,'検流計',{'font-size':20});
+  txt(stat,mx-70,my-60,'左',{'font-size':18,fill:SUB});txt(stat,mx+70,my-60,'右',{'font-size':18,fill:SUB});
+  const ndl=el('line',{x1:mx,y1:my,x2:mx,y2:my-82,stroke:RED,'stroke-width':4,'stroke-linecap':'round'},stat);
+  el('circle',{cx:mx,cy:my,r:7,fill:INK},stat);
+  function drawCoil(){
+    back.innerHTML='';front.innerHTML='';
+    const h=helix(x0,x1,cy,r,st.turns),w=st.turns>6?3:5;
+    h.back.forEach(d=>el('path',{d,stroke:GRAY,'stroke-width':w-1,fill:'none','stroke-linecap':'round'},back));
+    h.front.forEach(d=>el('path',{d,stroke:INK,'stroke-width':w,fill:'none','stroke-linecap':'round'},front));
+    el('path',{d:`M${h.start[0]} ${h.start[1]}V285H${mx-40}V${my}`,stroke:INK,'stroke-width':3,fill:'none'},back);
+    el('path',{d:`M${h.end[0]} ${h.end[1]}V300H${mx+40}V${my}`,stroke:INK,'stroke-width':3,fill:'none'},back);
+    txt(front,(x0+x1)/2,40,`コイル（巻き数 ${st.turns===6?'ふつう':'2倍'}）`,{'font-size':20,fill:SUB});
+  }
+  function drawMag(){
+    mag.innerHTML='';
+    el('rect',{x:st.xm,y:cy-24,width:110,height:48,fill:BLUE},mag);
+    el('rect',{x:st.xm+110,y:cy-24,width:110,height:48,fill:YEL},mag);
+    txt(mag,st.xm+30,cy+10,'N',{'font-size':28,fill:'#fff'});txt(mag,st.xm+190,cy+10,'S',{'font-size':28});
+    // 磁石から出る磁力線（N から左へ）
+    for(const dy of [-12,12])el('line',{x1:st.xm-6,y1:cy+dy,x2:st.xm-60,y2:cy+dy*2.2,stroke:BLUE,'stroke-width':2.5,opacity:.6},mag);
+  }
+  function drawLab(){
+    lab.innerHTML='';
+    const v=st.rate; if(Math.abs(v)*K*st.turns<2)return;
+    const isN=v>0, x=x1+12, y=cy+r+40;
+    el('circle',{cx:x,cy:y,r:20,fill:isN?BLUE:YEL},lab);
+    txt(lab,x,y+8,isN?'N':'S',{'font-size':22,fill:isN?'#fff':INK});
+    txt(lab,x+30,y+8,isN?'おし返す':'引きとめる',{'font-size':20,'text-anchor':'start',fill:isN?BLUE:DYEL});
+  }
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(onSlide(s)){
+      const p0=Phi(st.xm);
+      if(st.anim){const a=st.anim;a.t+=dt;const u=Math.min(1,a.t/a.dur);st.xm=a.from+(a.to-a.from)*ease(u);if(u>=1){st.anim=null;$('indTxt').innerHTML=st.msg}}
+      st.rate=dt>0?(Phi(st.xm)-p0)/dt:0;
+      const target=Math.max(-70,Math.min(70,K*st.turns*st.rate));
+      st.needle+=(target-st.needle)*Math.min(1,dt*12);
+      ndl.setAttribute('transform',`rotate(${st.needle.toFixed(1)} ${mx} ${my})`);
+      drawMag();drawLab();
+    }
+    requestAnimationFrame(step)}
+  function move(to,dur,during,after){st.anim={from:st.xm,to,dur,t:0};st.msg=after;$('indTxt').innerHTML=during}
+  const M={
+    in:()=>st.xm>IN+1?move(IN,1.6,'近づけています…','近づけている間、針が<b>右</b>にふれました。コイルに電流が生まれました。'):($('indTxt').innerHTML='もう中に入っています。「遠ざける」を押しましょう。'),
+    stay:()=>{if(st.xm>IN+1){$('indTxt').innerHTML='先に「近づける」で中に入れましょう。';return}
+      $('indTxt').innerHTML='磁石が中にあっても、<b>止まっていると針は 0</b>。電流は流れません。'},
+    out:()=>st.xm<FAR-1?move(FAR,1.6,'遠ざけています…','遠ざけると、針は<b>左</b>（逆向き）にふれました。'):($('indTxt').innerHTML='もう外にあります。「近づける」を押しましょう。'),
+    fast:()=>{if(st.xm<FAR-1){st.xm=FAR}move(IN,.45,'速く近づけています…','<b>速く</b>動かすと、針は<b>大きく</b>ふれました。')},
+    turn:()=>{st.turns=st.turns===6?12:6;drawCoil();$('indBtns').querySelector('[data-m=turn]').classList.toggle('on',st.turns>6);
+      $('indTxt').innerHTML=st.turns>6?'巻き数を 2 倍にしました。もう一度、出し入れしてみましょう（ふれが<b>大きく</b>なります）。':'巻き数をもとにもどしました。'}
+  };
+  $('indBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.anim)return;M[b.dataset.m]()});
+  drawCoil();drawMag();$('indTxt').innerHTML='ボタンを押す前に、針がどちらにふれるか予想しましょう。';
+  requestAnimationFrame(step);
+})();
+
+/* ---- 10 モーターと発電機 ---- */
+(function(){
+  const s=$('mg');
+  const box=(x,label)=>{el('rect',{x,y:60,width:170,height:80,rx:12,fill:'#fff',stroke:INK,'stroke-width':3},s);txt(s,x+85,110,label,{'font-size':28})};
+  const arr=(x1,x2,color,label)=>{el('line',{x1,y1:100,x2:x2-14,y2:100,stroke:color,'stroke-width':8},s);arrowHead(s,x2-8,100,0,16,color);txt(s,(x1+x2)/2,80,label,{'font-size':24,fill:color===YEL?DYEL:color})};
+  arr(10,110,RED,'電気');box(110,'モーター');arr(280,400,YEL,'回る');
+  el('line',{x1:450,y1:30,x2:450,y2:170,stroke:LINE,'stroke-width':2},s);
+  arr(480,590,YEL,'回す');box(590,'発電機');arr(760,890,RED,'電気');
+  txt(s,195,170,'電磁力（前回）',{'font-size':20,fill:SUB});txt(s,675,170,'電磁誘導（今日）',{'font-size':20,fill:SUB});
+})();
+
+/* ---- 11 自己誘導。電池・スイッチ・（抵抗かコイル）・電球。
+   電流（最大を 1）：抵抗はすぐ 1 / すぐ 0。コイルは入れると i=1−(1−i0)e^(−t/τ)、τ=0.7 秒。
+   切ると電流は急にへらされ、それをじゃまする大きな電圧でスイッチに火花（ここでは 0.12 秒で 0 へ） ---- */
+(function(){
+  const s=$('self'),g=$('selfG');
+  const st={part:'L',on:false,ev:null,i:0,last:0,pts:[]};
+  const L0=70,R0=390,T0=70,B0=350;
+  const wire=el('g',{},s),swG=el('g',{},s),partG=el('g',{},s),lampG=el('g',{},s),spark=el('g',{opacity:0},s);
+  el('path',{d:`M${L0} 180V${T0}H170M290 ${T0}H${R0}V140M${R0} 280V${B0}H260M200 ${B0}H${L0}V240`,fill:'none',stroke:INK,'stroke-width':4},wire);
+  // 電池（左の辺、180〜240）
+  el('line',{x1:L0-30,y1:200,x2:L0+30,y2:200,stroke:INK,'stroke-width':4},wire);
+  el('line',{x1:L0-16,y1:220,x2:L0+16,y2:220,stroke:INK,'stroke-width':8},wire);
+  el('path',{d:`M${L0} 180V200M${L0} 220V240`,stroke:INK,'stroke-width':4},wire);
+  txt(wire,L0+52,216,'電池',{'font-size':20,'text-anchor':'start'});
+  // スイッチ（上の辺 170〜290）
+  el('circle',{cx:170,cy:T0,r:7,fill:INK},swG);el('circle',{cx:290,cy:T0,r:7,fill:INK},swG);
+  const lever=el('line',{x1:170,y1:T0,x2:280,y2:T0-50,stroke:INK,'stroke-width':6,'stroke-linecap':'round'},swG);
+  txt(swG,230,T0+36,'スイッチ',{'font-size':20});
+  // 火花
+  for(let k=0;k<8;k++){const a=k*45/R2D;el('line',{x1:290+10*Math.cos(a),y1:T0+10*Math.sin(a),x2:290+30*Math.cos(a),y2:T0+30*Math.sin(a),stroke:'#e0a800','stroke-width':5,'stroke-linecap':'round'},spark)}
+  txt(spark,290,T0-40,'火花！',{'font-size':22,fill:DYEL});
+  // 電球（下の辺 200〜260）
+  const glow=el('circle',{cx:230,cy:B0,r:44,fill:YEL,opacity:0},lampG);
+  el('circle',{cx:230,cy:B0,r:26,fill:'#fff',stroke:INK,'stroke-width':4},lampG);
+  el('path',{d:`M212 ${B0-18}l36 36M248 ${B0-18}l-36 36`,stroke:INK,'stroke-width':3},lampG);
+  txt(lampG,230,B0+56,'電球',{'font-size':20});
+  function drawPart(){
+    partG.innerHTML='';
+    if(st.part==='R'){el('rect',{x:R0-20,y:140,width:40,height:140,fill:'#fff',stroke:INK,'stroke-width':4},partG);txt(partG,R0-36,216,'抵抗',{'font-size':22,'text-anchor':'end'})}
+    else{el('path',{d:`M${R0} 140`+Array(5).fill('a14 14 0 0 1 0 28').join(''),fill:'none',stroke:INK,'stroke-width':4},partG);
+      txt(partG,R0-36,216,'コイル',{'font-size':22,'text-anchor':'end'})}
+  }
+  // グラフ
+  const gx0=46,gx1=420,gy0=170,gy1=24,TW=3.5;
+  el('path',{d:`M${gx0} ${gy1-6}V${gy0}H${gx1+6}`,fill:'none',stroke:INK,'stroke-width':2},g);
+  txt(g,gx0-8,gy1+4,'電流',{'font-size':16,'text-anchor':'end',fill:SUB});
+  txt(g,gx1,gy0+24,'時間 →',{'font-size':16,'text-anchor':'end',fill:SUB});
+  txt(g,gx0+4,gy0+24,'押した瞬間',{'font-size':16,'text-anchor':'start',fill:SUB});
+  el('line',{x1:gx0,y1:gy1,x2:gx1,y2:gy1,stroke:LINE,'stroke-width':1.5,'stroke-dasharray':'5 5'},g);
+  const curve=el('polyline',{fill:'none',stroke:RED,'stroke-width':4,points:''},g);
+  function iAt(ev,t){
+    if(ev.on)return st.part==='R'?1:1-(1-ev.i0)*Math.exp(-t/.7);
+    return st.part==='R'?0:ev.i0*Math.exp(-t/.04);
+  }
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(onSlide(s)&&st.ev){const ev=st.ev;
+      if(ev.t<TW){ev.t=Math.min(TW,ev.t+dt);st.i=iAt(ev,ev.t);
+        // グラフは細かく（抵抗の段・コイルの火花も見えるように）
+        const n=Math.ceil(ev.t/TW*300),pts=[];
+        for(let k=0;k<=n;k++){const tt=k*TW/300;pts.push(`${(gx0+tt/TW*(gx1-gx0)).toFixed(1)},${(gy0-iAt(ev,tt)*(gy0-gy1)).toFixed(1)}`)}
+        pts.unshift(`${gx0},${(gy0-ev.i0*(gy0-gy1)).toFixed(1)}`);
+        curve.setAttribute('points',pts.join(' '));
+        glow.setAttribute('opacity',(st.i*.8).toFixed(2));
+        spark.setAttribute('opacity',(!ev.on&&st.part==='L'&&ev.i0>.05&&ev.t<.5)?1:0);
+      }
+    }
+    requestAnimationFrame(step)}
+  function say(){
+    const L=st.part==='L', ev=st.ev;
+    $('selfTxt').innerHTML=!ev?'スイッチを入れて、電球と電流のグラフを見ましょう。':
+      ev.on?(L?'コイル：電流が<b>ゆっくり</b>しかふえません。ふえるのをじゃましています。':'抵抗：入れた瞬間に、電流が<b>すぐ</b>流れます。'):
+      (L?'コイル：急に止められるのをじゃまして<b>大きな電圧</b>が生まれ、スイッチに<b>火花</b>が飛びました。':'抵抗：切るとすぐ 0 になります。');
+    $('selfSw').textContent=st.on?'スイッチを切る':'スイッチを入れる';$('selfSw').classList.toggle('on',st.on);
+    [...$('selfPart').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.k===st.part));
+  }
+  function setLever(){lever.setAttribute('x2',st.on?290:280);lever.setAttribute('y2',st.on?T0:T0-50)}
+  $('selfSw').onclick=()=>{st.on=!st.on;st.ev={on:st.on,i0:st.i,t:0};setLever();say()};
+  $('selfPart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.part=b.dataset.k;st.on=false;st.ev=null;st.i=0;
+    curve.setAttribute('points','');glow.setAttribute('opacity',0);spark.setAttribute('opacity',0);setLever();drawPart();say()});
+  drawPart();say();requestAnimationFrame(step);
+})();
+
+/* ---- 14 交流の周波数と R・L・C の電流（R を 1 とした目安）。
+   L の電流 ∝ 1/f、C の電流 ∝ f（ふつうの周波数で 3 つとも同じになるように部品を選んだ形） ---- */
+(function(){
+  const s=$('acBar'),M=[.25,1,4],gy=330,H=230;
+  const wave=el('path',{fill:'none',stroke:RED,'stroke-width':3},s);
+  const bars=el('g',{},s);
+  el('line',{x1:40,y1:gy,x2:500,y2:gy,stroke:INK,'stroke-width':2},s);
+  function set(f){
+    [...$('acBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
+    const m=M[f],cyc=[1.5,4,12][f];
+    let d='';for(let k=0;k<=240;k++){const x=40+k/240*460,y=36+18*Math.sin(k/240*cyc*2*Math.PI);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+    wave.setAttribute('d',d);
+    bars.innerHTML='';
+    [['R',1,INK],['L',1/m,BLUE],['C',m,'#c99a00']].forEach(([n,v,c],i)=>{
+      const x=80+i*150,h=Math.min(v,2.2)/2.2*H;
+      el('rect',{x,y:gy-h,width:100,height:h,fill:c,opacity:.85},bars);
+      txt(bars,x+50,gy+32,n,{'font-size':28});
+      txt(bars,x+50,gy-h-12,v>1.5?'流れやすい':v<.67?'流れにくい':'ふつう',{'font-size':20,fill:SUB});
+    });
+    $('acTxt').innerHTML=[
+      '周波数が<b>低い</b>（ゆっくり入れかわる）と、L はよく流し、C はあまり流しません。',
+      'ふつうの周波数。3つとも同じくらい流れる部品を選んであります。',
+      '周波数が<b>高い</b>（速く入れかわる）と、変化がきらいな L は流れ<b>にくく</b>、C は流れ<b>やすく</b>なります。'][f];
+  }
+  $('acBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
+  set(1);
+})();
+
+/* ---- ワーク（14問） ---- */
+(()=>{
+const Q=[
+ {h:'モーターのつくり',lead:'前半の内容です。'},
+ {t:'モーターの中で、ケースに固定されて動かない外側の部分を何という？',c:['回転子（ロータ）','固定子（ステータ）','整流子','ブラシ'],a:1,ex:'固定子（ステータ）です。内側で回る部分が回転子（ロータ）です。'},
+ {t:'モーターの鉄心を、鉄のかたまりではなく、うすい鉄板を重ねて作る理由は？',c:['軽くするため','安くするため','電磁誘導で鉄の中に流れるうず電流を減らし、熱（むだ）を減らすため','磁石にくっつかないようにするため'],a:2,ex:'鉄心の中でも磁束が変わるので、電磁誘導でうず電流が流れて熱になります。うすい板を絶縁して重ねると流れにくくなります。'},
+ {t:'ブラシレスモーターで、整流子とブラシのかわりに電流を切りかえているものは？',c:['電子回路','ばね','鉄心','ベアリング'],a:0,ex:'電子回路が、外側のコイルを順番に N 極・S 極にして、中の磁石を追いかけさせます。'},
+ {t:'ブラシレスモーターが、ブラシ付きより長持ちする一番の理由は？',c:['磁石が強いから','こすれてすり減るブラシがないから','巻き数が少ないから','交流で回るから'],a:1,ex:'ブラシは回る整流子とこすれ合うので、すり減ります。ブラシがなければ、その部品の交換がいりません。'},
+ {t:'交流で回り、回転子に磁石がいらない、工場や換気扇に多いモーターは？',c:['ブラシ付き DC モーター','ブラシレス DC モーター','誘導モーター','ステッピングモーター'],a:2,ex:'誘導モーターです。回転子に電磁誘導で電流が生まれて回ります。'},
+ {h:'電磁誘導',lead:'8枚目のデモを思い出しましょう。'},
+ {t:'コイルの中に磁石を入れて、止めたままにすると、検流計の針は？',c:['右にふれたまま','左にふれたまま','0 を指す','ゆれ続ける'],a:2,ex:'磁束が変わらないと、電流は生まれません。動かしている間（磁束が変わっている間）だけ流れます。'},
+ {t:'磁石を近づけると針が右にふれた。同じ磁石を遠ざけると？',c:['右にふれる','左にふれる','ふれない'],a:1,ex:'磁束がへる向きの変化なので、電流の向きが逆になり、針は左にふれます。'},
+ {t:'誘導電流を大きくする方法として、まちがっているものは？',c:['磁石を速く動かす','巻き数をふやす','強い磁石にする','磁石をゆっくり動かす'],a:3,ex:'ファラデーの法則：磁束の変化が速いほど、巻き数が多いほど大きくなります。ゆっくり動かすと小さくなります。'},
+ {t:'「誘導電流は、磁束の変化をじゃまする向きに流れる」という法則は？',c:['オームの法則','フレミングの左手の法則','レンツの法則','クーロンの法則'],a:2,ex:'レンツの法則です。近づけるとコイルは N 極になって磁石をおし返し、遠ざけると S 極になって引きとめます。'},
+ {t:'モーターのじくを手で回すと、つないだ LED が光った。このときモーターは何としてはたらいている？',c:['発電機','コンデンサ','抵抗','電池の充電器'],a:0,ex:'モーターと発電機は同じつくりです。回すと電磁誘導で電気が生まれます。電気自動車の回生ブレーキもこれです。'},
+ {h:'コイルと R・L・C',lead:'後半の内容です。'},
+ {t:'コイルと電球の回路のスイッチを入れると、電流は？',c:['すぐ流れる','ゆっくりふえる','まったく流れない','一瞬だけ流れて止まる'],a:1,ex:'電流がふえると磁束がふえ、それをじゃまする電圧がコイル自身に生まれます（自己誘導）。だからゆっくりふえます。'},
+ {t:'コイルに流れている電流をスイッチで急に切ると、起きやすいことは？',c:['何も起きない','大きな電圧が生まれ、スイッチに火花が飛ぶ','電流がふえる','コイルが冷える'],a:1,ex:'電流が急にへるのをじゃまして大きな電圧が生まれます。リレーやモーターを切るときの火花はこれです。'},
+ {t:'インダクタンスの記号と単位の組み合わせは？',c:['C と F（ファラド）','R と Ω（オーム）','L と H（ヘンリー）','Φ と Wb（ウェーバ）'],a:2,ex:'インダクタンスは L、単位は H（ヘンリー）です。巻き数が多いほど・鉄心があるほど大きくなります。'},
+ {t:'電流の急な変化をきらうのがコイル。では、電圧の急な変化をきらう部品は？',c:['抵抗','コンデンサ','電球','スイッチ'],a:1,ex:'コンデンサは電界にためる部品で、充電に時間がかかるので電圧は急には変わりません。コイル（電流）と対になっています。'},
+];
+const list=document.getElementById('wkList');let no=0,total=0;
+for(const it of Q){
+  if(it.h){const h=document.createElement('h3');h.textContent=it.h;list.appendChild(h);if(it.lead){const p=document.createElement('p');p.className='lead';p.textContent=it.lead;list.appendChild(p)}continue}
+  no++;total++;const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="body"><p class="qt"><span class="n">${no}</span>${it.t}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${c}</button>`).join('')}</div><p class="ex"></p></div>`;
+  d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
+    const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
+    b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
+    d.querySelector('.ex').innerHTML=`<span class="mark">${ok?'○ 正解':'× 正解は「'+it.c[it.a]+'」'}</span>${it.ex}`;upd()});
+  list.appendChild(d);
+}
+function upd(){const cs=[...document.querySelectorAll('#wkList .card')],done=cs.filter(c=>c.classList.contains('done')),ok=done.filter(c=>c.dataset.ok==='1').length;
+  document.getElementById('wkScore').textContent=`正解 ${ok} / ${total}`;
+  document.getElementById('wkAll').textContent=done.length===total?(ok===total?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''}
+document.getElementById('wkAgain').onclick=()=>{document.querySelectorAll('#wkList .card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();document.getElementById('wkList').scrollTop=0};
+upd();
+window.__WORK=Q.filter(q=>!q.h);
+})();
+
+/* ---- 専門用語を青い太字にし、ふりがなをつける（磁気の話と同じ）。SVG・ボタン・メモには入れない ---- */
+(function(){
+  const R=(w,y)=>`<ruby>${w}<rt>${y}</rt></ruby>`;
+  const TERMS=[
+    ['ファラデーの法則','ファラデーの'+R('法則','ほうそく')],['レンツの法則','レンツの'+R('法則','ほうそく')],['右ねじの法則',R('右','みぎ')+'ねじの'+R('法則','ほうそく')],
+    ['インダクタンス','インダクタンス'],['電磁誘導',R('電磁誘導','でんじゆうどう')],['自己誘導',R('自己誘導','じこゆうどう')],['誘導モーター',R('誘導','ゆうどう')+'モーター'],
+    ['固定子',R('固定子','こていし')],['回転子',R('回転子','かいてんし')],['軸受け',R('軸受','じくう')+'け'],['整流子',R('整流子','せいりゅうし')],
+    ['うず電流','うず'+R('電流','でんりゅう')],['電磁力',R('電磁力','でんじりょく')],['電磁石',R('電磁石','でんじしゃく')],['検流計',R('検流計','けんりゅうけい')],
+    ['回生ブレーキ',R('回生','かいせい')+'ブレーキ'],['発電機',R('発電機','はつでんき')],['周波数',R('周波数','しゅうはすう')],['交流',R('交流','こうりゅう')],
+    ['磁束',R('磁束','じそく')],['磁界',R('磁界','じかい')],['電界',R('電界','でんかい')],['鉄心',R('鉄心','てっしん')],['ヘンリー','ヘンリー'],['エナメル線','エナメル'+R('線','せん')],
+    ['ブラシレス','ブラシレス'],['コイル','コイル'],
+  ];
+  const map=new Map(TERMS);
+  const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList');
+  const walk=document.createTreeWalker(document.getElementById('stage'),NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
+  for(const t of nodes){const span=document.createElement('span');
+    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term">${map.get(m)}</span>`);
+    t.replaceWith(...span.childNodes)}
+})();
+
+/* ---- タップで答え ---- */
+document.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('show')));
+
+/* ---- めくる ---- */
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('ver').textContent='版 '+VER;
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+const h=+(location.hash.match(/^#(\d+)$/)||[])[1];go(h?h-1:0);
+window.__go=go;
+})();
+</script>
+</body>
+</html>
