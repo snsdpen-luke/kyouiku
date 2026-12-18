@@ -12,7 +12,7 @@
   流れ：じくを回すと LED が光る → 本物のモーター（固定子・回転子、うすい鉄板を重ねる、3つのなかま、ブラシレス）→ 電磁誘導（ファラデー・レンツ）→ モーター＝発電機
        → 自己誘導・インダクタンス L → R・L・C の性格 → 交流を入れると（RLC の入口）→ ワーク14問 → まとめ。計算はしない（磁気の話と同じ方針）。
   色は磁気の話と同じ：電流＝赤、磁界＝青、力＝黄、N 極＝青、S 極＝黄。専門用語は青い太字＋ふりがな（TERMS）。
-  手順・注意は N キーの先生用メモ。答え・時間配分は先生用の確認ページ sensei.html（本体 モーターからRLCへ先生用.html）。
+  手順・注意は N キーの先生用メモ。先生用はリンク1つの中の先生モード（右下の版の表示を5回押して暗証番号。巨大なAmazon と同じ番号）：先生用ページ（流れ・発問と答え・ワークの答え）・ページへ飛ぶ・答えが最初から出る（メモは N キー）。
 -->
 <style>
 :root{color-scheme:light;
@@ -79,7 +79,7 @@ nav button:disabled{opacity:.4;cursor:default}
 .dots{display:flex;gap:8px}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--blue)}
-#ver{font-size:14px;color:var(--sub)}
+#ver{font-size:14px;color:var(--sub);cursor:pointer;padding:6px 2px;user-select:none}
 #note{position:absolute;left:16px;right:16px;bottom:64px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
 .needle{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
 @media (prefers-reduced-motion:reduce){.needle{transition:none}}
@@ -89,13 +89,93 @@ nav button:disabled{opacity:.4;cursor:default}
 .frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
 .frac i{font-style:normal;padding:0 4px}
 .frac i:first-child{border-bottom:3px solid var(--ink)}
+/* 先生モード（2026-12-18 つよしさん：リンクは1つ。暗証番号で先生用が開く） */
+.sp{flex:1;min-height:0;overflow:auto;font-size:17px;line-height:1.6;padding-right:6px}
+.sp h2{font-size:21px;margin:18px 0 8px;padding-left:10px;border-left:6px solid var(--blue)}
+.sp table{border-collapse:collapse;width:100%}
+.sp th,.sp td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+.sp th{background:var(--soft);white-space:nowrap}
+.sp td.n{white-space:nowrap;font-weight:700;color:var(--blue)}
+.sp .ans{font-weight:700;background:var(--yel-soft);padding:0 4px;border-radius:3px}
+.sp .box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.sp ul{margin:6px 0;padding-left:1.3em}
+.sansw{font-size:15px;color:#fff;background:var(--blue);border-radius:6px;padding:0 6px;margin-left:6px}
+#sbar{display:flex;gap:8px;align-items:center;font-size:15px}
+#sbar select{max-width:260px}
+#sbar button,nav button{white-space:nowrap}
+#sbar select,#sbar button{font:inherit;font-size:15px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px 8px;cursor:pointer}
+#sbar b{color:var(--blue)}
+#veil{position:absolute;inset:0;background:#26292e66;display:none;align-items:center;justify-content:center;z-index:30}
+#veil.on{display:flex}
+#veil .box2{background:#fff;border-radius:12px;padding:22px 26px;min-width:420px;font-size:22px;display:flex;flex-direction:column;gap:14px}
+#veil input{font:inherit;font-size:26px;padding:6px 10px;width:11em}
+#veil .bt{display:flex;gap:10px;justify-content:flex-end}
+#veil button{font:inherit;font-weight:700;font-size:20px;min-height:46px;padding:4px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+#veil button.y{border-color:var(--blue);background:var(--blue);color:#fff}
 </style>
 </head>
 <body>
 <div id="vp"><div id="stage">
 
+<!-- 先生用だけのページ（先生モードのときだけ残す） -->
+<section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・ワークの答え</h2></div>
+  <div class="sp">
+<p style="margin:4px 0">電気回路α・45分（12/21 月・2限の予定）。スライドは16枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク14問は15枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
+
+<h2>ねらい</h2>
+<div class="box">
+  <b>本物のモーターのつくりと種類を知り、電磁誘導と自己誘導から「コイル（L）は電流の変化をきらう」ことをつかみ、R・L・C の性格をくらべて RLC 回路の入口に立つ。</b>計算はしない（磁気の話と同じ方針）。
+  <ul>
+    <li>前回（12/8 磁気の話）：モーターが回るしくみ（電磁力・フレミング左手・整流子）は済み。予告は「次回：発電機」。今回はその続き。</li>
+    <li>覚える名前：固定子・回転子、ブラシレス・誘導モーター、電磁誘導、ファラデーの法則、レンツの法則、うず電流、自己誘導、インダクタンス L［H］</li>
+    <li>入れない：誘導起電力・インダクタンスの計算、リアクタンスの式（X<sub>L</sub>＝2πfL、X<sub>C</sub>＝1/2πfC）は次回以降</li>
+  </ul>
+</div>
+
+<h2>流れと時間（合計 45分）</h2>
+<table>
+<tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
+<tr><td class="n">01</td><td>2</td><td>じくを手で回すと LED は？（ハンドルを回すデモ）</td><td>光る？ → <span class="ans">光る</span>。モーターは<span class="ans">発電機</span>にもなる</td></tr><tr><td class="n">02</td><td>1</td><td>今日のゴール：回す → 生む → ためる・きらう → RLC へ</td><td>—</td></tr><tr><td class="n">03</td><td>2</td><td>前回のふりかえり（名前カード4枚）</td><td><span class="ans">右ねじの法則・コイル（電磁石）・電磁力・整流子</span></td></tr><tr><td class="n">04</td><td>3</td><td>本物のモーターの輪切り。ボタンで部品を光らせる</td><td>外で動かない → <span class="ans">固定子（ステータ）</span>、内で回る → <span class="ans">回転子（ロータ）</span>。おもちゃとは磁石とコイルの場所が逆</td></tr><tr><td class="n">05</td><td>3</td><td>工場の作り方6段階（打ち抜き→重ねる→巻線→回転子→組み立て→検査）</td><td>なぜうすい板を重ねる？ → 答えは言わずに10枚目へ</td></tr><tr><td class="n">06</td><td>3</td><td>3つのなかま：ブラシ付き DC／ブラシレス DC／誘導モーター</td><td>使われている所を予想 → <span class="ans">おもちゃ／ドローン・PCファン・EV／工場・換気扇</span></td></tr><tr><td class="n">07</td><td>3</td><td>デモ：ブラシレス（6つのコイルを順に N・S）。回す→速く→逆回り</td><td>整流子の仕事をしているのは？ → <span class="ans">電子回路</span></td></tr><tr><td class="n">08</td><td>4</td><td>デモ：コイル＋検流計＋棒磁石。1つずつ押して、そのたびに予想</td><td>近づける → <span class="ans">右</span>、中で止める → <span class="ans">0</span>、遠ざける → <span class="ans">左</span>、速く／巻き数2倍 → <span class="ans">大きくふれる</span></td></tr><tr><td class="n">09</td><td>3</td><td>電磁誘導・ファラデーの法則（大きさ）・レンツの法則（向き）。式は形だけ</td><td>近づけるとコイルの磁石側は？ → <span class="ans">N 極（おし返す）</span></td></tr><tr><td class="n">10</td><td>2</td><td>モーターと発電機は同じつくり。回生ブレーキ。5・6枚目の答え</td><td>鉄心 → <span class="ans">うず電流で熱くなるのを防ぐ</span>。誘導モーターの誘導 → <span class="ans">電磁誘導</span></td></tr><tr><td class="n">11</td><td>4</td><td>デモ：電池・スイッチ・（抵抗かコイル）・電球。電流のグラフ</td><td>コイルを入れると → <span class="ans">ゆっくりふえる</span>、切ると → <span class="ans">大きな電圧・火花</span></td></tr><tr><td class="n">12</td><td>2</td><td>自己誘導・インダクタンス L［H］</td><td>L が大きいと → <span class="ans">急にふやしにくく、急に止めにくい</span>。電源を切ると → <span class="ans">火花</span></td></tr><tr><td class="n">13</td><td>2</td><td>R・L・C の性格（カード3枚）</td><td>R → <span class="ans">熱にする</span>、L → <span class="ans">電流の急な変化をきらう</span>、C → <span class="ans">電圧の急な変化をきらう</span></td></tr><tr><td class="n">14</td><td>2</td><td>交流を入れると？ 周波数 低い／ふつう／高い</td><td>周波数を上げると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span>（逆の性格）</td></tr><tr><td class="n">15</td><td>8</td><td>ワーク14問（自分のタブでスクロール）</td><td>下の「ワークの答え」</td></tr><tr><td class="n">16</td><td>1</td><td>まとめ・次回（交流と RLC 回路）</td><td>—</td></tr>
+</table>
+<p style="color:var(--sub)">時間が足りないときは 03（ふりかえり）と 06（なかま）を口で短くし、13 は 14 とまとめて話す。</p>
+
+<h2>ワークの答え（15枚目・14問）</h2>
+<table>
+<tr><th>番</th><th>問い</th><th>答え</th><th>解説</th></tr>
+<tr><td class="n">1</td><td>ケースに固定されて動かない外側</td><td><span class="ans">固定子（ステータ）</span></td><td>内側で回るのが回転子</td></tr><tr><td class="n">2</td><td>鉄心をうすい板を重ねて作る理由</td><td><span class="ans">うず電流を減らし、熱（むだ）を減らす</span></td><td>鉄の中でも電磁誘導が起きる</td></tr><tr><td class="n">3</td><td>ブラシレスで電流を切りかえるもの</td><td><span class="ans">電子回路</span></td><td>整流子・ブラシのかわり</td></tr><tr><td class="n">4</td><td>ブラシレスが長持ちする理由</td><td><span class="ans">すり減るブラシがない</span></td><td></td></tr><tr><td class="n">5</td><td>交流で回り、回転子に磁石がいらない</td><td><span class="ans">誘導モーター</span></td><td>回転子に電磁誘導で電流</td></tr><tr><td class="n">6</td><td>磁石を中で止めると、針は？</td><td><span class="ans">0 を指す</span></td><td>動かしている間だけ流れる</td></tr><tr><td class="n">7</td><td>近づけて右。遠ざけると？</td><td><span class="ans">左</span></td><td>変化の向きが逆</td></tr><tr><td class="n">8</td><td>誘導電流を大きくする方法でまちがい</td><td><span class="ans">磁石をゆっくり動かす</span></td><td>速く・巻き数・強い磁石で大きく</td></tr><tr><td class="n">9</td><td>変化をじゃまする向き、の法則</td><td><span class="ans">レンツの法則</span></td><td>ファラデーは大きさ</td></tr><tr><td class="n">10</td><td>じくを回して LED が光る。モーターは何？</td><td><span class="ans">発電機</span></td><td>回生ブレーキも同じ</td></tr><tr><td class="n">11</td><td>コイルと電球。スイッチを入れると電流は？</td><td><span class="ans">ゆっくりふえる</span></td><td>自己誘導</td></tr><tr><td class="n">12</td><td>コイルの電流を急に切ると？</td><td><span class="ans">大きな電圧が生まれ火花が飛ぶ</span></td><td>リレー・モーターの火花</td></tr><tr><td class="n">13</td><td>インダクタンスの記号と単位</td><td><span class="ans">L と H（ヘンリー）</span></td><td>Φ・Wb は磁束</td></tr><tr><td class="n">14</td><td>電圧の急な変化をきらう部品</td><td><span class="ans">コンデンサ</span></td><td>コイル（電流）と対</td></tr>
+</table>
+
+<h2>よくあるまちがい</h2>
+<ul>
+  <li><b>「磁石があれば電流が流れる」</b>。流れるのは磁束が<b>変わっている間</b>だけ。8枚目の「中で止める」を必ず見せる。</li>
+  <li><b>ファラデーとレンツの取りちがえ</b>。ファラデー＝大きさ（速さ・巻き数）、レンツ＝向き（変化をじゃまする）。</li>
+  <li><b>モーターの回る力（電磁力・左手）と発電機（電磁誘導）をまぜる</b>。電気→回る がモーター、回す→電気 が発電機。</li>
+  <li><b>コイルは電流を止める部品だと思う</b>。止めるのではなく、<b>急な変化</b>をきらう。ゆっくりなら（直流で時間がたてば）ふつうに流れる。</li>
+  <li><b>L と C の「きらうもの」の取りちがえ</b>。L＝電流、C＝電圧。</li>
+</ul>
+
+<h2>板書の例</h2>
+<div class="box">
+  モーターから RLC へ ～回す・生む・ためる～<br>
+  ・モーター：固定子（外・コイル）＋回転子（内・磁石）。鉄心はうすい鉄板を重ねる（うず電流を防ぐ）<br>
+  ・なかま：ブラシ付き DC／ブラシレス DC（電子回路で切りかえ）／誘導モーター（交流）<br>
+  ・電磁誘導：磁束が変わるとコイルに電圧。大きさ＝ファラデー（速い・巻き数）、向き＝レンツ（変化をじゃま）<br>
+  ・モーター＝発電機（回生ブレーキ）<br>
+  ・自己誘導：自分の電流の変化をじゃまする電圧。強さ＝インダクタンス L［H］<br>
+  ・R：熱にする／L：電流の変化をきらう（磁界にためる）／C：電圧の変化をきらう（電界にためる）
+</div>
+
+<h2>次回へのつなぎ（案）</h2>
+<div class="box">
+  14枚目で「周波数を上げると L は流れにくく、C は流れやすい」を見せて終わる。次回は交流とリアクタンス → RLC 直列回路 → 共振。
+  前に作った <a href="../rlc/" target="_blank">rlc/（コイルとコンデンサ：充放電・交流・共振のシミュレーター）</a> がそのまま使える。
+</div>
+</div>
+</section>
+
 <!-- 01 問い -->
-<section class="slide on" data-note="あいさつのあと、すぐこの問い。前回のモーターは「電気を入れると回る」物でした。では逆に、モーターのじくを手で回すと、つないだ LED はどうなる？ 先に予想させてから「じくを回す」を押す。光る＝モーターは発電機にもなる。今日は「本物のモーターのつくり」→「回すと電気が生まれるしくみ（電磁誘導）」→「コイルのもう1つの顔（電流の変化をきらう＝L）」→「R・L・C がそろい、次から RLC 回路へ」と進む、と伝える。">
+<section class="slide" data-note="あいさつのあと、すぐこの問い。前回のモーターは「電気を入れると回る」物でした。では逆に、モーターのじくを手で回すと、つないだ LED はどうなる？ 先に予想させてから「じくを回す」を押す。光る＝モーターは発電機にもなる。今日は「本物のモーターのつくり」→「回すと電気が生まれるしくみ（電磁誘導）」→「コイルのもう1つの顔（電流の変化をきらう＝L）」→「R・L・C がそろい、次から RLC 回路へ」と進む、と伝える。">
   <span class="tag">電気回路α ／ モーターから RLC へ</span>
   <h2>モーターのじくを、手で回すと？</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -323,12 +403,13 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <div id="note" hidden></div>
-<nav><button id="prev">← 前へ</button><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
+<div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="ver"></span>　<span id="pg"></span> <button id="next">次へ →</button></span></nav>
 </div></div>
 
 <script>
 (()=>{
-const VER="2026-12-19a";
+const VER="2026-12-19b";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -339,6 +420,24 @@ function arrowHead(parent,x,y,ang,size,color){
 }
 const onSlide=svg=>svg.closest('.slide').classList.contains('on');
 const R2D=180/Math.PI;
+
+/* ---- 先生モード（2026-12-18 つよしさん：全教材で、リンクは1つ。暗証番号で先生用が開く）。
+   右下の版の表示を5回続けて押し、番号を入れる。番号は巨大なAmazon と同じ（コードにはハッシュだけ。本当の鍵ではない）。
+   先生用：最初に「先生用」ページ・どのページへもすぐ飛べる・メモが最初から出る・タップの答えとワークの正解が出ている。
+   この教材には「操作しないと次へ進めない」所はない ---- */
+const SENSEI_ON="motor-sensei-on";
+const SENSEI_HASH="3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
+const SENSEI=(()=>{try{if(sessionStorage.getItem(SENSEI_ON)==="1")return true}catch(e){}return window.name===SENSEI_ON})();
+function senseiSet(on){try{if(on)sessionStorage.setItem(SENSEI_ON,"1");else sessionStorage.removeItem(SENSEI_ON)}catch(e){}window.name=on?SENSEI_ON:"";location.reload()}
+async function senseiCheck(pin){try{const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("kyouiku-amazon-sensei"),iterations:200000,hash:"SHA-256"},k,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")===SENSEI_HASH}catch(e){return null}}
+if(!SENSEI)$('spage').remove();
+let onYes=null;
+function ask(msg,fn,label){$('mMsg').innerHTML=msg;$('mYes').textContent=label||'はい';$('mYes').hidden=false;$('mNo').textContent='やめる';onYes=fn;$('veil').classList.add('on')}
+function tell(msg){$('mMsg').innerHTML=msg;$('mYes').hidden=true;$('mNo').textContent='とじる';onYes=null;$('veil').classList.add('on')}
+$('mNo').onclick=()=>$('veil').classList.remove('on');
+$('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null;if(f)f()};
 
 /* ---- 01 モーターのじくを回すと LED が光る ---- */
 (function(){
@@ -661,7 +760,7 @@ const list=document.getElementById('wkList');let no=0,total=0;
 for(const it of Q){
   if(it.h){const h=document.createElement('h3');h.textContent=it.h;list.appendChild(h);if(it.lead){const p=document.createElement('p');p.className='lead';p.textContent=it.lead;list.appendChild(p)}continue}
   no++;total++;const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<div class="body"><p class="qt"><span class="n">${no}</span>${it.t}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${c}</button>`).join('')}</div><p class="ex"></p></div>`;
+  d.innerHTML=`<div class="body"><p class="qt"><span class="n">${no}</span>${it.t}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${c}${SENSEI&&i===it.a?'<span class="sansw">正解</span>':''}</button>`).join('')}</div><p class="ex"></p>${SENSEI?`<p style="margin:6px 0 0;font-size:17px;color:var(--sub)">解説：${it.ex}</p>`:''}</div>`;
   d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
     const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
     b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
@@ -690,7 +789,7 @@ window.__WORK=Q.filter(q=>!q.h);
   ];
   const map=new Map(TERMS);
   const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
-  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList,#spage');
   const walk=document.createTreeWalker(document.getElementById('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const span=document.createElement('span');
@@ -699,7 +798,7 @@ window.__WORK=Q.filter(q=>!q.h);
 })();
 
 /* ---- タップで答え ---- */
-document.querySelectorAll('[data-q]').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('show')));
+document.querySelectorAll('[data-q]').forEach(q=>{if(SENSEI)q.classList.add('show');q.addEventListener('click',()=>q.classList.toggle('show'))});
 
 /* ---- めくる ---- */
 const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
@@ -714,13 +813,22 @@ function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
   dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
   $('pg').textContent=(cur+1)+' / '+slides.length;
   $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
-  $('note').textContent=slides[cur].dataset.note}
+  $('note').textContent=slides[cur].dataset.note;if(SENSEI)$('sJump').value=cur}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 addEventListener('keydown',e=>{
+  if($('veil').classList.contains('on'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
   if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
-const h=+(location.hash.match(/^#(\d+)$/)||[])[1];go(h?h-1:0);
+if(SENSEI){const b=$('sbar');b.hidden=false;$('dots').style.display='none';
+  b.innerHTML='<b>先生用</b><select id="sJump" aria-label="ページへ">'+slides.map((x,k)=>'<option value="'+k+'">'+(k===0?'先生用：流れと答え':k+'. '+(x.querySelector('h2')||{}).textContent)+'</option>').join('')+'</select><button id="sNote">メモ</button><button id="sBack">生徒用にもどる</button>';
+  $('sJump').onchange=e=>go(+e.target.value);$('sNote').onclick=()=>{$('note').hidden=!$('note').hidden};$('sBack').onclick=()=>senseiSet(false);
+}else{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<5)return;n=0;
+  ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off">',async()=>{
+    const v=($('pinIn')||{}).value||'',r=await senseiCheck(v.trim());
+    if(r===true)senseiSet(true);else tell(r===null?'この画面では入れません。':'番号がちがいます。')},'入る');
+  setTimeout(()=>{const i=$('pinIn');if(i){i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('mYes').click()}}},50)})}
+const h=+(location.hash.match(/^#(\d+)$/)||[])[1];go(h?h-(SENSEI?0:1):0);
 window.__go=go;
 })();
 </script>
