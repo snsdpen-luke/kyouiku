@@ -135,11 +135,11 @@ let n3 = 0; for (let k = 0; k < 3; k++) d.getElementById('ver').click(); n3 = d.
 ok('版の表示を3回押すと番号の入力欄', n3 && !!d.getElementById('pinIn'));
 
 const S = w.__STORY;
-ok('物語：道しるべとつぎの問いが15枚ぶん', S.ST.length === 15 && S.NX.length === 15);
-ok('物語：章は①から⑤へ、もどらずに進む', S.ST.filter(x => x >= 0).every((x, i, a) => i === 0 || x >= a[i - 1]) && S.ST[0] === 0 && S.ST[12] === 4);
-ok('物語：道しるべ13枚・つぎの問い13枚', d.querySelectorAll('.story').length === 13 && d.querySelectorAll('.nextq').length === 13);
-ok('物語：まとめで最初の問いに答える', slides[14].textContent.includes('どうやって1つの局を選ぶ') && slides[14].textContent.includes('答え'));
-ok('物語：前回の発電機・回生ブレーキからつなぐ', slides[2].textContent.includes('回生ブレーキ') && slides[2].textContent.includes('交流'));
+ok('流れ：段階の表示と「次：」が15枚ぶん', S.ST.length === 15 && S.NX.length === 15);
+ok('流れ：章は①から⑤へ、もどらずに進む', S.ST.filter(x => x >= 0).every((x, i, a) => i === 0 || x >= a[i - 1]) && S.ST[0] === 0 && S.ST[12] === 4);
+ok('流れ：段階の表示13枚・「次：」13枚', d.querySelectorAll('.story').length === 13 && d.querySelectorAll('.nextq').length === 13);
+ok('流れ：まとめで最初の問いに答える', slides[14].textContent.includes('どうやって1つの局を選ぶ') && slides[14].textContent.includes('答え'));
+ok('流れ：前回の発電機・回生ブレーキからつなぐ', slides[2].textContent.includes('回生ブレーキ') && slides[2].textContent.includes('交流'));
 console.log('6 先生用');
 const ws = open({ sensei: true }), ds = ws.document;
 const ss = [...ds.querySelectorAll('.slide')];
