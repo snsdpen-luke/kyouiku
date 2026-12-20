@@ -138,6 +138,20 @@ nav button:disabled{opacity:.4;cursor:default}
 .meter .mrow b{width:2.2em;text-align:center;color:var(--blue)}
 .big{font-size:30px;font-weight:700}
 .chk{display:flex;gap:10px;font-size:22px;font-weight:700}
+/* 物語の道しるべ（2026-12-21 つよしさん「断片的でなく、ストーリーで体系的に」） */
+.slide{position:relative}
+.slide>.no,.slide>.tag{align-self:flex-start}
+.story{position:absolute;top:22px;right:150px;display:flex;gap:4px;font-size:15px;font-weight:700}
+.story span{padding:3px 8px;border-radius:12px;color:#6b737c;background:var(--soft);white-space:nowrap}
+.story span.past{color:var(--ink);background:var(--blue-soft)}
+.story span.now{color:#fff;background:var(--blue)}
+.nextq{margin:8px 0 0;padding:6px 0 0;border-top:2px dashed var(--line);font-size:21px;font-weight:700;color:var(--blue)}
+.nextq i{font-style:normal;color:var(--sub);font-weight:400;margin-right:6px}
+.road{display:flex;align-items:stretch;gap:6px;margin-bottom:14px}
+.road div{flex:1;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:17px;line-height:1.4;background:#fff}
+.road div b{display:block;font-size:19px;white-space:nowrap;color:var(--blue);margin-bottom:2px}
+.road div.q0{border-color:var(--yel);background:var(--yel-soft)}
+.road em{align-self:center;font-style:normal;font-size:24px;color:var(--sub)}
 .chk span{border:2px solid var(--line);border-radius:10px;padding:4px 12px;color:var(--sub)}
 .chk span.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
 </style>
@@ -161,12 +175,18 @@ nav button:disabled{opacity:.4;cursor:default}
   </ul>
 </div>
 
+<h2>物語の筋（1本の話として進める）</h2>
+<div class="box">
+  ① 問い：ラジオはどうやって1つの局を選ぶ？（01）→ ② 交流の世界へ：前回の発電機（回生ブレーキ）が生む交流。電波もコンセントも交流（03・04）→ ③ ひとりずつ：L と C を交流につなぐと、じゃまが周波数で逆に変わる（05〜07）→ ④ 組み合わせる：一列につなぐと打ち消し合い、電流の山＝共振（08〜11）→ ⑤ 答え：身近な共振、ラジオにもどって C で選局（12・13）→ まとめで問いに答える（15）。
+  <ul><li>各ページの右上に道しるべ（いまの章が青）、下に「つぎの問い」があります。次へ進む前に「つぎの問い」を読み上げると、話がつながります。</li></ul>
+</div>
+
 <h2>流れと時間（合計 43分）</h2>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
 <tr><td class="n">01</td><td>3</td><td>ラジオのダイヤルを回す。1つの局だけが聞こえる</td><td>中で何が変わっている？ → 言わずに13枚目へ（<span class="ans">コンデンサの C</span>）</td></tr>
-<tr><td class="n">02</td><td>1</td><td>今日のゴール</td><td>—</td></tr>
-<tr><td class="n">03</td><td>2</td><td>前回のふりかえり（R・L・C の性格、交流で L と C は逆）</td><td>周波数を上げると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日の物語（5つの章の地図）とゴール</td><td>—</td></tr>
+<tr><td class="n">03</td><td>2</td><td>前回からのつながり：回す→発電機（回生ブレーキ）→交流→電波も交流。L と C の性格カード</td><td>周波数を上げると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
 <tr><td class="n">04</td><td>2</td><td>交流の周波数と周期（50Hz・60Hz・100Hz の波）</td><td>50Hz の周期 → <span class="ans">1/50＝0.02 秒</span></td></tr>
 <tr><td class="n">05</td><td>3</td><td>デモ：コイルに交流。グラフの黄色い丸を動かして周波数を2倍ずつ</td><td>2倍にすると X<sub>L</sub> は → <span class="ans">2倍</span>、電流は → <span class="ans">半分</span></td></tr>
 <tr><td class="n">06</td><td>3</td><td>デモ：コンデンサに交流</td><td>2倍にすると X<sub>C</sub> は → <span class="ans">半分</span>、直流（0Hz）は → <span class="ans">流れない</span></td></tr>
@@ -178,7 +198,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <tr><td class="n">12</td><td>2</td><td>身近な共振（ラジオ・IC カード・ワイヤレス充電・IH）</td><td>どこで共振？ → カードの裏</td></tr>
 <tr><td class="n">13</td><td>5</td><td>選局ミッション：山の黄色い丸を動かして（C を変えて）A・B・C の3局を受信</td><td>高い周波数の局は C を → <span class="ans">小さく</span>（A 約352pF、B 約156pF、C 約88pF）</td></tr>
 <tr><td class="n">14</td><td>7</td><td>ワーク17問</td><td>下の「ワークの答え」</td></tr>
-<tr><td class="n">15</td><td>1</td><td>まとめ・次回（Z と f<sub>0</sub> を数で）</td><td>—</td></tr>
+<tr><td class="n">15</td><td>1</td><td>まとめ：物語として読み返し、最初の問いに答える。次回（f<sub>0</sub> を数で）</td><td>—</td></tr>
 </table>
 <p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 04 を口で短くし、12 はカード2枚だけにする。</p>
 
@@ -228,40 +248,42 @@ nav button:disabled{opacity:.4;cursor:default}
       <p class="msg" style="font-size:26px">アンテナには、<b>いろいろな局の電波が全部まじって</b>入ってきます。</p>
       <p class="pt" style="font-size:20px;color:var(--sub)">ダイヤルの<b>黄色い丸</b>をつかんで回しましょう（目もりの黄色い点線をタップしても動きます）。</p>
       <p class="big" id="hookTxt" style="min-height:1.5em">ザー（雑音）</p>
-      <p class="pt" style="font-size:24px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 12px">ダイヤルを回すと、ラジオの<b>中の何</b>が変わっている？</p>
+      <p class="pt" style="font-size:24px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 12px">ダイヤルを回すと、ラジオの<b>中の何</b>が変わっている？<br><span style="font-size:20px">今日は、ラジオの中をのぞいて、この答えを見つけます。</span></p>
     </div>
   </div>
 </section>
 
-<!-- 02 ゴール -->
-<section class="slide" data-note="今日のゴール。①交流での L と C の『じゃま』＝リアクタンス。周波数で逆向きに変わる ②R・L・C を一列につなぐ（RLC 直列回路）と、L と C が打ち消し合う ③ある周波数だけ電流がいちばん大きくなる＝共振。ラジオの選局はこれ。式は形と『2倍にすると？』まで。数で求めるのは次回。図の色：電流＝赤（前回と同じ）、コイル L＝青、コンデンサ C＝黄。">
+<!-- 02 今日の物語 -->
+<section class="slide" data-note="今日の授業は1本の話。最初の問い（ラジオはどうやって1つの局を選ぶ？）に、最後に答える。そのために ②前回の発電機が生んだ交流の世界に入り ③L と C を1つずつ交流につないで性格を確かめ ④2つを組み合わせると打ち消し合って電流の山（共振）ができることを見つけ ⑤ラジオにもどって、ダイヤル＝C で局を選ぶ。各ページの右上の道しるべで、今どこにいるかを示す。ページの下の『つぎの問い』を読んでから次へ進むと、話がつながる。式は形と『2倍にすると？』まで。数で求めるのは次回。図の色：電流＝赤、コイル L＝青、コンデンサ C＝黄。">
   <span class="no">02</span>
-  <h2>今日のゴール</h2>
-  <div class="row" style="gap:12px;margin-bottom:12px">
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70H112M10 70V8" stroke="#26292e" stroke-width="2"/><path d="M12 66L108 14" stroke="#1a5fd0" stroke-width="4"/><path d="M16 10C30 50 60 62 110 64" fill="none" stroke="#c99a00" stroke-width="4"/></svg><b>じゃま</b><span>リアクタンス</span></div>
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 40c8-24 16-24 24 0s16 24 24 0" fill="none" stroke="#1a5fd0" stroke-width="4"/><path d="M64 40c8 24 16 24 24 0s16-24 24 0" fill="none" stroke="#c99a00" stroke-width="4"/></svg><b>打ち消す</b><span>L と C</span></div>
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70H112" stroke="#26292e" stroke-width="2"/><path d="M10 66C40 64 50 8 60 8S80 64 110 66" fill="none" stroke="#d62828" stroke-width="4"/></svg><b>山</b><span>共振</span></div>
-    <div class="goal" style="justify-content:center"><b style="font-size:30px">→ 選局</b></div>
+  <h2>今日の物語：ラジオの中をのぞく</h2>
+  <div class="road">
+    <div class="q0"><b>① 問い</b>ラジオは、どうやって1つの局を選ぶ？</div><em>→</em>
+    <div><b>② 交流の世界へ</b>発電機が生む交流。電波もコンセントも交流</div><em>→</em>
+    <div><b>③ ひとりずつ</b>コイルとコンデンサを交流につなぐと？</div><em>→</em>
+    <div><b>④ 組み合わせ</b>L と C を一列に。打ち消し合って電流の山</div><em>→</em>
+    <div class="q0"><b>⑤ 答え</b>ラジオにもどって、局を選んでみる</div>
   </div>
   <div class="pts">
-    <div>① 交流で L と C がもつ<b>じゃま（リアクタンス）</b>が、周波数で逆に変わることを言える</div>
-    <div>② <b>RLC 直列回路</b>では、L と C が<b>打ち消し合う</b>ことを説明できる</div>
-    <div>③ ある周波数だけ電流が最大になる<b>共振</b>と、その使い道を言える</div>
+    <div>交流で L と C がもつ<b>じゃま（リアクタンス）</b>は、周波数で<b>逆</b>に変わる</div>
+    <div><b>RLC 直列回路</b>では、L と C が<b>打ち消し合う</b></div>
+    <div>ある周波数だけ電流が最大になる＝<b>共振</b>。これがラジオの答え</div>
   </div>
-  <p class="pt" style="margin-top:10px;font-size:24px">式は形を見るだけ。最後に Chromebook でワークをします。　<span style="font-size:20px;color:var(--sub)">図の色：<b style="color:#d62828">電流＝赤</b>　<b style="color:#1a5fd0">コイル L＝青</b>　<b style="color:#8a6a00">コンデンサ C＝黄</b></span></p>
+  <p class="pt" style="margin-top:10px;font-size:21px">式は形を見るだけ。最後にワーク。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#1a5fd0;font-weight:700">L＝青</span>　<span style="color:#8a6a00;font-weight:700">C＝黄</span></span></p>
 </section>
 
-<!-- 03 前回のふりかえり -->
-<section class="slide" data-note="前回（モーターから RLC へ）の15・16枚目のふりかえり。カードを読んで、答えを全員で言わせてからタップ。L＝電流の急な変化をきらう（磁界にためる）、C＝電圧の急な変化をきらう（電界にためる）。交流（向きが入れかわる電気）の周波数を上げると、L は流れにくく、C は流れやすい。L と C は逆の性格。今日はこの『流れにくさ』に名前と式をつける。2分で流す。">
+<!-- 03 前回からのつながり -->
+<section class="slide" data-note="前回（モーターから RLC へ）からのつながり。上の流れ図を指さしながら：モーターのじくを回すと電気が生まれた＝発電機（電気自動車の回生ブレーキ、発電所も同じ）。発電機が生むのは、半回転ごとに向きが入れかわる交流。家のコンセントも交流、ラジオに届く電波も、空中を飛ぶ速い交流。だから、ラジオのなぞを解くには『交流の中で部品がどうふるまうか』を知る必要がある。下のカードは前回の後半（R・L・C の性格と、周波数を上げたときの L と C）。全員で答えを言わせてからタップ。2分。">
   <span class="no">03</span>
-  <h2>前回のふりかえり</h2>
+  <h2>前回からのつながり：回すと交流が生まれた</h2>
+  <div class="chain" style="margin:0 0 12px;font-size:24px">モーターを回す <i>→</i> 発電機<span style="font-size:18px;color:var(--sub);font-weight:400">（回生ブレーキ・発電所）</span> <i>→</i> 生まれるのは<b style="color:var(--blue)">交流</b> <i>→</i> コンセントも<b style="color:var(--blue)">電波</b>も交流</div>
   <div class="g2" style="flex:none;margin-bottom:12px">
-    <div class="q" data-q><span class="d"><b style="color:var(--blue)">L</b> コイルは、何の急な変化をきらう？</span><span class="a">電流</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q><span class="d"><b style="color:#8a6a00">C</b> コンデンサは、何の急な変化をきらう？</span><span class="a">電圧</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q><span class="d">交流の周波数を<b>高く</b>すると、<br>コイルに流れる電流は？</span><span class="a">流れにくくなる</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q><span class="d">交流の周波数を<b>高く</b>すると、<br>コンデンサに流れる電流は？</span><span class="a">流れやすくなる</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="padding:8px 14px"><span class="d"><b style="color:var(--blue)">L</b> コイルは、何の急な変化をきらう？</span><span class="a">電流</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="padding:8px 14px"><span class="d"><b style="color:#8a6a00">C</b> コンデンサは、何の急な変化をきらう？</span><span class="a">電圧</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="padding:8px 14px"><span class="d">交流の周波数を<b>高く</b>すると、<br>コイルに流れる電流は？</span><span class="a">流れにくくなる</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="padding:8px 14px"><span class="d">交流の周波数を<b>高く</b>すると、<br>コンデンサに流れる電流は？</span><span class="a">流れやすくなる</span><span class="hint">タップすると答え</span></div>
   </div>
-  <p class="msg" style="font-size:28px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:10px 16px">L と C は<b>逆の性格</b>。今日は、この「流れにくさ」に<b>名前と式</b>をつけます。</p>
+  <p class="msg" style="font-size:25px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:8px 16px">ラジオのなぞを解く手がかりは、<b>交流の中の L と C</b>。</p>
 </section>
 
 <!-- 04 交流の周波数と周期 -->
@@ -396,7 +418,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <!-- 13 選局ミッション -->
 <section class="slide" data-note="1枚目のラジオの中身。コイル L（200µH）とコンデンサ C を変えられる回路。ダイヤル＝C（バリコン）。生徒に自分のタブで、グラフの山の黄色い丸を動かして（グラフのどこをタップしても山がそこへ動く。C が変わる）、近くなったら微調整の −2pF／＋2pF で A局（600kHz）・B局（900kHz）・C局（1200kHz）の3つを受信させる（聞こえ方 0.8 以上で受信）。グラフの山（共振周波数）を局の線に合わせればよい。3つそろったら、C の値をメモさせて発問：高い周波数の局ほど C は？ → 小さい（f0＝1/2π√LC）。答え：A 約352pF、B 約156pF、C 約88pF。1枚目の答え：ダイヤルで変わっていたのは C。早く終わった人は『山の幅』と局の間の関係を見る（となりの局が聞こえないのは山がするどいから）。">
   <span class="no">13</span>
-  <h2>やってみよう：選局ミッション</h2>
+  <h2>ラジオにもどろう：選局ミッション</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="tune" viewBox="0 0 580 420" role="img" aria-label="ラジオの共振回路の周波数と聞こえ方のグラフ"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
@@ -418,17 +440,18 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 15 まとめ -->
-<section class="slide" data-note="まとめ。交流でのじゃま：コイル X_L＝2πfL（f が高いほど大きい）、コンデンサ X_C＝1/2πfC（f が高いほど小さい）。RLC 直列では L と C の電圧が逆向きで打ち消し合い、Z＝√(R²＋(X_L−X_C)²)。X_L＝X_C の共振周波数 f0＝1/2π√LC で Z＝R、電流最大。ラジオの選局・IC カード・ワイヤレス充電・IH。次回：Z と f0 を数で求める。">
+<section class="slide" data-note="まとめは物語として読み返す。問い→②交流→③ひとりずつ→④組み合わせる→⑤答え。交流でのじゃま：コイル X_L＝2πfL（f が高いほど大きい）、コンデンサ X_C＝1/2πfC（f が高いほど小さい）。RLC 直列では L と C の電圧が逆向きで打ち消し合い、Z＝√(R²＋(X_L−X_C)²)。X_L＝X_C の共振周波数 f0＝1/2π√LC で Z＝R、電流最大。答え：ダイヤルで C を変えて共振周波数を局に合わせる。次回：Z と f0 を数で求める（ラジオの C を自分で計算する）。">
   <span class="no">15</span>
-  <h2>まとめ</h2>
-  <div class="fig" style="flex-direction:column;align-items:stretch;gap:12px">
+  <h2>まとめ：ラジオのなぞが解けた</h2>
+  <div class="fig" style="flex-direction:column;align-items:stretch;gap:10px">
+    <p class="msg" style="font-size:25px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:6px 16px">問い：ラジオは、どうやって1つの局を選ぶ？</p>
     <div class="pts">
-      <div>コイルのじゃま <b>X<sub>L</sub>＝2πfL</b>：周波数が高いほど<b>大きい</b></div>
-      <div>コンデンサのじゃま <b>X<sub>C</sub>＝1/2πfC</b>：周波数が高いほど<b>小さい</b></div>
-      <div>RLC 直列：L と C は<b>打ち消し合う</b>。全体のじゃまが<b>インピーダンス Z</b></div>
-      <div>X<sub>L</sub>＝X<sub>C</sub> で Z＝R、電流が最大＝<b>共振</b>（f<sub>0</sub>＝1/2π√LC）</div>
+      <div>② 発電機が生むのは<b>交流</b>。電波もコンセントも交流</div>
+      <div>③ コイル <b>X<sub>L</sub>＝2πfL</b> は周波数が高いほど大きく、コンデンサ <b>X<sub>C</sub>＝1/2πfC</b> は小さい</div>
+      <div>④ 一列につなぐと L と C は<b>打ち消し合い</b>、X<sub>L</sub>＝X<sub>C</sub> で Z＝R、電流が最大＝<b>共振</b></div>
     </div>
-    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回：Z と <b>共振周波数</b>を、数で求めます。</p>
+    <p class="msg" style="font-size:25px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 16px">⑤ 答え：ダイヤルで <b>C</b> を変え、聞きたい局の周波数に<b>共振</b>させる。共振した局だけ大きな電流になる。</p>
+    <p class="pt" style="font-size:22px;color:var(--sub)">次回：ラジオの C を、f<sub>0</sub>＝1/2π√LC で自分で計算します。</p>
   </div>
 </section>
 
@@ -440,7 +463,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21b";
+const VER="2026-12-21c";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -593,7 +616,7 @@ function react(id,kind){
   acSrc(c,60,85,24);
   if(isL)coilSym(c,200,40,80,col);else{el('path',{d:'M200 40H232M248 40H280',stroke:INK,'stroke-width':4},c);capSym(c,240,40,col)}
   txt(c,240,24,isL?'L＝100mH':'C＝10µF',{'font-size':17,fill:isL?BLUE:DYEL});
-  txt(c,60,152,'10V 交流',{'font-size':16,fill:SUB,'font-weight':400});
+  txt(c,92,91,'10V 交流',{'font-size':16,fill:SUB,'font-weight':400,'text-anchor':'start'});
   el('circle',{cx:360,cy:85,r:26,fill:'#fff',stroke:INK,'stroke-width':3},c);txt(c,360,93,'A',{'font-size':22});
   const amp=txt(c,400,92,'',{'font-size':22,'text-anchor':'start',fill:RED});
   const g=el('g',{},s),gx0=60,gx1=540,gy0=352,gy1=180,FM=450,YM=350;
@@ -798,12 +821,41 @@ const sw=document.getElementById('spWork');if(sw)sw.innerHTML='<table><tr><th>�
   ];
   const map=new Map(TERMS);
   const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
-  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList,#spage,.stat,.fx');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList,#spage,.stat,.fx,.road,.story,.nextq');
   const walk=document.createTreeWalker(document.getElementById('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const span=document.createElement('span');
     span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term">${map.get(m)}</span>`);
     t.replaceWith(...span.childNodes)}
+})();
+
+/* ---- 物語の道しるべ（右上）と、ページの下の「つぎの問い」（2026-12-21 つよしさん「断片的でなく、ストーリーで体系的に」）。
+   生徒用のページ順（先生用ページは数えない） ---- */
+(function(){
+  const CH=['① 問い','② 交流','③ ひとりずつ','④ 組み合わせ','⑤ 答え'];
+  const ST=[0,-1,1,1,2,2,2,3,3,3,3,3,4,-1,4];
+  const NX=[
+    'ラジオに届く電波も、コンセントも「交流」。前回の発電機から思い出そう。',
+    'まずは、前回の発電機が生んだ「交流」の世界へ。',
+    '交流ってどんな電気？ ことばを2つおさえよう。',
+    'この交流を、コイルにつなぐと？',
+    'コイルは、周波数が高いほどじゃま。では、コンデンサは？',
+    'L と C は逆向き。2つを1つのグラフにならべると？',
+    '交わる点がある！ L と C を一列につないだら、どうなる？',
+    '打ち消し合うなら、回路全体のじゃまは？',
+    'じゃまが R だけになる周波数がある。本当に電流は大きくなる？ 実験しよう。',
+    '見つけた山の頂上に、名前をつけよう。',
+    'この「1つの周波数だけ大きい」は、身の回りのどこで使われている？',
+    'さあ、最初の問いにもどろう。ラジオのダイヤルは、何を変えていた？',
+    '答え：ダイヤルは C を変えていた。ワークで確かめよう。',
+    '',''];
+  const ss=[...document.querySelectorAll('.slide')].filter(x=>x.id!=='spage');
+  ss.forEach((sl,k)=>{
+    if(ST[k]>=0){const d=document.createElement('div');d.className='story';d.setAttribute('aria-label','今日の物語の、いまの場所');
+      d.innerHTML=CH.map((c,i)=>`<span class="${i<ST[k]?'past':i===ST[k]?'now':''}">${c}</span>`).join('');sl.appendChild(d)}
+    if(NX[k]){const p=document.createElement('p');p.className='nextq';p.innerHTML='<i>つぎの問い ▶</i>'+NX[k];sl.appendChild(p)}
+  });
+  window.__STORY={CH,ST,NX};
 })();
 
 /* ---- タップで答え ---- */
