@@ -127,6 +127,8 @@ nav button:disabled{opacity:.4;cursor:default}
 .log{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:19px;color:var(--sub);min-height:1.6em}
 .log b{color:var(--ink)}
 .q svg.mini{width:150px;height:auto}
+[hidden]{display:none!important}
+#stage svg{user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -136,7 +138,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
   <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・ワークの答え</h2></div>
   <div class="sp">
-<p style="margin:4px 0">電気回路α・45分（12/21 月・2限の予定）。スライドは18枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク19問は17枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
+<p style="margin:4px 0">電気回路α・45分（12/21 月・2限の予定）。スライドは18枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク19問は17枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
 
 <h2>ねらい</h2>
 <div class="box">
@@ -151,22 +153,22 @@ nav button:disabled{opacity:.4;cursor:default}
 <h2>流れと時間（合計 45分）</h2>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
-<tr><td class="n">01</td><td>2</td><td>じくを手で回すと LED は？ 予想→回す→速く回す</td><td>光る？ → <span class="ans">光る</span>（発電機）。速く回すと → <span class="ans">明るい</span></td></tr>
+<tr><td class="n">01</td><td>2</td><td>じくを手で回すと LED は？ 予想→ハンドルの黄色い丸をつかんで回す→速く回す</td><td>光る？ → <span class="ans">光る</span>（発電機）。速く回すと → <span class="ans">明るい</span></td></tr>
 <tr><td class="n">02</td><td>1</td><td>今日のゴール：回す → 生む → きらう → RLC へ</td><td>—</td></tr>
 <tr><td class="n">03</td><td>1</td><td>前回のふりかえり（名前カード4枚と流れ図）</td><td><span class="ans">右ねじの法則・コイル（電磁石）・電磁力・整流子</span></td></tr>
-<tr><td class="n">04</td><td>3</td><td>本物のモーターの輪切り。部品を光らせる・回転子だけ回す・おもちゃとの比較表</td><td>外で動かない → <span class="ans">固定子</span>、内で回る → <span class="ans">回転子</span>。なぜ逆？ → <span class="ans">コイルが動かないと電線を直接つなげる</span></td></tr>
+<tr><td class="n">04</td><td>3</td><td>本物のモーターの輪切り。部品をタップで光らせる・回転子をつかんで回す・おもちゃとの比較表</td><td>外で動かない → <span class="ans">固定子</span>、内で回る → <span class="ans">回転子</span>。なぜ逆？ → <span class="ans">コイルが動かないと電線を直接つなげる</span></td></tr>
 <tr><td class="n">05</td><td>3</td><td>作り方6工程（番号を押すと絵が動く）</td><td>なぜうすい板を重ねる？ → 言わずに11枚目へ</td></tr>
 <tr><td class="n">06</td><td>1</td><td>3つのなかま（絵つきカード）と切りかえの比較</td><td>使われている所 → <span class="ans">おもちゃ／ドローン・PCファン・EV／工場・換気扇</span></td></tr>
-<tr><td class="n">07</td><td>3</td><td>デモ：ブラシレス。いま N 極のコイル番号・回転の速さが出る</td><td>整流子の仕事をしているのは？ → <span class="ans">電子回路</span>（＋センサー）</td></tr>
-<tr><td class="n">08</td><td>4</td><td>デモ：コイル＋検流計＋棒磁石。6つのボタン、結果が下にたまる</td><td>近づける <span class="ans">右</span>・止める <span class="ans">0</span>・遠ざける <span class="ans">左</span>・速く／巻き数2倍 <span class="ans">大きく</span>・S 極 <span class="ans">左</span></td></tr>
+<tr><td class="n">07</td><td>3</td><td>デモ：ブラシレス。外のコイルを順にタップすると回る。「電子回路にまかせる」で自動</td><td>整流子の仕事をしているのは？ → <span class="ans">電子回路</span>（＋センサー）</td></tr>
+<tr><td class="n">08</td><td>4</td><td>デモ：コイル＋検流計＋棒磁石。磁石をつかんで出し入れ・タップで N/S・コイルをタップで巻き数2倍。結果が下にたまる</td><td>近づける <span class="ans">右</span>・止める <span class="ans">0</span>・遠ざける <span class="ans">左</span>・速く／巻き数2倍 <span class="ans">大きく</span>・S 極 <span class="ans">左</span></td></tr>
 <tr><td class="n">09</td><td>2</td><td>電磁誘導・ファラデー（大きさ）・レンツ（向き）、近づける／遠ざけるの絵</td><td>近づけると磁石側は → <span class="ans">同じ極でおし返す</span>。逆なら？ → <span class="ans">エネルギーがただで生まれてしまう</span></td></tr>
 <tr><td class="n">10</td><td>1</td><td>モーターと発電機は同じつくり。例3枚（回生ブレーキ・自転車・発電所）</td><td>共通 → <span class="ans">発電機を回している</span></td></tr>
-<tr><td class="n">11</td><td>3</td><td>デモ：発電機。回すと電圧の波（交流）。5・6枚目の答え</td><td>速く回すと → <span class="ans">電圧も周波数も大きく</span>。鉄心 → <span class="ans">うず電流を防ぐ</span></td></tr>
-<tr><td class="n">12</td><td>4</td><td>デモ：抵抗・コイル・コイル（L 大）。電流のグラフを重ねる</td><td>コイル → <span class="ans">ゆっくりふえる</span>、L 大 → <span class="ans">もっとゆっくり</span>、切ると → <span class="ans">火花</span></td></tr>
+<tr><td class="n">11</td><td>3</td><td>デモ：発電機。コイルをつかんで回すと電圧の波（交流）。「自動で回す」もある。5・6枚目の答え</td><td>速く回すと → <span class="ans">電圧も周波数も大きく</span>。鉄心 → <span class="ans">うず電流を防ぐ</span></td></tr>
+<tr><td class="n">12</td><td>4</td><td>デモ：スイッチの絵をタップ、まん中の部品をタップで 抵抗→コイル→L 大。電流のグラフを重ねる</td><td>コイル → <span class="ans">ゆっくりふえる</span>、L 大 → <span class="ans">もっとゆっくり</span>、切ると → <span class="ans">火花</span></td></tr>
 <tr><td class="n">13</td><td>2</td><td>自己誘導・インダクタンス L［H］と身近な例3つ</td><td><span class="ans">スイッチの火花・点火コイル・コードのふくらみ</span></td></tr>
-<tr><td class="n">14</td><td>3</td><td>デモ：コンデンサを直流につなぐ（充電・放電、C 小・大）。電圧と電流の2本線、コイルとの比較表</td><td>入れた直後の電流 → <span class="ans">いちばん大きい</span>、電圧 → <span class="ans">少しずつ上がる</span>、最後の電流 → <span class="ans">0</span>。放電の電流 → <span class="ans">逆向き</span></td></tr>
+<tr><td class="n">14</td><td>3</td><td>デモ：コンデンサを直流につなぐ（スイッチの絵をタップで充電・放電、コンデンサをタップで C 小・大）。電圧と電流の2本線、コイルとの比較表</td><td>入れた直後の電流 → <span class="ans">いちばん大きい</span>、電圧 → <span class="ans">少しずつ上がる</span>、最後の電流 → <span class="ans">0</span>。放電の電流 → <span class="ans">逆向き</span></td></tr>
 <tr><td class="n">15</td><td>2</td><td>R・L・C の性格（小さなグラフつき）</td><td>R → <span class="ans">熱</span>、L → <span class="ans">電流の変化をきらう</span>、C → <span class="ans">電圧の変化をきらう</span></td></tr>
-<tr><td class="n">16</td><td>2</td><td>交流の周波数を変える。棒と電球の明るさ</td><td>高くすると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
+<tr><td class="n">16</td><td>2</td><td>黄色い丸を左右にドラッグして周波数を変える。棒と電球の明るさ</td><td>高くすると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
 <tr><td class="n">17</td><td>7</td><td>ワーク19問</td><td>下の「ワークの答え」</td></tr>
 <tr><td class="n">18</td><td>1</td><td>まとめ・次回（交流と RLC 回路）</td><td>—</td></tr>
 </table>
@@ -212,8 +214,7 @@ nav button:disabled{opacity:.4;cursor:default}
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
       <p class="msg" style="font-size:27px">モーターに LED をつなぎ、<b>電池はつながずに</b>、じくを手で回します。</p>
       <div class="btns" id="hookPred"><b>予想：</b><button data-p="1">光る</button><button data-p="0">光らない</button></div>
-      <div class="btns"><button id="hookGo">じくを回す</button><button id="hookFast">速く回す</button></div>
-      <p class="pt" id="hookTxt" style="min-height:4.2em;font-size:25px">まず予想を選びましょう。</p>
+            <p class="pt" id="hookTxt" style="min-height:4.2em;font-size:25px">まず予想を選びましょう。</p>
     </div>
   </div>
 </section>
@@ -256,13 +257,8 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.05"><svg id="cut" viewBox="0 0 440 440" role="img" aria-label="モーターを輪切りにした図。外側に固定子、内側に回転子"></svg></div>
     <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <div class="btns" id="cutBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button data-p="st">固定子（ステータ）</button>
-        <button data-p="ro">回転子（ロータ）</button>
-        <button data-p="sh">軸と軸受け</button>
-        <button data-p="spin">回転子を回す</button>
-      </div>
-      <p class="pt" id="cutTxt" style="min-height:3.2em;font-size:22px">ボタンを押すと、その部品が光ります。</p>
+      <p class="pt" style="font-size:20px;color:var(--sub)">絵の部品をタップすると名前が出ます。中の回転子（黄色い点線）は、つかんで回せます。</p>
+      <p class="pt" id="cutTxt" style="min-height:3.2em;font-size:22px">外側・内側・まん中の軸をタップしましょう。</p>
       <table class="cmp">
         <tr><th></th><th>外（動かない）</th><th>中（回る）</th></tr>
         <tr><td>前回のおもちゃ</td><td>磁石</td><td>コイル</td></tr>
@@ -313,18 +309,14 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 07 ブラシレスのしくみ -->
-<section class="slide" data-note="ブラシレスモーターのしくみ。外側の6つのコイル（固定子）は動かない。電子回路が、向かい合う2つのコイルに順番に電流を流し、片方を N 極、反対側を S 極にする。N 極・S 極の位置が順にずれていくので、中の磁石（回転子）が引っぱられて追いかけて回る。「回す」で動かし、右の「いま電流を流しているコイル」の番号が順に進むのを見せる。「速く切りかえる」で回転が速くなる（エアコンの『インバーター』はこの切りかえの速さを変えて回転を調節している）。「逆回り」で順番を逆にすると逆に回る。磁石の位置はホールセンサー（磁界を感じるセンサー）で見て、ちょうどよい時に切りかえる。整流子の仕事を電子回路がしている、と結ぶ。">
+<section class="slide" data-note="ブラシレスモーターのしくみ。外側の6つのコイル（固定子）は動かない。電子回路が、向かい合う2つのコイルに順番に電流を流し、片方を N 極、反対側を S 極にする。N 極・S 極の位置が順にずれていくので、中の磁石（回転子）が引っぱられて追いかけて回る。外のコイル（黄色い点線）をタップすると、そのコイルが N 極・反対が S 極になり、中の磁石が向きを変える。生徒に①→②→③…と順にタップさせると回る（逆の順なら逆回り）。「電子回路にまかせる」を押すと自動で切りかえ、もう一度押すと速く切りかえる（エアコンの『インバーター』はこの切りかえの速さを変えて回転を調節している）。磁石の位置はホールセンサー（磁界を感じるセンサー）で見て、ちょうどよい時に切りかえる。整流子の仕事を電子回路がしている、と結ぶ。">
   <span class="no">07</span>
   <h2>ブラシレス：電子回路で磁石を追いかけさせる</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.1"><svg id="bldc" viewBox="0 0 440 440" role="img" aria-label="外側の6つのコイルが順にN極とS極になり、中の磁石が追いかけて回る図"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <div class="btns" id="bldcBtns" style="flex-direction:column;align-items:stretch">
-        <button data-b="go">回す</button>
-        <button data-b="fast">速く切りかえる</button>
-        <button data-b="rev">逆回り</button>
-      </div>
-      <div class="stat"><div>いま N 極にしているコイル：<b id="bldcNow">—</b></div><div>1 秒あたりの回転：<b id="bldcRps">0</b> 回転</div></div>
+      <div class="stat"><div>いま N 極にしているコイル：<b id="bldcNow">—</b></div></div>
+      <div class="btns"><button id="bldcAuto" style="font-size:19px">電子回路にまかせる（自動）</button></div>
       <p class="pt" id="bldcTxt" style="min-height:3.6em;font-size:23px"></p>
       <p class="pt" style="font-size:19px;color:var(--sub)">磁石の位置は<b>センサー</b>で見て、ちょうどよい時に切りかえます。</p>
     </div>
@@ -332,18 +324,11 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 08 電磁誘導のデモ -->
-<section class="slide" data-note="ここから後半。1枚目の「回すと LED が光る」の正体。コイルに検流計（小さな電流の向きと大きさを見るメーター）をつなぎ、棒磁石を出し入れする。ボタンを1つずつ押し、そのたびに針を予想させる。①近づける→右にふれる ②中で止める→0（動かしていないと電流は流れない！ここが一番大事）③遠ざける→左（逆向き）④速く近づける→大きくふれる ⑤巻き数を2倍→大きくふれる ⑥S 極を向けて近づける→左（極を逆にすると電流も逆）。下の「結果」に自動でたまるので、最後に全員で読みあげる。コイルの右はしの極（近づけると同じ極になって磁石をおし返す、遠ざけると逆の極で引きとめる）は次の枚のレンツの法則で使う。">
+<section class="slide" data-note="ここから後半。1枚目の「回すと LED が光る」の正体。コイルに検流計（小さな電流の向きと大きさを見るメーター）をつなぎ、棒磁石を出し入れする。磁石（黄色い点線）を指でつかんで動かす。そのたびに針を予想させる。①近づける→右にふれる ②中で止める→0（動かしていないと電流は流れない！ここが一番大事）③遠ざける→左（逆向き）④速く近づける→大きくふれる ⑤コイルをタップして巻き数2倍→大きくふれる ⑥外にある磁石をタップして S 極を向け、近づける→左（極を逆にすると電流も逆）。下の「結果」に自動でたまるので、最後に全員で読みあげる。コイルの右はしの極（近づけると同じ極になって磁石をおし返す、遠ざけると逆の極で引きとめる）は次の枚のレンツの法則で使う。">
   <span class="no">08</span>
   <h2>磁石を動かすと、電流が生まれる？</h2>
   <div class="fig" style="flex:1"><svg id="ind" viewBox="0 0 900 320" role="img" aria-label="コイルと検流計と棒磁石。磁石を出し入れすると針がふれる"></svg></div>
-  <div class="btns" id="indBtns">
-    <button data-m="in">近づける</button>
-    <button data-m="stay">中で止める</button>
-    <button data-m="out">遠ざける</button>
-    <button data-m="fast">速く近づける</button>
-    <button data-m="turn">巻き数 2 倍</button>
-    <button data-m="flip">S 極を向ける</button>
-  </div>
+  <p class="pt" style="font-size:19px;color:var(--sub);margin:0">磁石をつかんで動かす／外にある磁石をタップすると N・S を入れかえ／コイルをタップすると巻き数 2 倍</p>
   <p class="pt" id="indTxt" style="min-height:1.5em;margin-top:6px;font-size:24px"></p>
   <div class="log" id="indLog"><b>結果</b></div>
 </section>
@@ -381,14 +366,14 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 11 発電機のしくみ -->
-<section class="slide" data-note="発電機のしくみ。前回のモーターと同じ形（磁石のあいだのコイル）を、外から回す。コイルの辺が磁力線を横切ると電圧が生まれる。右のグラフ（横＝時間、たて＝電圧）は、半回転ごとに＋と−が入れかわる波＝交流。「速く回す」で、波の高さ（電圧）が大きくなり、波の数（周波数）もふえる。1枚目の『速く回すと明るい』の答え。発電機は整流子のかわりに、わかれていない輪（スリップリング）で取り出すので、交流がそのまま出てくる。発電所の発電機も同じで、東日本は1秒に50回、西日本は60回まわる（入れかわる）＝50Hz・60Hz。下の2つのカードは5・6枚目の答え：鉄心をうすい板にするのは、鉄の中にも電磁誘導でうず電流が流れて熱（むだ）になるから。うすい板を絶縁して重ねると流れにくい。誘導モーターの『誘導』も電磁誘導の誘導。">
+<section class="slide" data-note="発電機のしくみ。前回のモーターと同じ形（磁石のあいだのコイル）を、外から回す。コイルの辺が磁力線を横切ると電圧が生まれる。右のグラフ（横＝時間、たて＝電圧）は、半回転ごとに＋と−が入れかわる波＝交流。コイル（黄色い点線の輪）を指でつかんで回させる。速く回すと、波の高さ（電圧）が大きくなり、波の数（周波数）もふえる。大画面で見せるときは「自動で回す」（もう一度押すと速く、もう一度で止める）。1枚目の『速く回すと明るい』の答え。発電機は整流子のかわりに、わかれていない輪（スリップリング）で取り出すので、交流がそのまま出てくる。発電所の発電機も同じで、東日本は1秒に50回、西日本は60回まわる（入れかわる）＝50Hz・60Hz。下の2つのカードは5・6枚目の答え：鉄心をうすい板にするのは、鉄の中にも電磁誘導でうず電流が流れて熱（むだ）になるから。うすい板を絶縁して重ねると流れにくい。誘導モーターの『誘導』も電磁誘導の誘導。">
   <span class="no">11</span>
   <h2>発電機のしくみ：回すと「交流」が生まれる</h2>
   <div class="row" style="flex:1;min-height:0;gap:12px">
     <div class="fig" style="flex:1"><svg id="gen" viewBox="0 0 440 340" role="img" aria-label="磁石のあいだで回るコイル"></svg></div>
     <div style="flex:1.15;display:flex;flex-direction:column;gap:8px;min-height:0">
       <div class="fig" style="flex:none"><svg id="genG" viewBox="0 0 470 200" role="img" aria-label="生まれる電圧のグラフ"></svg></div>
-      <div class="btns" id="genBtns"><button data-g="go">回す</button><button data-g="fast">速く回す</button></div>
+      <div class="btns" id="genBtns"><button style="font-size:19px">自動で回す</button></div>
       <p class="pt" id="genTxt" style="min-height:2.9em;font-size:22px"></p>
     </div>
   </div>
@@ -399,14 +384,15 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 12 自己誘導のデモ -->
-<section class="slide" data-note="コイル自身にも電磁誘導が起きる＝自己誘導。電池・スイッチ・電球の回路で、まん中を「抵抗」「コイル」「コイル（L 大）」で入れかえてくらべる。抵抗：スイッチを入れた瞬間に電流が流れ、切るとすぐ0。コイル：入れても電流はゆっくりしかふえない（電流がふえる＝磁束がふえる → それをじゃまする電圧が自分に生まれる）。L 大（巻き数をふやし鉄心を入れた）は、もっとゆっくり。切ると、電流が急にへるのをじゃまして大きな電圧が生まれ、スイッチに火花が飛ぶことがある。グラフ（横＝時間、たて＝電流）で形をくらべる。前の線はうすく残るので、3つを重ねてくらべられる。">
+<section class="slide" data-note="コイル自身にも電磁誘導が起きる＝自己誘導。電池・スイッチ・電球の回路で、スイッチの絵をタップして入れ・切りする。まん中の部品をタップすると「抵抗」「コイル」「コイル（L 大）」が入れかわる。抵抗：スイッチを入れた瞬間に電流が流れ、切るとすぐ0。コイル：入れても電流はゆっくりしかふえない（電流がふえる＝磁束がふえる → それをじゃまする電圧が自分に生まれる）。L 大（巻き数をふやし鉄心を入れた）は、もっとゆっくり。切ると、電流が急にへるのをじゃまして大きな電圧が生まれ、スイッチに火花が飛ぶことがある。グラフ（横＝時間、たて＝電流）で形をくらべる。前の線はうすく残るので、3つを重ねてくらべられる。">
   <span class="no">12</span>
   <h2>コイルは、自分の電流の変化もきらう</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1"><svg id="self" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・抵抗またはコイル・電球の回路と、電流のグラフ"></svg></div>
     <div style="flex:1.05;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <div class="btns" id="selfPart"><b>まん中：</b><button data-k="R">抵抗</button><button data-k="L">コイル</button><button data-k="L2">コイル（L 大）</button></div>
-      <div class="btns"><button id="selfSw" style="min-width:220px">スイッチを入れる</button></div>
+      <div class="btns" id="selfPart" hidden><button data-k="R">抵抗</button><button data-k="L">コイル</button><button data-k="L2">コイル（L 大）</button></div>
+      <div class="btns" hidden><button id="selfSw">スイッチを入れる</button></div>
+      <p class="pt" style="font-size:19px;color:var(--sub)">スイッチの絵をタップ＝入れる・切る／まん中の部品をタップ＝入れかえ</p>
       <div class="fig" style="flex:none"><svg id="selfG" viewBox="0 0 440 210" role="img" aria-label="電流と時間のグラフ"></svg></div>
       <p class="pt" id="selfTxt" style="min-height:3em;font-size:22px"></p>
     </div>
@@ -430,14 +416,15 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 14 コンデンサと直流 -->
-<section class="slide" data-note="コンデンサを直流（電池）につないだときの動き。12枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチは2つの位置：『充電する』で電池につなぐ、『放電する』で電池を外し、コンデンサと電球だけの輪にする。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をきらう。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。『C 大きい』にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
+<section class="slide" data-note="コンデンサを直流（電池）につないだときの動き。12枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチの絵をタップするたびに、充電（電池につなぐ）と放電（電池を外し、コンデンサと電球だけの輪）が入れかわる。コンデンサの絵をタップすると C 小・C 大が入れかわる。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をきらう。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。C 大にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
   <span class="no">14</span>
   <h2>コンデンサは、電圧の変化をきらう（直流）</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:.95"><svg id="cap" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・電球・コンデンサの回路"></svg></div>
     <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <div class="btns" id="capSw"><button data-c="1">充電する</button><button data-c="0">放電する</button></div>
-      <div class="btns" id="capSize"><b>容量：</b><button data-z="0">C 小さい</button><button data-z="1">C 大きい</button></div>
+      <div class="btns" id="capSw" hidden><button data-c="1">充電する</button><button data-c="0">放電する</button></div>
+      <div class="btns" id="capSize" hidden><button data-z="0">C 小さい</button><button data-z="1">C 大きい</button></div>
+      <p class="pt" style="font-size:19px;color:var(--sub)">スイッチの絵をタップ＝充電・放電の切りかえ／コンデンサをタップ＝大きさ（C 小・C 大）</p>
       <div class="fig" style="flex:none"><svg id="capG" viewBox="0 0 460 230" role="img" aria-label="電圧と電流のグラフ"></svg></div>
       <p class="pt" id="capTxt" style="min-height:3em;font-size:21px"></p>
     </div>
@@ -462,18 +449,14 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 16 交流を入れると -->
-<section class="slide" data-note="次からの RLC 回路への入口。交流は、電流の向きが1秒に何回も入れかわる電気（11枚目の発電機が作る。家のコンセントは東日本 50 回・西日本 60 回）。1秒に入れかわる回数が周波数［Hz］。同じ電圧の交流を R・L・C それぞれ1つと電球につないで、周波数を変える。R：周波数に関係なく同じ電流。L：周波数が高い（変化が速い）ほど電流が流れにくい＝変化がきらいだから。C：周波数が高いほど電流が流れやすい（ためきる前に向きが変わるので、ずっと出入りしている）。L と C は逆の性格。この2つを組み合わせると、ある周波数だけを選ぶ回路が作れる（ラジオ・スマホの選局、スピーカーで高い音と低い音を分ける）→ 次から RLC 回路。棒と電球の明るさは R を基準にした目安。">
+<section class="slide" data-note="次からの RLC 回路への入口。交流は、電流の向きが1秒に何回も入れかわる電気（11枚目の発電機が作る。家のコンセントは東日本 50 回・西日本 60 回）。1秒に入れかわる回数が周波数［Hz］。同じ電圧の交流を R・L・C それぞれ1つと電球につないで、周波数を変える（上の黄色い丸を左右にドラッグ）。R：周波数に関係なく同じ電流。L：周波数が高い（変化が速い）ほど電流が流れにくい＝変化がきらいだから。C：周波数が高いほど電流が流れやすい（ためきる前に向きが変わるので、ずっと出入りしている）。L と C は逆の性格。この2つを組み合わせると、ある周波数だけを選ぶ回路が作れる（ラジオ・スマホの選局、スピーカーで高い音と低い音を分ける）→ 次から RLC 回路。棒と電球の明るさは R を基準にした目安。">
   <span class="no">16</span>
   <h2>次の入口：交流を入れると、どうなる？</h2>
   <p class="pt" style="margin-bottom:6px;font-size:25px">向きが入れかわる電気（交流）。1秒に入れかわる回数＝<b>周波数</b>［Hz］</p>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.3"><svg id="acBar" viewBox="0 0 520 400" role="img" aria-label="周波数を変えたときの R・L・C の電流の棒グラフと電球"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <div class="btns" id="acBtns" style="flex-direction:column;align-items:stretch">
-        <button data-f="0">周波数：低い</button>
-        <button data-f="1">周波数：ふつう</button>
-        <button data-f="2">周波数：高い</button>
-      </div>
+      <p class="pt" style="font-size:20px;color:var(--sub)">上の<b>黄色い丸</b>を左右にドラッグして、周波数を変えましょう（左＝低い・右＝高い）。</p>
       <p class="pt" id="acTxt" style="min-height:4.2em;font-size:23px"></p>
       <p class="pt" style="font-size:20px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 10px">L と C を組み合わせると、<b>1つの周波数だけ</b>を選べる（ラジオ・スマホ・スピーカー）。これが次の <b>RLC 回路</b>。</p>
     </div>
@@ -510,7 +493,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21a";
+const VER="2026-12-21b";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -540,45 +523,70 @@ function tell(msg){$('mMsg').innerHTML=msg;$('mYes').hidden=true;$('mNo').textCo
 $('mNo').onclick=()=>$('veil').classList.remove('on');
 $('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null;if(f)f()};
 
-/* ---- 01 モーターのじくを回すと LED が光る。予想 → 回す → 速く回すと明るい ---- */
+
+/* ---- 絵を直接さわる（2026-12-21 つよしさん「ボタンは分かりづらい。絵を直接さわる・ドラッグして動かす形に」）。
+   黄色い丸＝つかんで動かせる、黄色い点線＝タップできる。grab は動かさずに離せばタップ（tap）、動かせばドラッグ（move） ---- */
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function grab(target,svg,h){
+  target.style.cursor='pointer';target.style.touchAction='none';svg.style.touchAction='none';
+  let st=null;
+  target.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const q=svgPt(svg,e);st={x0:e.clientX,y0:e.clientY,moved:false};try{target.setPointerCapture(e.pointerId)}catch(_){}
+    if(h.down)h.down(q)});
+  target.addEventListener('pointermove',e=>{if(!st)return;if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)>6)st.moved=true;if(st.moved&&h.move)h.move(svgPt(svg,e))});
+  const end=e=>{if(!st)return;const m=st.moved;st=null;if(!m&&h.tap)h.tap();if(h.up)h.up(m)};
+  target.addEventListener('pointerup',end);target.addEventListener('pointercancel',end);
+}
+const tapRing=(parent,attrs)=>el('rect',Object.assign({fill:'#fff',opacity:0},attrs),parent);
+const dashBox=(parent,x,y,w,h)=>el('rect',{x,y,width:w,height:h,rx:10,fill:'none',stroke:YEL,'stroke-width':3,'stroke-dasharray':'8 6'},parent);
+
+/* ---- 01 モーターのじくを回すと LED が光る。ハンドルの黄色い丸をつかんで回す。明るさ＝回す速さ ---- */
 (function(){
-  const s=$('hook');
+  const s=$('hook'),CX=370,CY=200;
   el('rect',{x:70,y:130,width:200,height:140,rx:10,fill:'#d0d7de',stroke:INK,'stroke-width':3},s);
   el('ellipse',{cx:270,cy:200,rx:22,ry:70,fill:'#e9edf1',stroke:INK,'stroke-width':3},s);
   txt(s,160,210,'モーター',{'font-size':28});
   el('rect',{x:288,y:193,width:70,height:14,fill:'#8a9099'},s);
-  const crank=el('g',{transform:'translate(370,200)'},s);
-  el('circle',{r:46,fill:'#fff',stroke:INK,'stroke-width':4},crank);
-  const arm=el('g',{},crank);
-  el('line',{x1:0,y1:0,x2:0,y2:-40,stroke:INK,'stroke-width':8,'stroke-linecap':'round'},arm);
-  el('circle',{cx:0,cy:-40,r:11,fill:BLUE},arm);
-  txt(s,370,272,'ハンドル',{'font-size':20,fill:SUB});
   const wpath='M110 270V350H500V325M230 270V330H480V325';
   el('path',{d:wpath,fill:'none',stroke:RED,'stroke-width':4,opacity:.35},s);
   const flow=el('path',{d:wpath,fill:'none',stroke:RED,'stroke-width':4,'stroke-dasharray':'14 10',opacity:0},s);
   const glow=el('circle',{cx:490,cy:300,r:46,fill:YEL,opacity:0},s);
   el('path',{d:'M472 325V302a18 18 0 0 1 36 0V325z',fill:'#fff',stroke:INK,'stroke-width':3},s);
   txt(s,490,262,'LED',{'font-size':22});
-  const st={run:0,a:0,off:0,last:0,pred:null};
+  const crank=el('g',{transform:`translate(${CX},${CY})`},s);
+  el('circle',{r:58,fill:'#fff',stroke:INK,'stroke-width':4},crank);
+  const arm=el('g',{},crank);
+  el('line',{x1:0,y1:0,x2:0,y2:-44,stroke:INK,'stroke-width':8,'stroke-linecap':'round'},arm);
+  el('circle',{cx:0,cy:-44,r:16,fill:YEL,stroke:INK,'stroke-width':3},arm);
+  txt(s,CX,CY-74,'黄色い丸をつかんで回す',{'font-size':18,fill:DYEL});
+  const st={a:0,w:0,off:0,last:0,pred:null,drag:false,pa:null,pt:0,maxw:0};
+  const hit=el('circle',{cx:CX,cy:CY,r:70,fill:'#fff',opacity:0},s);
+  const angOf=q=>Math.atan2(q.y-CY,q.x-CX)*R2D+90;
+  grab(hit,s,{down:q=>{st.drag=true;st.pa=angOf(q);st.pt=performance.now()},
+    move:q=>{const a=angOf(q),now=performance.now();let d=((a-st.pa)%360+540)%360-180;st.a+=d;const dt=Math.max(.008,(now-st.pt)/1000);
+      st.w=st.w*.7+(d/dt)*.3;st.pa=a;st.pt=now},
+    up:()=>{st.drag=false}});
   function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
-    if(st.run&&onSlide(s)){const sp=st.run===2?900:360;st.a+=dt*sp;st.off-=dt*sp/6;
-      arm.setAttribute('transform',`rotate(${st.a})`);flow.setAttribute('stroke-dashoffset',st.off.toFixed(1));
-      const base=st.run===2?.85:.45;glow.setAttribute('opacity',(base+.12*Math.abs(Math.sin(st.a*Math.PI/180))).toFixed(2));glow.setAttribute('r',st.run===2?62:44)}
+    if(onSlide(s)){
+      if(!st.drag)st.w*=Math.pow(.25,dt);else if(performance.now()-st.pt>120)st.w*=Math.pow(.02,dt);
+      if(!st.drag)st.a+=st.w*dt;
+      const sp=Math.abs(st.w);st.maxw=Math.max(st.maxw*Math.pow(.6,dt),sp);
+      st.off-=st.w*dt/6;
+      arm.setAttribute('transform',`rotate(${st.a.toFixed(1)})`);flow.setAttribute('stroke-dashoffset',st.off.toFixed(1));flow.setAttribute('opacity',sp>30?1:0);
+      const b=Math.min(1,sp/900);glow.setAttribute('opacity',(sp>30?.25+.7*b:0).toFixed(2));glow.setAttribute('r',(36+30*b).toFixed(0));
+      say(sp);
+    }
     requestAnimationFrame(step)}
-  requestAnimationFrame(step);
-  function say(){
-    $('hookGo').textContent=st.run?'回すのをやめる':'じくを回す';$('hookGo').classList.toggle('on',st.run===1);$('hookFast').classList.toggle('on',st.run===2);
-    flow.setAttribute('opacity',st.run?1:0);if(!st.run)glow.setAttribute('opacity',0);
+  let lastMsg='';
+  function say(sp){
     const p=st.pred===null?'':st.pred===1?'予想どおり！ ':'予想とちがいました。 ';
-    $('hookTxt').innerHTML=!st.run?(st.pred===null?'まず予想を選びましょう。':'では、じくを回してみましょう。'):
-      st.run===1?p+'<b>光りました。</b>電池がないのに、電気が生まれています。モーターは<b>発電機</b>にもなります。':
+    const m=sp<30?(st.pred===null?'まず予想を選び、ハンドルの<b>黄色い丸</b>をつかんで回しましょう。':'ハンドルの<b>黄色い丸</b>をつかんで、ぐるぐる回しましょう。'):
+      sp<500?p+'<b>光りました。</b>電池がないのに、電気が生まれています。モーターは<b>発電機</b>にもなります。':
       '<b>速く</b>回すと、<b>明るく</b>なりました。なぜでしょう？（答えは 9・11 枚目）';
+    if(m!==lastMsg){$('hookTxt').innerHTML=m;lastMsg=m}
   }
   $('hookPred').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pred=+b.dataset.p;
-    [...$('hookPred').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));say()});
-  $('hookGo').onclick=()=>{st.run=st.run?0:1;say()};
-  $('hookFast').onclick=()=>{st.run=st.run===2?1:2;say()};
-  say();
+    [...$('hookPred').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));lastMsg=''});
+  requestAnimationFrame(step);
 })();
 
 /* ---- 04 モーターの輪切り（固定子・回転子・軸。回転子だけを回せる） ---- */
@@ -606,17 +614,14 @@ $('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null
            ro:'<b>回転子（ロータ）</b>：内側で<b>回る</b>部分。この図は磁石つき。',
            sh:'<b>軸と軸受け</b>：回転子を支え、なめらかに回します。軸受け（ベアリング）は点線の輪。',
            spin:'回るのは<b>回転子だけ</b>。外のコイルは動かないので、電線をそのままつなげます。'};
-  const st={spin:false,a:0,last:0};
-  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
-    if(st.spin&&onSlide(s)){st.a+=dt*120;rot.setAttribute('transform',`rotate(${st.a} ${c} ${c})`)}requestAnimationFrame(step)}
-  requestAnimationFrame(step);
-  $('cutBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;
-    if(p==='spin'){st.spin=!st.spin;b.classList.toggle('on',st.spin);b.textContent=st.spin?'止める':'回転子を回す';
-      for(const k in parts)parts[k].setAttribute('opacity',st.spin?(k==='ro'?1:.5):1);
-      [...$('cutBtns').children].forEach(x=>{if(x!==b)x.classList.remove('on')});$('cutTxt').innerHTML=st.spin?T.spin:'ボタンを押すと、その部品が光ります。';return}
-    [...$('cutBtns').children].forEach(x=>x.classList.toggle('on',x===b||(x.dataset.p==='spin'&&st.spin)));
-    for(const k in parts)parts[k].setAttribute('opacity',k===p?1:.22);
-    $('cutTxt').innerHTML=T[p]});
+  const st={spin:false,a:0,last:0,pa:null};
+  function pick(p){for(const k in parts)parts[k].setAttribute('opacity',k===p?1:.22);$('cutTxt').innerHTML=T[p]}
+  // 固定子・軸はタップで光る。回転子はタップで光る／つかんで回す
+  grab(gSt,s,{tap:()=>pick('st')});grab(gSh,s,{tap:()=>pick('sh')});
+  const ang=q=>Math.atan2(q.y-c,q.x-c)*R2D;
+  grab(gRo,s,{tap:()=>pick('ro'),down:q=>{st.pa=ang(q)},move:q=>{const a=ang(q);st.a+=((a-st.pa)%360+540)%360-180;st.pa=a;
+    rot.setAttribute('transform',`rotate(${st.a.toFixed(1)} ${c} ${c})`);for(const k in parts)parts[k].setAttribute('opacity',k==='ro'?1:.5);$('cutTxt').innerHTML=T.spin}});
+  dashBox(s,c-100,c-100,200,200);
 })();
 
 /* ---- 05 モーターを作る6つの工程（絵は工程ごとに描きかえ、少し動く） ---- */
@@ -686,17 +691,19 @@ $('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null
   show(0);requestAnimationFrame(step);
 })();
 
-/* ---- 07 ブラシレスモーター。外の6つのコイルのうち、角度 φ のコイルを N、反対側を S にする。
-   回転子の磁石の S 端が φ を向くよう引っぱられる（N 端は φ+180°）。φ を 60° ずつずらすと回る ---- */
+/* ---- 07 ブラシレスモーター。外の6つのコイルをタップすると、そのコイルが N 極、反対側が S 極になる。
+   回転子の磁石の S 端がそのコイルを向くよう引っぱられる。①②③…と順にタップすると回る。
+   「電子回路にまかせる」で自動の切りかえ（速さは2段） ---- */
 (function(){
   const s=$('bldc'),c=220;
-  const st={run:false,fast:false,dir:1,k:0,th:180,last:0,acc:0,turn:0};
+  const st={on:false,auto:0,phi:0,th:180,last:0,acc:0,taps:[]};
   const coils=[];
   for(let k=0;k<6;k++){const g=el('g',{transform:`rotate(${k*60} ${c} ${c})`},s);
     el('rect',{x:c+150,y:c-20,width:50,height:40,fill:'#8a9099'},g);
-    const r=el('rect',{x:c+112,y:c-34,width:44,height:68,rx:10,fill:'#e3e7eb',stroke:INK,'stroke-width':2},g);
+    const r=el('rect',{x:c+112,y:c-34,width:44,height:68,rx:10,fill:'#e3e7eb',stroke:YEL,'stroke-width':3,'stroke-dasharray':'7 5'},g);
     const t=el('text',{x:c+134,y:c+10,'font-size':28,'font-weight':700,'text-anchor':'middle',fill:INK,transform:`rotate(${-k*60} ${c+134} ${c})`},g);
     const a=k*60/R2D;txt(s,c+212*Math.cos(a),c+212*Math.sin(a)+7,'①②③④⑤⑥'[k],{'font-size':20,fill:SUB});
+    grab(g,s,{tap:()=>{st.on=true;st.auto=0;st.phi=k;st.taps.push(k);if(st.taps.length>4)st.taps.shift();say()}});
     coils.push({r,t});
   }
   const rot=el('g',{},s);
@@ -704,36 +711,31 @@ $('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null
   el('rect',{x:c,y:c-22,width:80,height:44,fill:BLUE},rot);
   const tS=txt(rot,c-50,c+10,'S',{'font-size':26}), tN=txt(rot,c+50,c+10,'N',{'font-size':26,fill:'#fff'});
   el('circle',{cx:c,cy:c,r:10,fill:INK},s);
-  const phiIdx=()=>((st.k*st.dir)%6+6)%6;
   function paint(){
-    const phi=phiIdx();
-    coils.forEach((o,i)=>{const isN=st.run&&i===phi,isS=st.run&&i===(phi+3)%6;
-      o.r.setAttribute('fill',isN?BLUE:isS?YEL:'#e3e7eb');o.t.textContent=isN?'N':isS?'S':'';o.t.setAttribute('fill',isN?'#fff':INK)});
+    coils.forEach((o,i)=>{const isN=st.on&&i===st.phi,isS=st.on&&i===(st.phi+3)%6;
+      o.r.setAttribute('fill',isN?BLUE:isS?YEL:'#e3e7eb');o.r.setAttribute('stroke',isN||isS?INK:YEL);o.r.setAttribute('stroke-dasharray',isN||isS?'0':'7 5');
+      o.t.textContent=isN?'N':isS?'S':'';o.t.setAttribute('fill',isN?'#fff':INK)});
     rot.setAttribute('transform',`rotate(${st.th} ${c} ${c})`);
     tS.setAttribute('transform',`rotate(${-st.th} ${c-50} ${c})`);tN.setAttribute('transform',`rotate(${-st.th} ${c+50} ${c})`);
-    $('bldcNow').textContent=st.run?'①②③④⑤⑥'[phi]+'（反対の'+'①②③④⑤⑥'[(phi+3)%6]+'は S 極）':'—';
-    $('bldcRps').textContent=st.run?(st.fast?'0.9':'0.2'):'0';
+    $('bldcNow').textContent=st.on?'①②③④⑤⑥'[st.phi]+'（反対の'+'①②③④⑤⑥'[(st.phi+3)%6]+'は S 極）':'—';
   }
   function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
     if(onSlide(s)){
-      if(st.run){st.acc+=dt;const per=st.fast?.18:.75;if(st.acc>=per){st.acc=0;st.k++}}
-      const phi=phiIdx()*60, target=st.run?phi+180:st.th;
-      let d=((target-st.th)%360+540)%360-180; st.th+=d*Math.min(1,dt*(st.fast?14:6));
+      if(st.auto){st.acc+=dt;if(st.acc>=(st.auto===2?.18:.6)){st.acc=0;st.phi=(st.phi+1)%6}}
+      const target=st.on?st.phi*60+180:st.th;
+      let d=((target-st.th)%360+540)%360-180; st.th+=d*Math.min(1,dt*(st.auto===2?14:6));
       paint();
     }
     requestAnimationFrame(step)}
   function say(){
-    $('bldcTxt').innerHTML=!st.run?'電流なし：コイルは磁石になっていません。':
-      (st.fast?'切りかえが<b>速い</b>ほど、<b>速く</b>回ります。':'電子回路が、コイルを<b>順番に</b> N 極・S 極にします。中の磁石が<b>追いかけて</b>回ります。')+(st.dir<0?'<br>順番を逆にすると、<b>逆に</b>回ります。':'');
-    const B=$('bldcBtns').children;B[0].textContent=st.run?'止める':'回す';B[0].classList.toggle('on',st.run);
-    B[1].classList.toggle('on',st.fast);B[2].classList.toggle('on',st.dir<0);
-    [B[1],B[2]].forEach(b=>{b.disabled=!st.run;b.style.opacity=st.run?1:.4});
+    const T=st.taps,seq=T.length>=3&&T.slice(-3).every((v,i,a)=>!i||(v-a[i-1]+6)%6===1),rev=T.length>=3&&T.slice(-3).every((v,i,a)=>!i||(a[i-1]-v+6)%6===1);
+    $('bldcTxt').innerHTML=st.auto===2?'切りかえが<b>速い</b>ほど、<b>速く</b>回ります。':st.auto?'電子回路が、コイルを<b>順番に</b> N 極・S 極にします。中の磁石が<b>追いかけて</b>回ります。':
+      !st.on?'外のコイル（黄色い点線）を<b>タップ</b>しましょう。そのコイルが N 極になります。':
+      seq?'<b>順番に</b>タップすると、磁石が追いかけて<b>回り</b>ます。':rev?'<b>逆の順番</b>にタップすると、<b>逆に</b>回ります。':
+      '磁石の S 極が、N 極のコイルに<b>引きよせられ</b>ました。①→②→③…と順にタップしてみましょう。';
+    const B=$('bldcAuto');B.textContent=st.auto===0?'電子回路にまかせる（自動）':st.auto===1?'もっと速く切りかえる':'自動を止める';B.classList.toggle('on',st.auto>0);
   }
-  $('bldcBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    const k=b.dataset.b;if(k==='go'){st.run=!st.run;if(!st.run){st.fast=false;st.dir=1}}
-    if(k==='fast')st.fast=!st.fast;
-    if(k==='rev'){st.dir=-st.dir;st.k=-st.k}
-    say()});
+  $('bldcAuto').onclick=()=>{st.auto=(st.auto+1)%3;if(st.auto)st.on=true;else st.taps=[];say()};
   paint();say();requestAnimationFrame(step);
 })();
 
@@ -797,13 +799,15 @@ function helix(x0,x1,cy,r,turns){
     logged[k]=v;$('indLog').innerHTML='<b>結果</b>'+Object.keys(LOG).filter(x=>logged[x]).map(x=>`<span>${LOG[x]}：<b>${logged[x]}</b></span>`).join('')}
   function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
     if(onSlide(s)){
-      const p0=Phi(st.xm);
+      const p0=st.pp===undefined?Phi(st.xm):st.pp;
       if(st.anim){const a=st.anim;a.t+=dt;const u=Math.min(1,a.t/a.dur);st.xm=a.from+(a.to-a.from)*ease(u);if(u>=1){st.anim=null;$('indTxt').innerHTML=st.msg;if(st.logk)addLog(st.logk,st.peak);st.logk=null}}
-      st.rate=dt>0?(Phi(st.xm)-p0)/dt:0;
+      st.rate=dt>0?(Phi(st.xm)-p0)/dt:0;st.pp=Phi(st.xm);
       const target=Math.max(-70,Math.min(70,K*st.turns*st.pole*st.rate));
       if(st.anim&&Math.abs(target)>Math.abs(st.peak))st.peak=target;
       st.needle+=(target-st.needle)*Math.min(1,dt*12);
       ndl.setAttribute('transform',`rotate(${st.needle.toFixed(1)} ${mx} ${my})`);
+      if(typeof g0!=='undefined'&&g0){const n=st.needle;const T=Math.abs(n)<2?(st.xm<IN+60?'中で<b>止める</b>と、針は <b>0</b>。動かしていないと電流は流れません。':'動かすと、針がふれます。'):
+        `針は<b>${n>0?'右':'左'}</b>${Math.abs(n)>40?'に<b>大きく</b>（速い）':''}。`;if($('indTxt').innerHTML!==T)$('indTxt').innerHTML=T}
       drawMag();drawLab();
     }
     requestAnimationFrame(step)}
@@ -815,13 +819,32 @@ function helix(x0,x1,cy,r,turns){
       $('indTxt').innerHTML='磁石が中にあっても、<b>止まっていると針は 0</b>。電流は流れません。';addLog('stay',0)},
     out:()=>st.xm<FAR-1?move(FAR,1.6,'遠ざけています…','遠ざけると、針は<b>'+(st.pole>0?'左':'右')+'</b>（近づけたときと逆）にふれました。',st.pole>0?'out':null):($('indTxt').innerHTML='もう外にあります。「近づける」を押しましょう。'),
     fast:()=>{st.pole=1;st.xm=FAR;move(IN,.45,'速く近づけています…','<b>速く</b>動かすと、針は<b>大きく</b>ふれました。','fast')},
-    turn:()=>{st.turns=st.turns===6?12:6;drawCoil();$('indBtns').querySelector('[data-m=turn]').classList.toggle('on',st.turns>6);
-      $('indTxt').innerHTML=st.turns>6?'巻き数を 2 倍にしました。もう一度「近づける」を押しましょう（ふれが<b>大きく</b>なります）。':'巻き数をもとにもどしました。'},
+    turn:()=>{st.turns=st.turns===6?12:6;drawCoil();
+      $('indTxt').innerHTML=st.turns>6?'巻き数を 2 倍にしました（もう一度タップでもとにもどる）。もう一度、磁石を出し入れしましょう（ふれが<b>大きく</b>なります）。':'巻き数をもとにもどしました。'},
     flip:()=>{st.pole=-1;st.xm=FAR;move(IN,1.6,'S 極を向けて近づけています…','S 極を近づけると、針は<b>左</b>。磁石の極を逆にすると、電流も<b>逆</b>になります。','flip')}
   };
   const _in=M.in;M.in=()=>{const big=st.turns>6;_in();if(st.logk==='in'&&big)st.logk='turn'};
-  $('indBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.anim)return;M[b.dataset.m]()});
-  drawCoil();drawMag();$('indTxt').innerHTML='ボタンを押す前に、針がどちらにふれるか予想しましょう。';
+  // 磁石をつかんで左右に動かす。動かさずにタップすると極を入れかえる（外にあるとき）。コイルをタップすると巻き数 2 倍
+  const coilHit=el('rect',{x:x0-20,y:cy-r-10,width:x1-x0+10,height:2*r+20,fill:'#fff',opacity:0},s);
+  const mhit=el('rect',{x:0,y:cy-40,width:230,height:80,fill:'#fff',opacity:0},s);
+  const box=dashBox(s,0,cy-34,230,68);
+  let off=0,g0=null;
+  const posHit=()=>{mhit.setAttribute('x',st.xm-5);box.setAttribute('x',st.xm-5)};
+  grab(mhit,s,{down:q=>{off=q.x-st.xm;st.anim=null;g0={x:st.xm,peak:0}},
+    move:q=>{st.xm=Math.max(IN,Math.min(FAR,q.x-off));posHit()},
+    tap:()=>{if(st.xm<FAR-80){$('indTxt').innerHTML='極を入れかえるのは、磁石が<b>外</b>にあるときです。';return}
+      st.pole=-st.pole;drawMag();$('indTxt').innerHTML=(st.pole>0?'N':'S')+' 極をコイルに向けました。つかんで近づけてみましょう。'},
+    up:m=>{if(!m||!g0)return;const d=st.xm-g0.x,pk=g0.peak;g0=null;if(Math.abs(d)<30)return;
+      const pole=st.pole>0?'N':'S',k=pole+(d<0?'近':'遠')+(st.turns>6?'2':'');
+      const v=Math.abs(pk)<3?'ほとんど 0':(pk>0?'右':'左')+(Math.abs(pk)>40?'に大きく':'');
+      logged2[k]=`${pole}極を${d<0?'近づける':'遠ざける'}${st.turns>6?'（巻き数2倍）':''}：<b>${v}</b>`;
+      $('indLog').innerHTML='<b>結果</b>'+Object.values(logged2).map(x=>`<span>${x}</span>`).join('')}});
+  grab(coilHit,s,{tap:()=>M.turn()});
+  const logged2={};
+  setInterval(()=>{if(g0&&Math.abs(st.needle)>Math.abs(g0.peak))g0.peak=st.needle;posHit()},40);
+  let still=0;
+  const _step=step;
+  drawCoil();drawMag();posHit();$('indTxt').innerHTML='磁石（黄色い点線）を<b>つかんで</b>、コイルに出し入れしましょう。針がどちらにふれるか、先に予想しましょう。';
   requestAnimationFrame(step);
 })();
 
@@ -871,7 +894,7 @@ function helix(x0,x1,cy,r,turns){
   txt(g,gx0-6,26,'＋',{'font-size':18,'text-anchor':'end',fill:SUB});txt(g,gx0-6,184,'−',{'font-size':18,'text-anchor':'end',fill:SUB});
   txt(g,gx0+6,18,'電圧',{'font-size':15,'text-anchor':'start',fill:SUB});txt(g,gx1,gm+20,'時間 →',{'font-size':15,'text-anchor':'end',fill:SUB});
   const curve=el('polyline',{fill:'none',stroke:RED,'stroke-width':3.5,points:''},g);
-  const st={run:0,th:Math.PI/2,w:0,last:0,hist:[],t:0};
+  const st={run:0,th:Math.PI/2,w:0,last:0,hist:[],t:0,drag:false,pa:0,pt:0};
   function draw(e){
     dyn.innerHTML='';
     const th=st.th, ax=cx+R*Math.cos(th), ay=cy-R*Math.sin(th), bx=cx-R*Math.cos(th), by=cy+R*Math.sin(th);
@@ -888,23 +911,35 @@ function helix(x0,x1,cy,r,turns){
   }
   function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
     if(onSlide(s)){
-      const wt=st.run===2?2*Math.PI*1.6:st.run===1?2*Math.PI*.6:0;
-      st.w+=(wt-st.w)*Math.min(1,dt*3);st.th+=st.w*dt;st.t+=dt;
+      if(st.run){const wt=st.run===2?2*Math.PI*1.6:2*Math.PI*.6;st.w+=(wt-st.w)*Math.min(1,dt*3);st.th+=st.w*dt}
+      else if(st.drag){if(performance.now()-st.pt>120)st.w*=Math.pow(.02,dt)}
+      else{st.w*=Math.pow(.5,dt);st.th+=st.w*dt}
+      st.t+=dt;
       const e=st.w*Math.cos(st.th);   // 磁束 Φ ∝ −sin θ（θ=90° でコイルが縦＝磁束が最大・電圧 0）、e ∝ ω cos θ
       st.hist.push([st.t,e]);while(st.hist.length&&st.hist[0][0]<st.t-TW)st.hist.shift();
       const scale=ga/(2*Math.PI*1.6);
-      curve.setAttribute('points',st.hist.map(([tt,v])=>`${(gx1-(st.t-tt)/TW*(gx1-gx0)).toFixed(1)},${(gm-v*scale).toFixed(1)}`).join(' '));
+      curve.setAttribute('points',st.hist.map(([tt,v])=>`${(gx1-(st.t-tt)/TW*(gx1-gx0)).toFixed(1)},${(gm-Math.max(-92,Math.min(92,v*scale))).toFixed(1)}`).join(' '));
       draw(e);
     }
     requestAnimationFrame(step)}
+  let lastMsg='';
   function say(){
-    const B=$('genBtns').children;B[0].textContent=st.run?'止める':'回す';B[0].classList.toggle('on',st.run===1);B[1].classList.toggle('on',st.run===2);
-    $('genTxt').innerHTML=!st.run?'「回す」を押しましょう。右のグラフに、生まれる電圧がえがかれます。':
-      st.run===1?'半回転ごとに＋と−が入れかわる波＝<b>交流</b>です。コイルの辺の電流の向き（⊙⊗）も入れかわります。':
-      '<b>速く</b>回すと、波が<b>高く</b>（電圧が大きく）、<b>こまかく</b>（周波数が高く）なりました。';
+    const B=$('genBtns').children[0];B.textContent=st.run===0?'自動で回す':st.run===1?'速く回す':'止める';B.classList.toggle('on',st.run>0);
+    const sp=Math.abs(st.w)/(2*Math.PI);
+    const m=st.run===2||(!st.run&&sp>1.1)?'<b>速く</b>回すと、波が<b>高く</b>（電圧が大きく）、<b>こまかく</b>（周波数が高く）なりました。':
+      st.run===1||sp>.15?'半回転ごとに＋と−が入れかわる波＝<b>交流</b>です。コイルの辺の電流の向き（⊙⊗）も入れかわります。もっと速く回してみましょう。':
+      'コイル（黄色い点線の輪）を<b>つかんでぐるぐる回し</b>ましょう。右のグラフに、生まれる電圧がえがかれます。';
+    if(m!==lastMsg){$('genTxt').innerHTML=m;lastMsg=m}
   }
-  $('genBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.g;
-    st.run=k==='go'?(st.run?0:1):(st.run===2?1:2);say()});
+  setInterval(()=>{if(onSlide(s))say()},300);
+  const hit=el('circle',{cx,cy,r:R+30,fill:'#fff',opacity:0},s);
+  el('circle',{cx,cy,r:R+22,fill:'none',stroke:YEL,'stroke-width':3,'stroke-dasharray':'8 6'},s);
+  const ang=q=>Math.atan2(cy-q.y,q.x-cx);
+  grab(hit,s,{down:q=>{st.run=0;st.drag=true;st.pa=ang(q);st.pt=performance.now();say()},
+    move:q=>{const a=ang(q),now=performance.now();let d=a-st.pa;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+      st.th+=d;const dt=Math.max(.008,(now-st.pt)/1000);st.w=st.w*.6+(d/dt)*.4;st.w=Math.max(-14,Math.min(14,st.w));st.pa=a;st.pt=now;say()},
+    up:()=>{st.drag=false}});
+  $('genBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.run=(st.run+1)%3;say()});
   draw(0);say();requestAnimationFrame(step);
 })();
 
@@ -969,7 +1004,7 @@ function helix(x0,x1,cy,r,turns){
     requestAnimationFrame(step)}
   function say(){
     const L=st.part!=='R', ev=st.ev;
-    $('selfTxt').innerHTML=!ev?'スイッチを入れて、電球と電流のグラフを見ましょう。':
+    $('selfTxt').innerHTML=!ev?'<b>スイッチの絵</b>（黄色い点線）をタップして入れ、電球とグラフを見ましょう。まん中の部品をタップすると、抵抗・コイル・コイル（L 大）が入れかわります。':
       ev.on?(st.part==='L2'?'L が大きいと、もっと<b>ゆっくり</b>。変化を強くきらいます。':L?'コイル：電流が<b>ゆっくり</b>しかふえません。ふえるのをじゃましています。':'抵抗：入れた瞬間に、電流が<b>すぐ</b>流れます。'):
       (L?'コイル：急に止められるのをじゃまして<b>大きな電圧</b>が生まれ、スイッチに<b>火花</b>が飛びました。':'抵抗：切るとすぐ 0 になります。');
     $('selfSw').textContent=st.on?'スイッチを切る':'スイッチを入れる';$('selfSw').classList.toggle('on',st.on);
@@ -983,6 +1018,10 @@ function helix(x0,x1,cy,r,turns){
       el('text',{x:gx0+TAU[old.part]/TW*(gx1-gx0)+30,y:gy0-.63*(gy0-gy1)+(old.part==='L2'?14:-6),'font-size':13,fill:RED,opacity:.6},ghosts).textContent=NAME[old.part];}
     st.part=b.dataset.k;st.on=false;st.ev=null;st.i=0;lab.textContent='';
     curve.setAttribute('points','');glow.setAttribute('opacity',0);spark.setAttribute('opacity',0);setLever();drawPart();say()});
+  const swHit=el('rect',{x:150,y:T0-70,width:160,height:100,fill:'#fff',opacity:0},s);dashBox(s,150,T0-62,160,84);
+  grab(swHit,s,{tap:()=>$('selfSw').click()});
+  const pHit=el('rect',{x:R0-120,y:120,width:170,height:180,fill:'#fff',opacity:0},s);dashBox(s,R0-26,126,60,168);
+  grab(pHit,s,{tap:()=>{const order=['R','L','L2'],nx=order[(order.indexOf(st.part)+1)%3];$('selfPart').querySelector(`[data-k=${nx}]`).click()}});
   drawPart();say();requestAnimationFrame(step);
 })();
 
@@ -1047,7 +1086,7 @@ function helix(x0,x1,cy,r,turns){
     [...$('capSw').children].forEach(b=>b.classList.toggle('on',ev&&+b.dataset.c===(ev.on?1:0)));
     [...$('capSize').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.z===st.z));
     rev.textContent=ev&&!ev.on?'0 より下＝逆向きの電流':'';
-    $('capTxt').innerHTML=!ev?'「充電する」を押して、電球と2本の線を見ましょう。':
+    $('capTxt').innerHTML=!ev?'<b>スイッチの絵</b>（黄色い点線）をタップして充電し、電球と2本の線を見ましょう。もう一度タップで放電。コンデンサをタップすると大きさが変わります。':
       ev.on?'入れた瞬間に電流が<b>いちばん大きく</b>（電球がぱっと光る）。電圧は<b>少しずつ</b>上がり、電流は減って最後は 0。'+(st.z?'<br>C が大きいと、<b>ゆっくり</b>たまります。':''):
       'ためた電気が電球を通って流れ出ます。電圧は<b>少しずつ</b>下がり、電流は<b>逆向き</b>に流れて 0 へ。';
   }
@@ -1056,19 +1095,26 @@ function helix(x0,x1,cy,r,turns){
     st.ev={on,v0:st.v,t:0,tau:TAUS[st.z]};setLever(on);say()});
   $('capSize').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.z=+b.dataset.z;st.ev=null;st.v=st.i=0;
     cv.setAttribute('points','');ci.setAttribute('points','');glow.setAttribute('opacity',0);setLever(false);drawCap();say()});
+  const swHit=el('rect',{x:110,y:20,width:180,height:140,fill:'#fff',opacity:0},s);dashBox(s,110,28,180,128);
+  grab(swHit,s,{tap:()=>{const on=!(st.ev&&st.ev.on);$('capSw').querySelector(`[data-c="${on?1:0}"]`).click()}});
+  const cHit=el('rect',{x:R0-70,y:150,width:130,height:130,fill:'#fff',opacity:0},s);dashBox(s,R0-60,150,120,124);
+  grab(cHit,s,{tap:()=>$('capSize').querySelector(`[data-z="${st.z?0:1}"]`).click()});
   drawCap();say();requestAnimationFrame(step);
 })();
 
 /* ---- 16 交流の周波数と R・L・C の電流（R を 1 とした目安）と電球の明るさ。
    L の電流 ∝ 1/f、C の電流 ∝ f（ふつうの周波数で 3 つとも同じになるように部品を選んだ形） ---- */
 (function(){
-  const s=$('acBar'),M=[.25,1,4],gy=300,H=190;
+  const s=$('acBar'),M=[.25,1,4],gy=300,H=170;
   const wave=el('path',{fill:'none',stroke:RED,'stroke-width':3},s);
   const bars=el('g',{},s);
+  el('line',{x1:40,y1:70,x2:500,y2:70,stroke:LINE,'stroke-width':6,'stroke-linecap':'round'},s);
+  txt(s,40,92,'低い',{'font-size':15,'text-anchor':'start',fill:SUB});txt(s,500,92,'高い',{'font-size':15,'text-anchor':'end',fill:SUB});
+  const knob=el('circle',{cx:270,cy:70,r:14,fill:YEL,stroke:INK,'stroke-width':3},s);
+  const hitW=el('rect',{x:20,y:0,width:500,height:100,fill:'#fff',opacity:0},s);
   el('line',{x1:40,y1:gy,x2:500,y2:gy,stroke:INK,'stroke-width':2},s);
-  function set(f){
-    [...$('acBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
-    const m=M[f],cyc=[1.5,4,12][f];
+  function set(u){ // u：−2（低い）〜＋2（高い）。周波数の比 m＝2^u
+    const m=Math.pow(2,u),cyc=4*m;const f=u<-.7?0:u>.7?2:1;knob.setAttribute('cx',(40+(u+2)/4*460).toFixed(1));
     let d='';for(let k=0;k<=240;k++){const x=40+k/240*460,y=32+16*Math.sin(k/240*cyc*2*Math.PI);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
     wave.setAttribute('d',d);
     bars.innerHTML='';
@@ -1088,8 +1134,8 @@ function helix(x0,x1,cy,r,turns){
       'ふつうの周波数。3つとも同じくらい流れる部品を選んであります。',
       '周波数が<b>高い</b>（速く入れかわる）と、変化がきらいな L は流れ<b>にくく</b>、C は流れ<b>やすく</b>なります。'][f];
   }
-  $('acBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
-  set(1);
+  grab(hitW,s,{down:q=>set(Math.max(-2,Math.min(2,(q.x-40)/460*4-2))),move:q=>set(Math.max(-2,Math.min(2,(q.x-40)/460*4-2)))});
+  set(0);
 })();
 
 /* ---- ワーク（19問） ---- */
