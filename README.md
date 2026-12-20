@@ -114,7 +114,7 @@
 | コンデンサのしくみと公式 | <https://snsdpen-luke.github.io/kyouiku/capacitor/> （電気回路α。コンデンサの1回目。2回目は「コンデンサの接続」） |
 | コンデンサの接続 | <https://snsdpen-luke.github.io/kyouiku/capacitor2/> （電気回路α。コンデンサの2回目。先生用は末尾に `#sensei`） |
 | 磁気の話 | <https://snsdpen-luke.github.io/kyouiku/jiki/> （電気回路α。大画面に映すスライド。ワークは <https://snsdpen-luke.github.io/kyouiku/jiki/work.html>、先生用は <https://snsdpen-luke.github.io/kyouiku/jiki/sensei.html>） |
-| モーターから RLC へ | <https://snsdpen-luke.github.io/kyouiku/motor/> （電気回路α。大画面に映すスライド18枚、ワーク19問は17枚目。先生用は同じリンクの先生モード：右上の版の表示を3回押して暗証番号） |
+| モーターから RLC へ | <https://snsdpen-luke.github.io/kyouiku/motor/> （電気回路α。大画面に映すスライド19枚・4章の1本の話（回生ブレーキ入り）、ワーク20問は18枚目。先生用は同じリンクの先生モード：右上の版の表示を3回押して暗証番号） |
 | RLC 回路と共振 | <https://snsdpen-luke.github.io/kyouiku/kyoushin/> （電気回路α。大画面に映すスライド15枚、ワーク17問は14枚目。先生用は同じリンクの先生モード：右上の版の表示を3回押して暗証番号） |
 | クルマ電気ラボ | <https://snsdpen-luke.github.io/kyouiku/kuruma/> （導入スライドは <https://snsdpen-luke.github.io/kyouiku/kuruma/intro.html>、2コマ目の導入は <https://snsdpen-luke.github.io/kyouiku/kuruma/intro2.html>、自習の案内は <https://snsdpen-luke.github.io/kyouiku/kuruma/jishu.html>、先生用は <https://snsdpen-luke.github.io/kyouiku/kuruma/sensei.html>） |
 | 生まれ変わりのサイコロ | <https://snsdpen-luke.github.io/kyouiku/umare/> |

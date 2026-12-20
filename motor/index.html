@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>電気回路α モーターから RLC へ ～回す・生む・ためる～</title>
 <!--
-  電気回路α「モーターから RLC へ」（45分）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（18枚）。2026-12-21 コンデンサを直流につないだときのグラフ（14枚目）を足した。2026-12-20 つよしさん「スライドを詳しく作り込んで」→ 予想ボタン・作り方の工程アニメ・発電機のデモ・自己誘導のL大・身近な例などを足した。1024x768 の舞台を画面に合わせて拡大縮小する。
+  電気回路α「モーターから RLC へ」（45分）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（19枚）。2026-12-21 回生ブレーキ（12枚目）を足し、つよしさんの方針「断片でなく、ストーリーで体系的に」で4つの章・各ページの「次の問い」・話の地図・流れ図のまとめにした。2026-12-21 コンデンサを直流につないだときのグラフ（14枚目）を足した。2026-12-20 つよしさん「スライドを詳しく作り込んで」→ 予想ボタン・作り方の工程アニメ・発電機のデモ・自己誘導のL大・身近な例などを足した。1024x768 の舞台を画面に合わせて拡大縮小する。
   2026-12-18 つよしさん（音声）「次はコイルというかモーターの話。モーターがどう作られるか、原理。そのあと RLC 回路に入るのかな。その導入」。
   前提：12/8「磁気の話」（jiki/）でモーターが回るしくみ（電磁力・フレミング左手・整流子）は済み。予告は「次回：発電機」。そのあと クルマ電気ラボ（kuruma/）2コマ。
   流れ：じくを回すと LED が光る → 本物のモーター（固定子・回転子、うすい鉄板を重ねる、3つのなかま、ブラシレス）→ 電磁誘導（ファラデー・レンツ）→ モーター＝発電機
@@ -129,6 +129,18 @@ nav button:disabled{opacity:.4;cursor:default}
 .q svg.mini{width:150px;height:auto}
 [hidden]{display:none!important}
 #stage svg{user-select:none;-webkit-user-select:none}
+.map{display:flex;align-items:stretch;gap:6px}
+.map div{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:22px;line-height:1.35}
+.map div span:last-child{font-size:17px;color:var(--sub)}
+.map .mn{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:20px}
+.map i{font-style:normal;align-self:center;color:var(--sub);font-size:24px}
+.flow{display:flex;flex-direction:column;gap:2px}
+.flow div{display:flex;gap:14px;align-items:baseline;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:5px 14px;font-size:21px;line-height:1.4}
+.flow div b:first-child{flex:none;width:6.2em;color:var(--blue)}
+.flow i{font-style:normal;color:var(--sub);font-size:17px;padding-left:24px}
+.chap{font-size:17px;color:var(--sub);font-weight:700;margin-left:12px;letter-spacing:.04em}
+#bridge{flex:1;text-align:center;font-size:17px;color:var(--ink);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bridge b{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -138,7 +150,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
   <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・ワークの答え</h2></div>
   <div class="sp">
-<p style="margin:4px 0">電気回路α・45分（12/21 月・2限の予定）。スライドは18枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク19問は17枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
+<p style="margin:4px 0">電気回路α・45分（12/21 月・2限の予定）。スライドは19枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク20問は18枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
 
 <h2>ねらい</h2>
 <div class="box">
@@ -151,29 +163,32 @@ nav button:disabled{opacity:.4;cursor:default}
 </div>
 
 <h2>流れと時間（合計 45分）</h2>
+<p>4つの章：第1章 モーターの中をのぞく（03〜07）／第2章 回すと電気が生まれる（08〜12）／第3章 コイルは変化がきらい（13〜14）／第4章 R・L・C がそろう（15〜17）。各ページの下に「次の問い」が出るので、読んでから次へ。</p>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
 <tr><td class="n">01</td><td>2</td><td>じくを手で回すと LED は？ 予想→ハンドルの黄色い丸をつかんで回す→速く回す</td><td>光る？ → <span class="ans">光る</span>（発電機）。速く回すと → <span class="ans">明るい</span></td></tr>
-<tr><td class="n">02</td><td>1</td><td>今日のゴール：回す → 生む → きらう → RLC へ</td><td>—</td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日の話の地図（4つの章と1本の糸）</td><td>—</td></tr>
 <tr><td class="n">03</td><td>1</td><td>前回のふりかえり（名前カード4枚と流れ図）</td><td><span class="ans">右ねじの法則・コイル（電磁石）・電磁力・整流子</span></td></tr>
-<tr><td class="n">04</td><td>3</td><td>本物のモーターの輪切り。部品をタップで光らせる・回転子をつかんで回す・おもちゃとの比較表</td><td>外で動かない → <span class="ans">固定子</span>、内で回る → <span class="ans">回転子</span>。なぜ逆？ → <span class="ans">コイルが動かないと電線を直接つなげる</span></td></tr>
-<tr><td class="n">05</td><td>3</td><td>作り方6工程（番号を押すと絵が動く）</td><td>なぜうすい板を重ねる？ → 言わずに11枚目へ</td></tr>
+<tr><td class="n">04</td><td>2</td><td>本物のモーターの輪切り。部品をタップで光らせる・回転子をつかんで回す・おもちゃとの比較表</td><td>外で動かない → <span class="ans">固定子</span>、内で回る → <span class="ans">回転子</span>。なぜ逆？ → <span class="ans">コイルが動かないと電線を直接つなげる</span></td></tr>
+<tr><td class="n">05</td><td>2</td><td>作り方6工程（番号を押すと絵が動く）</td><td>なぜうすい板を重ねる？ → 言わずに11枚目へ</td></tr>
 <tr><td class="n">06</td><td>1</td><td>3つのなかま（絵つきカード）と切りかえの比較</td><td>使われている所 → <span class="ans">おもちゃ／ドローン・PCファン・EV／工場・換気扇</span></td></tr>
 <tr><td class="n">07</td><td>3</td><td>デモ：ブラシレス。外のコイルを順にタップすると回る。「電子回路にまかせる」で自動</td><td>整流子の仕事をしているのは？ → <span class="ans">電子回路</span>（＋センサー）</td></tr>
 <tr><td class="n">08</td><td>4</td><td>デモ：コイル＋検流計＋棒磁石。磁石をつかんで出し入れ・タップで N/S・コイルをタップで巻き数2倍。結果が下にたまる</td><td>近づける <span class="ans">右</span>・止める <span class="ans">0</span>・遠ざける <span class="ans">左</span>・速く／巻き数2倍 <span class="ans">大きく</span>・S 極 <span class="ans">左</span></td></tr>
 <tr><td class="n">09</td><td>2</td><td>電磁誘導・ファラデー（大きさ）・レンツ（向き）、近づける／遠ざけるの絵</td><td>近づけると磁石側は → <span class="ans">同じ極でおし返す</span>。逆なら？ → <span class="ans">エネルギーがただで生まれてしまう</span></td></tr>
 <tr><td class="n">10</td><td>1</td><td>モーターと発電機は同じつくり。例3枚（回生ブレーキ・自転車・発電所）</td><td>共通 → <span class="ans">発電機を回している</span></td></tr>
 <tr><td class="n">11</td><td>3</td><td>デモ：発電機。コイルをつかんで回すと電圧の波（交流）。「自動で回す」もある。5・6枚目の答え</td><td>速く回すと → <span class="ans">電圧も周波数も大きく</span>。鉄心 → <span class="ans">うず電流を防ぐ</span></td></tr>
-<tr><td class="n">12</td><td>4</td><td>デモ：スイッチの絵をタップ、まん中の部品をタップで 抵抗→コイル→L 大。電流のグラフを重ねる</td><td>コイル → <span class="ans">ゆっくりふえる</span>、L 大 → <span class="ans">もっとゆっくり</span>、切ると → <span class="ans">火花</span></td></tr>
-<tr><td class="n">13</td><td>2</td><td>自己誘導・インダクタンス L［H］と身近な例3つ</td><td><span class="ans">スイッチの火花・点火コイル・コードのふくらみ</span></td></tr>
-<tr><td class="n">14</td><td>3</td><td>デモ：コンデンサを直流につなぐ（スイッチの絵をタップで充電・放電、コンデンサをタップで C 小・大）。電圧と電流の2本線、コイルとの比較表</td><td>入れた直後の電流 → <span class="ans">いちばん大きい</span>、電圧 → <span class="ans">少しずつ上がる</span>、最後の電流 → <span class="ans">0</span>。放電の電流 → <span class="ans">逆向き</span></td></tr>
-<tr><td class="n">15</td><td>2</td><td>R・L・C の性格（小さなグラフつき）</td><td>R → <span class="ans">熱</span>、L → <span class="ans">電流の変化をきらう</span>、C → <span class="ans">電圧の変化をきらう</span></td></tr>
-<tr><td class="n">16</td><td>2</td><td>黄色い丸を左右にドラッグして周波数を変える。棒と電球の明るさ</td><td>高くすると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
-<tr><td class="n">17</td><td>7</td><td>ワーク19問</td><td>下の「ワークの答え」</td></tr>
-<tr><td class="n">18</td><td>1</td><td>まとめ・次回（交流と RLC 回路）</td><td>—</td></tr>
+<tr><td class="n">12</td><td>3</td><td>デモ：回生ブレーキ。ペダルの黄色い丸を下にドラッグ、右上タップで回生／摩擦</td><td>止める力は？ → <span class="ans">発電機を回す重さ（レンツ）</span>。摩擦ブレーキは → <span class="ans">熱にして捨てる</span></td></tr>
+<tr><td class="n">13</td><td>3</td><td>デモ：スイッチの絵をタップ、まん中の部品をタップで 抵抗→コイル→L 大。電流のグラフを重ねる</td><td>コイル → <span class="ans">ゆっくりふえる</span>、L 大 → <span class="ans">もっとゆっくり</span>、切ると → <span class="ans">火花</span></td></tr>
+<tr><td class="n">14</td><td>2</td><td>自己誘導・インダクタンス L［H］と身近な例3つ</td><td><span class="ans">スイッチの火花・点火コイル・コードのふくらみ</span></td></tr>
+<tr><td class="n">15</td><td>3</td><td>デモ：コンデンサを直流につなぐ（スイッチの絵をタップで充電・放電、コンデンサをタップで C 小・大）。電圧と電流の2本線、コイルとの比較表</td><td>入れた直後の電流 → <span class="ans">いちばん大きい</span>、電圧 → <span class="ans">少しずつ上がる</span>、最後の電流 → <span class="ans">0</span>。放電の電流 → <span class="ans">逆向き</span></td></tr>
+<tr><td class="n">16</td><td>2</td><td>R・L・C の性格（小さなグラフつき）</td><td>R → <span class="ans">熱</span>、L → <span class="ans">電流の変化をきらう</span>、C → <span class="ans">電圧の変化をきらう</span></td></tr>
+<tr><td class="n">17</td><td>2</td><td>黄色い丸を左右にドラッグして周波数を変える。棒と電球の明るさ</td><td>高くすると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
+<tr><td class="n">18</td><td>7</td><td>ワーク19問</td><td>下の「ワークの答え」</td></tr>
+<tr><td class="n">19</td><td>1</td><td>まとめ：1本の流れ図で話をたどる</td><td>—</td></tr>
 </table>
-<p style="color:var(--sub)">時間が足りないときは 03 と 06 を口で短くし、15 は 16 とまとめて話す。</p>
-<h2>ワークの答え（17枚目・19問）</h2>
+<p style="color:var(--sub)">時間が足りないときは 03 と 06 を口で短くし、16 は 17 とまとめて話す。</p>
+
+<h2>ワークの答え（18枚目・20問）</h2>
 <div id="spWork"></div>
 
 <h2>よくあるまちがい</h2>
@@ -206,7 +221,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 01 問い -->
-<section class="slide" data-note="あいさつのあと、すぐこの問い。前回のモーターは「電気を入れると回る」物でした。では逆に、モーターのじくを手で回すと、つないだ LED はどうなる？ まず「予想」のボタンで全員に手をあげさせる（光る／光らない）。それから「じくを回す」。光る＝電池がないのに電気が生まれた。「速く回す」で明るくなることも見せる（速く回すほど電圧が大きい：9〜10枚目の伏線）。導線の赤い点線の動きは電流が流れている印。今日は「本物のモーターのつくり」→「回すと電気が生まれるしくみ（電磁誘導）」→「コイルのもう1つの顔（電流の変化をきらう＝L）」→「R・L・C がそろい、次から RLC 回路へ」と進む、と伝える。実物のモーター（マブチの小さいもの）と LED があれば、ここで回して見せるとよい（LED は向きがあるので、光らなければ逆に回す）。">
+<section class="slide" data-ch="0" data-next="今日の話の地図を見ます。答えは、話をたどった先にあります" data-note="あいさつのあと、すぐこの問い。前回のモーターは「電気を入れると回る」物でした。では逆に、モーターのじくを手で回すと、つないだ LED はどうなる？ まず「予想」のボタンで全員に手をあげさせる（光る／光らない）。それから「じくを回す」。光る＝電池がないのに電気が生まれた。「速く回す」で明るくなることも見せる（速く回すほど電圧が大きい：9〜10枚目の伏線）。導線の赤い点線の動きは電流が流れている印。今日は「本物のモーターのつくり」→「回すと電気が生まれるしくみ（電磁誘導）」→「コイルのもう1つの顔（電流の変化をきらう＝L）」→「R・L・C がそろい、次から RLC 回路へ」と進む、と伝える。実物のモーター（マブチの小さいもの）と LED があれば、ここで回して見せるとよい（LED は向きがあるので、光らなければ逆に回す）。">
   <span class="tag">電気回路α ／ モーターから RLC へ</span>
   <h2>モーターのじくを、手で回すと？</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -219,26 +234,23 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 02 ゴール -->
-<section class="slide" data-note="今日のゴール。①本物のモーターのつくりと、どう作るか・どんな種類があるか ②磁石を動かすと電流が生まれる（電磁誘導）＝発電機。発電機は交流を生む ③コイルは自分の電流の変化をきらう（自己誘導・インダクタンス L）。これで R・L・C の3つの性格がそろい、次から RLC 回路（交流）に入る。計算はしない。図の色は前回と同じ。右の3つの絵は今日の3つの場面（回す・生む・きらう）。">
+<!-- 02 話の地図 -->
+<section class="slide" data-ch="0" data-next="まずは前回の話を、ひと続きで思い出します" data-note="今日の話の地図。1枚目の問い『じくを回すと LED は光る？』から始まり、4つの章を1本の話としてたどる。第1章：本物のモーターの中をのぞく（つくり・作り方・なかま）。第2章：逆に回すと電気が生まれる（電磁誘導 → 発電機 → 回生ブレーキ）。第3章：コイルは自分の電流の変化もきらう（自己誘導・L）。第4章：コンデンサとくらべて R・L・C の性格がそろい、交流を入れると？で次回の RLC 回路へ。各ページの下に『次の問い』が出るので、それを読んでから次へ進むと話がつながる。計算はしない。図の色は前回と同じ。">
   <span class="no">02</span>
-  <h2>今日のゴール</h2>
-  <div class="row" style="gap:12px;margin-bottom:12px">
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="30" fill="none" stroke="#26292e" stroke-width="4"/><path d="M60 40L60 14" stroke="#1a5fd0" stroke-width="6" stroke-linecap="round"/><path d="M92 26a36 36 0 0 1 0 28" fill="none" stroke="#c99a00" stroke-width="4"/><path d="M86 52l7 4 2-8z" fill="#c99a00"/></svg><b>回す</b><span>モーター</span></div>
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="28" width="44" height="24" fill="#1a5fd0"/><rect x="52" y="28" width="20" height="24" fill="#f2c200"/><path d="M80 22c10 0 10 36 20 36s10-36 20-36" fill="none" stroke="#d62828" stroke-width="4"/></svg><b>生む</b><span>発電機</span></div>
-    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70C40 70 50 20 110 14" fill="none" stroke="#d62828" stroke-width="4"/><path d="M10 74H112M10 74V8" stroke="#26292e" stroke-width="2"/></svg><b>きらう</b><span>コイル L</span></div>
-    <div class="goal" style="justify-content:center"><b style="font-size:30px">→ RLC へ</b></div>
+  <h2>今日の話の地図</h2>
+  <div class="map">
+    <div><span class="mn">1</span><b>モーターの中をのぞく</b><span>つくり・作り方・なかま</span></div><i>→</i>
+    <div><span class="mn">2</span><b>回すと、電気が生まれる</b><span>電磁誘導・発電機・回生ブレーキ</span></div><i>→</i>
+    <div><span class="mn">3</span><b>コイルは変化がきらい</b><span>自己誘導・L</span></div><i>→</i>
+    <div><span class="mn">4</span><b>R・L・C がそろう</b><span>コンデンサとくらべる・交流へ</span></div>
   </div>
-  <div class="pts">
-    <div>① 本物のモーターの<b>つくり</b>と<b>種類</b>を言える</div>
-    <div>② 磁石を動かすと電流が生まれる<b>電磁誘導</b>を説明できる</div>
-    <div>③ コイルが<b>電流の変化をきらう</b>ことを知り、R・L・C の性格をくらべられる</div>
-  </div>
-  <p class="pt" style="margin-top:10px;font-size:24px">計算はしません。最後に Chromebook でワークをします。　<span style="font-size:20px;color:var(--sub)">図の色：<b style="color:#d62828">電流＝赤</b>　<b style="color:#1a5fd0">磁界＝青</b>　<b style="color:#8a6a00">力＝黄</b>　N 極＝青・S 極＝黄</span></p>
+  <p class="msg" style="font-size:27px;margin:16px 0 10px">1本の糸：<b>コイルと磁石は、変化をきらう</b>。この性格が、発電機にもブレーキにも RLC にもつながります。</p>
+  <p class="pt" style="font-size:22px">ページの下の「<b>次の問い</b>」を読んでから進みましょう。計算はしません。最後に Chromebook でワークをします。</p>
+  <p class="pt" style="margin-top:6px;font-size:20px;color:var(--sub)">図の色：<b style="color:#d62828">電流＝赤</b>　<b style="color:#1a5fd0">磁界＝青</b>　<b style="color:#8a6a00">力＝黄</b>　N 極＝青・S 極＝黄</p>
 </section>
 
 <!-- 03 前回のふりかえり -->
-<section class="slide" data-note="前回（磁気の話）のふりかえり。カードを読み、名前を全員で言わせてからタップ。①電流のまわりに磁界（右ねじの法則）②電線を巻くとコイル＝電磁石 ③磁界の中の電流は力を受ける（電磁力・フレミングの左手）④整流子で半回転ごとに電流を入れかえて回り続ける。下の流れ図を指さしながら「電流→磁界→力→回る」の順番を確認。今日はこの矢印を逆にたどる（回す→電流）のが後半。ここは2分で流す。">
+<section class="slide" data-ch="1" data-next="では、本物のモーターの中をのぞいてみます" data-note="前回（磁気の話）のふりかえり。カードを読み、名前を全員で言わせてからタップ。①電流のまわりに磁界（右ねじの法則）②電線を巻くとコイル＝電磁石 ③磁界の中の電流は力を受ける（電磁力・フレミングの左手）④整流子で半回転ごとに電流を入れかえて回り続ける。下の流れ図を指さしながら「電流→磁界→力→回る」の順番を確認。今日はこの矢印を逆にたどる（回す→電流）のが後半。ここは2分で流す。">
   <span class="no">03</span>
   <h2>前回のふりかえり：モーターが回るまで</h2>
   <div class="g2">
@@ -251,7 +263,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 04 本物のモーターの中身 -->
-<section class="slide" data-note="本物のモーターを輪切りにした図（軸の方向から見る）。ボタンを順に押して部品を光らせる。固定子（ステータ）＝ケースに固定されて動かない外側。鉄心の歯（ティース）にコイルが巻いてある。回転子（ロータ）＝内側で回る部分。この図は磁石つきの回転子。軸と軸受け（ベアリング）＝回転子を支えてなめらかに回す。「回転子を回す」で回転子だけが回るのを見せる。下の表：前回のおもちゃのモーターは「外が磁石・中がコイル（回る）」。本物の多くは逆で「外がコイル（動かない）・中が磁石（回る）」。コイルが動かないので電線を直接つなげる＝こすれるブラシがいらない、熱も外のケースへ逃がしやすい。発問：なぜ逆にした？（答え：コイルが動かないと電線をつなぐのが楽）">
+<section class="slide" data-ch="1" data-next="この形を、工場ではどうやって作る？" data-note="本物のモーターを輪切りにした図（軸の方向から見る）。ボタンを順に押して部品を光らせる。固定子（ステータ）＝ケースに固定されて動かない外側。鉄心の歯（ティース）にコイルが巻いてある。回転子（ロータ）＝内側で回る部分。この図は磁石つきの回転子。軸と軸受け（ベアリング）＝回転子を支えてなめらかに回す。「回転子を回す」で回転子だけが回るのを見せる。下の表：前回のおもちゃのモーターは「外が磁石・中がコイル（回る）」。本物の多くは逆で「外がコイル（動かない）・中が磁石（回る）」。コイルが動かないので電線を直接つなげる＝こすれるブラシがいらない、熱も外のケースへ逃がしやすい。発問：なぜ逆にした？（答え：コイルが動かないと電線をつなぐのが楽）">
   <span class="no">04</span>
   <h2>本物のモーターの中身（輪切り）</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -270,7 +282,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 05 どう作る -->
-<section class="slide" data-note="工場でモーターを作る流れ（どのメーカーでもだいたい同じ）。左の番号を1から順に押すと、右の絵が変わる。①うすい鉄板（電磁鋼板。けい素を混ぜた鉄で、厚さ 0.2〜0.5mm くらい。表面にうすい絶縁の膜）をプレスで歯の形に打ち抜く ②何百枚も重ねて鉄心にする ③巻線機でエナメル線を歯に巻く（ノズルが歯のまわりを回る。きっちり巻くほど小さく強いモーターになる）④回転子を作る（鉄心に磁石をうめこむ。誘導モーターならアルミのかご）⑤軸受け・ケースと組み立て ⑥回して、回転の速さ・電流・音・ゆれを検査。下の問い「なぜ1つの鉄のかたまりにしないで、うすい板を重ねる？」は答えを言わずに残す。11枚目で答えが出る（電磁誘導でうず電流が流れて熱くなるのを防ぐ）。">
+<section class="slide" data-ch="1" data-next="作り方のちがいで、モーターには3つのなかまがある" data-note="工場でモーターを作る流れ（どのメーカーでもだいたい同じ）。左の番号を1から順に押すと、右の絵が変わる。①うすい鉄板（電磁鋼板。けい素を混ぜた鉄で、厚さ 0.2〜0.5mm くらい。表面にうすい絶縁の膜）をプレスで歯の形に打ち抜く ②何百枚も重ねて鉄心にする ③巻線機でエナメル線を歯に巻く（ノズルが歯のまわりを回る。きっちり巻くほど小さく強いモーターになる）④回転子を作る（鉄心に磁石をうめこむ。誘導モーターならアルミのかご）⑤軸受け・ケースと組み立て ⑥回して、回転の速さ・電流・音・ゆれを検査。下の問い「なぜ1つの鉄のかたまりにしないで、うすい板を重ねる？」は答えを言わずに残す。11枚目で答えが出る（電磁誘導でうず電流が流れて熱くなるのを防ぐ）。">
   <span class="no">05</span>
   <h2>モーターは、どう作る？</h2>
   <div class="row" style="flex:1;min-height:0;gap:14px">
@@ -295,7 +307,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 06 モーターのなかま -->
-<section class="slide" data-note="モーターの3つのなかま。カードの絵：①ブラシが回る整流子にこすれて火花 ②電子回路（チップ）で切りかえ ③交流の波。①ブラシ付き DC モーター：前回のもの。安くて簡単。ブラシがこすれてすり減る・火花やノイズが出る。おもちゃ・電動歯ブラシ・車のパワーウインドウ。②ブラシレス DC モーター：整流子とブラシのかわりに電子回路で電流を切りかえる。長持ち・静か・効率がよい。ドローン・パソコンのファン・エアコン・多くの EV。③誘導モーター：交流で動き、回転子に磁石がいらない。回転子に電磁誘導で電流が生まれて回る（名前の由来は今日の電磁誘導）。じょうぶで安い。工場の機械・換気扇・ポンプ・一部の EV。カードは使われている所を予想させてからタップ。下の表で「切りかえ」のちがいを確認。">
+<section class="slide" data-ch="1" data-next="ブラシがないのに、どうやって電流を切りかえる？" data-note="モーターの3つのなかま。カードの絵：①ブラシが回る整流子にこすれて火花 ②電子回路（チップ）で切りかえ ③交流の波。①ブラシ付き DC モーター：前回のもの。安くて簡単。ブラシがこすれてすり減る・火花やノイズが出る。おもちゃ・電動歯ブラシ・車のパワーウインドウ。②ブラシレス DC モーター：整流子とブラシのかわりに電子回路で電流を切りかえる。長持ち・静か・効率がよい。ドローン・パソコンのファン・エアコン・多くの EV。③誘導モーター：交流で動き、回転子に磁石がいらない。回転子に電磁誘導で電流が生まれて回る（名前の由来は今日の電磁誘導）。じょうぶで安い。工場の機械・換気扇・ポンプ・一部の EV。カードは使われている所を予想させてからタップ。下の表で「切りかえ」のちがいを確認。">
   <span class="no">06</span>
   <h2>モーターの3つのなかま</h2>
   <div class="g3">
@@ -309,7 +321,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 07 ブラシレスのしくみ -->
-<section class="slide" data-note="ブラシレスモーターのしくみ。外側の6つのコイル（固定子）は動かない。電子回路が、向かい合う2つのコイルに順番に電流を流し、片方を N 極、反対側を S 極にする。N 極・S 極の位置が順にずれていくので、中の磁石（回転子）が引っぱられて追いかけて回る。外のコイル（黄色い点線）をタップすると、そのコイルが N 極・反対が S 極になり、中の磁石が向きを変える。生徒に①→②→③…と順にタップさせると回る（逆の順なら逆回り）。「電子回路にまかせる」を押すと自動で切りかえ、もう一度押すと速く切りかえる（エアコンの『インバーター』はこの切りかえの速さを変えて回転を調節している）。磁石の位置はホールセンサー（磁界を感じるセンサー）で見て、ちょうどよい時に切りかえる。整流子の仕事を電子回路がしている、と結ぶ。">
+<section class="slide" data-ch="1" data-next="モーターは電気で回る。では逆に、回したら？（1枚目の LED の正体へ）" data-note="ブラシレスモーターのしくみ。外側の6つのコイル（固定子）は動かない。電子回路が、向かい合う2つのコイルに順番に電流を流し、片方を N 極、反対側を S 極にする。N 極・S 極の位置が順にずれていくので、中の磁石（回転子）が引っぱられて追いかけて回る。外のコイル（黄色い点線）をタップすると、そのコイルが N 極・反対が S 極になり、中の磁石が向きを変える。生徒に①→②→③…と順にタップさせると回る（逆の順なら逆回り）。「電子回路にまかせる」を押すと自動で切りかえ、もう一度押すと速く切りかえる（エアコンの『インバーター』はこの切りかえの速さを変えて回転を調節している）。磁石の位置はホールセンサー（磁界を感じるセンサー）で見て、ちょうどよい時に切りかえる。整流子の仕事を電子回路がしている、と結ぶ。">
   <span class="no">07</span>
   <h2>ブラシレス：電子回路で磁石を追いかけさせる</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -324,7 +336,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 08 電磁誘導のデモ -->
-<section class="slide" data-note="ここから後半。1枚目の「回すと LED が光る」の正体。コイルに検流計（小さな電流の向きと大きさを見るメーター）をつなぎ、棒磁石を出し入れする。磁石（黄色い点線）を指でつかんで動かす。そのたびに針を予想させる。①近づける→右にふれる ②中で止める→0（動かしていないと電流は流れない！ここが一番大事）③遠ざける→左（逆向き）④速く近づける→大きくふれる ⑤コイルをタップして巻き数2倍→大きくふれる ⑥外にある磁石をタップして S 極を向け、近づける→左（極を逆にすると電流も逆）。下の「結果」に自動でたまるので、最後に全員で読みあげる。コイルの右はしの極（近づけると同じ極になって磁石をおし返す、遠ざけると逆の極で引きとめる）は次の枚のレンツの法則で使う。">
+<section class="slide" data-ch="2" data-next="針がふれるきまりを、2つの法則にまとめます" data-note="ここから後半。1枚目の「回すと LED が光る」の正体。コイルに検流計（小さな電流の向きと大きさを見るメーター）をつなぎ、棒磁石を出し入れする。磁石（黄色い点線）を指でつかんで動かす。そのたびに針を予想させる。①近づける→右にふれる ②中で止める→0（動かしていないと電流は流れない！ここが一番大事）③遠ざける→左（逆向き）④速く近づける→大きくふれる ⑤コイルをタップして巻き数2倍→大きくふれる ⑥外にある磁石をタップして S 極を向け、近づける→左（極を逆にすると電流も逆）。下の「結果」に自動でたまるので、最後に全員で読みあげる。コイルの右はしの極（近づけると同じ極になって磁石をおし返す、遠ざけると逆の極で引きとめる）は次の枚のレンツの法則で使う。">
   <span class="no">08</span>
   <h2>磁石を動かすと、電流が生まれる？</h2>
   <div class="fig" style="flex:1"><svg id="ind" viewBox="0 0 900 320" role="img" aria-label="コイルと検流計と棒磁石。磁石を出し入れすると針がふれる"></svg></div>
@@ -334,7 +346,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 09 ファラデーとレンツ -->
-<section class="slide" data-note="法則の名前と中身。電磁誘導：コイルを通る磁束（磁力線のたば）が変わると、コイルに電圧（誘導起電力）が生まれ、電流（誘導電流）が流れる。ファラデーの電磁誘導の法則＝大きさ：磁束の変化が速いほど、巻き数が多いほど大きい。式は形だけ見せる（計算はしない。マイナスがレンツ）。レンツの法則＝向き：磁束の変化をじゃまする向き。下の2つの絵：N 極を近づけると、コイルの磁石側は N 極になっておし返す。遠ざけると S 極になって引きとめる。右手（コイルの右手：親指＝N 極）で電流の向きまで確かめられる。発問：もし逆に『近づけると引きよせる』向きだったら？ → 磁石が勝手に吸いこまれて、エネルギーがただで生まれてしまう。だから自然はいつも『じゃまする』向き。コイルは「変化がきらい」。この性格が後半のコイル（L）の話につながる。">
+<section class="slide" data-ch="2" data-next="このきまりがあるから、モーターは発電機にもなる" data-note="法則の名前と中身。電磁誘導：コイルを通る磁束（磁力線のたば）が変わると、コイルに電圧（誘導起電力）が生まれ、電流（誘導電流）が流れる。ファラデーの電磁誘導の法則＝大きさ：磁束の変化が速いほど、巻き数が多いほど大きい。式は形だけ見せる（計算はしない。マイナスがレンツ）。レンツの法則＝向き：磁束の変化をじゃまする向き。下の2つの絵：N 極を近づけると、コイルの磁石側は N 極になっておし返す。遠ざけると S 極になって引きとめる。右手（コイルの右手：親指＝N 極）で電流の向きまで確かめられる。発問：もし逆に『近づけると引きよせる』向きだったら？ → 磁石が勝手に吸いこまれて、エネルギーがただで生まれてしまう。だから自然はいつも『じゃまする』向き。コイルは「変化がきらい」。この性格が後半のコイル（L）の話につながる。">
   <span class="no">09</span>
   <h2>電磁誘導の2つの法則</h2>
   <div class="pts">
@@ -354,19 +366,19 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 10 モーター＝発電機 -->
-<section class="slide" data-note="モーターと発電機は同じつくり。電気を入れると回る＝モーター（電磁力）。回すと電気が生まれる＝発電機（電磁誘導）。1枚目の LED はこれ。例のカードをタップ：①電気自動車・ハイブリッド車の回生ブレーキ（減速のときモーターを発電機にして電池にもどす。クルマ電気ラボで出てきた。ブレーキのパッドもすり減りにくい）②自転車のライト（ハブダイナモ：車輪の中の発電機）③発電所（火力・原子力・水力・風力。どれもタービンや風車で大きな発電機を回す。太陽光だけは発電機を使わない）。">
+<section class="slide" data-ch="2" data-next="発電機の中では、何が起きている？" data-note="モーターと発電機は同じつくり。電気を入れると回る＝モーター（電磁力）。回すと電気が生まれる＝発電機（電磁誘導）。1枚目の LED はこれ。例のカードをタップ：①電気自動車・ハイブリッド車の回生ブレーキ（減速のときモーターを発電機にして電池にもどす。クルマ電気ラボで出てきた。ブレーキのパッドもすり減りにくい）②自転車のライト（ハブダイナモ：車輪の中の発電機）③発電所（火力・原子力・水力・風力。どれもタービンや風車で大きな発電機を回す。太陽光だけは発電機を使わない）。">
   <span class="no">10</span>
   <h2>モーターと発電機は、同じつくり</h2>
   <div class="fig" style="flex:none;height:180px"><svg id="mg" viewBox="0 0 900 190" role="img" aria-label="電気を入れると回るのがモーター、回すと電気が出るのが発電機"></svg></div>
   <div class="g3" style="flex:1">
-    <div class="q" data-q><span class="ni" style="font-size:24px">回生ブレーキ</span><span class="d" style="font-size:21px">電気自動車がブレーキをかけると？</span><span class="a" style="font-size:21px;line-height:1.4">モーターを<b>発電機</b>にして、電池に電気をもどす</span><span class="hint">タップ</span></div>
+    <div class="q" data-q><span class="ni" style="font-size:24px">回生ブレーキ</span><span class="d" style="font-size:21px">電気自動車がブレーキをかけると？</span><span class="a" style="font-size:21px;line-height:1.4">モーターを<b>発電機</b>にして、電池に電気をもどす（12 枚目でくわしく）</span><span class="hint">タップ</span></div>
     <div class="q" data-q><span class="ni" style="font-size:24px">自転車のライト</span><span class="d" style="font-size:21px">電池がないのに光るのは？</span><span class="a" style="font-size:21px;line-height:1.4">車輪の中の<b>発電機</b>（ハブダイナモ）が回る</span><span class="hint">タップ</span></div>
     <div class="q" data-q><span class="ni" style="font-size:24px">発電所</span><span class="d" style="font-size:21px">火力・水力・風力に共通なのは？</span><span class="a" style="font-size:21px;line-height:1.4">どれも大きな<b>発電機</b>を回している（太陽光は別）</span><span class="hint">タップ</span></div>
   </div>
 </section>
 
 <!-- 11 発電機のしくみ -->
-<section class="slide" data-note="発電機のしくみ。前回のモーターと同じ形（磁石のあいだのコイル）を、外から回す。コイルの辺が磁力線を横切ると電圧が生まれる。右のグラフ（横＝時間、たて＝電圧）は、半回転ごとに＋と−が入れかわる波＝交流。コイル（黄色い点線の輪）を指でつかんで回させる。速く回すと、波の高さ（電圧）が大きくなり、波の数（周波数）もふえる。大画面で見せるときは「自動で回す」（もう一度押すと速く、もう一度で止める）。1枚目の『速く回すと明るい』の答え。発電機は整流子のかわりに、わかれていない輪（スリップリング）で取り出すので、交流がそのまま出てくる。発電所の発電機も同じで、東日本は1秒に50回、西日本は60回まわる（入れかわる）＝50Hz・60Hz。下の2つのカードは5・6枚目の答え：鉄心をうすい板にするのは、鉄の中にも電磁誘導でうず電流が流れて熱（むだ）になるから。うすい板を絶縁して重ねると流れにくい。誘導モーターの『誘導』も電磁誘導の誘導。">
+<section class="slide" data-ch="2" data-next="発電機は回すと重い。その「重さ」を役に立てると？" data-note="発電機のしくみ。前回のモーターと同じ形（磁石のあいだのコイル）を、外から回す。コイルの辺が磁力線を横切ると電圧が生まれる。右のグラフ（横＝時間、たて＝電圧）は、半回転ごとに＋と−が入れかわる波＝交流。コイル（黄色い点線の輪）を指でつかんで回させる。速く回すと、波の高さ（電圧）が大きくなり、波の数（周波数）もふえる。大画面で見せるときは「自動で回す」（もう一度押すと速く、もう一度で止める）。1枚目の『速く回すと明るい』の答え。発電機は整流子のかわりに、わかれていない輪（スリップリング）で取り出すので、交流がそのまま出てくる。発電所の発電機も同じで、東日本は1秒に50回、西日本は60回まわる（入れかわる）＝50Hz・60Hz。下の2つのカードは5・6枚目の答え：鉄心をうすい板にするのは、鉄の中にも電磁誘導でうず電流が流れて熱（むだ）になるから。うすい板を絶縁して重ねると流れにくい。誘導モーターの『誘導』も電磁誘導の誘導。">
   <span class="no">11</span>
   <h2>発電機のしくみ：回すと「交流」が生まれる</h2>
   <div class="row" style="flex:1;min-height:0;gap:12px">
@@ -383,9 +395,27 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 12 自己誘導のデモ -->
-<section class="slide" data-note="コイル自身にも電磁誘導が起きる＝自己誘導。電池・スイッチ・電球の回路で、スイッチの絵をタップして入れ・切りする。まん中の部品をタップすると「抵抗」「コイル」「コイル（L 大）」が入れかわる。抵抗：スイッチを入れた瞬間に電流が流れ、切るとすぐ0。コイル：入れても電流はゆっくりしかふえない（電流がふえる＝磁束がふえる → それをじゃまする電圧が自分に生まれる）。L 大（巻き数をふやし鉄心を入れた）は、もっとゆっくり。切ると、電流が急にへるのをじゃまして大きな電圧が生まれ、スイッチに火花が飛ぶことがある。グラフ（横＝時間、たて＝電流）で形をくらべる。前の線はうすく残るので、3つを重ねてくらべられる。">
+<!-- 12 回生ブレーキ -->
+<section class="slide" data-ch="2" data-next="じゃまする性格は、コイル自身の電流にもはたらく？" data-note="回生ブレーキ。ここまでの話（電磁誘導・レンツ・発電機）を1つにまとめる場面。電気自動車・ハイブリッド車は、ブレーキを踏むとモーターを発電機に切りかえる。発電機は、電流が流れると回すのが重くなる（レンツの法則：生まれた電流が、回転をじゃまする向きの電磁力を生む）。この『重さ』が車を止める力になり、同時に生まれた電気を電池にもどす。ふつうの摩擦ブレーキは、止める力の分のエネルギーを熱にして捨てる。操作：ペダルの黄色い丸を下にドラッグするとブレーキ（深く踏むほど強い）。はなすとまた走り出す（電池を使う）。右上の『ブレーキのしくみ』をタップすると、回生と摩擦が入れかわる。摩擦ではタイヤのまわりが赤く熱くなり、電池はふえない。発問：なぜ発電機は回すと重い？→ カードの答え。クルマ電気ラボで出てきた回生ブレーキの『なぜ』が、ここで電磁誘導としてつながる。">
   <span class="no">12</span>
+  <h2>止める力で、電気をつくる：回生ブレーキ</h2>
+  <div class="row" style="flex:1;min-height:0;gap:12px">
+    <div class="fig" style="flex:1.25"><svg id="regen" viewBox="0 0 560 400" role="img" aria-label="電気自動車とブレーキペダル、速さと電池のメーター"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <div class="pts" style="gap:6px">
+        <div style="font-size:21px">① ブレーキを踏むと、モーターが<b>発電機</b>に切りかわる</div>
+        <div style="font-size:21px">② 発電機は回すのが<b>重い</b>（レンツ）。その重さが車を<b>止める力</b></div>
+        <div style="font-size:21px">③ 生まれた電気を<b>電池にもどす</b></div>
+      </div>
+      <p class="pt" id="regenTxt" style="min-height:3.6em;font-size:21px"></p>
+      <div class="q" data-q style="padding:8px 12px;flex:none"><span class="d" style="font-size:21px">なぜ、発電機は回すと<b>重い</b>の？</span><span class="a" style="font-size:20px;line-height:1.4">生まれた電流に<b>電磁力</b>がはたらき、回転を<b>じゃまする</b>向き（レンツの法則）</span><span class="hint">タップすると答え</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 自己誘導のデモ -->
+<section class="slide" data-ch="3" data-next="この「変化をきらう強さ」に名前をつけます" data-note="コイル自身にも電磁誘導が起きる＝自己誘導。電池・スイッチ・電球の回路で、スイッチの絵をタップして入れ・切りする。まん中の部品をタップすると「抵抗」「コイル」「コイル（L 大）」が入れかわる。抵抗：スイッチを入れた瞬間に電流が流れ、切るとすぐ0。コイル：入れても電流はゆっくりしかふえない（電流がふえる＝磁束がふえる → それをじゃまする電圧が自分に生まれる）。L 大（巻き数をふやし鉄心を入れた）は、もっとゆっくり。切ると、電流が急にへるのをじゃまして大きな電圧が生まれ、スイッチに火花が飛ぶことがある。グラフ（横＝時間、たて＝電流）で形をくらべる。前の線はうすく残るので、3つを重ねてくらべられる。">
+  <span class="no">13</span>
   <h2>コイルは、自分の電流の変化もきらう</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1"><svg id="self" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・抵抗またはコイル・電球の回路と、電流のグラフ"></svg></div>
@@ -399,9 +429,9 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 13 インダクタンス -->
-<section class="slide" data-note="名前のまとめ。自己誘導：自分の電流が変わると、自分にそれをじゃまする電圧（逆起電力）が生まれる。その起きやすさがインダクタンス、記号 L、単位 H（ヘンリー）。前回出てきた「コイル＝L・H」の L はこれ。巻き数が多いほど、鉄心があるほど L は大きい（前回の電磁石を強くする方法と同じ）。下の3枚は身近な自己誘導。タップで「なぜ？」。①リレーやモーターを切ると火花・ノイズ → コイルにダイオードを逆向きにつないで電流のにげ道を作る（シーケンス制御のリレー回路の部品）②車のエンジンの点火コイル：12V の電流を一気に切って、数万 V の高い電圧を作り、プラグに火花を飛ばしてガソリンに火をつける（相互誘導も使う）③パソコンの電源コードのふくらみ（フェライトコア）：コードがコイルのはたらきをして、速く変わるノイズの電流を通しにくくする。">
-  <span class="no">13</span>
+<!-- 14 インダクタンス -->
+<section class="slide" data-ch="3" data-next="では、コンデンサは直流でどう動いた？" data-note="名前のまとめ。自己誘導：自分の電流が変わると、自分にそれをじゃまする電圧（逆起電力）が生まれる。その起きやすさがインダクタンス、記号 L、単位 H（ヘンリー）。前回出てきた「コイル＝L・H」の L はこれ。巻き数が多いほど、鉄心があるほど L は大きい（前回の電磁石を強くする方法と同じ）。下の3枚は身近な自己誘導。タップで「なぜ？」。①リレーやモーターを切ると火花・ノイズ → コイルにダイオードを逆向きにつないで電流のにげ道を作る（シーケンス制御のリレー回路の部品）②車のエンジンの点火コイル：12V の電流を一気に切って、数万 V の高い電圧を作り、プラグに火花を飛ばしてガソリンに火をつける（相互誘導も使う）③パソコンの電源コードのふくらみ（フェライトコア）：コードがコイルのはたらきをして、速く変わるノイズの電流を通しにくくする。">
+  <span class="no">14</span>
   <h2>コイルの性格の強さ＝インダクタンス L</h2>
   <div class="pts">
     <div><b>自己誘導</b>：自分の電流が変わると、それを<b>じゃまする電圧</b>が自分に生まれる</div>
@@ -415,9 +445,9 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 14 コンデンサと直流 -->
-<section class="slide" data-note="コンデンサを直流（電池）につないだときの動き。12枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチの絵をタップするたびに、充電（電池につなぐ）と放電（電池を外し、コンデンサと電球だけの輪）が入れかわる。コンデンサの絵をタップすると C 小・C 大が入れかわる。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をきらう。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。C 大にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
-  <span class="no">14</span>
+<!-- 15 コンデンサと直流 -->
+<section class="slide" data-ch="4" data-next="3つの部品の性格を、ならべてくらべます" data-note="コンデンサを直流（電池）につないだときの動き。13枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチの絵をタップするたびに、充電（電池につなぐ）と放電（電池を外し、コンデンサと電球だけの輪）が入れかわる。コンデンサの絵をタップすると C 小・C 大が入れかわる。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をきらう。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。C 大にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
+  <span class="no">15</span>
   <h2>コンデンサは、電圧の変化をきらう（直流）</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:.95"><svg id="cap" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・電球・コンデンサの回路"></svg></div>
@@ -436,21 +466,21 @@ nav button:disabled{opacity:.4;cursor:default}
   </table>
 </section>
 
-<!-- 15 R・L・C -->
-<section class="slide" data-note="これで電気をコントロールする3つの部品の性格がそろった。カードをタップして性格を答えさせる。R 抵抗：電流をいつも同じようにじゃまして、電気を熱にする。L コイル：磁界にエネルギーをためる。電流の急な変化をきらう。C コンデンサ：電界にためる（コンデンサの回で学んだ）。電圧の急な変化をきらう（充電に時間がかかる）。下の小さなグラフは「スイッチを入れたとき」。R は電流がすぐ、L は電流がゆっくり、C は電圧がゆっくり上がる。L と C は「ためる」なかまで、きらうものが電流と電圧で対になっている。">
-  <span class="no">15</span>
+<!-- 16 R・L・C -->
+<section class="slide" data-ch="4" data-next="向きが入れかわる電気（交流）を入れると？" data-note="これで電気をコントロールする3つの部品の性格がそろった。カードをタップして性格を答えさせる。R 抵抗：電流をいつも同じようにじゃまして、電気を熱にする。L コイル：磁界にエネルギーをためる。電流の急な変化をきらう。C コンデンサ：電界にためる（コンデンサの回で学んだ）。電圧の急な変化をきらう（充電に時間がかかる）。下の小さなグラフは「スイッチを入れたとき」。R は電流がすぐ、L は電流がゆっくり、C は電圧がゆっくり上がる。L と C は「ためる」なかまで、きらうものが電流と電圧で対になっている。">
+  <span class="no">16</span>
   <h2>R・L・C の性格がそろいました</h2>
   <div class="g3">
     <div class="q" data-q style="gap:6px"><span class="ni"><span>R</span> 抵抗［Ω］</span><svg viewBox="0 0 160 50" width="150" aria-hidden="true"><path d="M0 25H30M130 25H160" stroke="#26292e" stroke-width="4"/><rect x="30" y="12" width="100" height="26" fill="#fff" stroke="#26292e" stroke-width="4"/></svg><svg class="mini" viewBox="0 0 170 90" aria-hidden="true"><path d="M20 10V78H165" fill="none" stroke="#26292e" stroke-width="2"/><path d="M20 78V24H160" fill="none" stroke="#d62828" stroke-width="4"/><text x="24" y="18" font-size="14" fill="#5d636b">電流</text></svg><span class="a" style="font-size:22px;line-height:1.4">いつも同じように<br>じゃまする・熱にする</span><span class="hint">タップすると性格</span></div>
     <div class="q" data-q style="gap:6px"><span class="ni"><span>L</span> コイル［H］</span><svg viewBox="0 0 160 50" width="150" aria-hidden="true"><path d="M0 30H20a15 15 0 0 1 30 0a15 15 0 0 1 30 0a15 15 0 0 1 30 0a15 15 0 0 1 30 0H160" fill="none" stroke="#26292e" stroke-width="4"/></svg><svg class="mini" viewBox="0 0 170 90" aria-hidden="true"><path d="M20 10V78H165" fill="none" stroke="#26292e" stroke-width="2"/><path d="M20 78C45 40 80 26 160 24" fill="none" stroke="#d62828" stroke-width="4"/><text x="24" y="18" font-size="14" fill="#5d636b">電流</text></svg><span class="a" style="font-size:22px;line-height:1.4">磁界にためる<br><b>電流</b>の急な変化をきらう</span><span class="hint">タップすると性格</span></div>
     <div class="q" data-q style="gap:6px"><span class="ni"><span>C</span> コンデンサ［F］</span><svg viewBox="0 0 160 50" width="150" aria-hidden="true"><path d="M0 25H72M88 25H160M72 5V45M88 5V45" stroke="#26292e" stroke-width="4"/></svg><svg class="mini" viewBox="0 0 170 90" aria-hidden="true"><path d="M20 10V78H165" fill="none" stroke="#26292e" stroke-width="2"/><path d="M20 78C45 40 80 26 160 24" fill="none" stroke="#1a5fd0" stroke-width="4"/><text x="24" y="18" font-size="14" fill="#5d636b">電圧</text></svg><span class="a" style="font-size:22px;line-height:1.4">電界にためる<br><b>電圧</b>の急な変化をきらう</span><span class="hint">タップすると性格</span></div>
   </div>
-  <p class="pt" style="font-size:20px;color:var(--sub);margin-top:6px">小さなグラフ：スイッチを入れてからの変わり方（横＝時間）。L は 12 枚目、C は 14 枚目</p>
+  <p class="pt" style="font-size:20px;color:var(--sub);margin-top:6px">小さなグラフ：スイッチを入れてからの変わり方（横＝時間）。L は 13 枚目、C は 15 枚目</p>
 </section>
 
-<!-- 16 交流を入れると -->
-<section class="slide" data-note="次からの RLC 回路への入口。交流は、電流の向きが1秒に何回も入れかわる電気（11枚目の発電機が作る。家のコンセントは東日本 50 回・西日本 60 回）。1秒に入れかわる回数が周波数［Hz］。同じ電圧の交流を R・L・C それぞれ1つと電球につないで、周波数を変える（上の黄色い丸を左右にドラッグ）。R：周波数に関係なく同じ電流。L：周波数が高い（変化が速い）ほど電流が流れにくい＝変化がきらいだから。C：周波数が高いほど電流が流れやすい（ためきる前に向きが変わるので、ずっと出入りしている）。L と C は逆の性格。この2つを組み合わせると、ある周波数だけを選ぶ回路が作れる（ラジオ・スマホの選局、スピーカーで高い音と低い音を分ける）→ 次から RLC 回路。棒と電球の明るさは R を基準にした目安。">
-  <span class="no">16</span>
+<!-- 17 交流を入れると -->
+<section class="slide" data-ch="4" data-next="ワークで、今日の話をひと続きでふり返ります" data-note="次からの RLC 回路への入口。交流は、電流の向きが1秒に何回も入れかわる電気（11枚目の発電機が作る。家のコンセントは東日本 50 回・西日本 60 回）。1秒に入れかわる回数が周波数［Hz］。同じ電圧の交流を R・L・C それぞれ1つと電球につないで、周波数を変える（上の黄色い丸を左右にドラッグ）。R：周波数に関係なく同じ電流。L：周波数が高い（変化が速い）ほど電流が流れにくい＝変化がきらいだから。C：周波数が高いほど電流が流れやすい（ためきる前に向きが変わるので、ずっと出入りしている）。L と C は逆の性格。この2つを組み合わせると、ある周波数だけを選ぶ回路が作れる（ラジオ・スマホの選局、スピーカーで高い音と低い音を分ける）→ 次から RLC 回路。棒と電球の明るさは R を基準にした目安。">
+  <span class="no">17</span>
   <h2>次の入口：交流を入れると、どうなる？</h2>
   <p class="pt" style="margin-bottom:6px;font-size:25px">向きが入れかわる電気（交流）。1秒に入れかわる回数＝<b>周波数</b>［Hz］</p>
   <div class="row" style="flex:1;min-height:0">
@@ -463,37 +493,36 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 17 ワーク -->
-<section class="slide" data-note="ワーク（7分）。生徒は自分のタブのこのページで解く（スクロールして19問）。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
-  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">17</span><h2 style="flex:1">ワーク：19問（7分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして19問。まちがえたら解説を読みましょう。</p></div>
+<!-- 18 ワーク -->
+<section class="slide" data-ch="0" data-next="最後に、今日の話を1本の流れで見ます" data-note="ワーク（7分）。生徒は自分のタブのこのページで解く（スクロールして20問）。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">18</span><h2 style="flex:1">ワーク：20問（7分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして20問。まちがえたら解説を読みましょう。</p></div>
   <div class="wkfoot"><button id="wkAgain">はじめからやり直す</button><span id="wkAll" style="font-weight:700"></span></div>
 </section>
 
-<!-- 18 まとめ -->
-<section class="slide" data-note="まとめ。本物のモーターは固定子（外・コイル）と回転子（内・磁石）。うすい鉄板を重ねて作る。ブラシ付き・ブラシレス・誘導の3つ。磁束が変わるとコイルに電圧が生まれる（電磁誘導）＝発電機、回すと交流。コイルは自分の電流の変化もきらう（自己誘導、その強さがインダクタンス L）。R・L・C の性格がそろった。次回から：交流と RLC 回路。">
-  <span class="no">18</span>
-  <h2>まとめ</h2>
-  <div class="fig" style="flex-direction:column;align-items:stretch;gap:12px">
-    <div class="pts">
-      <div>本物のモーター＝<b>固定子</b>（外）＋<b>回転子</b>（内）。うすい鉄板を重ねて作る</div>
-      <div>ブラシ付き・<b>ブラシレス</b>（電子回路で切りかえ）・<b>誘導</b>（交流）</div>
-      <div>磁束が変わると電圧が生まれる＝<b>電磁誘導</b>。発電機は回すと<b>交流</b></div>
-      <div>コイルは自分の電流の変化もきらう＝<b>自己誘導</b>。強さは <b>L</b>［H］</div>
-    </div>
-    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回から：交流を入れると、L と C は逆の性格。<b>RLC 回路</b>へ。</p>
+<!-- 19 まとめ -->
+<section class="slide" data-ch="0" data-note="まとめは1本の話としてたどる。1枚目の問い（じくを回すと LED が光る？）→ 光る。なぜなら：モーターの中はコイルと磁石（第1章）→ 磁束が変わるとコイルに電圧が生まれる＝電磁誘導、向きは変化をじゃまする（第2章）→ だからモーターは発電機になり、その『重さ』で車も止められる（回生ブレーキ）→ じゃまする性格はコイル自身の電流にもはたらく＝自己誘導、強さが L（第3章）→ コンデンサは電圧の変化をきらう。R・L・C がそろい、交流を入れると L と C は逆の性格（第4章）→ 次回から RLC 回路。生徒に、流れ図の矢印を1つずつ言葉でつながせるとよい。">
+  <span class="no">19</span>
+  <h2>まとめ：今日の話を1本の流れで</h2>
+  <div class="flow">
+    <div><b>1枚目の問い</b><span>じくを回すと LED は？ → <b>光る</b></span></div><i>↓ なぜ？</i>
+    <div><b>第1章</b><span>モーターの中は<b>コイル</b>と<b>磁石</b>（固定子・回転子）</span></div><i>↓</i>
+    <div><b>第2章</b><span>磁束が変わると電圧が生まれる＝<b>電磁誘導</b>。向きは<b>変化をじゃまする</b>（レンツ）<br>→ モーターは<b>発電機</b>にもなる（交流）。その重さで車を止める＝<b>回生ブレーキ</b></span></div><i>↓ じゃまする性格は、自分の電流にも</i>
+    <div><b>第3章</b><span>コイルは自分の<b>電流</b>の変化もきらう＝<b>自己誘導</b>。強さは <b>L</b>［H］</span></div><i>↓ コンデンサとくらべると</i>
+    <div><b>第4章</b><span>C は<b>電圧</b>の変化をきらう。R・L・C がそろい、交流では L と C が<b>逆</b>の性格</span></div>
   </div>
+  <p class="msg" style="font-size:25px;margin-top:8px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:8px 16px">次回から：この3つを組み合わせた <b>RLC 回路</b>へ。</p>
 </section>
 
 <div id="note" hidden></div>
 <span id="ver"></span>
 <div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
-<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><div id="bridge"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
 </div></div>
 
 <script>
 (()=>{
-const VER="2026-12-21b";
+const VER="2026-12-21c";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -943,7 +972,81 @@ function helix(x0,x1,cy,r,turns){
   draw(0);say();requestAnimationFrame(step);
 })();
 
-/* ---- 12 自己誘導。電池・スイッチ・（抵抗かコイル）・電球。
+
+/* ---- 12 回生ブレーキ（2026-12-21 つよしさん「回生ブレーキは足しておいた方がいい。話としてつながる形で」）。
+   速さ v［km/h］。ペダル b（0〜1）をドラッグ。減速 8b［km/h/秒］。回生：止める分の運動エネルギーの約6割を電池へ（目安）。
+   摩擦：熱にして捨てる。はなすと 60 km/h まで加速し、電池を使う ---- */
+(function(){
+  const s=$('regen');
+  const st={v:60,b:0,bat:50,back:0,heat:0,mode:'regen',x:0,last:0,drag:false};
+  // 道路
+  el('rect',{x:0,y:200,width:560,height:60,fill:'#e9edf1'},s);
+  const dash=el('path',{d:'M0 230H560',stroke:'#fff','stroke-width':5,'stroke-dasharray':'30 24'},s);
+  // 車
+  const car=el('g',{transform:'translate(90,0)'},s);
+  el('path',{d:'M20 196V160l40-30h110l40 30h30v36z',fill:'#d0d7de',stroke:INK,'stroke-width':3},car);
+  el('path',{d:'M70 136h44v24H52zM124 136h40l26 24h-66z',fill:'#fff',stroke:INK,'stroke-width':2},car);
+  const heatG=el('g',{},car);
+  const wheels=[60,200].map(x=>{const g=el('g',{transform:`translate(${x},198)`},car);
+    const h=el('circle',{r:34,fill:RED,opacity:0},heatG);h.setAttribute('cx',x);h.setAttribute('cy',198);
+    el('circle',{r:22,fill:INK},g);const sp=el('g',{},g);el('line',{x1:-14,y1:0,x2:14,y2:0,stroke:'#b8c0c9','stroke-width':4},sp);el('line',{x1:0,y1:-14,x2:0,y2:14,stroke:'#b8c0c9','stroke-width':4},sp);return {sp,h}});
+  // モーター（車の中）と電気の流れ
+  el('rect',{x:110,y:166,width:60,height:24,rx:5,fill:'#8a9099'},car);
+  const mlab=el('text',{x:140,y:183,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:'#fff'},car);
+  const flow=el('path',{d:'M140 166V150H240',fill:'none',stroke:RED,'stroke-width':4,'stroke-dasharray':'10 8',opacity:0},car);
+  el('rect',{x:230,y:142,width:24,height:16,fill:'#fff',stroke:INK,'stroke-width':2},car);
+  // メーター
+  const meter=(x,label)=>{el('rect',{x,y:14,width:160,height:74,rx:10,fill:'#fff',stroke:INK,'stroke-width':2},s);txt(s,x+10,36,label,{'font-size':16,'text-anchor':'start',fill:SUB});return txt(s,x+150,76,'',{'font-size':30,'text-anchor':'end'})};
+  const tv=meter(10,'速さ'),tb=meter(180,'電池');
+  const barBg=el('rect',{x:190,y:44,width:80,height:10,fill:LINE},s),bar=el('rect',{x:190,y:44,width:40,height:10,fill:BLUE},s);
+  // しくみの切りかえ（タップ）
+  const mode=el('g',{},s);
+  el('rect',{x:360,y:14,width:190,height:74,rx:10,fill:'#fff'},mode);dashBox(mode,360,14,190,74);
+  txt(mode,455,38,'ブレーキのしくみ',{'font-size':16,fill:SUB});const tm=txt(mode,455,72,'',{'font-size':24});
+  grab(mode,s,{tap:()=>{st.mode=st.mode==='regen'?'fric':'regen';say(true)}});
+  // ペダル（ドラッグ）
+  const PX=430,PY0=290,PY1=370;
+  el('rect',{x:PX-60,y:270,width:120,height:120,rx:12,fill:'#f5f7f9',stroke:LINE,'stroke-width':2},s);
+  txt(s,PX,394,'',{});
+  el('line',{x1:PX,y1:PY0-6,x2:PX,y2:PY1+6,stroke:LINE,'stroke-width':6,'stroke-linecap':'round'},s);
+  const ped=el('g',{},s);
+  el('rect',{x:PX-34,y:-10,width:68,height:20,rx:6,fill:INK},ped);el('circle',{cx:0,cy:0,r:15,fill:YEL,stroke:INK,'stroke-width':3,transform:`translate(${PX},0)`},ped);
+  txt(s,PX-70,300,'ブレーキ',{'font-size':17,'text-anchor':'end',fill:DYEL});txt(s,PX-70,322,'ペダル',{'font-size':17,'text-anchor':'end',fill:DYEL});
+  txt(s,PX-70,352,'（下へ',{'font-size':15,'text-anchor':'end',fill:SUB});txt(s,PX-70,372,'ドラッグ）',{'font-size':15,'text-anchor':'end',fill:SUB});
+  const hit=el('rect',{x:PX-60,y:270,width:120,height:120,fill:'#fff',opacity:0},s);
+  const setB=q=>{st.b=Math.max(0,Math.min(1,(q.y-PY0)/(PY1-PY0)))};
+  grab(hit,s,{down:q=>{st.drag=true;setB(q)},move:setB,up:()=>{st.drag=false;st.b=0}});
+  function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
+    if(onSlide(s)){
+      const v0=st.v;
+      if(st.b>0){st.v=Math.max(0,st.v-8*st.b*dt*4)}
+      else if(st.v<60&&st.bat>0){st.v=Math.min(60,st.v+10*dt);st.bat=Math.max(0,st.bat-.25*dt*(st.v/60+.2))}
+      const dE=(v0*v0-st.v*st.v)/3600*10; // 目安の量（％）
+      if(dE>0){if(st.mode==='regen'){st.bat=Math.min(100,st.bat+dE*.6);st.back+=dE*.6}else st.heat=Math.min(1,st.heat+dE*.15)}
+      st.heat=Math.max(0,st.heat-dt*.25);
+      st.x-=st.v*dt*3;dash.setAttribute('stroke-dashoffset',(-st.x%54).toFixed(1));
+      wheels.forEach(w=>{w.sp.setAttribute('transform',`rotate(${(-st.x*3%360).toFixed(1)})`);w.h.setAttribute('opacity',(st.heat*.55).toFixed(2))});
+      ped.setAttribute('transform',`translate(0,${(PY0+st.b*(PY1-PY0)).toFixed(1)})`);
+      tv.textContent=Math.round(st.v)+' km/h';tb.textContent=Math.round(st.bat)+' %';bar.setAttribute('width',(st.bat/100*80).toFixed(1));
+      const braking=st.b>0&&st.v>0;
+      mlab.textContent=braking&&st.mode==='regen'?'発電機':'モーター';
+      flow.setAttribute('opacity',braking&&st.mode==='regen'?1:(st.b===0&&st.v<60?.5:0));
+      flow.setAttribute('stroke-dashoffset',((braking?-1:1)*t/30%18).toFixed(1));
+      say(false,braking);
+    }
+    requestAnimationFrame(step)}
+  let lastMsg='';
+  function say(force,braking){
+    tm.textContent=st.mode==='regen'?'回生ブレーキ':'摩擦ブレーキ';tm.setAttribute('fill',st.mode==='regen'?BLUE:RED);
+    const m=braking?(st.mode==='regen'?'モーターが<b>発電機</b>になり、止める力で電気をつくって<b>電池がふえて</b>います。':'摩擦ブレーキは、止める力の分を<b>熱</b>にして捨てます。電池はふえません。'):
+      st.v<60&&st.b===0?'ペダルをはなすと、電池を使ってまた走り出します。':
+      'ペダルの<b>黄色い丸</b>を下にドラッグして、ブレーキを踏みましょう。右上をタップすると、しくみが入れかわります。';
+    if(force||m!==lastMsg){$('regenTxt').innerHTML=m;lastMsg=m}
+  }
+  say(true);requestAnimationFrame(step);
+})();
+
+/* ---- 13 自己誘導。電池・スイッチ・（抵抗かコイル）・電球。
    電流（最大を 1）：抵抗はすぐ 1 / すぐ 0。コイルは入れると i=1−(1−i0)e^(−t/τ)、τ=0.7 秒（L 大は 1.6 秒）。
    切ると電流は急にへらされ、それをじゃまする大きな電圧でスイッチに火花（ここでは 0.04 秒で 0 へ）。
    前の線は、うすく残す ---- */
@@ -1026,7 +1129,7 @@ function helix(x0,x1,cy,r,turns){
 })();
 
 
-/* ---- 14 コンデンサを直流につなぐ（2026-12-21 つよしさん「コイルはグラフで説明している。コンデンサも入れよう」）。
+/* ---- 15 コンデンサを直流につなぐ（2026-12-21 つよしさん「コイルはグラフで説明している。コンデンサも入れよう」）。
    電池の電圧を 1 とする。充電：v=1−(1−v0)e^(−t/τ)、i=(1−v0)e^(−t/τ)。放電：v=v0 e^(−t/τ)、i=−v0 e^(−t/τ)（逆向き）。
    τ=RC：C 小 0.6 秒、C 大 1.5 秒 ---- */
 (function(){
@@ -1102,7 +1205,7 @@ function helix(x0,x1,cy,r,turns){
   drawCap();say();requestAnimationFrame(step);
 })();
 
-/* ---- 16 交流の周波数と R・L・C の電流（R を 1 とした目安）と電球の明るさ。
+/* ---- 17 交流の周波数と R・L・C の電流（R を 1 とした目安）と電球の明るさ。
    L の電流 ∝ 1/f、C の電流 ∝ f（ふつうの周波数で 3 つとも同じになるように部品を選んだ形） ---- */
 (function(){
   const s=$('acBar'),M=[.25,1,4],gy=300,H=170;
@@ -1138,7 +1241,7 @@ function helix(x0,x1,cy,r,turns){
   set(0);
 })();
 
-/* ---- ワーク（19問） ---- */
+/* ---- ワーク（20問） ---- */
 (()=>{
 const Q=[
  {h:'モーターのつくり',lead:'前半の内容です。'},
@@ -1156,6 +1259,7 @@ const Q=[
  {t:'モーターのじくを手で回すと、つないだ LED が光った。このときモーターは何としてはたらいている？',c:['発電機','コンデンサ','抵抗','電池の充電器'],a:0,ex:'モーターと発電機は同じつくりです。回すと電磁誘導で電気が生まれます。電気自動車の回生ブレーキもこれです。'},
  {t:'発電機のコイルを回し続けると、生まれる電気は？',c:['ずっと同じ向きの直流','半回転ごとに向きが入れかわる交流','回すたびに強くなる直流','何も生まれない'],a:1,ex:'コイルの辺が磁界を横切る向きが半回転ごとに逆になるので、＋と−が入れかわる交流になります。'},
  {t:'発電機を速く回すと、生まれる電圧と周波数は？',c:['電圧も周波数も大きくなる','電圧だけ大きくなる','周波数だけ高くなる','どちらも変わらない'],a:0,ex:'磁束の変化が速くなるので電圧が大きくなり、1秒に入れかわる回数（周波数）もふえます。'},
+ {t:'電気自動車の回生ブレーキで、車を止める力になっているものは？',c:['タイヤとブレーキの摩擦','発電機を回すときの重さ（電流が回転をじゃまする電磁力）','空気の抵抗だけ','エンジンの力'],a:1,ex:'ブレーキを踏むとモーターが発電機になり、生まれた電流が回転をじゃまする向きに電磁力を受けます（レンツの法則）。その力で止まり、生まれた電気は電池にもどります。'},
  {h:'コイルと R・L・C',lead:'後半の内容です。'},
  {t:'コイルと電球の回路のスイッチを入れると、電流は？',c:['すぐ流れる','ゆっくりふえる','まったく流れない','一瞬だけ流れて止まる'],a:1,ex:'電流がふえると磁束がふえ、それをじゃまする電圧がコイル自身に生まれます（自己誘導）。だからゆっくりふえます。'},
  {t:'コイルに流れている電流をスイッチで急に切ると、起きやすいことは？',c:['何も起きない','大きな電圧が生まれ、スイッチに火花が飛ぶ','電流がふえる','コイルが冷える'],a:1,ex:'電流が急にへるのをじゃまして大きな電圧が生まれます。リレーやモーターを切るときの火花はこれです。'},
@@ -1217,12 +1321,15 @@ $('ver').textContent='版 '+VER;
 let cur=0;
 $('dots').innerHTML=slides.map(()=>'<i></i>').join('');
 const dots=[...$('dots').children];
+const CHN=['','第1章　モーターの中をのぞく','第2章　回すと、電気が生まれる','第3章　コイルは変化がきらい','第4章　R・L・C がそろう'];
+slides.forEach(sl=>{const c=+sl.dataset.ch;const no=sl.querySelector('.no');if(c&&no&&!sl.querySelector('.chap')){const t=document.createElement('span');t.className='chap';t.textContent=CHN[c];no.after(t)}});
 function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
   dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
   $('pg').textContent=(cur+1)+' / '+slides.length;
   $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
-  $('note').textContent=slides[cur].dataset.note;if(SENSEI)$('sJump').value=cur}
+  $('note').textContent=slides[cur].dataset.note;
+  const nx=slides[cur].dataset.next;$('bridge').innerHTML=nx?'<b>次の問い：</b>'+nx.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])):'';$('dots').style.display=(nx||SENSEI)?'none':'';if(SENSEI)$('sJump').value=cur}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 addEventListener('keydown',e=>{
   if($('veil').classList.contains('on'))return;
