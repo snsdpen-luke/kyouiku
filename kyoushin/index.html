@@ -408,10 +408,10 @@ nav button:disabled{opacity:.4;cursor:default}
   <span class="no">12</span>
   <h2>身近な共振</h2>
   <div class="g2">
-    <div class="q" data-q><span class="ni">ラジオ・テレビ</span><span class="a" style="font-size:21px;line-height:1.4">ダイヤルで C を変え、<br>聞きたい局に f<sub>0</sub> を合わせる</span><span class="hint">タップすると、どこで共振？</span></div>
-    <div class="q" data-q><span class="ni">交通系 IC カード</span><span class="a" style="font-size:21px;line-height:1.4">中のコイルとコンデンサが<br>改札の電波に共振 → 電池なしで動く</span><span class="hint">タップすると、どこで共振？</span></div>
-    <div class="q" data-q><span class="ni">ワイヤレス充電</span><span class="a" style="font-size:21px;line-height:1.4">送る側と受ける側を<br>同じ周波数に共振させて、よく伝える</span><span class="hint">タップすると、どこで共振？</span></div>
-    <div class="q" data-q><span class="ni">IH 調理器</span><span class="a" style="font-size:21px;line-height:1.4">共振でコイルに大きな交流 →<br>なべにうず電流 → 熱</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg class="ico" id="ic1" viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"></svg><span class="ni">ラジオ・テレビ</span><span class="a" style="font-size:21px;line-height:1.4">ダイヤルで C を変え、<br>聞きたい局に f<sub>0</sub> を合わせる</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg class="ico" id="ic2" viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"></svg><span class="ni">交通系 IC カード</span><span class="a" style="font-size:21px;line-height:1.4">中のコイルとコンデンサが<br>改札の電波に共振 → 電池なしで動く</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg class="ico" id="ic3" viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"></svg><span class="ni">ワイヤレス充電</span><span class="a" style="font-size:21px;line-height:1.4">送る側と受ける側を<br>同じ周波数に共振させて、よく伝える</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg class="ico" id="ic4" viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"></svg><span class="ni">IH 調理器</span><span class="a" style="font-size:21px;line-height:1.4">共振でコイルに大きな交流 →<br>なべにうず電流 → 熱</span><span class="hint">タップすると、どこで共振？</span></div>
   </div>
 </section>
 
@@ -463,7 +463,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21d";
+const VER="2026-12-21e";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -516,6 +516,33 @@ function acSrc(g,x,y,r){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:INK,'stroke-
 function coilSym(g,x,y,w,col){let d=`M${x} ${y}`;const n=4,s=w/n;for(let k=0;k<n;k++)d+=`a${s/2} ${s/2} 0 0 1 ${s} 0`;el('path',{d,fill:'none',stroke:col||INK,'stroke-width':4},g)}
 function capSym(g,x,y,col){el('path',{d:`M${x-8} ${y-22}V${y+22}M${x+8} ${y-22}V${y+22}`,stroke:col||INK,'stroke-width':5},g)}
 function resSym(g,x,y,w){el('rect',{x,y:y-12,width:w,height:24,fill:'#fff',stroke:INK,'stroke-width':4},g)}
+/* ---- 立体的な絵（2026-12-21 つよしさん「図の前に、まず立体的なイラストで全体の形を見せる。なるべく立体的なイラストを」）。
+   色は図の決まりと同じ：コイル＝青、コンデンサ＝黄。光は左上から ---- */
+const COPPER='#9db9ea';
+function coil3d(g,x0,cy,w,h){ // 横向きのボビンに巻いたコイル（右前から見る）
+  const x1=x0+w,ry=h/2,rx=h*.2,b=h*.36;
+  el('path',{d:`M${x0+6} ${cy+b}v${h*.55}M${x1-6} ${cy+b}v${h*.55}`,stroke:INK,'stroke-width':3},g);
+  el('ellipse',{cx:x0,cy,rx,ry,fill:'#e3e7eb',stroke:INK,'stroke-width':2.5},g);
+  el('rect',{x:x0,y:cy-b,width:w,height:2*b,fill:COPPER},g);
+  for(let x=x0+4;x<x1-2;x+=5)el('path',{d:`M${x} ${cy-b}q4 ${b} 0 ${2*b}`,fill:'none',stroke:BLUE,'stroke-width':2.4},g);
+  el('path',{d:`M${x0} ${cy-b}H${x1}M${x0} ${cy+b}H${x1}`,stroke:INK,'stroke-width':1.5,opacity:.5},g);
+  el('ellipse',{cx:x1,cy,rx,ry,fill:'#f5f7f9',stroke:INK,'stroke-width':2.5},g);
+  el('ellipse',{cx:x1,cy,rx:rx*.35,ry:ry*.35,fill:'#8a9099'},g);
+}
+function cap3d(g,cx,y0,w,h){ // 立てた電解コンデンサ（円柱）
+  const rx=w/2,ry=w*.22,x0=cx-rx,x1=cx+rx;
+  el('path',{d:`M${cx-rx*.45} ${y0+h}v${h*.35}M${cx+rx*.45} ${y0+h}v${h*.35}`,stroke:INK,'stroke-width':3},g);
+  el('path',{d:`M${x0} ${y0}V${y0+h}A${rx} ${ry} 0 0 0 ${x1} ${y0+h}V${y0}`,fill:YEL,stroke:INK,'stroke-width':2.5},g);
+  el('path',{d:`M${x1-rx*.5} ${y0+ry*.6}V${y0+h+ry*.75}`,stroke:'#fff7d1','stroke-width':rx*.35,opacity:.9},g); // 光
+  el('path',{d:`M${x0+rx*.25} ${y0+ry*.8}V${y0+h+ry*.6}`,stroke:'#8a6a00','stroke-width':rx*.3,opacity:.55},g); // 帯（−側）
+  el('ellipse',{cx,cy:y0,rx,ry,fill:'#e3e7eb',stroke:INK,'stroke-width':2.5},g);
+  el('path',{d:`M${cx-rx*.5} ${y0}h${rx}M${cx} ${y0-ry*.5}v${ry}`,stroke:'#8a9099','stroke-width':2},g);
+}
+function disc3d(g,cx,cy,r){ // セラミックコンデンサ（円板）
+  el('path',{d:`M${cx-r*.35} ${cy+r*.8}v${r*1.2}M${cx+r*.35} ${cy+r*.8}v${r*1.2}`,stroke:INK,'stroke-width':3},g);
+  el('ellipse',{cx:cx+3,cy:cy+2,rx:r,ry:r*1.05,fill:'#c99a00',stroke:INK,'stroke-width':2},g);
+  el('ellipse',{cx,cy,rx:r,ry:r*1.05,fill:YEL,stroke:INK,'stroke-width':2.5},g);
+}
 
 /* ---- 絵を直接さわる（2026-12-21 つよしさん「ボタンは分かりづらい。絵を直接さわる・ドラッグして動かす形に」。モーターから RLC へと同じ）。
    黄色い丸＝つかんで動かせる、黄色い点線＝タップできる。grab は動かさずに離せばタップ（tap）、動かせばドラッグ（move）。
@@ -551,15 +578,17 @@ function hearTxt(Cpf){const best=RADIO.ST.map(s=>({s,v:loud(Cpf,s.f)})).sort((a,
 (function(){
   const s=$('hook');
   // アンテナと電波
-  el('path',{d:'M330 200V40M330 40l-30-26M330 40l30-26',fill:'none',stroke:INK,'stroke-width':4},s);
+  el('path',{d:'M330 180V40M330 40l-30-26M330 40l30-26',fill:'none',stroke:INK,'stroke-width':4},s);
   const cols=[BLUE,CYEL,RED];
   RADIO.ST.forEach((st,k)=>{const y=60+k*50;
     let d=`M20 ${y}`;const per=[60,40,30][k];for(let x=20;x<=280;x+=2)d+=`L${x} ${(y+10*Math.sin((x-20)/per*2*Math.PI)).toFixed(1)}`;
     el('path',{d,fill:'none',stroke:cols[k],'stroke-width':3,opacity:.85},s);
     txt(s,20,y-16,st.n+'（'+st.f/1000+'kHz）',{'font-size':16,'text-anchor':'start',fill:cols[k]});});
   // ラジオ
-  el('rect',{x:150,y:200,width:380,height:200,rx:22,fill:'#fff',stroke:INK,'stroke-width':4},s);
-  el('path',{d:'M330 200V180',stroke:INK,'stroke-width':4},s);
+  el('path',{d:'M150 200L176 178H556L530 200z',fill:'#f5f7f9',stroke:INK,'stroke-width':3,'stroke-linejoin':'round'},s);
+  el('path',{d:'M530 200L556 178V378L530 400z',fill:'#d0d7de',stroke:INK,'stroke-width':3,'stroke-linejoin':'round'},s);
+  el('rect',{x:150,y:200,width:380,height:200,rx:6,fill:'#fff',stroke:INK,'stroke-width':4},s);
+  el('path',{d:'M330 189V180',stroke:INK,'stroke-width':4},s);el('ellipse',{cx:330,cy:189,rx:9,ry:4,fill:'#8a9099'},s);
   const spk=el('g',{},s);for(let r=16;r<=56;r+=14)el('circle',{cx:240,cy:300,r,fill:'none',stroke:LINE,'stroke-width':3},spk);
   const notes=txt(s,240,312,'',{'font-size':34,fill:BLUE});
   // 目もり（黄色い点線＝タップで針が動く）とダイヤル（黄色い丸＝つかんで回す）
@@ -569,7 +598,7 @@ function hearTxt(Cpf){const best=RADIO.ST.map(s=>({s,v:loud(Cpf,s.f)})).sort((a,
   RADIO.ST.forEach((st,k)=>{el('line',{x1:fx(st.f),y1:230,x2:fx(st.f),y2:244,stroke:SUB,'stroke-width':2},s);txt(s,fx(st.f),262,st.n[0],{'font-size':15,fill:SUB})});
   const needle=el('line',{x1:0,y1:228,x2:0,y2:268,stroke:RED,'stroke-width':3},s);
   const CX=420,CY=335,dial=el('g',{transform:`translate(${CX},${CY})`},s);
-  el('circle',{r:44,fill:'#fff',stroke:INK,'stroke-width':4},dial);
+  el('circle',{cx:4,cy:4,r:44,fill:'#b8c0c9'},dial);el('circle',{r:44,fill:'#fff',stroke:INK,'stroke-width':4},dial);
   const knob=el('g',{class:'dial'},dial);el('line',{x1:0,y1:0,x2:0,y2:-30,stroke:INK,'stroke-width':6,'stroke-linecap':'round'},knob);knobDot(knob,12).setAttribute('cy',-30);
   txt(s,CX,394,'ダイヤル',{'font-size':16,fill:SUB,'font-weight':400});
   const POS=[420,352,250,156,118,88,60];let p=2;
@@ -587,6 +616,42 @@ function hearTxt(Cpf){const best=RADIO.ST.map(s=>({s,v:loud(Cpf,s.f)})).sort((a,
   grab(shit,s,{down:byX,move:byX});
   show();
   window.__hook={set:setP,get p(){return p}};
+})();
+
+/* ---- 12 身近な共振の立体の絵 ---- */
+(function(){
+  // ラジオ
+  let g=$('ic1');
+  el('path',{d:'M85 28V6',stroke:INK,'stroke-width':3},g);
+  el('path',{d:'M30 30L44 20H144L130 30z',fill:'#f5f7f9',stroke:INK,'stroke-width':2.5},g);
+  el('path',{d:'M130 30L144 20V70L130 80z',fill:'#d0d7de',stroke:INK,'stroke-width':2.5},g);
+  el('rect',{x:30,y:30,width:100,height:50,rx:3,fill:'#fff',stroke:INK,'stroke-width':2.5},g);
+  [8,14,20].forEach(rr=>el('circle',{cx:56,cy:55,r:rr,fill:'none',stroke:LINE,'stroke-width':2},g));
+  el('circle',{cx:108,cy:58,r:12,fill:'#fff',stroke:INK,'stroke-width':2.5},g);el('line',{x1:108,y1:58,x2:115,y2:50,stroke:INK,'stroke-width':3},g);
+  el('rect',{x:90,y:36,width:34,height:8,fill:'#f5f7f9',stroke:LINE},g);
+  // IC カード（カードの面の中のコイルとチップ）
+  g=$('ic2');const P=(u,v)=>`${(20+u*85+v*45).toFixed(1)} ${(52-u*28+v*24).toFixed(1)}`;
+  el('path',{d:`M${P(0,0)}L${P(1,0)}L${P(1,1)}L${P(0,1)}z`,transform:'translate(3 4)',fill:'#b8c0c9'},g);
+  el('path',{d:`M${P(0,0)}L${P(1,0)}L${P(1,1)}L${P(0,1)}z`,fill:'#fff',stroke:INK,'stroke-width':2.5},g);
+  [.1,.17,.24].forEach(e=>el('path',{d:`M${P(e,e)}L${P(1-e,e)}L${P(1-e,1-e)}L${P(e,1-e)}z`,fill:'none',stroke:BLUE,'stroke-width':2},g));
+  el('path',{d:`M${P(.42,.4)}L${P(.58,.4)}L${P(.58,.6)}L${P(.42,.6)}z`,fill:YEL,stroke:INK,'stroke-width':1.5},g);
+  // ワイヤレス充電（台の上にスマホ）
+  g=$('ic3');
+  el('path',{d:'M25 62v8a60 17 0 0 0 120 0v-8',fill:'#d0d7de',stroke:INK,'stroke-width':2.5},g);
+  el('ellipse',{cx:85,cy:62,rx:60,ry:17,fill:'#f5f7f9',stroke:INK,'stroke-width':2.5},g);
+  [14,24,34].forEach(rr=>el('ellipse',{cx:85,cy:62,rx:rr*1.5,ry:rr*.42,fill:'none',stroke:BLUE,'stroke-width':1.8,opacity:.8},g));
+  el('path',{d:'M58 50L96 34L122 46L84 62z',fill:INK},g);
+  el('path',{d:'M58 46L96 30L122 42L84 58z',fill:'#5d636b',stroke:INK,'stroke-width':2},g);
+  el('path',{d:'M64 46L96 33L116 42L84 55z',fill:'#e3ebfa'},g);
+  // IH 調理器（板の下のコイルと、なべ）
+  g=$('ic4');
+  el('path',{d:'M10 66L50 46H160L120 66z',fill:'#f5f7f9',stroke:INK,'stroke-width':2.5},g);
+  el('path',{d:'M10 66V74H120L160 54V46',fill:'none',stroke:INK,'stroke-width':2.5},g);
+  [10,18,26].forEach(rr=>el('ellipse',{cx:85,cy:57,rx:rr*1.5,ry:rr*.38,fill:'none',stroke:BLUE,'stroke-width':1.8},g));
+  el('path',{d:'M60 52V24A25 7 0 0 0 110 24V52A25 7 0 0 1 60 52z',fill:'#b8c0c9',stroke:INK,'stroke-width':2.5},g);
+  el('ellipse',{cx:85,cy:24,rx:25,ry:7,fill:'#e3e7eb',stroke:INK,'stroke-width':2.5},g);
+  el('path',{d:'M110 30H140',stroke:INK,'stroke-width':5,'stroke-linecap':'round'},g);
+  el('path',{d:'M66 50q19 6 38 0',fill:'none',stroke:RED,'stroke-width':3},g);
 })();
 
 /* ---- 04 周波数と周期（横は 0.05 秒ぶん）。つまみで 10〜100Hz（10Hz きざみ） ---- */
@@ -616,7 +681,12 @@ function react(id,kind){
   acSrc(c,60,85,24);
   if(isL)coilSym(c,200,40,80,col);else{el('path',{d:'M200 40H232M248 40H280',stroke:INK,'stroke-width':4},c);capSym(c,240,40,col)}
   txt(c,240,24,isL?'L＝100mH':'C＝10µF',{'font-size':17,fill:isL?BLUE:DYEL});
-  txt(c,92,91,'10V 交流',{'font-size':16,fill:SUB,'font-weight':400,'text-anchor':'start'});
+  txt(c,92,91,'10V',{'font-size':16,fill:SUB,'font-weight':400,'text-anchor':'start'});
+  // 実物（立体）→ 記号
+  const real=el('g',{},c);
+  if(isL)coil3d(real,170,82,90,40);else{cap3d(real,150,62,36,44);disc3d(real,210,76,14)}
+  txt(real,300,92,'実物',{'font-size':15,fill:SUB,'font-weight':400});
+  txt(real,300,112,'上は記号',{'font-size':14,fill:SUB,'font-weight':400});
   el('circle',{cx:360,cy:85,r:26,fill:'#fff',stroke:INK,'stroke-width':3},c);txt(c,360,93,'A',{'font-size':22});
   const amp=txt(c,400,92,'',{'font-size':22,'text-anchor':'start',fill:RED});
   const g=el('g',{},s),gx0=60,gx1=540,gy0=352,gy1=180,FM=450,YM=350;
@@ -741,7 +811,7 @@ react('xl','L');react('xc','C');
 /* ---- 13 選局ミッション（L＝200µH、R＝20Ω、C は 66〜500pF を 2pF きざみ、横 400〜1400kHz）。
    グラフの山（黄色い丸）をつかんで動かす＝ダイヤルを回して C を変える。−2／＋2 で微調整 ---- */
 (function(){
-  const s=$('tune'),gx0=60,gx1=550,gy0=370,gy1=60,F0=400e3,F1=1400e3;
+  const s=$('tune'),gx0=60,gx1=550,gy0=370,gy1=140,F0=400e3,F1=1400e3;
   const X=f=>gx0+(f-F0)/(F1-F0)*(gx1-gx0),Y=v=>gy0-v*(gy0-gy1);
   axes(s,gx0,gy0,gx1,gy1,'周波数［kHz］','聞こえ方');
   [400,600,800,1000,1200,1400].forEach(f=>txt(s,X(f*1e3),gy0+20,String(f),{'font-size':14,fill:SUB,'font-weight':400}));
@@ -751,12 +821,25 @@ react('xl','L');react('xc','C');
   const curve=el('path',{fill:'none',stroke:RED,'stroke-width':4},s);
   graphTouch(s,gx0-10,gy1-30,gx1-gx0+20,gy0-gy1+40,x=>{const f=F0+Math.max(0,Math.min(1,(x-gx0)/(gx1-gx0)))*(F1-F0);setC(Math.round(1/Math.pow(2*Math.PI*f,2)/RADIO.L*1e12/2)*2)});
   const top=knobDot(s,13);top.style.pointerEvents='none';
+  // ダイヤルの中のバリコン（立体）。板の重なりが C。重なるほど C が大きい
+  const vg=el('g',{},s),VX=120,VY=66,VR=40,Vr=15;
+  txt(s,262,40,'ダイヤルの中：バリコン',{'font-size':17,'text-anchor':'start'});
+  txt(s,262,64,'うすい板の重なり＝C',{'font-size':15,'text-anchor':'start',fill:SUB,'font-weight':400});
+  txt(s,262,86,'重なるほど C は大きい',{'font-size':15,'text-anchor':'start',fill:SUB,'font-weight':400});
+  const half=(cx,cy,a0)=>{let d=`M${cx} ${cy}`;for(let k=0;k<=24;k++){const t=a0+k/24*Math.PI;d+=`L${(cx+VR*Math.cos(t)).toFixed(1)} ${(cy+Vr*Math.sin(t)).toFixed(1)}`}return d+'z'};
+  function drawVar(C){vg.innerHTML='';const u=(C-66)/(500-66),phi=Math.PI*u;
+    el('line',{x1:VX-16,y1:VY+14,x2:VX+60,y2:VY-26,stroke:'#8a9099','stroke-width':5},vg);
+    for(let i=0;i<4;i++){const cx=VX+i*16,cy=VY-i*7;
+      el('path',{d:half(cx,cy,Math.PI),fill:'#e3e7eb',stroke:INK,'stroke-width':1.6},vg);
+      el('path',{d:half(cx,cy,phi),fill:YEL,stroke:INK,'stroke-width':1.6,opacity:.95},vg)}
+    el('ellipse',{cx:VX-20,cy:VY+21,rx:9,ry:12,fill:'#8a9099',stroke:INK,'stroke-width':2},vg);
+    el('ellipse',{cx:VX-24,cy:VY+24,rx:9,ry:12,fill:'#d0d7de',stroke:INK,'stroke-width':2},vg)}
   const done=new Set(),meter=$('tuneMeter'),chk=$('tuneChk');
   meter.innerHTML=RADIO.ST.map((st,k)=>`<div class="mrow"><span class="nm">${st.n}</span><span class="bar"><i id="tm${k}"></i></span><b id="tv${k}"></b></div>`).join('');
   chk.innerHTML=RADIO.ST.map((st,k)=>`<span id="tc${k}">${st.n} □</span>`).join('');
   let C=250;
   function set(){const f0=M.f0(RADIO.L,C*1e-12);let d='';for(let k=0;k<=490;k++){const f=F0+k/490*(F1-F0);d+=(k?'L':'M')+(gx0+k).toFixed(1)+' '+Y(loud(C,f)).toFixed(1)}
-    curve.setAttribute('d',d);top.setAttribute('cx',X(f0));top.setAttribute('cy',Y(1));top.setAttribute('opacity',f0>=F0&&f0<=F1?1:0);
+    drawVar(C);curve.setAttribute('d',d);top.setAttribute('cx',X(f0));top.setAttribute('cy',Y(1));top.setAttribute('opacity',f0>=F0&&f0<=F1?1:0);
     $('tuneTxt').innerHTML=`C ＝ <b>${C} pF</b>　共振周波数 <b>${Math.round(f0/1000)} kHz</b>`;
     RADIO.ST.forEach((st,k)=>{const v=loud(C,st.f);$('tm'+k).style.width=(v*100).toFixed(0)+'%';$('tm'+k).style.background=v>=RADIO.OK?BLUE:GRAY;$('tv'+k).textContent=v>=RADIO.OK?'♪':'';
       if(v>=RADIO.OK)done.add(k);const c=$('tc'+k);c.classList.toggle('ok',done.has(k));c.textContent=st.n+(done.has(k)?' ✓':' □')});
