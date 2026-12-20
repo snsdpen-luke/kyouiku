@@ -65,22 +65,23 @@ ok('教材の Z が一致', near(DEMO.V / M.Z(10, 160, DEMO.L, DEMO.C), CALC.i16
 
 console.log('2 画面の数');
 const d = w.document;
-w.__go(4); d.querySelector('#xlBtns [data-f="400"]').click();
+w.__go(4); w.__xl(400);
 ok('05：400Hz で じゃま 251.3Ω と表示', d.getElementById('xlTxt').textContent.includes(CALC.xl400.toFixed(1)), d.getElementById('xlTxt').textContent);
-d.querySelector('#xcBtns [data-f="400"]').click();
+w.__xc(400);
 ok('06：400Hz で 電流 ' + CALC.ic400.toFixed(3) + 'A と表示', d.getElementById('xcTxt').textContent.includes(CALC.ic400.toFixed(3)), d.getElementById('xcTxt').textContent);
 ok('10：最初は 50Hz・電流 ' + CALC.i50.toFixed(2) + 'A', d.getElementById('resTxt').textContent.includes('50Hz') && d.getElementById('resTxt').textContent.includes(CALC.i50.toFixed(2) + ' A'), d.getElementById('resTxt').textContent);
-for (let k = 0; k < 11; k++) d.querySelector('#resF [data-d="10"]').click();
-ok('10：＋10 を11回で 160Hz・約1.00A', d.getElementById('resTxt').textContent.includes('160Hz') && d.getElementById('resTxt').textContent.includes(CALC.i160.toFixed(2) + ' A'), d.getElementById('resTxt').textContent);
+w.__res.setF(160);
+ok('10：160Hz で 約1.00A', d.getElementById('resTxt').textContent.includes('160Hz') && d.getElementById('resTxt').textContent.includes(CALC.i160.toFixed(2) + ' A'), d.getElementById('resTxt').textContent);
 
 console.log('3 選局ミッション（動作で判定）');
 const T = w.__tune;
+const ld0 = c => (20 / Math.hypot(20, TP * 600e3 * 200e-6 - 1 / (TP * 600e3 * c * 1e-12))).toFixed(2);
 const stName = ['A局', 'B局', 'C局'];
 ok('最初（250pF）はどの局も受信しない', RADIO.ST.every(s => loud(250, s.f) < RADIO.OK) && T.done.size === 0);
-// ボタンで A 局へ（250 → 352：＋10×10、＋2）
-for (let k = 0; k < 10; k++) d.querySelector('#tuneBtns [data-d="10"]').click();
+// A 局へ（350 にしてから微調整の ＋2 ボタン）
+T.C = 330; ok('330pF では A局は受信しない（' + ld0(330) + '）', !T.done.has(0)); T.C = 350;
 d.querySelector('#tuneBtns [data-d="2"]').click();
-ok('ボタンで 352pF にすると A局だけ受信', T.C === 352 && T.done.has(0) && !T.done.has(1) && !T.done.has(2), [T.C, [...T.done]]);
+ok('微調整 ＋2 で 352pF にすると A局だけ受信', T.C === 352 && T.done.has(0) && !T.done.has(1) && !T.done.has(2), [T.C, [...T.done]]);
 ok('A局 ✓ と表示', d.getElementById('tc0').textContent.includes('✓'));
 // 独立の計算で、合う C は受信・10pF ずれると受信しない
 const ld = (Cpf, f) => 20 / Math.hypot(20, TP * f * 200e-6 - 1 / (TP * f * Cpf * 1e-12));
@@ -93,9 +94,18 @@ T.C = 156; T.C = 88;
 ok('3局そろうと「3局とも受信」', T.done.size === 3 && d.getElementById('tuneTxt').textContent.includes('3局とも'));
 // 01：ダイヤルの位置で局が聞こえる・間は雑音
 const heard = [];
-for (let k = 0; k < 8; k++) d.getElementById('hookL').click();
-for (let k = 0; k < 7; k++) { heard.push(d.getElementById('hookTxt').textContent); d.getElementById('hookR').click(); }
+for (let k = 0; k < 7; k++) { w.__hook.set(k); heard.push(d.getElementById('hookTxt').textContent); }
 ok('01：ダイヤルで A・B・C が聞こえ、間は雑音', ['A局', 'B局', 'C局'].every(n => heard.some(h => h.includes(n))) && heard.filter(h => h.includes('雑音')).length >= 2, heard);
+
+w.__res.setR(50);
+ok('10：R＝50Ω で共振の電流 0.2A', d.getElementById('resTxt').textContent.includes('0.20 A') && d.getElementById('resTxt').textContent.includes('R 50Ω'));
+w.__volt(M.f0(DEMO.L, DEMO.C));
+ok('08：ちょうどで「たすと 0」', d.getElementById('voltTxt').textContent.includes('0。完全に打ち消し'));
+w.__volt(250);
+ok('08：250Hz で L のほうが大きい', d.getElementById('voltTxt').textContent.includes('L（青）のほうが大きい'));
+w.__wave(60);
+ok('04：60Hz の周期 0.0167 秒・0.05 秒で 3 回', d.getElementById('waveTxt').textContent.includes('0.0167') && d.getElementById('waveTxt').textContent.includes('3 回'));
+ok('ボタンでなく絵をさわる（黄色い丸がある）', d.querySelectorAll('svg circle[fill="#f2c200"]').length >= 6);
 
 console.log('4 ワーク');
 const Q = w.__WORK;
