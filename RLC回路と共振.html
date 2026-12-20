@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>電気回路α RLC 回路と共振 ～ラジオはどうやって1つの局を選ぶ？～</title>
+<!--
+  電気回路α「RLC 回路と共振」（45分・12/22 火 1限の予定）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（15枚）。
+  2026-12-21 つよしさん（音声・別のチャットから）「明日は電気回路α。その続き（モーターから RLC へ）で、いよいよ RLC 回路に入る」。
+  前提：12/21「モーターから RLC へ」（motor/）で R・L・C の性格（L は電流の変化、C は電圧の変化をきらう）と、交流の周波数を上げると L は流れにくく C は流れやすいことを見た。
+  流れ：ラジオのダイヤル（1つの局だけが聞こえる）→ 交流の周波数と周期 → X_L＝2πfL → X_C＝1/2πfC → 3つを1つのグラフに（交わる所）
+       → RLC 直列：L と C の電圧は逆向きで打ち消し合う → インピーダンス Z → デモ：周波数を変えると電流の山 → 共振・共振周波数 → 身近な共振 → 選局ミッション → ワーク17問 → まとめ。
+  知識中心。式は形と「2倍にすると？」だけ。数の計算は次回（rlc/ のシミュレーターが使える）。
+  色：電流＝赤（前回と同じ）、L（コイル）＝青、C（コンデンサ）＝黄（濃い黄）、R・全体＝ダークグレー。専門用語は青い太字＋ふりがな（TERMS）。
+  手順・注意は N キーの先生用メモ。先生用はリンク1つの中の先生モード（右上の版の表示を3回押して暗証番号。巨大なAmazon と同じ番号）：先生用ページ（流れ・発問と答え・ワークの答え）・ページへ飛ぶ・答えが最初から出る。
+-->
+<style>
+:root{color-scheme:light;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  --ink:#26292e; --sub:#5d636b; --line:#d0d7de; --soft:#f5f7f9; --blue:#1a5fd0; --blue-soft:#e3ebfa; --yel:#f2c200; --yel-soft:#fff7d1}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#eef1f4;color:var(--ink);font-family:var(--f-body)}
+#vp{position:relative;width:100%;height:100%;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transform:translate(-50%,-50%)}
+.slide{display:none;flex:1;flex-direction:column;min-height:0;padding:26px 44px 12px}
+.slide.on{display:flex}
+.no{font-weight:700;color:var(--blue);font-size:20px}
+h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
+.msg{font-size:30px;line-height:1.5;margin:0}
+.msg b,.pt b{background:linear-gradient(transparent 60%,var(--yel-soft) 60%)}
+.fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.fig svg{display:block;max-width:100%;max-height:100%}
+.row{display:flex;gap:18px;align-items:stretch}
+.pt{font-size:28px;line-height:1.45;margin:0}
+.pts{display:flex;flex-direction:column;gap:10px;margin:0}
+.pts div{border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:8px 16px;font-size:28px;line-height:1.4}
+.tag{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:22px}
+/* タップで答えが出るカード */
+.q{border:2px dashed var(--yel);border-radius:14px;padding:12px 16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center}
+.q .a{visibility:hidden;font-size:28px;font-weight:700;color:var(--blue);min-height:1.4em}
+.q.show{border-style:solid;border-color:var(--blue)}
+.q.show .a{visibility:visible}
+.q .hint{font-size:16px;color:var(--sub)}
+.q.show .hint{display:none}
+/* デモのボタン */
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:22px}
+.btns b{font-size:22px;margin-right:2px}
+.btns button{font:inherit;font-weight:700;font-size:22px;min-height:52px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.btns button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;min-height:0}
+.q .d{font-size:24px;line-height:1.4}
+.q .a.big{font-size:34px}
+.ni{font-size:28px;font-weight:700}
+.ni span{color:var(--blue)}
+#wkList{flex:1;min-height:0;overflow:auto;padding-right:6px;font-size:20px;line-height:1.55}
+#wkList h3{font-size:22px;margin:14px 0 4px;padding-left:10px;border-left:6px solid var(--blue)}
+#wkList .lead{margin:2px 0 6px;color:var(--sub);font-size:18px}
+#wkList .card{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;gap:14px;align-items:flex-start}
+#wkList .card svg{flex:none;width:140px;height:auto}
+#wkList .body{flex:1;min-width:0}
+#wkList .qt{margin:0 0 8px;font-weight:700}
+#wkList .qt .n{color:var(--blue);margin-right:6px}
+#wkList .ch{display:flex;flex-wrap:wrap;gap:8px}
+#wkList .ch button{font:inherit;font-size:20px;min-height:50px;padding:6px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+#wkList .ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#wkList .ch button.ng{border-color:var(--sub);background:var(--soft);color:var(--sub);text-decoration:line-through}
+#wkList .ex{display:none;margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--yel-soft);font-size:18px}
+#wkList .card.done .ex{display:block}
+#wkList .mark{font-weight:700;margin-right:6px}
+.wkfoot{display:flex;gap:12px;align-items:center;margin:12px 0 6px}
+.wkfoot button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.term{color:var(--blue);font-weight:700}
+ruby{ruby-align:center}
+ruby rt{font-size:max(13px,.5em);font-weight:400;color:var(--sub);letter-spacing:0}
+nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
+nav button{font:inherit;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 18px;min-height:44px;cursor:pointer}
+nav button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--blue)}
+#ver{position:absolute;top:6px;right:12px;font-size:14px;color:var(--sub);cursor:pointer;padding:6px 8px;user-select:none;z-index:5}
+#note{position:absolute;left:16px;right:16px;bottom:64px;background:#26292ef2;color:#fff;border-radius:8px;padding:14px 18px;font-size:18px;line-height:1.6}
+.needle{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.needle{transition:none}}
+.step{border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:24px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.step .sn{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:22px}
+.fx{font-size:40px;font-weight:700;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 22px;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}
+.frac i{font-style:normal;padding:0 4px}
+.frac i:first-child{border-bottom:3px solid var(--ink)}
+/* 先生モード（2026-12-18 つよしさん：リンクは1つ。暗証番号で先生用が開く） */
+.sp{flex:1;min-height:0;overflow:auto;font-size:17px;line-height:1.6;padding-right:6px}
+.sp h2{font-size:21px;margin:18px 0 8px;padding-left:10px;border-left:6px solid var(--blue)}
+.sp table{border-collapse:collapse;width:100%}
+.sp th,.sp td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+.sp th{background:var(--soft);white-space:nowrap}
+.sp td.n{white-space:nowrap;font-weight:700;color:var(--blue)}
+.sp .ans{font-weight:700;background:var(--yel-soft);padding:0 4px;border-radius:3px}
+.sp .box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+.sp ul{margin:6px 0;padding-left:1.3em}
+.sansw{font-size:15px;color:#fff;background:var(--blue);border-radius:6px;padding:0 6px;margin-left:6px}
+#sbar{display:flex;gap:8px;align-items:center;font-size:15px}
+#sbar select{max-width:260px}
+#sbar button,nav button{white-space:nowrap}
+#sbar select,#sbar button{font:inherit;font-size:15px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px 8px;cursor:pointer}
+#sbar b{color:var(--blue)}
+#veil{position:absolute;inset:0;background:#26292e66;display:none;align-items:center;justify-content:center;z-index:30}
+#veil.on{display:flex}
+#veil .box2{background:#fff;border-radius:12px;padding:22px 26px;min-width:420px;font-size:22px;display:flex;flex-direction:column;gap:14px}
+#veil input{font:inherit;font-size:26px;padding:6px 10px;width:11em}
+#veil .bt{display:flex;gap:10px;justify-content:flex-end}
+#veil button{font:inherit;font-weight:700;font-size:20px;min-height:46px;padding:4px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+#veil button.y{border-color:var(--blue);background:var(--blue);color:#fff}
+.goal{flex:1;border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:24px}
+.goal svg{width:110px;height:70px}.goal span{font-size:18px;color:var(--sub)}
+.chain{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:28px;font-weight:700}
+.chain i{font-style:normal;color:var(--sub)}.chain em{font-style:normal;font-weight:400;font-size:21px;color:var(--sub);margin-left:12px}
+.cmp{border-collapse:collapse;font-size:20px;width:100%}
+.cmp th,.cmp td{border:1px solid var(--line);padding:4px 8px;text-align:center}.cmp th{background:var(--soft)}
+.steps{display:flex;flex-direction:column;gap:8px;width:300px;flex:none}
+.steps button{font:inherit;font-size:22px;font-weight:700;text-align:left;display:flex;gap:10px;align-items:center;min-height:56px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.steps button.on{border-color:var(--blue);background:var(--blue-soft)}
+.steps .sn{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:20px;line-height:1.6;background:var(--soft)}
+.stat b{color:var(--blue)}
+.log{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:19px;color:var(--sub);min-height:1.6em}
+.log b{color:var(--ink)}
+.q svg.mini{width:150px;height:auto}
+.dial{transition:transform .5s ease}
+@media (prefers-reduced-motion:reduce){.dial{transition:none}}
+.meter{display:flex;flex-direction:column;gap:8px;font-size:22px}
+.meter .mrow{display:flex;align-items:center;gap:10px}
+.meter .mrow span.nm{width:4.2em;font-weight:700}
+.meter .bar{flex:1;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--soft);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.meter .mrow b{width:2.2em;text-align:center;color:var(--blue)}
+.big{font-size:30px;font-weight:700}
+.chk{display:flex;gap:10px;font-size:22px;font-weight:700}
+.chk span{border:2px solid var(--line);border-radius:10px;padding:4px 12px;color:var(--sub)}
+.chk span.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+
+<!-- 先生用だけのページ（先生モードのときだけ残す） -->
+<section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・ワークの答え</h2></div>
+  <div class="sp">
+<p style="margin:4px 0">電気回路α・45分（12/22 火・1限の予定）。スライドは15枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク17問は14枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
+
+<h2>ねらい</h2>
+<div class="box">
+  <b>交流では L と C が周波数で逆の向きに変わる「じゃま（リアクタンス）」をもつことを知り、RLC 直列回路では L と C が打ち消し合って、ある周波数だけ電流がいちばん大きくなる（共振）ことをつかむ。</b>知識中心。式は形と「2倍にすると？」まで。
+  <ul>
+    <li>前回（12/21 モーターから RLC へ）：R・L・C の性格、交流の周波数を上げると L は流れにくく C は流れやすい（16枚目）。今回はその続き。</li>
+    <li>覚える名前：周波数［Hz］・周期［s］、誘導性リアクタンス X<sub>L</sub>＝2πfL、容量性リアクタンス X<sub>C</sub>＝1/2πfC（どちらも［Ω］）、RLC 直列回路、インピーダンス Z、共振、共振周波数 f<sub>0</sub></li>
+    <li>入れない：Z と f<sub>0</sub> の数の計算・位相角・ベクトル図（次回以降。<a href="../rlc/" target="_blank">rlc/ のシミュレーター</a>が使える）</li>
+  </ul>
+</div>
+
+<h2>流れと時間（合計 43分）</h2>
+<table>
+<tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
+<tr><td class="n">01</td><td>3</td><td>ラジオのダイヤルを回す。1つの局だけが聞こえる</td><td>中で何が変わっている？ → 言わずに13枚目へ（<span class="ans">コンデンサの C</span>）</td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日のゴール</td><td>—</td></tr>
+<tr><td class="n">03</td><td>2</td><td>前回のふりかえり（R・L・C の性格、交流で L と C は逆）</td><td>周波数を上げると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
+<tr><td class="n">04</td><td>2</td><td>交流の周波数と周期（50Hz・60Hz・100Hz の波）</td><td>50Hz の周期 → <span class="ans">1/50＝0.02 秒</span></td></tr>
+<tr><td class="n">05</td><td>3</td><td>デモ：コイルに交流。周波数を2倍ずつ</td><td>2倍にすると X<sub>L</sub> は → <span class="ans">2倍</span>、電流は → <span class="ans">半分</span></td></tr>
+<tr><td class="n">06</td><td>3</td><td>デモ：コンデンサに交流</td><td>2倍にすると X<sub>C</sub> は → <span class="ans">半分</span>、直流（0Hz）は → <span class="ans">流れない</span></td></tr>
+<tr><td class="n">07</td><td>3</td><td>R・X<sub>L</sub>・X<sub>C</sub> を1つのグラフに</td><td>X<sub>L</sub> と X<sub>C</sub> が交わる所 → <span class="ans">約 159Hz で等しい</span>（11枚目で使う）</td></tr>
+<tr><td class="n">08</td><td>3</td><td>RLC 直列回路。L と C の電圧の波（逆向き）</td><td>電流は → <span class="ans">どこも同じ</span>。L と C の電圧は → <span class="ans">逆向きで打ち消し合う</span></td></tr>
+<tr><td class="n">09</td><td>2</td><td>インピーダンス Z（形だけ）と3つの場合</td><td>X<sub>L</sub>＝X<sub>C</sub> のとき Z は → <span class="ans">R だけ（いちばん小さい）</span></td></tr>
+<tr><td class="n">10</td><td>4</td><td>デモ：RLC 直列で周波数を変える。点を打って山を見つける</td><td>電流がいちばん大きいのは → <span class="ans">約 160Hz</span>。R を大きくすると → <span class="ans">山が低く、なだらか</span></td></tr>
+<tr><td class="n">11</td><td>2</td><td>共振と共振周波数 f<sub>0</sub></td><td>L や C を大きくすると f<sub>0</sub> は → <span class="ans">低くなる</span></td></tr>
+<tr><td class="n">12</td><td>2</td><td>身近な共振（ラジオ・IC カード・ワイヤレス充電・IH）</td><td>どこで共振？ → カードの裏</td></tr>
+<tr><td class="n">13</td><td>5</td><td>選局ミッション：C を変えて A・B・C の3局を受信</td><td>高い周波数の局は C を → <span class="ans">小さく</span>（A 約352pF、B 約156pF、C 約88pF）</td></tr>
+<tr><td class="n">14</td><td>7</td><td>ワーク17問</td><td>下の「ワークの答え」</td></tr>
+<tr><td class="n">15</td><td>1</td><td>まとめ・次回（Z と f<sub>0</sub> を数で）</td><td>—</td></tr>
+</table>
+<p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 04 を口で短くし、12 はカード2枚だけにする。</p>
+
+<h2>ワークの答え（14枚目・17問）</h2>
+<div id="spWork"></div>
+
+<h2>よくあるまちがい</h2>
+<ul>
+  <li><b>X<sub>L</sub> と X<sub>C</sub> の向きの取りちがえ</b>。L は周波数に比例して大きく（2πfL）、C は反比例して小さく（1/2πfC）。「L は変化がきらい → 速い変化（高い周波数）ほどじゃまが大きい」と前回の性格から考えさせる。</li>
+  <li><b>Z＝R＋X<sub>L</sub>＋X<sub>C</sub> と足してしまう</b>。L と C の電圧は逆向きなので、X<sub>L</sub>−X<sub>C</sub> と引く（08枚目の波）。</li>
+  <li><b>共振のとき電流が0になる</b>と思う。逆で、じゃまが R だけになり、電流は<b>いちばん大きい</b>。</li>
+  <li><b>L や C を大きくすると共振周波数が高くなる</b>と思う。√LC が分母なので<b>低く</b>なる（13枚目：低い局ほど C が大きい）。</li>
+</ul>
+
+<h2>板書の例</h2>
+<div class="box">
+  RLC 回路と共振 ～ラジオはどうやって1つの局を選ぶ？～<br>
+  ・交流：周波数 f［Hz］＝1秒に入れかわる回数、周期 T＝1/f［s］<br>
+  ・誘導性リアクタンス X<sub>L</sub>＝2πfL［Ω］：f が高いほど大きい<br>
+  ・容量性リアクタンス X<sub>C</sub>＝1/2πfC［Ω］：f が高いほど小さい<br>
+  ・RLC 直列：電流はどこも同じ。L と C の電圧は逆向き → 打ち消し合う<br>
+  ・インピーダンス Z＝√(R²＋(X<sub>L</sub>−X<sub>C</sub>)²)［Ω］<br>
+  ・共振：X<sub>L</sub>＝X<sub>C</sub> → Z＝R（最小）→ 電流が最大。共振周波数 f<sub>0</sub>＝1/2π√LC<br>
+  ・使い道：ラジオの選局（C を変える）・IC カード・ワイヤレス充電・IH
+</div>
+
+<h2>デモの数値（すべて画面の中で計算）</h2>
+<div class="box">
+  05・06・07・08・10枚目：L＝100mH、C＝10µF、電源 10V。共振周波数 f<sub>0</sub>＝1/(2π√(0.1×0.00001))＝約 159.2Hz（X<sub>L</sub>＝X<sub>C</sub>＝100Ω）。07枚目の R は 100Ω、10枚目の R は 10Ω か 50Ω（共振で電流 1A か 0.2A）。<br>
+  01・13枚目（ラジオ）：L＝200µH、R＝20Ω。A局 600kHz・B局 900kHz・C局 1200kHz。それぞれに合う C は 約352pF・156pF・88pF。聞こえ方は「電流の大きさ÷共振のときの電流」で、0.8 以上で受信できたとする。
+</div>
+
+<h2>次回へのつなぎ（案）</h2>
+<div class="box">
+  次回は Z と f<sub>0</sub> を数で求める（教科書の例題）。<a href="../rlc/" target="_blank">rlc/（コイルとコンデンサ）</a>の「RLC 共振」のシミュレーターで、計算した f<sub>0</sub> を確かめられる。
+</div>
+</div>
+</section>
+
+<!-- 01 問い：ラジオのダイヤル -->
+<section class="slide" data-note="あいさつのあと、すぐこの問い。空中にはたくさんの放送局の電波が、全部まじって飛んでいる。アンテナには全部入ってくる。なのに、ラジオはダイヤルを回すと1つの局だけが聞こえる。ダイヤルを左右に回して、聞こえる局が変わるのを見せる（間は雑音）。発問：ダイヤルを回すと、ラジオの中の何が変わっている？ 答えは言わずに残す（13枚目の選局ミッションで答え合わせ：コンデンサの C。ダイヤルにつながったバリコン＝容量を変えられるコンデンサ）。今日は、前回そろえた R・L・C を1つの回路にして、この『1つだけ選ぶ』しくみ（共振）までいく、と伝える。">
+  <span class="tag">電気回路α ／ RLC 回路と共振</span>
+  <h2>ラジオは、どうやって1つの局を選ぶ？</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.3"><svg id="hook" viewBox="0 0 560 420" role="img" aria-label="アンテナに3つの局の電波が入るラジオとダイヤルの図"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <p class="msg" style="font-size:26px">アンテナには、<b>いろいろな局の電波が全部まじって</b>入ってきます。</p>
+      <div class="btns"><button id="hookL" aria-label="ダイヤルを左へ">◀ ダイヤル</button><button id="hookR" aria-label="ダイヤルを右へ">ダイヤル ▶</button></div>
+      <p class="big" id="hookTxt" style="min-height:1.5em">ザー（雑音）</p>
+      <p class="pt" style="font-size:24px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 12px">ダイヤルを回すと、ラジオの<b>中の何</b>が変わっている？</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 ゴール -->
+<section class="slide" data-note="今日のゴール。①交流での L と C の『じゃま』＝リアクタンス。周波数で逆向きに変わる ②R・L・C を一列につなぐ（RLC 直列回路）と、L と C が打ち消し合う ③ある周波数だけ電流がいちばん大きくなる＝共振。ラジオの選局はこれ。式は形と『2倍にすると？』まで。数で求めるのは次回。図の色：電流＝赤（前回と同じ）、コイル L＝青、コンデンサ C＝黄。">
+  <span class="no">02</span>
+  <h2>今日のゴール</h2>
+  <div class="row" style="gap:12px;margin-bottom:12px">
+    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70H112M10 70V8" stroke="#26292e" stroke-width="2"/><path d="M12 66L108 14" stroke="#1a5fd0" stroke-width="4"/><path d="M16 10C30 50 60 62 110 64" fill="none" stroke="#c99a00" stroke-width="4"/></svg><b>じゃま</b><span>リアクタンス</span></div>
+    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M8 40c8-24 16-24 24 0s16 24 24 0" fill="none" stroke="#1a5fd0" stroke-width="4"/><path d="M64 40c8 24 16 24 24 0s16-24 24 0" fill="none" stroke="#c99a00" stroke-width="4"/></svg><b>打ち消す</b><span>L と C</span></div>
+    <div class="goal"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 70H112" stroke="#26292e" stroke-width="2"/><path d="M10 66C40 64 50 8 60 8S80 64 110 66" fill="none" stroke="#d62828" stroke-width="4"/></svg><b>山</b><span>共振</span></div>
+    <div class="goal" style="justify-content:center"><b style="font-size:30px">→ 選局</b></div>
+  </div>
+  <div class="pts">
+    <div>① 交流で L と C がもつ<b>じゃま（リアクタンス）</b>が、周波数で逆に変わることを言える</div>
+    <div>② <b>RLC 直列回路</b>では、L と C が<b>打ち消し合う</b>ことを説明できる</div>
+    <div>③ ある周波数だけ電流が最大になる<b>共振</b>と、その使い道を言える</div>
+  </div>
+  <p class="pt" style="margin-top:10px;font-size:24px">式は形を見るだけ。最後に Chromebook でワークをします。　<span style="font-size:20px;color:var(--sub)">図の色：<b style="color:#d62828">電流＝赤</b>　<b style="color:#1a5fd0">コイル L＝青</b>　<b style="color:#8a6a00">コンデンサ C＝黄</b></span></p>
+</section>
+
+<!-- 03 前回のふりかえり -->
+<section class="slide" data-note="前回（モーターから RLC へ）の15・16枚目のふりかえり。カードを読んで、答えを全員で言わせてからタップ。L＝電流の急な変化をきらう（磁界にためる）、C＝電圧の急な変化をきらう（電界にためる）。交流（向きが入れかわる電気）の周波数を上げると、L は流れにくく、C は流れやすい。L と C は逆の性格。今日はこの『流れにくさ』に名前と式をつける。2分で流す。">
+  <span class="no">03</span>
+  <h2>前回のふりかえり</h2>
+  <div class="g2" style="flex:none;margin-bottom:12px">
+    <div class="q" data-q><span class="d"><b style="color:var(--blue)">L</b> コイルは、何の急な変化をきらう？</span><span class="a">電流</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d"><b style="color:#8a6a00">C</b> コンデンサは、何の急な変化をきらう？</span><span class="a">電圧</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">交流の周波数を<b>高く</b>すると、<br>コイルに流れる電流は？</span><span class="a">流れにくくなる</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">交流の周波数を<b>高く</b>すると、<br>コンデンサに流れる電流は？</span><span class="a">流れやすくなる</span><span class="hint">タップすると答え</span></div>
+  </div>
+  <p class="msg" style="font-size:28px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:10px 16px">L と C は<b>逆の性格</b>。今日は、この「流れにくさ」に<b>名前と式</b>をつけます。</p>
+</section>
+
+<!-- 04 交流の周波数と周期 -->
+<section class="slide" data-note="交流のことばの確認。周波数 f［Hz］＝1秒に入れかわる（波がくり返す）回数。周期 T［s］＝波1つ分にかかる時間。T＝1/f。ボタンで 50Hz（東日本のコンセント）・60Hz（西日本）・100Hz を切りかえ、グラフ（横は 0.05 秒ぶん）の波の数を数えさせる。50Hz なら 0.05 秒で 2.5 個、100Hz なら 5 個。50Hz の周期は 1/50＝0.02 秒。周波数が高い＝変化が速い。ここは2分。">
+  <span class="no">04</span>
+  <h2>交流のことば：周波数と周期</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.4"><svg id="wave" viewBox="0 0 560 360" role="img" aria-label="周波数を変えた交流の波のグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="btns" id="waveBtns"><button data-f="50">50Hz</button><button data-f="60">60Hz</button><button data-f="100">100Hz</button></div>
+      <div class="stat" id="waveTxt"></div>
+      <div class="pts"><div><b>周波数</b> f［Hz］：1秒にくり返す回数</div><div><b>周期</b> T［s］：1回にかかる時間<br><span style="font-size:24px">T ＝ 1 ÷ f</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 コイルのリアクタンス -->
+<section class="slide" data-note="コイル（L＝100mH）に 10V の交流をつなぐ。周波数を 50→100→200→400Hz と2倍ずつ上げ、電流計の値と、右のグラフの点を見せる。周波数が2倍になると、電流は半分。つまり『じゃま』が2倍。交流でのコイルのじゃまを誘導性リアクタンス X_L といい、単位は抵抗と同じ Ω。X_L＝2πfL（f に比例、L に比例）。なぜ？ → コイルは電流の変化がきらい。周波数が高い＝変化が速いほど強くじゃまする（前回の性格）。グラフはまっすぐの右上がり（比例）。数の計算はしない。">
+  <span class="no">05</span>
+  <h2>コイルの交流のじゃま：X<sub>L</sub></h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.45"><svg id="xl" viewBox="0 0 580 400" role="img" aria-label="コイルに交流をつないだ回路と、周波数とじゃまのグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="xlBtns"><b>周波数</b><button data-f="50">50</button><button data-f="100">100</button><button data-f="200">200</button><button data-f="400">400</button><span style="font-size:18px">Hz</span></div>
+      <div class="stat" id="xlTxt"></div>
+      <div class="fx" style="font-size:36px;justify-content:center;border-color:var(--blue)"><span>X<sub>L</sub></span> ＝ 2πfL<span style="font-size:22px;color:var(--sub)">［Ω］</span></div>
+      <p class="pt" style="font-size:22px">誘導性リアクタンス。f が<b>2倍</b>なら X<sub>L</sub> も<b>2倍</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 コンデンサのリアクタンス -->
+<section class="slide" data-note="コンデンサ（C＝10µF）に 10V の交流。同じく 50→100→200→400Hz。周波数が2倍になると電流は2倍、じゃまは半分。交流でのコンデンサのじゃまを容量性リアクタンス X_C、単位 Ω。X_C＝1/(2πfC)（f に反比例、C に反比例）。なぜ？ → 周波数が高いと、ためきる前に向きが入れかわるので、電荷がいつも出入りしている＝電流がたくさん流れる。発問：直流（周波数 0）をつなぎ続けると？ → ためきったら流れない（X_C がとても大きい）＝前回14枚目。グラフは右下がりの曲線（反比例）。">
+  <span class="no">06</span>
+  <h2>コンデンサの交流のじゃま：X<sub>C</sub></h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.45"><svg id="xc" viewBox="0 0 580 400" role="img" aria-label="コンデンサに交流をつないだ回路と、周波数とじゃまのグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="xcBtns"><b>周波数</b><button data-f="50">50</button><button data-f="100">100</button><button data-f="200">200</button><button data-f="400">400</button><span style="font-size:18px">Hz</span></div>
+      <div class="stat" id="xcTxt"></div>
+      <div class="fx" style="font-size:36px;justify-content:center;border-color:var(--yel)"><span>X<sub>C</sub></span> ＝ <span class="frac"><i>1</i><i>2πfC</i></span><span style="font-size:22px;color:var(--sub)">［Ω］</span></div>
+      <p class="pt" style="font-size:22px">容量性リアクタンス。f が<b>2倍</b>なら X<sub>C</sub> は<b>半分</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 3つを1つのグラフに -->
+<section class="slide" data-note="R（100Ω）・X_L・X_C を、周波数を横にした1つのグラフに重ねる。ボタンを順に押して1本ずつ出す。R：周波数に関係なく一定（横の線）。X_L：右上がりのまっすぐ。X_C：右下がりの曲線。発問：X_L と X_C が交わる所がある。そこでは何が等しい？ → じゃまの大きさが等しい（この L と C では 約159Hz、どちらも 100Ω）。この点が今日の主役。11枚目でもう一度出る。">
+  <span class="no">07</span>
+  <h2>R・X<sub>L</sub>・X<sub>C</sub> を1つのグラフに</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.5"><svg id="three" viewBox="0 0 600 420" role="img" aria-label="周波数とR、XL、XCのグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="threeBtns" style="flex-direction:column;align-items:stretch"><button data-k="R">R（抵抗）を出す</button><button data-k="L">X<sub>L</sub>（コイル）を出す</button><button data-k="C">X<sub>C</sub>（コンデンサ）を出す</button></div>
+      <div class="q" data-q style="flex:none"><span class="d" style="font-size:22px">X<sub>L</sub> と X<sub>C</sub> が<b>交わる点</b>では、<br>何が等しい？</span><span class="a" style="font-size:22px">L と C のじゃまの大きさ<br>（約 159Hz で どちらも 100Ω）</span><span class="hint">タップすると答え</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 RLC 直列：電圧は逆向き -->
+<section class="slide" data-note="R・L・C を一列につないだのが RLC 直列回路。一本道なので電流はどこも同じ（赤い波）。その同じ電流に対して、コイルの電圧（青）とコンデンサの電圧（黄）は、いつも逆向きになる（コイルは電流より 1/4 周期先、コンデンサは 1/4 周期あと。ことばは次回）。だから2つを足すと打ち消し合い、残るのは差だけ（灰色の点線）。ボタン：低い周波数では X_C が大きいので黄が大きく、高い周波数では青が大きい。『ちょうど』（約159Hz）では同じ大きさで、足すと 0。L と C が完全に打ち消し合う＝回路は R だけのようになる。">
+  <span class="no">08</span>
+  <h2>RLC 直列回路：L と C の電圧は逆向き</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div style="flex:1.5;display:flex;flex-direction:column;min-height:0">
+      <div class="fig" style="flex:none;height:150px"><svg id="ser" viewBox="0 0 600 150" role="img" aria-label="交流電源にR、L、Cを一列につないだ回路"></svg></div>
+      <div class="fig"><svg id="volt" viewBox="0 0 600 300" role="img" aria-label="電流、コイルの電圧、コンデンサの電圧の波"></svg></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
+      <div class="btns" id="voltBtns" style="flex-direction:column;align-items:stretch"><button data-f="100">周波数：低い（100Hz）</button><button data-f="159.15">周波数：ちょうど（159Hz）</button><button data-f="250">周波数：高い（250Hz）</button></div>
+      <p class="pt" id="voltTxt" style="min-height:4.4em;font-size:23px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 インピーダンス -->
+<section class="slide" data-note="回路全体の交流のじゃまをインピーダンス Z（単位 Ω）という。RLC 直列では Z＝√(R²＋(X_L−X_C)²)。形だけ見せる。ポイントは X_L と X_C が『引き算』になっていること（前の枚の打ち消し合い）。足し算ではない。カードをタップ：X_L＞X_C（周波数が高い側）→ コイルの性格が残る。X_L＜X_C（低い側）→ コンデンサの性格が残る。X_L＝X_C → 打ち消し合って Z＝R、いちばん小さい → 電流がいちばん大きい。なぜ √ と2乗なのかは次回（直角三角形の図）。">
+  <span class="no">09</span>
+  <h2>回路全体のじゃま：インピーダンス Z</h2>
+  <div class="fig" style="flex:none;margin:6px 0 14px"><div class="fx" style="font-size:42px">Z ＝ √<span style="border-top:3px solid var(--ink);padding:2px 6px 0">R² ＋ ( X<sub style="color:var(--blue)">L</sub> − X<sub style="color:#8a6a00">C</sub> )²</span><span style="font-size:24px;color:var(--sub)">［Ω］</span></div></div>
+  <p class="pt" style="text-align:center;font-size:24px;margin-bottom:12px">X<sub>L</sub> と X<sub>C</sub> は<b>引き算</b>。逆向きなので打ち消し合います。</p>
+  <div class="g3">
+    <div class="q" data-q><span class="d">X<sub>L</sub> ＞ X<sub>C</sub><br><span style="font-size:20px;color:var(--sub)">（周波数が高い）</span></span><span class="a" style="font-size:22px">コイルの性格が<br>残る</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">X<sub>L</sub> ＜ X<sub>C</sub><br><span style="font-size:20px;color:var(--sub)">（周波数が低い）</span></span><span class="a" style="font-size:22px">コンデンサの性格が<br>残る</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q style="border-color:var(--blue)"><span class="d">X<sub>L</sub> ＝ X<sub>C</sub><br><span style="font-size:20px;color:var(--sub)">（ちょうど）</span></span><span class="a" style="font-size:22px">Z ＝ R だけ<br>いちばん小さい</span><span class="hint">タップすると答え</span></div>
+  </div>
+</section>
+
+<!-- 10 デモ：周波数を変えて電流の山 -->
+<section class="slide" data-note="RLC 直列回路（R＝10Ω、L＝100mH、C＝10µF、電源 10V）。周波数のボタンで 50Hz から変え、そのたびにグラフに点が残る。生徒に『電流がいちばん大きくなる周波数をさがして』と言い、−10／＋10 で山の頂上をさがさせる（約160Hz で 約1A。電球がいちばん明るい）。点がそろったら『曲線を出す』で答え合わせ。次に『R＝50Ω』に切りかえ、山が低く、なだらかになるのを見せる（R が小さいほど、するどく1つの周波数を選べる＝ラジオに大事）。右の表の X_L と X_C が、山の頂上で同じ値になっていることに気づかせる。">
+  <span class="no">10</span>
+  <h2>デモ：周波数を変えると、電流は？</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.45"><svg id="res" viewBox="0 0 580 430" role="img" aria-label="RLC直列回路の周波数と電流のグラフと電球"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <div class="btns" id="resF"><b>周波数</b><button data-d="-50">−50</button><button data-d="-10">−10</button><button data-d="10">＋10</button><button data-d="50">＋50</button></div>
+      <div class="btns" id="resR"><b>抵抗</b><button data-r="10">R＝10Ω</button><button data-r="50">R＝50Ω</button></div>
+      <div class="stat" id="resTxt"></div>
+      <div class="btns"><button id="resCurve">曲線を出す</button><button id="resClear">点を消す</button></div>
+      <p class="pt" style="font-size:21px">電流がいちばん<b>大きく</b>なる周波数をさがしましょう。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 共振 -->
+<section class="slide" data-note="10枚目の山の頂上が共振。X_L＝X_C となる周波数で、L と C が打ち消し合い Z＝R（最小）、電流は最大。その周波数を共振周波数 f0 という。X_L＝X_C から f0＝1/(2π√(LC))（形だけ。導き方は次回）。この L＝100mH、C＝10µF では 約159Hz（07枚目の交わる点と同じ）。カードをタップ：L を大きくすると f0 は低く、C を大きくすると f0 も低く（√LC が分母）。R は f0 を変えない（山の高さとするどさだけ変える）。">
+  <span class="no">11</span>
+  <h2>共振：じゃまが R だけになる周波数</h2>
+  <div class="row" style="flex:none;gap:18px;align-items:center;margin-bottom:12px">
+    <div class="pts" style="flex:1.2"><div>X<sub>L</sub> ＝ X<sub>C</sub> → <b>Z ＝ R</b>（いちばん小さい）</div><div>→ 電流が<b>いちばん大きい</b>＝<b>共振</b></div></div>
+    <div class="fx" style="flex:1;justify-content:center"><span>f<sub>0</sub></span> ＝ <span class="frac"><i>1</i><i>2π√<span style="border-top:3px solid var(--ink)">LC</span></i></span><span style="font-size:22px;color:var(--sub)">［Hz］</span></div>
+  </div>
+  <p class="pt" style="font-size:24px;margin-bottom:10px">共振周波数 f<sub>0</sub>。10枚目の回路では 約 159Hz（07枚目の交わる点）。</p>
+  <div class="g3">
+    <div class="q" data-q><span class="d">L を<b>大きく</b>すると<br>f<sub>0</sub> は？</span><span class="a">低くなる</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">C を<b>大きく</b>すると<br>f<sub>0</sub> は？</span><span class="a">低くなる</span><span class="hint">タップすると答え</span></div>
+    <div class="q" data-q><span class="d">R を<b>大きく</b>すると<br>f<sub>0</sub> は？</span><span class="a" style="font-size:22px">変わらない<br>（山が低く、なだらか）</span><span class="hint">タップすると答え</span></div>
+  </div>
+</section>
+
+<!-- 12 身近な共振 -->
+<section class="slide" data-note="共振は身近なところで使われている。カードは使い道を予想させてからタップ。①ラジオ・テレビの選局：アンテナに入る全部の電波のうち、共振周波数と同じ局だけ大きな電流になる。ダイヤルで C（バリコン）を変えて f0 を合わせる（13枚目でやる）②交通系 IC カード：カードの中にコイル（アンテナ）とコンデンサ。改札の 13.56MHz に共振して、電池なしで電気を受けとって動く ③スマホのワイヤレス充電：送る側と受ける側のコイルを同じ周波数に共振させると、電気をよく伝えられる ④IH 調理器：コイルとコンデンサの共振で、コイルに大きな交流を流し、なべの底にうず電流（前回）を起こして熱くする。">
+  <span class="no">12</span>
+  <h2>身近な共振</h2>
+  <div class="g2">
+    <div class="q" data-q><span class="ni">ラジオ・テレビ</span><span class="a" style="font-size:21px;line-height:1.4">ダイヤルで C を変え、<br>聞きたい局に f<sub>0</sub> を合わせる</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q><span class="ni">交通系 IC カード</span><span class="a" style="font-size:21px;line-height:1.4">中のコイルとコンデンサが<br>改札の電波に共振 → 電池なしで動く</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q><span class="ni">ワイヤレス充電</span><span class="a" style="font-size:21px;line-height:1.4">送る側と受ける側を<br>同じ周波数に共振させて、よく伝える</span><span class="hint">タップすると、どこで共振？</span></div>
+    <div class="q" data-q><span class="ni">IH 調理器</span><span class="a" style="font-size:21px;line-height:1.4">共振でコイルに大きな交流 →<br>なべにうず電流 → 熱</span><span class="hint">タップすると、どこで共振？</span></div>
+  </div>
+</section>
+
+<!-- 13 選局ミッション -->
+<section class="slide" data-note="1枚目のラジオの中身。コイル L（200µH）とコンデンサ C を変えられる回路。ダイヤル＝C（バリコン）。生徒に自分のタブで、C の −10／−2／＋2／＋10 を押して A局（600kHz）・B局（900kHz）・C局（1200kHz）の3つを受信させる（聞こえ方 0.8 以上で受信）。グラフの山（共振周波数）を局の線に合わせればよい。3つそろったら、C の値をメモさせて発問：高い周波数の局ほど C は？ → 小さい（f0＝1/2π√LC）。答え：A 約352pF、B 約156pF、C 約88pF。1枚目の答え：ダイヤルで変わっていたのは C。早く終わった人は『山の幅』と局の間の関係を見る（となりの局が聞こえないのは山がするどいから）。">
+  <span class="no">13</span>
+  <h2>やってみよう：選局ミッション</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="fig" style="flex:1.45"><svg id="tune" viewBox="0 0 580 420" role="img" aria-label="ラジオの共振回路の周波数と聞こえ方のグラフ"></svg></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <p class="pt" style="font-size:22px">ダイヤルは<b>コンデンサの C</b>。C を変えて、<b>3つの局</b>を受信しましょう。</p>
+      <div class="btns" id="tuneBtns"><b>C</b><button data-d="-10">−10</button><button data-d="-2">−2</button><button data-d="2">＋2</button><button data-d="10">＋10</button></div>
+      <div class="stat" id="tuneTxt"></div>
+      <div class="meter" id="tuneMeter"></div>
+      <div class="chk" id="tuneChk"></div>
+      <div class="q" data-q style="flex:none;padding:8px 12px"><span class="d" style="font-size:21px">高い周波数の局ほど、C は？</span><span class="a" style="font-size:22px">小さい</span><span class="hint">3つできたらタップ</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ワーク -->
+<section class="slide" data-note="ワーク（7分）。生徒は自分のタブのこのページで解く（スクロールして17問）。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">14</span><h2 style="flex:1">ワーク：17問（7分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして17問。まちがえたら解説を読みましょう。</p></div>
+  <div class="wkfoot"><button id="wkAgain">はじめからやり直す</button><span id="wkAll" style="font-weight:700"></span></div>
+</section>
+
+<!-- 15 まとめ -->
+<section class="slide" data-note="まとめ。交流でのじゃま：コイル X_L＝2πfL（f が高いほど大きい）、コンデンサ X_C＝1/2πfC（f が高いほど小さい）。RLC 直列では L と C の電圧が逆向きで打ち消し合い、Z＝√(R²＋(X_L−X_C)²)。X_L＝X_C の共振周波数 f0＝1/2π√LC で Z＝R、電流最大。ラジオの選局・IC カード・ワイヤレス充電・IH。次回：Z と f0 を数で求める。">
+  <span class="no">15</span>
+  <h2>まとめ</h2>
+  <div class="fig" style="flex-direction:column;align-items:stretch;gap:12px">
+    <div class="pts">
+      <div>コイルのじゃま <b>X<sub>L</sub>＝2πfL</b>：周波数が高いほど<b>大きい</b></div>
+      <div>コンデンサのじゃま <b>X<sub>C</sub>＝1/2πfC</b>：周波数が高いほど<b>小さい</b></div>
+      <div>RLC 直列：L と C は<b>打ち消し合う</b>。全体のじゃまが<b>インピーダンス Z</b></div>
+      <div>X<sub>L</sub>＝X<sub>C</sub> で Z＝R、電流が最大＝<b>共振</b>（f<sub>0</sub>＝1/2π√LC）</div>
+    </div>
+    <p class="msg" style="font-size:28px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:10px 16px">次回：Z と <b>共振周波数</b>を、数で求めます。</p>
+  </div>
+</section>
+
+<div id="note" hidden></div>
+<span id="ver"></span>
+<div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+</div></div>
+
+<script>
+(()=>{
+const VER="2026-12-21a";
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const txt=(parent,x,y,s,opt={})=>{const t=el('text',Object.assign({x,y,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:INK},opt),parent);
+  const m=String(s).match(/^(.*?)X_([LC])(.*)$/);if(m){t.textContent=m[1]+'X';const sb=el('tspan',{'baseline-shift':'sub','font-size':'70%'},t);sb.textContent=m[2];const r=el('tspan',{},t);r.textContent=m[3]}else t.textContent=s;return t};
+const onSlide=svg=>svg.closest('.slide').classList.contains('on');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d)=>v.toFixed(d);
+
+/* ---- 計算（この教材の数はすべてここから。regression-kyoushin.js が別に計算し直して突き合わせる） ---- */
+const M={
+  XL:(f,L)=>2*Math.PI*f*L,
+  XC:(f,C)=>1/(2*Math.PI*f*C),
+  Z:(R,f,L,C)=>Math.sqrt(R*R+Math.pow(2*Math.PI*f*L-1/(2*Math.PI*f*C),2)),
+  f0:(L,C)=>1/(2*Math.PI*Math.sqrt(L*C)),
+};
+const DEMO={L:0.1,C:10e-6,V:10};                 // 05〜10枚目
+const RADIO={L:200e-6,R:20,ST:[{n:'A局',f:600e3},{n:'B局',f:900e3},{n:'C局',f:1200e3}],OK:0.8}; // 01・13枚目
+const loud=(Cpf,f)=>RADIO.R/M.Z(RADIO.R,f,RADIO.L,Cpf*1e-12); // 聞こえ方＝電流÷共振のときの電流
+window.__M={M,DEMO,RADIO,loud};
+
+/* ---- 先生モード（2026-12-18 つよしさん：全教材で、リンクは1つ。暗証番号で先生用が開く）。
+   右上の版の表示を3回続けて押し、番号を入れる。番号は巨大なAmazon と同じ（コードにはハッシュだけ。本当の鍵ではない）。
+   先生用：最初に「先生用」ページ・どのページへもすぐ飛べる・タップの答えとワークの正解が出ている。
+   この教材には「操作しないと次へ進めない」所はない（選局ミッションも、できなくても次へ進める） ---- */
+const SENSEI_ON="kyoushin-sensei-on";
+const SENSEI_HASH="3eabf5421d71b9cf1c2c2fca18c0ce36bbc8d31ff0ad9b80194b2144359fff51";
+const SENSEI=(()=>{try{if(sessionStorage.getItem(SENSEI_ON)==="1")return true}catch(e){}return window.name===SENSEI_ON})();
+function senseiSet(on){try{if(on)sessionStorage.setItem(SENSEI_ON,"1");else sessionStorage.removeItem(SENSEI_ON)}catch(e){}window.name=on?SENSEI_ON:"";location.reload()}
+async function senseiCheck(pin){try{const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("kyouiku-amazon-sensei"),iterations:200000,hash:"SHA-256"},k,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")===SENSEI_HASH}catch(e){return null}}
+if(!SENSEI)$('spage').remove();
+let onYes=null;
+function ask(msg,fn,label){$('mMsg').innerHTML=msg;$('mYes').textContent=label||'はい';$('mYes').hidden=false;$('mNo').textContent='やめる';onYes=fn;$('veil').classList.add('on')}
+function tell(msg){$('mMsg').innerHTML=msg;$('mYes').hidden=true;$('mNo').textContent='とじる';onYes=null;$('veil').classList.add('on')}
+$('mNo').onclick=()=>$('veil').classList.remove('on');
+$('mYes').onclick=()=>{$('veil').classList.remove('on');const f=onYes;onYes=null;if(f)f()};
+
+/* 共通：グラフのわく */
+function axes(g,x0,y0,x1,y1,xl,yl){
+  el('path',{d:`M${x0} ${y1-8}V${y0}H${x1+8}`,fill:'none',stroke:INK,'stroke-width':2},g);
+  txt(g,x1+6,y0+40,xl,{'font-size':16,'text-anchor':'end',fill:SUB,'font-weight':400});
+  txt(g,x0+6,y1-14,yl,{'font-size':16,'text-anchor':'start',fill:SUB,'font-weight':400});
+}
+/* 共通：交流電源の記号 */
+function acSrc(g,x,y,r){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:INK,'stroke-width':4},g);
+  el('path',{d:`M${x-r*.6} ${y}c${r*.2}-${r*.6} ${r*.4}-${r*.6} ${r*.6} 0s${r*.4} ${r*.6} ${r*.6} 0`,fill:'none',stroke:INK,'stroke-width':3},g)}
+function coilSym(g,x,y,w,col){let d=`M${x} ${y}`;const n=4,s=w/n;for(let k=0;k<n;k++)d+=`a${s/2} ${s/2} 0 0 1 ${s} 0`;el('path',{d,fill:'none',stroke:col||INK,'stroke-width':4},g)}
+function capSym(g,x,y,col){el('path',{d:`M${x-8} ${y-22}V${y+22}M${x+8} ${y-22}V${y+22}`,stroke:col||INK,'stroke-width':5},g)}
+function resSym(g,x,y,w){el('rect',{x,y:y-12,width:w,height:24,fill:'#fff',stroke:INK,'stroke-width':4},g)}
+
+/* ---- 01・13 ラジオ（L＝200µH、R＝20Ω、C を変える） ---- */
+function hearTxt(Cpf){const best=RADIO.ST.map(s=>({s,v:loud(Cpf,s.f)})).sort((a,b)=>b.v-a.v)[0];
+  return best.v>=0.5?{s:best.s,v:best.v}:null}
+(function(){
+  const s=$('hook');
+  // アンテナと電波
+  el('path',{d:'M330 200V40M330 40l-30-26M330 40l30-26',fill:'none',stroke:INK,'stroke-width':4},s);
+  const cols=[BLUE,CYEL,RED];
+  RADIO.ST.forEach((st,k)=>{const y=60+k*50;
+    let d=`M20 ${y}`;const per=[60,40,30][k];for(let x=20;x<=280;x+=2)d+=`L${x} ${(y+10*Math.sin((x-20)/per*2*Math.PI)).toFixed(1)}`;
+    el('path',{d,fill:'none',stroke:cols[k],'stroke-width':3,opacity:.85},s);
+    txt(s,20,y-16,st.n+'（'+st.f/1000+'kHz）',{'font-size':16,'text-anchor':'start',fill:cols[k]});});
+  // ラジオ
+  el('rect',{x:150,y:200,width:380,height:200,rx:22,fill:'#fff',stroke:INK,'stroke-width':4},s);
+  el('path',{d:'M330 200V180',stroke:INK,'stroke-width':4},s);
+  const spk=el('g',{},s);for(let r=16;r<=56;r+=14)el('circle',{cx:240,cy:300,r,fill:'none',stroke:LINE,'stroke-width':3},spk);
+  const notes=txt(s,240,312,'',{'font-size':34,fill:BLUE});
+  // 目もりとダイヤル
+  el('rect',{x:300,y:226,width:210,height:44,rx:6,fill:'#f5f7f9',stroke:LINE,'stroke-width':2},s);
+  const fx=f=>300+(f-500e3)/(1400e3-500e3)*210;
+  RADIO.ST.forEach((st,k)=>{el('line',{x1:fx(st.f),y1:230,x2:fx(st.f),y2:244,stroke:SUB,'stroke-width':2},s);txt(s,fx(st.f),262,st.n[0],{'font-size':15,fill:SUB})});
+  const needle=el('line',{x1:0,y1:228,x2:0,y2:268,stroke:RED,'stroke-width':3},s);
+  const dial=el('g',{transform:'translate(420,335)'},s);
+  el('circle',{r:44,fill:'#fff',stroke:INK,'stroke-width':4},dial);
+  const knob=el('g',{class:'dial'},dial);el('line',{x1:0,y1:0,x2:0,y2:-36,stroke:INK,'stroke-width':6,'stroke-linecap':'round'},knob);
+  txt(s,420,394,'ダイヤル',{'font-size':16,fill:SUB,'font-weight':400});
+  const POS=[420,352,250,156,118,88,60];let p=2;
+  function show(){const C=POS[p],f0=M.f0(RADIO.L,C*1e-12),x=Math.max(302,Math.min(508,fx(f0)));
+    needle.setAttribute('x1',x);needle.setAttribute('x2',x);knob.setAttribute('transform',`rotate(${-120+p*40})`);
+    const h=hearTxt(C);$('hookTxt').textContent=h?'♪ '+h.s.n+'が聞こえる':'ザー（雑音）';$('hookTxt').style.color=h?BLUE:SUB;
+    notes.textContent=h?'♪':'';spk.setAttribute('opacity',h?1:.4)}
+  $('hookL').onclick=()=>{p=Math.max(0,p-1);show()};$('hookR').onclick=()=>{p=Math.min(POS.length-1,p+1);show()};
+  show();
+})();
+
+/* ---- 04 周波数と周期（横は 0.05 秒ぶん） ---- */
+(function(){
+  const s=$('wave'),x0=50,x1=530,y0=180,A=120,TW=0.05;
+  el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:INK,'stroke-width':2},s);el('line',{x1:x0,y1:40,x2:x0,y2:320,stroke:INK,'stroke-width':2},s);
+  for(let k=0;k<=5;k++){const x=x0+k/5*(x1-x0);el('line',{x1:x,y1:y0-4,x2:x,y2:y0+4,stroke:INK,'stroke-width':2},s);txt(s,x,y0+150,fmt(k*0.01,2),{'font-size':15,fill:SUB,'font-weight':400})}
+  txt(s,x1,346,'時間［秒］',{'font-size':15,'text-anchor':'end',fill:SUB,'font-weight':400});
+  const w=el('path',{fill:'none',stroke:RED,'stroke-width':4},s);
+  const brace=el('path',{fill:'none',stroke:BLUE,'stroke-width':3},s),bl=txt(s,0,40,'',{'font-size':17,fill:BLUE});
+  function set(f){let d='';for(let k=0;k<=480;k++){const t=k/480*TW;d+=(k?'L':'M')+(x0+k).toFixed(1)+' '+(y0-A*Math.sin(2*Math.PI*f*t)).toFixed(1)}w.setAttribute('d',d);
+    const T=1/f,xe=x0+T/TW*(x1-x0);brace.setAttribute('d',`M${x0} 52V44H${xe}V52`);bl.setAttribute('x',(x0+xe)/2);bl.setAttribute('y',36);bl.textContent='周期 '+fmt(T,3).replace(/0+$/,'')+' 秒';
+    $('waveTxt').innerHTML=`周波数 <b>${f}Hz</b>：0.05 秒で <b>${f*TW}</b> 回<br>周期 T＝1÷${f}＝<b>${(1/f).toFixed(4).replace(/0+$/,'')}</b> 秒`;
+    [...$('waveBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
+  $('waveBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
+  set(50);
+})();
+
+/* ---- 05・06 リアクタンスのデモ（10V、L＝100mH／C＝10µF、50〜400Hz） ---- */
+function react(id,kind){
+  const s=$(id),isL=kind==='L',col=isL?BLUE:CYEL;
+  // 回路（上）
+  const c=el('g',{},s);
+  el('path',{d:'M60 40H200M280 40H360V130H60V40',fill:'none',stroke:INK,'stroke-width':4},c);
+  acSrc(c,60,85,24);el('rect',{x:36,y:60,width:48,height:50,fill:'none',stroke:'none'},c);
+  if(isL)coilSym(c,200,40,80,col);else{el('path',{d:'M200 40H232M248 40H280',stroke:INK,'stroke-width':4},c);capSym(c,240,40,col)}
+  txt(c,240,24,isL?'L＝100mH':'C＝10µF',{'font-size':17,fill:isL?BLUE:DYEL});
+  txt(c,60,152,'10V 交流',{'font-size':16,fill:SUB,'font-weight':400});
+  // 電流計
+  el('circle',{cx:360,cy:85,r:26,fill:'#fff',stroke:INK,'stroke-width':3},c);txt(c,360,93,'A',{'font-size':22});
+  const amp=txt(c,400,92,'',{'font-size':22,'text-anchor':'start',fill:RED});
+  // グラフ（下）：横 0〜450Hz、たて 0〜350Ω
+  const g=el('g',{},s),gx0=60,gx1=540,gy0=352,gy1=180,FM=450,YM=350;
+  const X=f=>gx0+f/FM*(gx1-gx0),Y=v=>gy0-Math.min(v,YM)/YM*(gy0-gy1);
+  axes(g,gx0,gy0,gx1,gy1,'周波数［Hz］',isL?'X_L［Ω］':'X_C［Ω］');
+  [0,100,200,300,400].forEach(f=>txt(g,X(f),gy0+18,String(f),{'font-size':13,fill:SUB,'font-weight':400}));
+  [100,200,300].forEach(v=>{el('line',{x1:gx0,y1:Y(v),x2:gx1,y2:Y(v),stroke:LINE,'stroke-dasharray':'4 4'},g);txt(g,gx0-6,Y(v)+5,String(v),{'font-size':13,'text-anchor':'end',fill:SUB,'font-weight':400})});
+  let d='';for(let k=1;k<=FM;k+=2){const v=isL?M.XL(k,DEMO.L):M.XC(k,DEMO.C);d+=(d?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)}
+  const curve=el('path',{d,fill:'none',stroke:col,'stroke-width':3,opacity:.25},g);
+  const dots=el('g',{},g),cur=el('circle',{r:9,fill:col,stroke:'#fff','stroke-width':2},g);
+  const seen=new Set();
+  function set(f){const x=isL?M.XL(f,DEMO.L):M.XC(f,DEMO.C),I=DEMO.V/x;
+    if(!seen.has(f)){seen.add(f);el('circle',{cx:X(f),cy:Y(x),r:6,fill:col,opacity:.6},dots)}
+    cur.setAttribute('cx',X(f));cur.setAttribute('cy',Y(x));amp.textContent=fmt(I,3)+' A';
+    $(id+'Txt').innerHTML=`周波数 <b>${f}Hz</b><br>電流 <b style="color:${RED}">${fmt(I,3)} A</b>　じゃま <b>${fmt(x,1)} Ω</b>`;
+    [...$(id+'Btns').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.f===f))}
+  $(id+'Btns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
+  set(50);
+}
+react('xl','L');react('xc','C');
+
+/* ---- 07 R・XL・XC を1つのグラフに（R＝100Ω、横 0〜500Hz、たて 0〜400Ω） ---- */
+(function(){
+  const s=$('three'),gx0=70,gx1=560,gy0=370,gy1=40,FM=500,YM=400,R=100;
+  const X=f=>gx0+f/FM*(gx1-gx0),Y=v=>gy0-Math.min(v,YM)/YM*(gy0-gy1);
+  axes(s,gx0,gy0,gx1,gy1,'周波数［Hz］','じゃま［Ω］');
+  [0,100,200,300,400,500].forEach(f=>txt(s,X(f),gy0+20,String(f),{'font-size':14,fill:SUB,'font-weight':400}));
+  [100,200,300,400].forEach(v=>{el('line',{x1:gx0,y1:Y(v),x2:gx1,y2:Y(v),stroke:LINE,'stroke-dasharray':'4 4'},s);txt(s,gx0-6,Y(v)+5,String(v),{'font-size':14,'text-anchor':'end',fill:SUB,'font-weight':400})});
+  const mk=(fn,col,lab,lx,ly)=>{const g=el('g',{opacity:0},s);let d='';for(let f=2;f<=FM;f+=1){if(fn(f)>YM)continue;d+=(d?'L':'M')+X(f).toFixed(1)+' '+Y(fn(f)).toFixed(1)}
+    el('path',{d,fill:'none',stroke:col,'stroke-width':5},g);txt(g,lx,ly,lab,{'font-size':20,fill:col,'text-anchor':'start'});return g};
+  const G={R:mk(()=>R,INK,'R',X(470),Y(R)-10),L:mk(f=>M.XL(f,DEMO.L),BLUE,'X_L',X(420),Y(M.XL(420,DEMO.L))+30),C:mk(f=>M.XC(f,DEMO.C),CYEL,'X_C',X(105),Y(200))};
+  const f0=M.f0(DEMO.L,DEMO.C),cross=el('g',{opacity:0},s);
+  el('line',{x1:X(f0),y1:Y(M.XL(f0,DEMO.L)),x2:X(f0),y2:gy0,stroke:RED,'stroke-width':2,'stroke-dasharray':'6 5'},cross);
+  el('circle',{cx:X(f0),cy:Y(M.XL(f0,DEMO.L)),r:10,fill:'none',stroke:RED,'stroke-width':4},cross);
+  txt(cross,X(f0)+10,gy0-12,'約'+Math.round(f0)+'Hz',{'font-size':17,fill:RED,'text-anchor':'start'});
+  const on=new Set();
+  function upd(){for(const k in G)G[k].setAttribute('opacity',on.has(k)?1:0);cross.setAttribute('opacity',on.has('L')&&on.has('C')?1:0);
+    [...$('threeBtns').children].forEach(b=>b.classList.toggle('on',on.has(b.dataset.k)))}
+  $('threeBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);upd()});
+  if(SENSEI)['R','L','C'].forEach(k=>on.add(k));
+  upd();
+})();
+
+/* ---- 08 RLC 直列：電流と L・C の電圧の波（同じ電流に対して、L は 1/4 周期先、C は 1/4 周期あと） ---- */
+(function(){
+  const c=$('ser');
+  el('path',{d:'M60 40H150M230 40H290M370 40H440M480 40H540V120H60V40',fill:'none',stroke:INK,'stroke-width':4},c);
+  acSrc(c,60,80,22);
+  resSym(c,150,40,80);txt(c,190,18,'R',{'font-size':18});
+  coilSym(c,290,40,80,BLUE);txt(c,330,18,'L',{'font-size':18,fill:BLUE});
+  el('path',{d:'M440 40H452M468 40H480',stroke:INK,'stroke-width':4},c);capSym(c,460,40,CYEL);txt(c,460,12,'C',{'font-size':18,fill:DYEL});
+  const flow=el('path',{d:'M60 40H540V120H60z',fill:'none',stroke:RED,'stroke-width':4,'stroke-dasharray':'12 14',opacity:.8},c);
+  txt(c,300,146,'一本道 → 電流はどこも同じ',{'font-size':17,fill:RED,'font-weight':400});
+  const s=$('volt'),x0=40,x1=580,y0=150,A=110;
+  el('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:INK,'stroke-width':2},s);
+  const pI=el('path',{fill:'none',stroke:RED,'stroke-width':2.5,opacity:.7},s);
+  const pL=el('path',{fill:'none',stroke:BLUE,'stroke-width':4},s);
+  const pC=el('path',{fill:'none',stroke:CYEL,'stroke-width':4},s);
+  const pS=el('path',{fill:'none',stroke:INK,'stroke-width':4,'stroke-dasharray':'9 7'},s);
+  [[RED,'電流'],[BLUE,'L の電圧'],[CYEL,'C の電圧'],[INK,'L＋C（たした電圧）']].forEach(([col,l],k)=>{
+    el('line',{x1:x0+k*135,y1:288,x2:x0+k*135+22,y2:288,stroke:col,'stroke-width':4,'stroke-dasharray':k===3?'6 4':''},s);txt(s,x0+k*135+28,294,l,{'font-size':14,'text-anchor':'start',fill:col===CYEL?DYEL:col})});
+  let f=100,ph=0,last=0;
+  function draw(){const xl=M.XL(f,DEMO.L),xc=M.XC(f,DEMO.C),mx=200;let di='',dl='',dc='',ds='';
+    for(let k=0;k<=270;k++){const x=x0+k*2,a=k/270*4*Math.PI+ph,i=Math.sin(a),vl=xl*Math.cos(a),vc=-xc*Math.cos(a);
+      const P=(v)=>(y0-v).toFixed(1);di+=(k?'L':'M')+x+' '+P(i*40);dl+=(k?'L':'M')+x+' '+P(vl/mx*A);dc+=(k?'L':'M')+x+' '+P(vc/mx*A);ds+=(k?'L':'M')+x+' '+P((vl+vc)/mx*A)}
+    pI.setAttribute('d',di);pL.setAttribute('d',dl);pC.setAttribute('d',dc);pS.setAttribute('d',ds)}
+  function set(nf){f=nf;const xl=M.XL(f,DEMO.L),xc=M.XC(f,DEMO.C);
+    [...$('voltBtns').children].forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
+    $('voltTxt').innerHTML=Math.abs(xl-xc)<1?'L と C の電圧が<b>同じ大きさ</b>で逆向き。たすと <b>0</b>。完全に打ち消し合います。':
+      xl>xc?'L（青）のほうが大きい。たすと<b>差だけ</b>が残ります（コイルの性格）。':'C（黄）のほうが大きい。たすと<b>差だけ</b>が残ります（コンデンサの性格）。';draw()}
+  function step(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(onSlide(s)&&!RM){ph+=dt*2.4;draw();flow.setAttribute('stroke-dashoffset',(-ph*20).toFixed(1))}requestAnimationFrame(step)}
+  $('voltBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.f)});
+  set(100);requestAnimationFrame(step);
+})();
+
+/* ---- 10 RLC 直列で周波数を変える（R＝10Ω/50Ω、L＝100mH、C＝10µF、10V、横 0〜500Hz、たて 0〜1.1A） ---- */
+(function(){
+  const s=$('res');
+  // 電球
+  const glow=el('circle',{cx:470,cy:70,r:56,fill:YEL,opacity:0},s);
+  el('circle',{cx:470,cy:70,r:32,fill:'#fff',stroke:INK,'stroke-width':4},s);
+  el('path',{d:'M448 48l44 44M492 48l-44 44',stroke:INK,'stroke-width':3},s);
+  txt(s,470,130,'電球（明るさ）',{'font-size':15,fill:SUB,'font-weight':400});
+  const gx0=60,gx1=540,gy0=385,gy1=150,FM=500,YM=1.1;
+  const X=f=>gx0+f/FM*(gx1-gx0),Y=v=>gy0-v/YM*(gy0-gy1);
+  axes(s,gx0,gy0,gx1,gy1,'周波数［Hz］','電流［A］');
+  [0,100,200,300,400,500].forEach(f=>txt(s,X(f),gy0+20,String(f),{'font-size':14,fill:SUB,'font-weight':400}));
+  [0.5,1].forEach(v=>{el('line',{x1:gx0,y1:Y(v),x2:gx1,y2:Y(v),stroke:LINE,'stroke-dasharray':'4 4'},s);txt(s,gx0-6,Y(v)+5,String(v),{'font-size':14,'text-anchor':'end',fill:SUB,'font-weight':400})});
+  const curve=el('path',{fill:'none',stroke:RED,'stroke-width':3,opacity:0},s),dots=el('g',{},s),cur=el('circle',{r:9,fill:RED,stroke:'#fff','stroke-width':2},s);
+  const st={f:50,R:10,curve:false};
+  const I=f=>DEMO.V/M.Z(st.R,f,DEMO.L,DEMO.C);
+  function drawCurve(){let d='';for(let f=5;f<=FM;f+=1)d+=(d?'L':'M')+X(f).toFixed(1)+' '+Y(I(f)).toFixed(1);curve.setAttribute('d',d);curve.setAttribute('opacity',st.curve?.55:0)}
+  function set(){const i=I(st.f),xl=M.XL(st.f,DEMO.L),xc=M.XC(st.f,DEMO.C),z=M.Z(st.R,st.f,DEMO.L,DEMO.C);
+    el('circle',{cx:X(st.f),cy:Y(i),r:6,fill:st.R===10?RED:SUB,opacity:.65},dots);
+    cur.setAttribute('cx',X(st.f));cur.setAttribute('cy',Y(i));glow.setAttribute('opacity',Math.min(1,i*i).toFixed(2));
+    $('resTxt').innerHTML=`周波数 <b>${st.f}Hz</b>　電流 <b style="color:${RED}">${fmt(i,2)} A</b><br>X<sub>L</sub> ${fmt(xl,0)}Ω　X<sub>C</sub> ${fmt(xc,0)}Ω　Z <b>${fmt(z,0)}Ω</b>`;
+    [...$('resR').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.r===st.R));
+    $('resCurve').classList.toggle('on',st.curve)}
+  $('resF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f=Math.max(10,Math.min(500,st.f+(+b.dataset.d)));set()});
+  $('resR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.R=+b.dataset.r;drawCurve();set()});
+  $('resCurve').onclick=()=>{st.curve=!st.curve;drawCurve();set()};
+  $('resClear').onclick=()=>{dots.innerHTML='';set()};
+  if(SENSEI)st.curve=true;
+  drawCurve();set();
+})();
+
+/* ---- 13 選局ミッション（L＝200µH、R＝20Ω、C は 40〜500pF を 2pF きざみ、横 400〜1400kHz） ---- */
+(function(){
+  const s=$('tune'),gx0=60,gx1=550,gy0=370,gy1=60,F0=400e3,F1=1400e3;
+  const X=f=>gx0+(f-F0)/(F1-F0)*(gx1-gx0),Y=v=>gy0-v*(gy0-gy1);
+  axes(s,gx0,gy0,gx1,gy1,'周波数［kHz］','聞こえ方');
+  [400,600,800,1000,1200,1400].forEach(f=>txt(s,X(f*1e3),gy0+20,String(f),{'font-size':14,fill:SUB,'font-weight':400}));
+  el('line',{x1:gx0,y1:Y(RADIO.OK),x2:gx1,y2:Y(RADIO.OK),stroke:BLUE,'stroke-width':1.5,'stroke-dasharray':'6 5'},s);
+  txt(s,gx1,Y(RADIO.OK)-6,'受信できる',{'font-size':13,'text-anchor':'end',fill:BLUE,'font-weight':400});
+  RADIO.ST.forEach(st=>{el('line',{x1:X(st.f),y1:gy0,x2:X(st.f),y2:gy1-10,stroke:GRAY,'stroke-width':3},s);txt(s,X(st.f),gy1-16,st.n,{'font-size':16,fill:SUB})});
+  const curve=el('path',{fill:'none',stroke:RED,'stroke-width':4},s),top=el('circle',{r:7,fill:RED},s);
+  const done=new Set(),meter=$('tuneMeter'),chk=$('tuneChk');
+  meter.innerHTML=RADIO.ST.map((st,k)=>`<div class="mrow"><span class="nm">${st.n}</span><span class="bar"><i id="tm${k}"></i></span><b id="tv${k}"></b></div>`).join('');
+  chk.innerHTML=RADIO.ST.map((st,k)=>`<span id="tc${k}">${st.n} □</span>`).join('');
+  let C=250;
+  function set(){const f0=M.f0(RADIO.L,C*1e-12);let d='';for(let k=0;k<=490;k++){const f=F0+k/490*(F1-F0);d+=(k?'L':'M')+(gx0+k).toFixed(1)+' '+Y(loud(C,f)).toFixed(1)}
+    curve.setAttribute('d',d);const tx=X(f0);top.setAttribute('cx',tx);top.setAttribute('cy',Y(1));top.setAttribute('opacity',f0>=F0&&f0<=F1?1:0);
+    $('tuneTxt').innerHTML=`C ＝ <b>${C} pF</b>　共振周波数 <b>${Math.round(f0/1000)} kHz</b>`;
+    RADIO.ST.forEach((st,k)=>{const v=loud(C,st.f);$('tm'+k).style.width=(v*100).toFixed(0)+'%';$('tm'+k).style.background=v>=RADIO.OK?BLUE:GRAY;$('tv'+k).textContent=v>=RADIO.OK?'♪':'';
+      if(v>=RADIO.OK)done.add(k);const c=$('tc'+k);c.classList.toggle('ok',done.has(k));c.textContent=st.n+(done.has(k)?' ✓':' □')});
+    if(done.size===RADIO.ST.length)$('tuneTxt').innerHTML+='<br><b>3局とも受信できました。</b>'}
+  $('tuneBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C=Math.max(40,Math.min(500,C+(+b.dataset.d)));set()});
+  set();
+  window.__tune={get C(){return C},set C(v){C=v;set()},done};
+})();
+
+/* ---- ワーク（17問） ---- */
+(()=>{
+const Q=[
+ {h:'交流とリアクタンス',lead:'04〜07枚目の内容です。'},
+ {t:'1秒間に交流の波がくり返す回数を何という？',c:['周期','周波数','振幅','位相'],a:1,ex:'周波数です。単位は Hz（ヘルツ）。東日本のコンセントは 50Hz、西日本は 60Hz です。'},
+ {t:'周波数 50Hz の交流の周期は？',c:['0.02 秒','0.05 秒','2 秒','50 秒'],a:0,ex:'周期 T＝1÷f＝1÷50＝0.02 秒です。'},
+ {t:'交流でのコイルのじゃま（誘導性リアクタンス X_L）を表す式は？',c:['X_L＝2πfL','X_L＝1/(2πfL)','X_L＝2πfC','X_L＝L/f'],a:0,ex:'X_L＝2πfL です。周波数 f にも、インダクタンス L にも比例します。'},
+ {t:'コイルにつなぐ交流の周波数を2倍にすると、X_L は？',c:['2倍','半分','4倍','変わらない'],a:0,ex:'X_L は f に比例するので2倍です。コイルは電流の変化がきらいなので、変化が速いほどじゃまが大きくなります。'},
+ {t:'コンデンサにつなぐ交流の周波数を2倍にすると、X_C は？',c:['2倍','半分','4倍','変わらない'],a:1,ex:'X_C＝1/(2πfC) は f に反比例するので半分です。電流は2倍流れます。'},
+ {t:'リアクタンスの単位は？',c:['H（ヘンリー）','F（ファラド）','Ω（オーム）','Hz（ヘルツ）'],a:2,ex:'リアクタンスは交流の「じゃまの大きさ」なので、抵抗と同じ Ω です。'},
+ {t:'コンデンサに直流（周波数 0）をつなぎ続けると、電流は？',c:['ためきったあとは流れない','ずっと同じ大きさで流れる','どんどん大きくなる','向きが入れかわりながら流れる'],a:0,ex:'周波数が 0 に近づくと X_C はとても大きくなります。ためきったあとは電流が流れません（前回14枚目のグラフ）。'},
+ {h:'RLC 直列回路と共振',lead:'08〜13枚目の内容です。'},
+ {t:'RLC 直列回路で、R・L・C に流れる電流は？',c:['どれも同じ','R がいちばん大きい','L がいちばん大きい','C がいちばん大きい'],a:0,ex:'直列は一本道なので、電流はどこも同じです。'},
+ {t:'RLC 直列回路で、L の電圧と C の電圧の関係は？',c:['いつも逆向きで、打ち消し合う','いつも同じ向きで、強め合う','いつも同じ大きさ','関係はない'],a:0,ex:'同じ電流に対して、L と C の電圧はいつも逆向きです。だから足すと差だけが残ります。'},
+ {t:'回路全体の交流のじゃまをまとめたものを何という？',c:['リアクタンス','インダクタンス','インピーダンス','キャパシタンス'],a:2,ex:'インピーダンス Z（単位 Ω）です。RLC 直列では Z＝√(R²＋(X_L−X_C)²)。'},
+ {t:'RLC 直列回路のインピーダンス Z の式で、X_L と X_C はどうなっている？',c:['引き算（X_L−X_C）','足し算（X_L＋X_C）','かけ算（X_L×X_C）','わり算（X_L÷X_C）'],a:0,ex:'L と C は逆向きなので引き算です。Z＝√(R²＋(X_L−X_C)²)。'},
+ {t:'X_L＝X_C となる周波数で、インピーダンス Z は？',c:['R と同じ（いちばん小さい）','0','いちばん大きい','X_L の2倍'],a:0,ex:'X_L−X_C＝0 になるので、Z＝R だけ。いちばん小さくなります。'},
+ {t:'そのとき回路に流れる電流は？',c:['いちばん大きい','0 になる','いちばん小さい','向きが変わらない'],a:0,ex:'じゃまがいちばん小さいので、電流はいちばん大きくなります。'},
+ {t:'このように、ある周波数で電流がいちばん大きくなる現象を何という？',c:['共振','自己誘導','電磁誘導','整流'],a:0,ex:'共振です。その周波数を共振周波数 f0＝1/(2π√LC) といいます。'},
+ {t:'RLC 直列回路で L を大きくすると、共振周波数は？',c:['低くなる','高くなる','変わらない','0 になる'],a:0,ex:'f0＝1/(2π√LC) で、L は分母にあります。L や C を大きくすると低くなります。'},
+ {t:'選局ミッションで、高い周波数の局を受信したい。C をどうする？',c:['小さくする','大きくする','0 にする','変えなくてよい'],a:0,ex:'高い周波数に合わせるには f0 を高く、つまり C を小さくします（A局 約352pF、C局 約88pF）。'},
+ {t:'共振を使っていないものは？',c:['電気ストーブ（ニクロム線）','ラジオの選局','交通系 IC カード','スマホのワイヤレス充電'],a:0,ex:'電気ストーブは抵抗の熱を使うだけです。ほかの3つは、コイルとコンデンサの共振を使っています。'},
+];
+const list=document.getElementById('wkList');let no=0,total=0;
+const sub=s=>s.replace(/X_L/g,'X<sub>L</sub>').replace(/X_C/g,'X<sub>C</sub>').replace(/f0/g,'f<sub>0</sub>');
+for(const it of Q){
+  if(it.h){const h=document.createElement('h3');h.textContent=it.h;list.appendChild(h);if(it.lead){const p=document.createElement('p');p.className='lead';p.textContent=it.lead;list.appendChild(p)}continue}
+  no++;total++;const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="body"><p class="qt"><span class="n">${no}</span>${sub(it.t)}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${sub(c)}${SENSEI&&i===it.a?'<span class="sansw">正解</span>':''}</button>`).join('')}</div><p class="ex"></p>${SENSEI?`<p style="margin:6px 0 0;font-size:17px;color:var(--sub)">解説：${sub(it.ex)}</p>`:''}</div>`;
+  d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
+    const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
+    b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
+    d.querySelector('.ex').innerHTML=`<span class="mark">${ok?'○ 正解':'× 正解は「'+sub(it.c[it.a])+'」'}</span>${sub(it.ex)}`;upd()});
+  list.appendChild(d);
+}
+function upd(){const cs=[...document.querySelectorAll('#wkList .card')],done=cs.filter(c=>c.classList.contains('done')),ok=done.filter(c=>c.dataset.ok==='1').length;
+  document.getElementById('wkScore').textContent=`正解 ${ok} / ${total}`;
+  document.getElementById('wkAll').textContent=done.length===total?(ok===total?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''}
+document.getElementById('wkAgain').onclick=()=>{document.querySelectorAll('#wkList .card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();document.getElementById('wkList').scrollTop=0};
+upd();
+window.__WORK=Q.filter(q=>!q.h);
+const sw=document.getElementById('spWork');if(sw)sw.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>解説</th></tr>'+Q.filter(q=>!q.h).map((q,i)=>`<tr><td class="n">${i+1}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
+})();
+
+/* ---- 専門用語を青い太字にし、ふりがなをつける（前回と同じ）。SVG・ボタン・メモには入れない ---- */
+(function(){
+  const R=(w,y)=>`<ruby>${w}<rt>${y}</rt></ruby>`;
+  const TERMS=[
+    ['誘導性リアクタンス',R('誘導性','ゆうどうせい')+'リアクタンス'],['容量性リアクタンス',R('容量性','ようりょうせい')+'リアクタンス'],['リアクタンス','リアクタンス'],
+    ['インピーダンス','インピーダンス'],['共振周波数',R('共振周波数','きょうしんしゅうはすう')],['共振',R('共振','きょうしん')],['周波数',R('周波数','しゅうはすう')],
+    ['周期',R('周期','しゅうき')],['交流',R('交流','こうりゅう')],['直列',R('直列','ちょくれつ')],['選局',R('選局','せんきょく')],['うず電流','うず'+R('電流','でんりゅう')],
+  ];
+  const map=new Map(TERMS);
+  const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#wkList,#spage,.stat,.fx');
+  const walk=document.createTreeWalker(document.getElementById('stage'),NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
+  for(const t of nodes){const span=document.createElement('span');
+    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term">${map.get(m)}</span>`);
+    t.replaceWith(...span.childNodes)}
+})();
+
+/* ---- タップで答え ---- */
+document.querySelectorAll('[data-q]').forEach(q=>{if(SENSEI)q.classList.add('show');q.addEventListener('click',()=>q.classList.toggle('show'))});
+
+/* ---- めくる ---- */
+const vp=$('vp'),stage=$('stage'),slides=[...document.querySelectorAll('.slide')];
+const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform='translate(-50%,-50%) scale('+s+')'};
+addEventListener('resize',fit);fit();
+$('ver').textContent='版 '+VER;
+let cur=0;
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
+const dots=[...$('dots').children];
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=(cur+1)+' / '+slides.length;
+  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+  $('note').textContent=slides[cur].dataset.note;if(SENSEI)$('sJump').value=cur}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if($('veil').classList.contains('on'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
+if(SENSEI){const b=$('sbar');b.hidden=false;$('dots').style.display='none';
+  b.innerHTML='<b>先生用</b><select id="sJump" aria-label="ページへ">'+slides.map((x,k)=>'<option value="'+k+'">'+(k===0?'先生用：流れと答え':k+'. '+(x.querySelector('h2')||{}).textContent)+'</option>').join('')+'</select><button id="sNote">メモ</button><button id="sBack">生徒用にもどる</button>';
+  $('sJump').onchange=e=>go(+e.target.value);$('sNote').onclick=()=>{$('note').hidden=!$('note').hidden};$('sBack').onclick=()=>senseiSet(false);
+}else{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<3)return;n=0;
+  ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off">',async()=>{
+    const v=($('pinIn')||{}).value||'',r=await senseiCheck(v.trim());
+    if(r===true)senseiSet(true);else tell(r===null?'この画面では入れません。':'番号がちがいます。')},'入る');
+  setTimeout(()=>{const i=$('pinIn');if(i){i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('mYes').click()}}},50)})}
+const h=+(location.hash.match(/^#(\d+)$/)||[])[1];go(h?h-(SENSEI?0:1):0);
+window.__go=go;
+})();
+</script>
+</body>
+</html>
