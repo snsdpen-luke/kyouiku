@@ -50,7 +50,7 @@ ok('コンセント 100V の最大値 約141V・ピークピーク 約283V・平
 ok('50Hz：T＝0.02s・ω≒314（画面の文）', near(CALC.T50, 0.02, 1e-12) && Math.round(CALC.w50) === 314 && /100π ≒ <b>314<\/b>/.test(html));
 ok('60Hz：T≒16.7ms・ω≒377（例題・テスト）', near(CALC.T60 * 1000, 16.7, 0.05) && Math.round(CALC.w60) === 377 && /16\.7ms/.test(html) && /約 377 rad\/s/.test(html));
 ok('例題1：4ms → 250Hz、377 rad/s → 約60Hz', near(1 / 0.004, 250, 1e-9) && Math.round(CALC.f377) === 60);
-ok('例題2：141 sin 314t → 実効値 約100V（99.7）・f 約50Hz（49.97）', near(CALC.rms141, 99.7, 0.05) && near(CALC.f314, 49.97, 0.01) && /141÷√2 ≒ 99\.7/.test(html) && /314÷2π ≒ 49\.97/.test(html));
+ok('例題2：141 sin 314t → 実効値 約100V（99.7）・f 約50Hz（49.97）', near(CALC.rms141, 99.7, 0.05) && near(CALC.f314, 49.97, 0.01) && /141 \/ 1\.414 ≒ <b>100 V<\/b>（99\.7）/.test(html));
 ok('例題2⑥：314×0.005≒1.57 rad＝90°', near(314 * 0.005, 1.57, 1e-9) && near(Math.PI / 2, 1.5708, 1e-4));
 ok('テスト3：200V の実効値 約141・平均値 約127（まちがいの選択肢）', Math.round(CALC.rms200) === 141 && Math.round(CALC.avg200) === 127);
 ok('テスト2：まちがい 188＝π×60、9.5＝60÷2π', Math.round(Math.PI * 60) === 188 && near(60 / TP, 9.55, 0.01));
@@ -128,13 +128,33 @@ console.log('4 計算練習');
   ok('全角の数でも答え合わせできる', d.getElementById('drRes').textContent.includes('○ 正解') && near(p.a, 20, 1e-9));
   ok('まとめに今日の結果が出る（データから数える）', /確認テスト 1 \/ 12/.test(d.getElementById('endScore').textContent) && /計算練習 \d \/ 8/.test(d.getElementById('endScore').textContent), d.getElementById('endScore').textContent); }
 
+console.log('4b ノートの問題（教材のコードを使わずに答えを出す）');
+{ const NB = w.__NB;
+  const exp = { r1: [0.02, 1, 100, 400, TP * 100, 628 / TP], r2: [100 / R2, 200 * R2, 2 * 100 * R2 / Math.PI, 377 / TP, 100 * Math.sin(Math.PI / 4), 50 / R2], ou: [TP * 50, 120 * Math.PI / TP, 90, 100 * 100 / 50] };
+  const shown = { r1: ['0.02 s', '1 ms', '100 Hz', '400 Hz', '628', '100 Hz'], r2: ['70.7', '283', '90', '60 Hz', '70.7', '35.4'], ou: ['141 sin 314t', '60 Hz', 'π/2', '200 W'] };
+  const r = v => Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3);
+  Object.keys(exp).forEach(k => exp[k].forEach((v, i) => {
+    ok(`${k}-${i + 1}：答え ${r(v)}（画面「${shown[k][i]}」）`, near(NB[k][i].v, v, Math.abs(v) * 1e-9 + 1e-9) && NB[k][i].a.includes(shown[k][i]), [NB[k][i].v, NB[k][i].a]); }));
+  ok('応用1：141 と 314 は 100√2 と 2π50 の四捨五入', Math.round(100 * R2) === 141 && Math.round(TP * 50) === 314);
+  ok('応用2：16.7 ms', near(1000 / 60, 16.7, 0.05));
+  ok('例題1：60Hz → 0.0167 s・377 rad/s（画面）', /T ≒ <b>0\.0167 s<\/b>/.test(html) && /ω ≒ <b>377 rad\/s<\/b>/.test(html) && near(TP * 60, 377, 0.5));
+  ok('例題2：314/(2×3.14)＝50、141/1.414≒99.7', near(314 / 6.28, 50, 1e-9) && near(141 / 1.414, 99.7, 0.05)); }
+
 console.log('5 生徒だけで最初から最後まで');
 { const w2 = open(), d2 = w2.document;
   const n = d2.querySelectorAll('.slide').length;
-  ok('生徒用は18枚・先生用ページなし', n === 18 && !d2.getElementById('spage'));
+  ok('生徒用は22枚・先生用ページなし', n === 22 && !d2.getElementById('spage'));
   let k = 0; while (!d2.getElementById('next').disabled && k < 40) { d2.getElementById('next').click(); k++; }
   ok('「次へ」だけで最後のページまで進める', k === n - 1 && d2.querySelectorAll('.slide')[n - 1].classList.contains('on'));
-  ok('右上の段階（17枚）と「次：」（17枚）', d2.querySelectorAll('.story').length === 17 && d2.querySelectorAll('.nextq').length === 17);
+  ok('右上の段階（21枚）と「次：」（21枚）', d2.querySelectorAll('.story').length === 21 && d2.querySelectorAll('.nextq').length === 21);
+  ok('ノートの問題（類題6・6、応用4）が出ていて、答えは最初かくれている', d2.querySelectorAll('#r1List .nbc').length === 6 && d2.querySelectorAll('#r2List .nbc').length === 6 && d2.querySelectorAll('#ouList .nbc').length === 4 && [...d2.querySelectorAll('.nbc')].every(c => !c.classList.contains('show')));
+  { const c = d2.querySelector('#r1List .nbc'); c.click(); ok('ノートの問題をタップすると答えと途中式', c.classList.contains('show') && c.querySelector('.sol').textContent.includes('答え')); c.click(); }
+  { const r = d2.getElementById('rei1'), b = d2.querySelector('[data-rei="rei1"]');
+    ok('例題は最初は1行も出ていない', r.querySelectorAll('.ln.on').length === 0);
+    b.click(); b.click(); ok('例題：押すたびに1行ずつ', r.querySelectorAll('.ln.on').length === 2);
+    for (let i = 0; i < 9; i++) b.click(); ok('例題：全部出ると「全部出ました」', r.querySelectorAll('.ln.on').length === r.querySelectorAll('.ln').length && b.textContent === '全部出ました');
+    d2.querySelector('[data-rei0="rei1"]').click(); ok('例題：はじめから', r.querySelectorAll('.ln.on').length === 0); }
+  ok('どのページにも番号が順に振ってある', [...d2.querySelectorAll('.slide .no')].map(x => +x.textContent).join() === Array.from({ length: 21 }, (_, i) => i + 2).join());
   ok('答えのカードは最初かくれている', [...d2.querySelectorAll('[data-q]')].every(q => !q.classList.contains('show')));
   ok('専門用語にふりがな（周波数・実効値）', /しゅうはすう/.test(d2.body.innerHTML) && /じっこうち/.test(d2.body.innerHTML));
   ok('版の表示', /版 \d{4}-\d{2}-\d{2}[a-z]/.test(d2.getElementById('ver').textContent));
@@ -144,13 +164,14 @@ console.log('5 生徒だけで最初から最後まで');
 
 console.log('6 先生用');
 { const w3 = open({ sensei: true }), d3 = w3.document;
-  ok('先生用ページがあり、19枚', !!d3.getElementById('spage') && d3.querySelectorAll('.slide').length === 19);
+  ok('先生用ページがあり、23枚', !!d3.getElementById('spage') && d3.querySelectorAll('.slide').length === 23);
+  ok('先生用：ノートの問題の答えの表（例題2＋16問）・例題は全部の行が出ている・ノートの答えも出ている', d3.querySelectorAll('#spNote tr').length === 19 && d3.querySelectorAll('.rei .ln:not(.on)').length === 0 && [...d3.querySelectorAll('.nbc')].every(c => c.classList.contains('show')));
   ok('確認テストの答えの表（12問）と計算練習の答えの表（8問）', d3.querySelectorAll('#spWork tr').length === 13 && d3.querySelectorAll('#spDrill tr').length === 9);
   ok('タップの答えが最初から出ている', [...d3.querySelectorAll('[data-q]')].every(q => q.classList.contains('show')));
   ok('テストに正解の印', d3.querySelectorAll('.sansw').length === 12);
   ok('計算練習に答えが出ている', d3.getElementById('drRes').textContent.includes('先生用：答え'));
-  const sel = d3.getElementById('sJump'); sel.value = '17'; sel.dispatchEvent(new w3.Event('change'));
-  ok('どのページへもすぐ飛べる', d3.querySelectorAll('.slide')[17].classList.contains('on')); }
+  const sel = d3.getElementById('sJump'); sel.value = '21'; sel.dispatchEvent(new w3.Event('change'));
+  ok('どのページへもすぐ飛べる', d3.querySelectorAll('.slide')[21].classList.contains('on')); }
 
 console.log('7 エラー');
 setTimeout(() => {

@@ -185,6 +185,30 @@ nav button:disabled{opacity:.4;cursor:default}
 .q .st{font-size:19px;line-height:1.45;color:var(--ink);font-weight:400}
 .cmp td.l{text-align:left}
 .ckList.tight .card{margin:6px 0;padding:6px 12px}.ckList.tight .qt{margin:0 0 6px}.ckList.tight .ch button{min-height:44px;padding:4px 14px;font-size:19px}
+.tatoe{border:2px solid var(--yel);background:var(--yel-soft);border-radius:10px;padding:6px 12px;font-size:19px;line-height:1.45}
+.tatoe b.tt{color:#8a6a00;margin-right:6px}
+.nbg{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;flex:1;min-height:0}
+.nbg.two{grid-template-columns:repeat(2,1fr)}
+.nbc{border:2px dashed var(--yel);border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;background:#fff;min-height:0}
+.nbc.show{border-style:solid;border-color:var(--blue)}
+.nbc .nbt{margin:0;font-size:20px;line-height:1.45;font-weight:700}
+.nbc .nbn{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-size:16px;margin-right:6px;vertical-align:2px}
+.nbc .sol{visibility:hidden;font-size:17px;line-height:1.45;background:var(--soft);border-radius:8px;padding:4px 10px;margin-top:auto}
+.nbc.show .sol{visibility:visible}
+.nbc .sol b{color:var(--blue)}
+.nbc .hint{font-size:15px;color:var(--sub);text-align:right}
+.nbc.show .hint{display:none}
+.rei{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0}
+.rei .ln{font-size:24px;line-height:1.4;padding:3px 14px;border-left:6px solid var(--line);visibility:hidden}
+.rei .ln.on{visibility:visible;border-left-color:var(--blue)}
+.rei .ln i{font-style:normal;color:var(--sub);font-size:18px;margin-right:8px}
+.reibtn{display:flex;gap:10px;align-items:center}
+.reibtn button{font:inherit;font-weight:700;font-size:21px;min-height:52px;padding:6px 18px;border:3px dashed var(--yel);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.reibtn button.s{border:2px solid var(--line);font-size:18px}
+.prob{font-size:24px;font-weight:700;border:2px solid var(--blue);border-radius:12px;padding:8px 16px;margin:0 0 8px}
+.steps4{display:flex;gap:8px}
+.steps4 div{flex:1;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:19px;line-height:1.4}
+.steps4 div b{display:block;color:var(--blue);font-size:21px}
 .q [data-a]{visibility:hidden}.q.show [data-a]{visibility:visible}
 </style>
 </head>
@@ -195,7 +219,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
   <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・テストの答え</h2></div>
   <div class="sp">
-<p style="margin:4px 0">電気回路α・45分。スライドは18枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。章の終わりごとに確認テスト（06・10・16枚目、選ぶとすぐ○×と解説）、17枚目は数を入れる計算練習8問。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答え・確認テストの正解・計算練習の答えが最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。大画面に映すときは「生徒用にもどる」を押してください。</p>
+<p style="margin:4px 0">電気回路α・45分。<b>この日は「ペンを動かして計算する日」</b>。スライドは22枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。章ごとに「たとえ」（黄色の枠）と「整理」のページ（09・16枚目、ノートに写す）。計算は 例題（1行ずつ出してノートに書く：10・17枚目）→ 類題（ノートに解いてタップで答え：11・18枚目）→ 応用（19枚目、早く終わった人・宿題）。章の終わりごとに確認テスト（06・12・20枚目）、21枚目は数を入れる計算練習8問。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答え・確認テストの正解・計算練習の答えが最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。大画面に映すときは「生徒用にもどる」を押してください。</p>
 
 <h2>ねらい</h2>
 <div class="box">
@@ -210,36 +234,43 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <h2>授業の流れ（1つの問いでつなぐ）</h2>
 <div class="box">
-  ① 問い：コンセントの「100V」は、いつも 100V？（01）→ ② 直流と交流：向きが入れかわる電気。発電機のコイルの角度で電圧が sin の形に変わる。なぜ世の中は交流か（03〜05、確認テスト1＝06）→ ③ 波の速さ：周期・周波数・角周波数（07〜09、確認テスト2＝10）→ ④ 式と大きさ：v＝V<sub>m</sub> sin ωt、位相、実効値（電球の明るさをそろえる）、最大値・実効値・平均値、式を読む（11〜15、確認テスト3＝16）→ ⑤ 答えと練習：計算練習（17）、まとめで問いに答える（18）。
-  <ul><li>各ページの右上に、いまの段階（青）を表示しています。下の「次：」を読み上げてから次へ進むと、前のページとつながります。</li></ul>
+  ① 問い：コンセントの「100V」は、いつも 100V？（01）→ ② 直流と交流（03〜05、確認テスト1＝06）→ ③ 波の速さ：周期・周波数・角周波数 → 整理 → 例題1 → 類題1（07〜11、確認テスト2＝12）→ ④ 式と大きさ：瞬時値・位相・実効値 → 整理 → 例題2 → 類題2 → 応用（13〜19、確認テスト3＝20）→ ⑤ 答えと練習（21・22）。
+  <ul><li>各ページの右上にいまの段階（青）。下の「次：」を読み上げてから次へ。</li><li>ノートの書き方は全部同じ「①式 ②数を入れる ③計算 ④単位」。例題は1行出すたびに生徒も書く。</li></ul>
 </div>
 
-<h2>流れと時間（合計 44分）</h2>
+<h2>流れと時間（合計 41分。応用と計算練習は早く終わった人・宿題）</h2>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
-<tr><td class="n">01</td><td>2</td><td>乾電池とコンセントをタップして、電圧のグラフ（オシロスコープ）をくらべる</td><td>コンセントの 100V は、いつも 100V？ → 言わずに13枚目・18枚目へ（<span class="ans">いいえ。最大 約141V〜−141V を行ったり来たり</span>）</td></tr>
-<tr><td class="n">02</td><td>1</td><td>今日の流れと、できるようになること</td><td>—</td></tr>
-<tr><td class="n">03</td><td>3</td><td>直流と交流：電流（赤い点）の動き方と、グラフ。くらべる表</td><td>交流で、電球の明るさは？ → <span class="ans">細かく変わっている（速すぎて見えない）</span></td></tr>
-<tr><td class="n">04</td><td>3</td><td>発電機：コイルの黄色い丸をつかんで回す。角度 θ と電圧のグラフ</td><td>電圧が最大は → <span class="ans">θ＝90°（磁力線を直角に横切る）</span>、0 は → <span class="ans">0°・180°（平行に動く）</span>。だから v＝V<sub>m</sub> sin θ</td></tr>
-<tr><td class="n">05</td><td>2</td><td>なぜ世の中は交流？（4枚のカード）</td><td>いちばんの理由 → <span class="ans">変圧器で電圧を簡単に変えられる</span></td></tr>
+<tr><td class="n">01</td><td>2</td><td>乾電池とコンセントをタップして、電圧のグラフ（オシロスコープ）をくらべる</td><td>コンセントの 100V は、いつも 100V？ → 言わずに15枚目・22枚目へ（<span class="ans">いいえ。最大 約141V〜−141V を行ったり来たり</span>）</td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日の流れと、できるようになること。電卓とノートを用意</td><td>—</td></tr>
+<tr><td class="n">03</td><td>2</td><td>直流と交流：電流（赤い点）の動き。表。たとえ＝のこぎり</td><td>交流で電球の明るさは？ → <span class="ans">細かく変わっている（1秒に100回、速すぎて見えない）</span></td></tr>
+<tr><td class="n">04</td><td>3</td><td>発電機：コイルの黄色い丸をつかんで回す。角度 θ と電圧のグラフ。たとえ＝観覧車</td><td>最大は → <span class="ans">θ＝90°（直角に横切る）</span>、0 は → <span class="ans">0°・180°</span>。だから v＝V<sub>m</sub> sin θ</td></tr>
+<tr><td class="n">05</td><td>1</td><td>なぜ世の中は交流？（4枚のカード）</td><td>いちばんの理由 → <span class="ans">変圧器で電圧を簡単に変えられる</span></td></tr>
 <tr><td class="n">06</td><td>2</td><td><b>確認テスト1</b>（3問）</td><td>下の表 1〜3</td></tr>
-<tr><td class="n">07</td><td>3</td><td>周期と周波数：黄色い丸で周波数を変え、0.1 秒の中の波を数える</td><td>50Hz の周期 → <span class="ans">0.02 秒</span>、60Hz → <span class="ans">約 0.0167 秒</span></td></tr>
-<tr><td class="n">08</td><td>3</td><td>角周波数：円の黄色い丸を回して、度とラジアン。ω＝2πf</td><td>1回転は → <span class="ans">2π rad</span>。50Hz の ω → <span class="ans">100π≒314 rad/s</span></td></tr>
-<tr><td class="n">09</td><td>2</td><td>例題1（4枚のカード。考えてからタップ）</td><td>60Hz の T、4ms の f、50Hz の ω、377 rad/s の f</td></tr>
-<tr><td class="n">10</td><td>2</td><td><b>確認テスト2</b>（4問・計算）</td><td>下の表 4〜7</td></tr>
-<tr><td class="n">11</td><td>3</td><td>瞬時値の式：グラフの黄色い丸で時刻 t と最大値を変え、v の計算を見る</td><td>t＝5ms（1/4 周期）で v は → <span class="ans">最大値</span>。t＝10ms → <span class="ans">0</span></td></tr>
-<tr><td class="n">12</td><td>2</td><td>位相：青い波をずらす。進み・遅れ</td><td>山が左（早い）にあるのは → <span class="ans">進み</span>。次回、コイルとコンデンサで使う</td></tr>
-<tr><td class="n">13</td><td>4</td><td>実効値：交流（最大 141V）の電球と、直流の電球を同じ明るさにする</td><td>同じ明るさになる直流は → <span class="ans">約 100V</span>。これが実効値 V＝V<sub>m</sub>/√2</td></tr>
-<tr><td class="n">14</td><td>2</td><td>最大値・ピークピーク値・実効値・平均値のくらべ</td><td>コンセント 100V の最大値 <span class="ans">約141V</span>、ピークピーク <span class="ans">約283V</span>、平均値 <span class="ans">約90V</span></td></tr>
-<tr><td class="n">15</td><td>2</td><td>例題2：v＝141 sin 314t を読む（6枚のカード）</td><td>V<sub>m</sub> 141V・V 約100V・ω 314・f 約50Hz・T 0.02s・v(5ms) 141V</td></tr>
-<tr><td class="n">16</td><td>2</td><td><b>確認テスト3</b>（5問）</td><td>下の表 8〜12</td></tr>
-<tr><td class="n">17</td><td>5</td><td>計算練習8問（数を入れて答え合わせ。「別の数で」で何度でも）</td><td>下の表「計算練習」</td></tr>
-<tr><td class="n">18</td><td>1</td><td>まとめ：問いに答える。次回は交流で R・L・C</td><td>—</td></tr>
+<tr><td class="n">07</td><td>2</td><td>周期と周波数：黄色い丸で周波数を変え、0.1 秒の中の波を数える。たとえ＝ブランコ</td><td>50Hz の周期 → <span class="ans">0.02 秒</span></td></tr>
+<tr><td class="n">08</td><td>2</td><td>角周波数：円の黄色い丸を回して、度とラジアン。ω＝2πf。たとえ＝観覧車</td><td>1回転は → <span class="ans">2π rad</span></td></tr>
+<tr><td class="n">09</td><td>1</td><td><b>整理</b>：T・f・ω の表と、計算の4つの手順（式・数・計算・単位）。ノートに写す</td><td>—</td></tr>
+<tr><td class="n">10</td><td>2</td><td><b>例題1</b>：60Hz の T と ω（1行ずつ出してノートに書く）</td><td><span class="ans">0.0167 s・377 rad/s</span></td></tr>
+<tr><td class="n">11</td><td>4</td><td><b>類題1</b>：ノートに6問（解けたらタップ）</td><td>下の表「ノートの問題」</td></tr>
+<tr><td class="n">12</td><td>2</td><td><b>確認テスト2</b>（4問・計算）</td><td>下の表 4〜7</td></tr>
+<tr><td class="n">13</td><td>2</td><td>瞬時値の式：時刻 t と最大値を動かす。たとえ＝スピードメーター</td><td>t＝5ms（1/4 周期）で v は → <span class="ans">最大値</span></td></tr>
+<tr><td class="n">14</td><td>1</td><td>位相：青い波をずらす。たとえ＝輪唱（時間がなければ次回へ）</td><td>山が左にあるのは → <span class="ans">進み</span></td></tr>
+<tr><td class="n">15</td><td>3</td><td>実効値：交流（最大 141V）と直流の電球を同じ明るさに。たとえ＝電気ポット</td><td>同じ明るさの直流は → <span class="ans">約 100V</span>＝実効値</td></tr>
+<tr><td class="n">16</td><td>2</td><td><b>整理</b>：最大値から ÷√2・×2/π・×2 の図。ノートに写す</td><td>コンセントの最大値 <span class="ans">約141V</span>、ピークピーク <span class="ans">約283V</span>、平均値 <span class="ans">約90V</span></td></tr>
+<tr><td class="n">17</td><td>2</td><td><b>例題2</b>：v＝141 sin 314t を読む（1行ずつ）</td><td>V<sub>m</sub> 141V・V 約100V・f 50Hz・T 0.02s・v(5ms) 141V</td></tr>
+<tr><td class="n">18</td><td>4</td><td><b>類題2</b>：ノートに6問</td><td>下の表「ノートの問題」</td></tr>
+<tr><td class="n">19</td><td>—</td><td><b>応用</b>：ノートに4問（早く終わった人・宿題）</td><td>下の表「ノートの問題」</td></tr>
+<tr><td class="n">20</td><td>2</td><td><b>確認テスト3</b>（5問）</td><td>下の表 8〜12</td></tr>
+<tr><td class="n">21</td><td>—</td><td>計算練習8問（数を入れて答え合わせ。「別の数で」で何度でも。宿題にも）</td><td>下の表「計算練習」</td></tr>
+<tr><td class="n">22</td><td>1</td><td>まとめ：今日の式の表。問いに答える。次回は交流で R・L・C</td><td>—</td></tr>
 </table>
-<p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 05 を口で短くし、12（位相）は次回の最初にまわす。17 の計算練習は宿題にもできます（同じリンクで家でも解けます）。</p>
+<p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 05 を口で短くし、14（位相）は次回の最初にまわす。19 の応用と 21 の計算練習は宿題にもできます（同じリンクで家でも解けます）。</p>
 
 <h2>確認テストの答え（全12問）</h2>
 <div id="spWork"></div>
+
+<h2>ノートの問題の答えと途中式（例題・類題・応用）</h2>
+<div id="spNote"></div>
 
 <h2>計算練習の答え（最初の数）</h2>
 <div id="spDrill"></div>
@@ -266,8 +297,8 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <h2>デモの数値（すべて画面の中で計算）</h2>
 <div class="box">
-  01・11・13・14・15枚目：実効値 100V（最大値 100√2＝約141.4V）、50Hz（11枚目はタップで 60Hz）。13枚目の電球は 100Ω（交流の平均電力＝V<sub>m</sub>²/2R＝100W、直流 100V でも 100W）。<br>
-  動きは見やすいように、本当の速さよりずっとゆっくりです（01・03 は 50Hz を約 1/100 の速さ）。
+  01・13・15・16枚目：実効値 100V（最大値 100√2＝約141.4V）、50Hz（13枚目はタップで 60Hz）。15枚目の電球は 100Ω（交流の平均電力＝V<sub>m</sub>²/2R＝100W、直流 100V でも 100W）。<br>
+  動きは見やすいように、本当の速さよりずっとゆっくりです（01・03 はとてもゆっくり）。
 </div>
 
 <h2>次回へのつなぎ（案）</h2>
@@ -278,7 +309,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 01 問い -->
-<section class="slide" data-note="あいさつのあと、すぐこの問い。乾電池とコンセントを黄色い点線をタップして切りかえ、下のオシロスコープ（電圧を時間で見る機械）の線をくらべる。乾電池は 1.5V のまっすぐな線。コンセントは波。右の『いまの電圧』が、＋141V から −141V まで変わる（本当は 1 秒に 50 回。ここでは約 1/100 の速さ）。発問：コンセントの 100V は、いつも 100V？ → 答えは言わない。13枚目の電球の実験と、最後の 18枚目で答え合わせ。今日は『交流とは何か』と、交流を数で表して計算できるところまでいく、と伝える。">
+<section class="slide" data-note="あいさつのあと、すぐこの問い。乾電池とコンセントを黄色い点線をタップして切りかえ、下のオシロスコープ（電圧を時間で見る機械）の線をくらべる。乾電池は 1.5V のまっすぐな線。コンセントは波。右の『いまの電圧』が、＋141V から −141V まで変わる（本当は 1 秒に 50 回。ここでは約 1/100 の速さ）。発問：コンセントの 100V は、いつも 100V？ → 答えは言わない。15枚目の電球の実験と、最後の 22枚目で答え合わせ。今日は『交流とは何か』と、交流を数で表して計算できるところまでいく、と伝える。">
   <span class="tag">電気回路α ／ 交流の基本</span>
   <h2>コンセントの「100V」は、いつも 100V？</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -292,7 +323,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 02 今日の流れ -->
-<section class="slide" data-note="今日は1本の話。最初の問い（コンセントの100Vは、いつも100V？）に、最後に答える。そのために ②直流と交流のちがいと、発電機が交流を生むしくみ ③波の速さを表す数（周期・周波数・角周波数）④波の形を表す式と、大きさの表し方（最大値・実効値）⑤答えと計算練習。右上にいまの段階が出る。今日は計算もする。関数電卓（またはスマホの電卓）を用意させる。色：電圧の波＝青、電流＝赤。">
+<section class="slide" data-note="今日は1本の話。最初の問い（コンセントの100Vは、いつも100V？）に、最後に答える。そのために ②直流と交流のちがいと、発電機が交流を生むしくみ ③波の速さを表す数（周期・周波数・角周波数）④波の形を表す式と、大きさの表し方（最大値・実効値）⑤答えと計算練習。右上にいまの段階が出る。今日は「ペンを動かして計算する日」。ノートと関数電卓（またはスマホの電卓）を用意させる。色：電圧の波＝青、電流＝赤。">
   <span class="no">02</span>
   <h2>今日の流れ</h2>
   <div class="road">
@@ -308,7 +339,7 @@ nav button:disabled{opacity:.4;cursor:default}
     <div><b>周期・周波数・角周波数</b>を計算できる</div>
     <div>式 <b>v＝V<sub>m</sub> sin ωt</b> を読み、<b>最大値・実効値</b>を計算できる</div>
   </div>
-  <p class="pt" style="margin-top:10px;font-size:21px">電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
+  <p class="pt" style="margin-top:10px;font-size:21px">今日は<b>ノートに計算する日</b>。ノートと電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
 </section>
 
 <!-- 03 直流と交流 -->
@@ -325,7 +356,8 @@ nav button:disabled{opacity:.4;cursor:default}
         <tr><th>グラフ</th><td>まっすぐ</td><td>波（正弦波）</td></tr>
         <tr><th>例</th><td class="l">電池・USB・<br>太陽電池</td><td class="l">コンセント・<br>発電所・電波</td></tr>
       </table>
-      <p class="pt" style="font-size:21px">回路の<b>黄色い点線</b>をタップすると止まります。交流の電流は、どう動いている？</p>
+      <p class="pt" style="font-size:20px">回路の<b>黄色い点線</b>をタップすると止まります。交流の電流は、どう動いている？</p>
+      <div class="tatoe"><b class="tt">たとえ</b>直流は<b>一方通行の道</b>。交流は<b>のこぎり</b>：行ったり来たりしても木は切れる。電球も、向きが入れかわっても光ります。</div>
     </div>
   </div>
 </section>
@@ -338,9 +370,10 @@ nav button:disabled{opacity:.4;cursor:default}
     <div class="fig" style="flex:1.6"><svg id="gen" viewBox="0 0 640 420" role="img" aria-label="磁石の間で回るコイルと、角度と電圧のグラフ"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
       <p class="pt" style="font-size:20px;color:var(--sub)">コイルの<b>黄色い丸</b>をつかんで、ぐるっと回しましょう。</p>
-      <div class="stat" id="genTxt" style="min-height:5.4em"></div>
+      <div class="stat" id="genTxt" style="flex:none"></div>
       <div class="fx" style="font-size:34px;justify-content:center;border-color:var(--blue)"><span>v ＝ V<sub>m</sub> sin θ</span></div>
-      <p class="pt" style="font-size:20px">磁力線を<b>直角に横切る</b>とき最大、<b>平行に動く</b>とき 0。この形の交流を<b>正弦波交流</b>といいます。</p>
+      <p class="pt" style="font-size:19px">磁力線を<b>直角に横切る</b>とき最大、<b>平行に動く</b>とき 0。この形の交流を<b>正弦波交流</b>といいます。</p>
+      <div class="tatoe" style="font-size:18px"><b class="tt">たとえ</b><b>観覧車</b>のゴンドラの高さも、回った角度で同じ sin の形に上がり下がりします。</div>
     </div>
   </div>
 </section>
@@ -373,7 +406,7 @@ nav button:disabled{opacity:.4;cursor:default}
       <svg id="waveSl" viewBox="0 0 400 100" style="width:100%;max-width:400px;flex:none" role="img" aria-label="周波数のつまみ"></svg>
       <p class="pt" style="font-size:20px;color:var(--sub)"><b>黄色い丸</b>を左右に動かして、周波数を変えましょう。</p>
       <div class="stat" id="waveTxt" style="flex:none"></div>
-      <p class="pt" style="font-size:21px"><b>周期</b> T［s］：1回にかかる時間<br><b>周波数</b> f［Hz］：1秒にくり返す回数</p>
+      <div class="tatoe"><b class="tt">たとえ</b><b>ブランコ</b>：1往復にかかる時間＝<b>周期</b> T［s］、1秒に何往復するか＝<b>周波数</b> f［Hz］。</div>
       <div class="fx" style="font-size:32px;justify-content:center">T ＝ <span class="frac"><i>1</i><i>f</i></span>　　f ＝ <span class="frac"><i>1</i><i>T</i></span></div>
     </div>
   </div>
@@ -391,46 +424,73 @@ nav button:disabled{opacity:.4;cursor:default}
       <table class="cmp" style="font-size:20px"><tr><th>度</th><td>90°</td><td>180°</td><td>270°</td><td>360°</td></tr><tr><th>rad</th><td>π/2</td><td>π</td><td>3π/2</td><td><b>2π</b></td></tr></table>
       <p class="pt" style="font-size:21px">1回転＝<b>2π rad</b>。1秒に <b>f 回転</b>するので…</p>
       <div class="fx" style="font-size:34px;justify-content:center;border-color:var(--blue)">ω ＝ 2πf<span style="font-size:20px;color:var(--sub)">［rad/s］</span></div>
-      <p class="pt" style="font-size:20px">50Hz なら ω＝2π×50＝100π ≒ <b>314</b> rad/s</p>
+      <div class="tatoe" style="font-size:18px"><b class="tt">たとえ</b>観覧車が1秒に f 周すると、1秒に回る角度は 2πf rad。50Hz なら 100π ≒ <b>314</b> rad/s。</div>
     </div>
   </div>
 </section>
 
-<!-- 09 例題1 -->
-<section class="slide" data-note="例題1（2分）。1枚ずつ、生徒に電卓で計算させてからタップ。単位をそろえる（ms は 1/1000 秒）。④は ω から f を求める逆の計算：f＝ω÷2π。">
+<!-- 整理③ -->
+<section class="slide" data-note="ここで一度、ノートに整理させる（1分）。表をそのまま写させる。たとえ（ブランコ・観覧車）も1行で書かせる。計算の4つの手順はこのあとの全部の計算で使う：①式を書く ②数を入れる ③計算する ④単位をつける。単位の直し方（ms→s、kHz→Hz）がいちばんのつまずき。">
   <span class="no">09</span>
-  <h2>例題1：周期・周波数・角周波数</h2>
-  <div class="g2">
-    <div class="q" data-q><span class="d">① 周波数 60Hz の交流の<b>周期</b> T は？</span><span class="a">T＝1/60 ≒ 0.0167 s（16.7ms）</span><span class="hint">計算してからタップ</span></div>
-    <div class="q" data-q><span class="d">② 周期 4ms の交流の<b>周波数</b> f は？</span><span class="a">f＝1/0.004＝250 Hz</span><span class="hint">計算してからタップ</span></div>
-    <div class="q" data-q><span class="d">③ 周波数 50Hz の<b>角周波数</b> ω は？</span><span class="a">ω＝2π×50＝100π ≒ 314 rad/s</span><span class="hint">計算してからタップ</span></div>
-    <div class="q" data-q><span class="d">④ ω＝377 rad/s の交流の<b>周波数</b> f は？</span><span class="a">f＝377÷2π ≒ 60 Hz</span><span class="hint">計算してからタップ</span></div>
+  <h2>整理：波の速さの3つの量（ノートに写そう）</h2>
+  <table class="cmp" style="font-size:24px;margin-bottom:16px">
+    <tr><th>量</th><th>記号・単位</th><th>式</th><th>意味（たとえ）</th></tr>
+    <tr><td><b>周期</b></td><td>T［s］</td><td><b>T＝1/f</b></td><td class="l">1回（ブランコ1往復）にかかる時間</td></tr>
+    <tr><td><b>周波数</b></td><td>f［Hz］</td><td><b>f＝1/T</b>　<b>f＝ω/2π</b></td><td class="l">1秒にくり返す回数（何往復）</td></tr>
+    <tr><td><b>角周波数</b></td><td>ω［rad/s］</td><td><b>ω＝2πf</b></td><td class="l">1秒に回る角度（観覧車が回る速さ）</td></tr>
+  </table>
+  <p class="pt" style="font-size:22px;margin:0 0 6px">計算は、いつもこの4つの手順で</p>
+  <div class="steps4"><div><b>① 式を書く</b>T＝1/f</div><div><b>② 数を入れる</b>T＝1/50</div><div><b>③ 計算する</b>＝0.02</div><div><b>④ 単位をつける</b>0.02 s</div></div>
+  <p class="pt" style="font-size:21px;margin-top:12px">単位の直し方：<b>1 ms＝0.001 s</b>（ミリ＝1/1000）　<b>1 kHz＝1000 Hz</b>（キロ＝1000倍）　π≒3.14</p>
+</section>
+
+<!-- 例題1 -->
+<section class="slide" data-note="例題1（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。③の『計算する』は電卓。最後に単位。ω は 2×3.14×60 で 376.8、約 377。">
+  <span class="no">10</span>
+  <h2>例題1：ノートにこう書く</h2>
+  <p class="prob">周波数 60Hz の交流の、周期 T と角周波数 ω を求めなさい。</p>
+  <div class="rei" id="rei1">
+    <div class="ln"><i>① 式</i>T ＝ 1 / f</div>
+    <div class="ln"><i>② 数を入れる</i>T ＝ 1 / 60</div>
+    <div class="ln"><i>③ 計算</i>T ≒ 0.0167</div>
+    <div class="ln"><i>④ 単位</i>T ≒ <b>0.0167 s</b>（16.7 ms）</div>
+    <div class="ln"><i>① 式</i>ω ＝ 2πf ＝ 2 × 3.14 × 60</div>
+    <div class="ln"><i>③④</i>ω ≒ <b>377 rad/s</b></div>
   </div>
+  <div class="reibtn"><button data-rei="rei1">次の1行を見る</button><button class="s" data-rei0="rei1">はじめから</button></div>
+</section>
+
+<!-- 類題1 -->
+<section class="slide" data-note="類題1（4分）。ノートに4つの手順で解かせる。解けたらカードをタップして答えと途中式を確かめる。終わった人は隣の人の式を見て、手順がそろっているかを確かめる。">
+  <span class="no">11</span>
+  <h2>類題1：ノートに解こう（6問）</h2>
+  <div class="nbg" id="r1List"></div>
 </section>
 
 <!-- 10 確認テスト2 -->
 <section class="slide" data-note="確認テスト2（2分）。07〜09枚目。計算は電卓で。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">10</span><h2 style="flex:1">確認テスト2：波の速さ</h2><span id="ck2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">12</span><h2 style="flex:1">確認テスト2：波の速さ</h2><span id="ck2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
   <div id="ck2List" class="ckList" style="font-size:20px"><p class="lead">選ぶとすぐ○×と解説が出ます（4問）。</p></div>
 </section>
 
 <!-- 11 瞬時値の式 -->
 <section class="slide" data-note="04枚目の v＝V_m sin θ の θ は、回った角度。1秒に ω 回るので、t 秒後の角度は θ＝ωt。だから交流の式は v＝V_m sin ωt。v（小文字）はその瞬間の値＝瞬時値、V_m は最大値。グラフの下の黄色い丸で時刻 t を、山の黄色い丸で最大値を変え、右の計算の流れを読ませる。t＝5ms（1/4 周期）で ωt＝π/2（90°）、sin＝1、v＝V_m。t＝10ms で 0、t＝15ms で −V_m。山から谷までの差がピークピーク値（2V_m）。50Hz⇔60Hz はグラフ右上の点線をタップ。電卓は RAD（ラジアン）モードで、または度に直して sin。">
-  <span class="no">11</span>
+  <span class="no">13</span>
   <h2>交流の式：v ＝ V<sub>m</sub> sin ωt</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="inst" viewBox="0 0 600 420" role="img" aria-label="交流の電圧のグラフと、時刻と最大値のつまみ"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
       <p class="pt" style="font-size:19px;color:var(--sub)">下の<b>黄色い丸</b>で時刻 t、山の<b>黄色い丸</b>で最大値を変えましょう。</p>
       <div class="stat" id="instTxt" style="font-size:21px;min-height:7.6em"></div>
-      <div class="pts" style="gap:6px"><div style="font-size:22px"><b>v</b>：瞬時値（その瞬間の値）</div><div style="font-size:22px"><b>V<sub>m</sub></b>：最大値　<b>ω</b>：角周波数</div></div>
+      <p class="pt" style="font-size:21px"><b>v</b>：瞬時値（その瞬間の値）　<b>V<sub>m</sub></b>：最大値</p>
+      <div class="tatoe"><b class="tt">たとえ</b>車の<b>スピードメーター</b>：いま針が指している速さ＝瞬時値、いちばん高く振れた所＝最大値。</div>
     </div>
   </div>
 </section>
 
 <!-- 12 位相 -->
 <section class="slide" data-note="同じ周波数の2つの交流でも、山の来る時刻がずれることがある。このずれを位相（位相差）という。灰色が v1＝V_m sin ωt、青が v2＝V_m sin(ωt＋θ)。青い波の山の黄色い丸を左右に動かす。青の山が左（早い時刻）にあると『進んでいる』（θ が＋）、右にあると『遅れている』（θ が−）。山がそろうと『同相』。θ（初位相）は rad で書く：45°＝π/4、90°＝π/2。次回、コイルでは電流が電圧より 90° 遅れ、コンデンサでは 90° 進む、という話で使う。時間がなければ次回の最初にまわしてよい。">
-  <span class="no">12</span>
+  <span class="no">14</span>
   <h2>位相：山の来る時刻のずれ</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="phase" viewBox="0 0 600 380" role="img" aria-label="2つの交流の波と位相のずれ"></svg></div>
@@ -439,13 +499,14 @@ nav button:disabled{opacity:.4;cursor:default}
       <div class="stat" id="phTxt" style="font-size:22px;min-height:4.8em"></div>
       <div class="fx" style="font-size:30px;justify-content:center;border-color:var(--blue)"><span>v ＝ V<sub>m</sub> sin(ωt ＋ θ)</span></div>
       <p class="pt" style="font-size:20px">θ を<b>初位相</b>といいます。θ が＋なら<b>進み</b>、−なら<b>遅れ</b>。</p>
+      <div class="tatoe"><b class="tt">たとえ</b><b>輪唱</b>（かえるの歌）：同じ歌でも、先に歌い出した人が「進み」、あとの人が「遅れ」。</div>
     </div>
   </div>
 </section>
 
 <!-- 13 実効値 -->
 <section class="slide" data-note="1枚目の問いの答えに近づく実験。左の電球には最大値 141V の交流（コンセント）、右の電球には直流。どちらも 100Ω の電球。右の黄色い丸で直流の電圧を変え、2つの電球の明るさ（電力）をそろえさせる。下のグラフ：交流の電力は 0W〜200W を行ったり来たり（黄色）。平均は 100W（青い点線）。直流の電力（赤い線）が 100W になるのは直流 100V のとき。つまり『最大値 141V の交流』は『直流 100V』と同じ仕事（熱・明るさ）をする。この直流の電圧を交流の実効値という。V＝V_m/√2≒0.707V_m。コンセントの 100V は実効値。">
-  <span class="no">13</span>
+  <span class="no">15</span>
   <h2>実効値：同じ明るさになる直流の電圧</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.5"><svg id="rms" viewBox="0 0 600 430" role="img" aria-label="交流と直流の電球、電力のグラフ"></svg></div>
@@ -454,24 +515,19 @@ nav button:disabled{opacity:.4;cursor:default}
       <p class="pt" style="font-size:19px;color:var(--sub)"><b>黄色い丸</b>で直流の電圧を変え、2つの電球を<b>同じ明るさ</b>にしましょう。</p>
       <div class="stat" id="rmsTxt" style="font-size:20px;flex:none"></div>
       <div class="fx" style="font-size:30px;justify-content:center;border-color:var(--blue)">V ＝ <span class="frac"><i>V<sub>m</sub></i><i>√2</i></span><span>≒ 0.707 V<sub>m</sub></span></div>
+      <div class="tatoe" style="font-size:18px"><b class="tt">たとえ</b>電気ポット：交流で1分で沸くお湯を、同じ1分で沸かせる直流の電圧＝実効値。「仕事の量」でそろえた値です。</div>
     </div>
   </div>
 </section>
 
-<!-- 14 大きさの表し方 -->
-<section class="slide" data-note="交流の大きさの表し方は4つ。最大値 V_m（山の高さ）、ピークピーク値 2V_m（山から谷）、実効値 V＝V_m/√2（同じ熱の直流）、平均値 V_a＝2V_m/π（半周期の平均。1周期で平均すると＋と−で 0 になるので半周期で）。ことわりがなければ、交流の電圧・電流は実効値で言う（電気器具、テスター、電力会社）。カードはコンセント 100V（実効値）で計算させてからタップ。オシロスコープで見るとピークピーク値 約283V に見える。">
-  <span class="no">14</span>
-  <h2>交流の大きさの表し方</h2>
+<!-- 整理④ 大きさの表し方 -->
+<section class="slide" data-note="整理（2分）。ノートに右の図を写させる。まん中は最大値 V_m。そこから ÷√2 で実効値、×2/π で平均値、×2 でピークピーク値。実効値から最大値へもどるときは ×√2。ことわりがなければ交流の電圧・電流は実効値（電気器具・テスター）。平均値は半周期の平均（1周期では＋と−で 0）。カードはコンセント 100V（実効値）で計算させてからタップ。">
+  <span class="no">16</span>
+  <h2>整理：交流の大きさの表し方（ノートに写そう）</h2>
   <div class="row" style="flex:1;min-height:0">
-    <div class="fig" style="flex:1.2"><svg id="size" viewBox="0 0 520 400" role="img" aria-label="最大値・実効値・平均値・ピークピーク値のグラフ"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <table class="cmp" style="font-size:20px">
-        <tr><th>名前</th><th>式</th><th>意味</th></tr>
-        <tr><td><b>最大値</b> V<sub>m</sub></td><td>—</td><td class="l">山の高さ</td></tr>
-        <tr><td>ピークピーク値</td><td>2V<sub>m</sub></td><td class="l">山から谷まで</td></tr>
-        <tr><td><b>実効値</b> V</td><td>V<sub>m</sub>/√2</td><td class="l">同じ熱の直流</td></tr>
-        <tr><td><b>平均値</b> V<sub>a</sub></td><td>2V<sub>m</sub>/π</td><td class="l">半周期の平均</td></tr>
-      </table>
+    <div class="fig" style="flex:1"><svg id="size" viewBox="0 0 520 400" role="img" aria-label="最大値・実効値・平均値・ピークピーク値のグラフ"></svg></div>
+    <div style="flex:1.05;display:flex;flex-direction:column;justify-content:center;gap:10px">
+      <svg id="conv" viewBox="0 0 470 220" role="img" aria-label="最大値から実効値・平均値・ピークピーク値への変換の図"></svg>
       <p class="pt" style="font-size:20px">コンセントの <b>100V（実効値）</b>では？</p>
       <div class="g3" style="flex:none;gap:8px">
         <div class="q" data-q style="padding:6px"><span class="d" style="font-size:19px">最大値</span><span class="a" style="font-size:22px">約 141V</span><span class="hint">タップ</span></div>
@@ -482,30 +538,44 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 15 例題2 -->
-<section class="slide" data-note="例題2（2分）。教科書・考査でいちばんよく出る形：式から値を読む。v＝V_m sin ωt と見くらべて、V_m＝141、ω＝314。そこから実効値・周波数・周期を計算。⑥は t＝0.005 を入れる：ωt＝314×0.005＝1.57 rad＝90°、sin 90°＝1。電卓で計算させてから、1枚ずつタップ。">
-  <span class="no">15</span>
+<!-- 例題2 -->
+<section class="slide" data-note="例題2（2分）。教科書・考査でいちばんよく出る形：式から値を読む。1行ずつ出し、生徒もノートに同じ行を書く。①で v＝V_m sin ωt と見くらべるのがコツ（sin の前が最大値、t の前が角周波数）。⑤は t＝0.005 を入れる：ωt＝314×0.005＝1.57 rad＝90°（π/2）、sin 90°＝1。">
+  <span class="no">17</span>
   <h2>例題2：式を読む</h2>
-  <p class="eq">v ＝ 141 sin 314t ［V］</p>
-  <div class="g3">
-    <div class="q" data-q><span class="d">① 最大値 V<sub>m</sub></span><span class="a">141 V</span><span class="st" data-a>sin の前の数</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">② 実効値 V</span><span class="a">約 100 V</span><span class="st" data-a>141÷√2 ≒ 99.7</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">③ 角周波数 ω</span><span class="a">314 rad/s</span><span class="st" data-a>t の前の数</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">④ 周波数 f</span><span class="a">約 50 Hz</span><span class="st" data-a>314÷2π ≒ 49.97</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">⑤ 周期 T</span><span class="a">0.02 s</span><span class="st" data-a>1÷50</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">⑥ t＝0.005s の瞬時値</span><span class="a">約 141 V</span><span class="st" data-a>314×0.005≒1.57 rad＝90°</span><span class="hint">考えてからタップ</span></div>
+  <p class="prob">v ＝ 141 sin 314t［V］の交流の、最大値・実効値・周波数・周期と、t＝5ms の瞬時値を求めなさい。</p>
+  <div class="rei" id="rei2">
+    <div class="ln"><i>見くらべる</i>v ＝ V<sub>m</sub> sin ωt → V<sub>m</sub> ＝ <b>141 V</b>、ω ＝ 314 rad/s</div>
+    <div class="ln"><i>実効値</i>V ＝ V<sub>m</sub> / √2 ＝ 141 / 1.414 ≒ <b>100 V</b>（99.7）</div>
+    <div class="ln"><i>周波数</i>f ＝ ω / 2π ＝ 314 / (2 × 3.14) ＝ <b>50 Hz</b></div>
+    <div class="ln"><i>周期</i>T ＝ 1 / f ＝ 1 / 50 ＝ <b>0.02 s</b></div>
+    <div class="ln"><i>瞬時値</i>ωt ＝ 314 × 0.005 ＝ 1.57 rad ＝ 90° → v ＝ 141 × sin 90° ＝ <b>141 V</b></div>
   </div>
+  <div class="reibtn"><button data-rei="rei2">次の1行を見る</button><button class="s" data-rei0="rei2">はじめから</button></div>
+</section>
+
+<!-- 類題2 -->
+<section class="slide" data-note="類題2（4分）。ノートに解かせ、解けたらタップで答えと途中式。電卓で √2＝1.414、π＝3.14。瞬時値（⑤）は度に直してから sin（関数電卓は DEG）、または RAD モードでそのまま。">
+  <span class="no">18</span>
+  <h2>類題2：ノートに解こう（6問）</h2>
+  <div class="nbg" id="r2List"></div>
+</section>
+
+<!-- 応用 -->
+<section class="slide" data-note="応用（早く終わった人・宿題）。①は逆向き（値から式を作る）。②は √2 をそのまま読む。③は位相差（π/6 と −π/3 の差＝π/2）。④は実効値を使う理由：電力の計算は実効値でそのまま P＝V²/R。最大値で計算すると2倍になってしまう。">
+  <span class="no">19</span>
+  <h2>応用：ノートに挑戦（4問）</h2>
+  <div class="nbg two" id="ouList"></div>
 </section>
 
 <!-- 16 確認テスト3 -->
 <section class="slide" data-note="確認テスト3（2分）。11〜15枚目。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">16</span><h2 style="flex:1">確認テスト3：式と大きさ</h2><span id="ck3Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">20</span><h2 style="flex:1">確認テスト3：式と大きさ</h2><span id="ck3Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
   <div id="ck3List" class="ckList tight" style="font-size:19px;overflow:auto"></div>
 </section>
 
 <!-- 17 計算練習 -->
 <section class="slide" data-note="計算練習（5分）。生徒は自分のタブで、電卓を使って数を入れ『答え合わせ』。合っていれば青、ちがえば解き方が出る。8問の種類：周期・周波数・角周波数・ω から f・実効値・最大値・平均値・瞬時値。『別の数で』を押すと、同じ種類で数が変わる（何度でも練習できる）。答えは有効数字3けたくらいで合っていれば正解（2% まで）。早く終わった人は『別の数で』。宿題にもできる。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">17</span><h2 style="flex:1">計算練習：8問</h2><span id="drScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">21</span><h2 style="flex:1">計算練習：8問</h2><span id="drScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
   <div class="drill">
     <div class="drnav" id="drNav"></div>
     <div class="drq" id="drQ"></div>
@@ -516,16 +586,16 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 18 まとめ -->
 <section class="slide" data-note="まとめは流れをふりかえる形で。答え：コンセントの 100V は実効値。電圧は ＋141V〜−141V を 1秒に 50 回（西日本は 60 回）くり返していて、いつも 100V ではない。100V とは『同じ熱・明るさになる直流の電圧』。次回：この交流を R・L・C につなぐと、電流はどうなる？（リアクタンスと位相のずれ）→ その先にラジオの共振。">
-  <span class="no">18</span>
+  <span class="no">22</span>
   <h2>まとめ</h2>
   <div class="fig" style="flex-direction:column;align-items:stretch;gap:10px">
     <p class="msg" style="font-size:25px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:6px 16px">問い：コンセントの「100V」は、いつも 100V？</p>
-    <div class="pts">
-      <div style="font-size:24px">② 交流は向きと大きさが周期的に変わる電気。発電機のコイルの角度で <b>v＝V<sub>m</sub> sin θ</b></div>
-      <div style="font-size:24px">③ <b>T＝1/f</b>、<b>ω＝2πf</b>。50Hz → T＝0.02s、ω≒314 rad/s</div>
-      <div style="font-size:24px">④ <b>v＝V<sub>m</sub> sin(ωt＋θ)</b>。実効値 <b>V＝V<sub>m</sub>/√2</b>、平均値 V<sub>a</sub>＝2V<sub>m</sub>/π</div>
-    </div>
-    <p class="msg" style="font-size:24px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 16px">⑤ 答え：いいえ。電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
+    <table class="cmp" style="font-size:21px">
+      <tr><th>② 直流と交流</th><td class="l">交流＝向きと大きさが周期的に変わる電気（のこぎり）。発電機で <b>v＝V<sub>m</sub> sin θ</b></td></tr>
+      <tr><th>③ 波の速さ</th><td class="l"><b>T＝1/f</b>　<b>f＝1/T</b>　<b>ω＝2πf</b>　（50Hz → T＝0.02s、ω≒314 rad/s）</td></tr>
+      <tr><th>④ 式と大きさ</th><td class="l"><b>v＝V<sub>m</sub> sin(ωt＋θ)</b>　実効値 <b>V＝V<sub>m</sub>/√2</b>　平均値 <b>V<sub>a</sub>＝2V<sub>m</sub>/π</b>　ピークピーク 2V<sub>m</sub></td></tr>
+    </table>
+    <p class="msg" style="font-size:23px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 16px">⑤ 答え：いいえ。電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
     <p class="pt" style="font-size:21px;color:var(--sub)" id="endScore"></p>
     <p class="pt" style="font-size:21px;color:var(--sub)">次回：この交流をコイルやコンデンサにつなぐと、電流はどうなる？</p>
   </div>
@@ -539,7 +609,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21a";
+const VER="2026-12-21b";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -944,6 +1014,49 @@ function acSrc(g,x,y,r){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:INK,'stroke-
   txt(s,xg+8,Y0+H+28,'ピークピーク '+(2*VM).toFixed(0)+'V',{'font-size':15,fill:SUB,'text-anchor':'end'});
 })();
 
+/* ---- ノートに解く問題（類題1・類題2・応用）。答えの数 v は regression-kouryuu.js が別に計算して突き合わせる ---- */
+const NB={
+r1:[
+ {t:'周波数 50Hz の交流の周期 T は？',s:'T＝1/f＝1/50',a:'0.02 s（20 ms）',v:M.T(50)},
+ {t:'周波数 1kHz の交流の周期 T は何 ms？',s:'1kHz＝1000Hz。T＝1/1000＝0.001 s',a:'1 ms',v:M.T(1000)*1000},
+ {t:'周期 0.01 s の交流の周波数 f は？',s:'f＝1/T＝1/0.01',a:'100 Hz',v:M.f(0.01)},
+ {t:'周期 2.5 ms の交流の周波数 f は？',s:'2.5 ms＝0.0025 s。f＝1/0.0025',a:'400 Hz',v:M.f(0.0025)},
+ {t:'周波数 100Hz の角周波数 ω は？',s:'ω＝2πf＝2×3.14×100',a:'約 628 rad/s',v:M.w(100)},
+ {t:'ω＝628 rad/s の交流の周波数 f と周期 T は？',s:'f＝ω/2π＝628/6.28、T＝1/f',a:'100 Hz、0.01 s',v:M.fw(628)},
+],
+r2:[
+ {t:'最大値 100V の交流の実効値は？',s:'V＝V_m/√2＝100/1.414',a:'約 70.7 V',v:M.Vrms(100)},
+ {t:'実効値 200V の交流の最大値は？',s:'V_m＝√2×V＝1.414×200',a:'約 283 V',v:M.Vm(200)},
+ {t:'実効値 100V の交流の平均値は？',s:'まず V_m＝1.414×100≒141.4。V_a＝2V_m/π＝2×141.4/3.14',a:'約 90 V',v:M.Vavg(M.Vm(100))},
+ {t:'v＝200 sin 377t［V］の最大値・実効値・周波数は？',s:'V_m＝200。V＝200/1.414。f＝377/6.28',a:'200 V・約 141 V・約 60 Hz',v:M.fw(377)},
+ {t:'v＝100 sin 100πt［V］で、t＝2.5 ms の瞬時値は？',s:'ωt＝100π×0.0025＝π/4（45°）。v＝100×sin 45°＝100×0.707',a:'約 70.7 V',v:M.v(100,50,0.0025)},
+ {t:'最大値 50V の交流のピークピーク値と実効値は？',s:'V_pp＝2×50。V＝50/1.414',a:'100 V・約 35.4 V',v:M.Vrms(50)},
+],
+ou:[
+ {t:'実効値 100V・周波数 50Hz の交流電圧を、v＝V_m sin ωt の形で表しなさい。',s:'V_m＝√2×100≒141。ω＝2π×50≒314',a:'v＝141 sin 314t［V］（＝100√2 sin 100πt）',v:M.w(50)},
+ {t:'v＝100√2 sin 120πt［V］の実効値・周波数・周期は？',s:'V＝100√2/√2＝100。f＝120π/2π＝60。T＝1/60',a:'100 V・60 Hz・約 16.7 ms',v:M.fw(120*PI)},
+ {t:'v1＝100 sin(ωt＋π/6)、v2＝100 sin(ωt−π/3)。位相差は？ どちらが進んでいる？',s:'π/6−(−π/3)＝π/6＋2π/6＝3π/6＝π/2',a:'π/2 rad（90°）、v1 が進み',v:90},
+ {t:'実効値 100V の交流を 50Ω の電熱線につないだ。消費電力 P は？',s:'P＝V²/R＝100²/50。実効値で計算する（最大値 141V で計算すると 2倍の 400W になってしまう）',a:'200 W',v:M.Pdc(100,50)},
+]};
+const subn=x=>x.replace(/V_m/g,'V<sub>m</sub>').replace(/V_a/g,'V<sub>a</sub>').replace(/V_pp/g,'V<sub>pp</sub>');
+['r1','r2','ou'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q><p class="nbt"><span class="nbn">${i+1}</span>${subn(q.t)}</p><div class="sol">${subn(q.s)}<br>答え：<b>${subn(q.a)}</b></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
+window.__NB=NB;
+/* 例題：押すたびに1行ずつ出す（先生用は全部出ている） */
+document.querySelectorAll('.rei').forEach(r=>{if(SENSEI)r.querySelectorAll('.ln').forEach(x=>x.classList.add('on'))});
+document.querySelectorAll('[data-rei]').forEach(b=>b.addEventListener('click',()=>{const n=$(b.dataset.rei).querySelector('.ln:not(.on)');if(n)n.classList.add('on');b.textContent=$(b.dataset.rei).querySelector('.ln:not(.on)')?'次の1行を見る':'全部出ました'}));
+document.querySelectorAll('[data-rei0]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.rei0).querySelectorAll('.ln').forEach(x=>x.classList.remove('on'));const nb=document.querySelector(`[data-rei="${b.dataset.rei0}"]`);if(nb)nb.textContent='次の1行を見る'}));
+/* 16 変換の図：最大値から */
+(function(){const s=$('conv');if(!s)return;
+  const box=(x,y,w,h,l1,sb,col,bold)=>{el('rect',{x,y,width:w,height:h,rx:10,fill:bold?'#e3ebfa':'#fff',stroke:col,'stroke-width':bold?4:2.5},s);
+    const t=el('text',{x:x+w/2,y:y+h/2+8,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:INK},s);t.textContent=l1;if(sb){const a=el('tspan',{dx:4},t);a.textContent=sb[0];const b=el('tspan',{'baseline-shift':'sub','font-size':'70%'},t);b.textContent=sb[1]}};
+  const arr=(d,lab,x,y,col)=>{el('path',{d,fill:'none',stroke:col||INK,'stroke-width':3,'marker-end':'url(#ah)'},s);txt(s,x,y,lab,{'font-size':20,fill:col||INK})};
+  const df=el('defs',{},s);const mk=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},df);el('path',{d:'M0 0L10 5L0 10z',fill:INK},mk);
+  box(170,40,130,56,'最大値',['V','m'],BLUE,true);
+  box(0,40,130,56,'実効値',['V',''],RED);box(340,40,130,56,'ピークピーク','',SUB);box(170,160,130,52,'平均値',['V','a'],DYEL);
+  arr('M168 56H134','÷√2',150,30,RED);arr('M132 82H166','×√2',150,120,RED);
+  arr('M302 68H336','×2',320,30,SUB);arr('M235 98V156','×2/π',282,134,DYEL);
+})();
+
 /* ---- 確認テスト（3回）。選ぶとすぐ○×と解説。先生用は正解の印と解説が最初から出る ---- */
 const QS={
 ck1:[
@@ -1023,6 +1136,11 @@ window.__QS=QS;
 {const NAME=k=>k<3?'確認テスト1':k<7?'確認テスト2':'確認テスト3';
  const sw=$('spWork');if(sw)sw.innerHTML='<table><tr><th>番</th><th>どこ</th><th>問い</th><th>答え</th><th>解説</th></tr>'+ALL.map((q,i)=>`<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${NAME(i)}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
  const sd=$('spDrill');if(sd)sd.innerHTML='<table><tr><th>番</th><th>種類</th><th>問い（最初の数）</th><th>答え</th><th>解き方</th></tr>'+DR.map((d,i)=>{const p=d.mk(d.vals[0]);return `<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${d.k}</td><td>${p.q}</td><td><span class="ans">${r3(p.a)} ${p.u}</span></td><td>${p.how}</td></tr>`}).join('')+'</table><p>「別の数で」を押すと、同じ種類で数が変わります（各6通り）。答えは 2% まで合っていれば正解にしています。</p>';}
+{const sn=$('spNote');if(sn){const rows=[];
+  rows.push(['例題1','60Hz の T と ω','T＝1/60≒0.0167 s（16.7 ms）、ω＝2×3.14×60≒377 rad/s','—']);
+  rows.push(['例題2','v＝141 sin 314t','V<sub>m</sub> 141 V、V≒100 V、f＝50 Hz、T＝0.02 s、v(5ms)＝141 V','—']);
+  [['r1','類題1'],['r2','類題2'],['ou','応用']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),subn(q.t),subn(q.a),subn(q.s)])));
+  sn.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>途中式</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td><span class="ans">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')+'</table>'}}
 endUpd();
 
 /* ---- 専門用語を青い太字にし、ふりがなをつける。SVG・ボタン・メモには入れない ---- */
@@ -1035,7 +1153,7 @@ endUpd();
   ];
   const map=new Map(TERMS);
   const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
-  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq,.nbc,.rei,.prob,.tatoe,.steps4');
   const walk=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const seen=new Set();const span=document.createElement('span');
@@ -1046,7 +1164,7 @@ endUpd();
 /* ---- 今日の流れのいまの段階（右上）と、ページの下の「次：」 ---- */
 (function(){
   const CH=['① 問い','② 直流と交流','③ 波の速さ','④ 式と大きさ','⑤ 答えと練習'];
-  const ST=[0,-1,1,1,1,1,2,2,2,2,3,3,3,3,3,3,4,4];
+  const ST=[0,-1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4];
   const NX=[
     'まず、乾電池（直流）とコンセント（交流）のちがいから始めます。',
     '直流と交流は、電流の動き方がどうちがうでしょうか。',
@@ -1055,15 +1173,19 @@ endUpd();
     'ここまでを、確認テストで確かめます。',
     '交流の波の「速さ」を、数で表してみます。',
     '発電機は回っています。回る速さでも表せます。',
-    '3つの式を使って、計算してみましょう。',
+    '3つの量を、ノートに整理します。',
+    '整理した式で、計算の書き方を見ます。',
+    '同じ書き方で、自分で解いてみましょう。',
     'ここまでを、確認テストで確かめます。',
     '速さが分かりました。次は、波の形を式で表します。',
     '同じ形の波でも、山の来る時刻がずれることがあります。',
     'いつも変わる電圧の「大きさ」は、何で表せばよいでしょうか。',
-    '実効値のほかにも、大きさの表し方があります。',
-    'ここまでの式を使って、交流の式を読んでみましょう。',
+    '大きさの表し方を、ノートに整理します。',
+    '整理した式で、交流の式を読んでみましょう。',
+    '同じ書き方で、自分で解いてみましょう。',
+    '時間のある人は、応用に挑戦します。',
     'ここまでを、確認テストで確かめます。',
-    '自分の手で計算できるか、練習します。',
+    '数を入れて、計算の練習をします。',
     '最初の問いに答えます。',
     ''];
   const ss=[...document.querySelectorAll('.slide')].filter(x=>x.id!=='spage');
