@@ -487,17 +487,17 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 15 コンデンサと直流 -->
-<section class="slide" data-ch="4" data-next="3つの部品の性質を、ならべてくらべます" data-note="コンデンサを直流（電池）につないだときの動き。15枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチの絵をタップするたびに、充電（電池につなぐ）と放電（電池を外し、コンデンサと電球だけの輪）が入れかわる。コンデンサの絵をタップすると C 小・C 大が入れかわる。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をじゃまする。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。C 大にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
+<section class="slide" data-ch="4" data-next="3つの部品の性質を、ならべてくらべます" data-note="コンデンサを直流（電池）につないだときの動き。15枚目のコイルと同じように、グラフで見る。回路：電池・スイッチ・電球・コンデンサ。スイッチの絵をタップするたびに、充電（電池につなぐ）と放電（電池を外し、コンデンサと電球だけの輪）が入れかわる。コンデンサの絵をタップすると C 小・C 大が入れかわる。コンデンサの絵の中：充電すると、上の板に ＋（電子が出ていったあと）、下の板に −（たまった電子）の丸がふえる。導線の青い丸は電子の動き（電流の向きと逆）。電子は板の間を通りぬけず、上の板から出て電池に運ばれ、下の板にたまる、と説明する。放電では下の板の電子が電球を通って上の板にもどる。グラフは2本線（青＝コンデンサの電圧、赤＝電流）。充電：入れた瞬間に電流が一番大きく（電球がぱっと明るい）、たまるにつれて電圧が少しずつ上がり、電流は減って最後は0（電球が消える）。コンデンサの電圧は急に変われない＝電圧の急な変化をじゃまする。放電：電圧が少しずつ下がり、電流は逆向き（グラフの0より下）に流れて、だんだん0へ。C 大にすると、たまるのに時間がかかり、どちらもゆっくりになる（コンデンサの回で学んだ Q＝CV：同じ電圧までためるのに、たくさんの電荷がいる）。コイルとのちがい：コイルは電流がゆっくり変わる（入れた直後の電流は0）、コンデンサは電圧がゆっくり変わる（入れた直後の電流が一番大きい）。ここが次の R・L・C のまとめの中身。">
   <span class="no">18</span>
   <h2>コンデンサは、電圧の変化をじゃまする（直流）</h2>
   <div class="row" style="flex:1;min-height:0">
-    <div class="fig" style="flex:.95"><svg id="cap" viewBox="0 0 460 420" role="img" aria-label="電池・スイッチ・電球・コンデンサの回路"></svg></div>
+    <div class="fig" style="flex:.95"><svg id="cap" viewBox="0 0 490 420" role="img" aria-label="電池・スイッチ・電球・コンデンサの回路"></svg></div>
     <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:10px">
       <div class="btns" id="capSw" hidden><button data-c="1">充電する</button><button data-c="0">放電する</button></div>
       <div class="btns" id="capSize" hidden><button data-z="0">C 小さい</button><button data-z="1">C 大きい</button></div>
       <p class="pt" style="font-size:19px;color:var(--sub)">スイッチの絵をタップ＝充電・放電の切りかえ／コンデンサをタップ＝大きさ（C 小・C 大）</p>
       <div class="fig" style="flex:none"><svg id="capG" viewBox="0 0 460 230" role="img" aria-label="電圧と電流のグラフ"></svg></div>
-      <p class="pt" id="capTxt" style="min-height:3em;font-size:21px"></p>
+      <p class="pt" id="capTxt" style="min-height:4.4em;font-size:19px;line-height:1.45"></p>
     </div>
   </div>
   <table class="cmp" style="font-size:19px;margin-top:4px">
@@ -563,7 +563,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21l";
+const VER="2026-12-21m";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -1377,7 +1377,7 @@ function helix(x0,x1,cy,r,turns){
   const st={z:0,ev:null,v:0,i:0,last:0};
   const L0=70,R0=390,T0=70,B0=350,PX=250,AX=140,BX=170,BY=135;
   const w=el('g',{},s);
-  el('path',{d:`M${PX} ${T0}H${R0}V175M${R0} 245V${B0}H260M200 ${B0}H${L0}V240M${L0} 180V${T0}H${AX}`,fill:'none',stroke:INK,'stroke-width':4},w);
+  el('path',{d:`M${PX} ${T0}H${R0}V150M${R0} 273V${B0}H260M200 ${B0}H${L0}V240M${L0} 180V${T0}H${AX}`,fill:'none',stroke:INK,'stroke-width':4},w);
   el('path',{d:`M${BX} ${BY}V${B0}`,fill:'none',stroke:INK,'stroke-width':4},w);
   // 電池
   el('line',{x1:L0-30,y1:200,x2:L0+30,y2:200,stroke:INK,'stroke-width':4},w);
@@ -1395,16 +1395,27 @@ function helix(x0,x1,cy,r,turns){
   txt(w,230,B0+56,'電球',{'font-size':20});
   // コンデンサ（右の辺）
   const capG=el('g',{},s);
+  // 板の内側に、＋（電子が出ていったあと）と −（たまった電子）を丸でかく。板の間に電界の矢印
   function drawCap(){
-    capG.innerHTML='';const big=st.z===1,hw=big?52:34;
-    el('line',{x1:R0-hw,y1:175,x2:R0+hw,y2:175,stroke:INK,'stroke-width':6},capG);
-    el('line',{x1:R0-hw,y1:245,x2:R0+hw,y2:245,stroke:INK,'stroke-width':6},capG);
-    const n=Math.round(st.v*(big?6:4));
-    for(let k=0;k<n;k++){const x=R0-hw+8+k*((2*hw-16)/Math.max(1,(big?6:4)-1));
-      txt(capG,x,168,'+',{'font-size':18,fill:RED});txt(capG,x,266,'−',{'font-size':18,fill:BLUE})}
-    txt(capG,R0-hw-10,216,'コンデンサ',{'font-size':20,'text-anchor':'end'});
-    txt(capG,R0-hw-10,238,big?'（C 大）':'（C 小）',{'font-size':16,'text-anchor':'end',fill:SUB});
+    capG.innerHTML='';const big=st.z===1,hw=big?82:52,N=big?8:5;
+    el('rect',{x:R0-hw,y:150,width:2*hw,height:11,fill:INK},capG);el('rect',{x:R0-hw,y:262,width:2*hw,height:11,fill:INK},capG);
+    const n=Math.round(st.v*N);
+    for(let k=0;k<N;k++){const x=R0-hw+12+k*((2*hw-24)/(N-1));
+      if(k<n){el('circle',{cx:x,cy:174,r:10,fill:'#fff',stroke:RED,'stroke-width':3},capG);txt(capG,x,180.5,'+',{'font-size':18,fill:RED});
+        el('circle',{cx:x,cy:249,r:10,fill:BLUE},capG);txt(capG,x,255,'−',{'font-size':18,fill:'#fff'});
+        el('line',{x1:x,y1:188,x2:x,y2:228,stroke:GRAY,'stroke-width':2.5},capG);arrowHead(capG,x,234,90,6,GRAY)}}
+    txt(capG,R0-10,128,'コンデンサ'+(big?'（C 大）':'（C 小）'),{'font-size':18,'text-anchor':'end'});
+    if(n){txt(capG,R0,207,'＋ 上の板：電子が出ていった',{'font-size':13,fill:RED,stroke:'#fff','stroke-width':4,'paint-order':'stroke'});txt(capG,R0,224,'− 下の板：電子がたまった',{'font-size':13,fill:BLUE,stroke:'#fff','stroke-width':4,'paint-order':'stroke'})}
   }
+  // 導線を動く電子（青い丸）。電流（＋の流れ）と逆向き。充電：上の板 → 電池 → 電球 → 下の板。放電：下の板 → 電球 → 上の板
+  const gE=el('g',{},s);txt(s,300,318,'● 電子（−）の動き',{'font-size':15,fill:BLUE});
+  const PCH=[[R0,146],[R0,T0],[L0,T0],[L0,178],null,[L0,242],[L0,B0],[R0,B0],[R0,277]],PDIS=[[R0,277],[R0,B0],[BX,B0],[BX,BY],[PX,T0],[R0,T0],[R0,146]];
+  let eph=0;
+  function drawE(dt){gE.innerHTML='';const ev=st.ev;if(!ev||Math.abs(st.i)<.03)return;
+    eph+=Math.abs(st.i)*150*dt;const P=ev.on?PCH:PDIS,segs=[];let tot=0;
+    for(let k=1;k<P.length;k++){if(!P[k]||!P[k-1])continue;const a=P[k-1],b=P[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l,tot]);tot+=l}
+    for(let d=eph%34;d<tot;d+=34){const sg=segs.find(q=>d>=q[3]&&d<q[3]+q[2]);if(!sg)continue;const f=(d-sg[3])/sg[2];
+      el('circle',{cx:(sg[0][0]+(sg[1][0]-sg[0][0])*f).toFixed(1),cy:(sg[0][1]+(sg[1][1]-sg[0][1])*f).toFixed(1),r:5.5,fill:BLUE},gE)}}
   // グラフ（電圧は 0〜1、電流は −1〜1。0 の線はまん中より下）
   const gx0=50,gx1=440,gz=150,gs=110,TW=5;
   el('line',{x1:gx0,y1:20,x2:gx0,y2:215,stroke:INK,'stroke-width':2},g);
@@ -1422,7 +1433,8 @@ function helix(x0,x1,cy,r,turns){
     pi.unshift(`${gx0},${gz}`);cv.setAttribute('points',pv.join(' '));ci.setAttribute('points',pi.join(' '))}
   function step(t){const dt=Math.min(.05,(t-(st.last||t))/1000);st.last=t;
     if(onSlide(s)&&st.ev&&st.ev.t<TW){const ev=st.ev;ev.t=Math.min(TW,ev.t+dt);[st.v,st.i]=VI(ev,ev.t);plot(ev);
-      glow.setAttribute('opacity',(Math.abs(st.i)*.85).toFixed(2));drawCap()}
+      glow.setAttribute('opacity',(Math.abs(st.i)*.85).toFixed(2));drawCap();drawE(dt)}
+    else if(onSlide(s))drawE(dt);
     requestAnimationFrame(step)}
   function say(){
     const ev=st.ev;
@@ -1430,8 +1442,8 @@ function helix(x0,x1,cy,r,turns){
     [...$('capSize').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.z===st.z));
     rev.textContent=ev&&!ev.on?'0 より下＝逆向きの電流':'';
     $('capTxt').innerHTML=!ev?'<b>スイッチの絵</b>（黄色い点線）をタップして充電し、電球と2本の線を見ましょう。もう一度タップで放電。コンデンサをタップすると大きさが変わります。':
-      ev.on?'入れた瞬間に電流が<b>いちばん大きく</b>（電球がぱっと光る）。電圧は<b>少しずつ</b>上がり、電流は減って最後は 0。'+(st.z?'<br>C が大きいと、<b>ゆっくり</b>たまります。':''):
-      'ためた電気が電球を通って流れ出ます。電圧は<b>少しずつ</b>下がり、電流は<b>逆向き</b>に流れて 0 へ。';
+      ev.on?'入れた瞬間に電流が<b>いちばん大きく</b>（電球がぱっと光る）。電圧は<b>少しずつ</b>上がり、電流は減って最後は 0。<br>青い丸は<b>電子</b>。上の板から出て、電池に運ばれ、下の板に<b>たまります</b>。板の間は通りません。'+(st.z?' C が大きいと、<b>ゆっくり</b>たまります。':''):
+      '下の板にたまった<b>電子</b>が、電球を通って上の板に<b>もどります</b>。電圧は<b>少しずつ</b>下がり、電流は<b>逆向き</b>に流れて 0 へ。';
   }
   function setLever(on){lever.setAttribute('x2',on?AX:BX);lever.setAttribute('y2',on?T0:BY)}
   $('capSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.dataset.c==='1';
@@ -1440,7 +1452,7 @@ function helix(x0,x1,cy,r,turns){
     cv.setAttribute('points','');ci.setAttribute('points','');glow.setAttribute('opacity',0);setLever(false);drawCap();say()});
   const swHit=el('rect',{x:110,y:20,width:180,height:140,fill:'#fff',opacity:0},s);dashBox(s,110,28,180,128);
   grab(swHit,s,{tap:()=>{const on=!(st.ev&&st.ev.on);$('capSw').querySelector(`[data-c="${on?1:0}"]`).click()}});
-  const cHit=el('rect',{x:R0-70,y:150,width:130,height:130,fill:'#fff',opacity:0},s);dashBox(s,R0-60,150,120,124);
+  const cHit=el('rect',{x:R0-90,y:140,width:180,height:144,fill:'#fff',opacity:0},s);dashBox(s,R0-90,142,180,140);
   grab(cHit,s,{tap:()=>$('capSize').querySelector(`[data-z="${st.z?0:1}"]`).click()});
   drawCap();say();requestAnimationFrame(step);
 })();
