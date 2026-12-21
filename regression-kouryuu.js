@@ -244,6 +244,24 @@ console.log('8 後半：複素数で交流を計算する（もと regression-fu
   ok('後半の見た目の決まりが前半に入っていない（.g2 の文字の大きさは第2回だけ）', /\.slide\[data-part="2"\] \.g2 \.q \.d/.test(html) && !/\n\.g2 \.q \.d\{font-size:30px/.test(html));
 }
 
+
+console.log('9 用語の説明（タップで窓）');
+{ const w4 = open(), d4 = w4.document, G = w4.__gloss.GLOSS, g = d4.getElementById('gloss');
+  const tb = html.slice(html.indexOf('const TERMS=['), html.indexOf('];', html.indexOf('const TERMS=['))); const terms = [...tb.matchAll(/\['([^']+)',/g)].map(m => m[1]);
+  ok('TERMS の用語すべてに説明がある（30語）', Object.keys(G).length >= 30 && terms.every(k => G[k]), terms.filter(k => !G[k]));
+  ok('説明の出てくる所は 1〜35 枚目', Object.values(G).every(q => q.p.every(n => n >= 1 && n <= 35)));
+  ok('最初は窓がとじている', g.hidden);
+  const t = d4.querySelector('.slide .term[data-w="実効値"]'); t.click();
+  ok('用語をタップすると説明の窓が出る（ひとことで・たとえ・式）', !g.hidden && g.textContent.includes('実効値') && g.textContent.includes('ひとことで') && g.textContent.includes('0.707'));
+  g.querySelector('.x').click(); ok('× でとじる', g.hidden);
+  d4.getElementById('glossBtn').click(); ok('「用語」で一覧（30語）', !g.hidden && g.querySelectorAll('.gl button').length === Object.keys(G).length);
+  g.querySelector('.gl button[data-w="インピーダンス"]').click(); ok('一覧から選ぶと説明（窓はとじない）', !g.hidden && g.textContent.includes('Z＝R＋j'));
+  g.querySelector('.pg[data-n="25"]').click(); ok('「25枚目へ」でそのページへ飛び、窓はとじる', d4.getElementById('pg').textContent === '25 / 35' && g.hidden);
+  ok('表や整理の中の用語もタップできる（07 の 周期）', !!d4.querySelectorAll('.slide')[6].querySelector('.cmp .term[data-w="周期"]'));
+  d4.querySelector('.slide .term[data-w="直流"]').click(); d4.querySelector('.slide h2').click(); ok('ほかの所をタップすると窓がとじる', g.hidden); }
+{ const w5 = open({ sensei: true }), d5 = w5.document; d5.getElementById('glossBtn').click(); d5.querySelector('#gloss .gl button[data-w="周期"]').click(); d5.querySelector('#gloss .pg[data-n="5"]').click();
+  ok('先生用でも「05枚目へ」で 05 へ飛ぶ', d5.getElementById('pg').textContent === '5 / 35'); }
+
 console.log('7 エラー');
 setTimeout(() => {
   ok('スクリプトのエラーなし', errors.length === 0, errors);

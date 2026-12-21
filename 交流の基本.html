@@ -77,7 +77,20 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 #wkList .mark{font-weight:700;margin-right:6px}
 .wkfoot{display:flex;gap:12px;align-items:center;margin:12px 0 6px}
 .wkfoot button{font:inherit;font-weight:700;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
-.term{color:var(--blue);font-weight:700}
+.term{color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline dotted var(--blue);text-decoration-thickness:2px;text-underline-offset:6px}
+#gloss{position:absolute;left:70px;right:70px;bottom:66px;z-index:25;background:#fff;border:3px solid var(--blue);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:14px 22px 16px;font-size:20px;line-height:1.55;max-height:470px;overflow:auto}
+#gloss h3{margin:0 56px 8px 0;font-size:28px;color:var(--blue)}
+#gloss .rd{font-size:17px;color:var(--sub);margin-left:12px;font-weight:400}
+#gloss dl{display:grid;grid-template-columns:6.5em 1fr;gap:6px 14px;margin:0}
+#gloss dt{font-weight:700;color:var(--sub);font-size:17px;padding-top:3px}
+#gloss dd{margin:0}
+#gloss sub{font-size:.7em}
+#gloss button{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px}
+#gloss .x{position:absolute;top:8px;right:10px;min-width:48px;min-height:48px;font-size:26px;line-height:1}
+#gloss .pg{font-size:17px;padding:4px 12px;min-height:40px;margin-right:8px;color:var(--blue);font-weight:700}
+#glossBtn{color:var(--blue);border-color:var(--blue)}
+#gloss .gl{display:flex;flex-wrap:wrap;gap:8px}
+#gloss .gl button{font-size:18px;padding:6px 14px;min-height:44px;font-weight:700;color:var(--blue)}
 ruby{ruby-align:center}
 ruby rt{font-size:max(13px,.5em);font-weight:400;color:var(--sub);letter-spacing:0}
 nav{display:flex;align-items:center;justify-content:space-between;padding:6px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--sub)}
@@ -393,7 +406,8 @@ nav button:disabled{opacity:.4;cursor:default}
     <div>複素数 <b>a＋jb</b> の大きさと角度を計算できる</div>
     <div>R・L の回路の<b>インピーダンス Z</b> と電流を計算できる</div>
   </div>
-  <p class="pt" style="margin-top:10px;font-size:21px">今日は<b>ノートに計算する日</b>。ノートと電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
+  <p class="pt" style="margin-top:8px;font-size:19px;color:var(--sub)">青い太字の用語（点線つき）をタップすると、くわしい説明が出ます。下の「用語」ボタンで一覧も見られます。</p>
+  <p class="pt" style="margin-top:4px;font-size:21px">今日は<b>ノートに計算する日</b>。ノートと電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
 </section>
 
 <section class="slide" data-part="1" data-note="左は乾電池と電球（直流）、右は発電機と電球（交流）。赤い点は電流の向きと速さ（ここでは電流の向き＝赤い点の進む向き）。直流はいつも同じ向き・同じ速さ。交流は、進んでは止まり、逆にもどる。下のグラフは電流を時間で見たもの。直流はまっすぐ、交流は波（＋が右回り、−が左回り）。黄色い点線をタップすると止まる（もう一度で動く）。発問：交流の電球の明るさは？ → 電流が 0 になる瞬間は暗い。本当は 1 秒に 100 回明るさが変わっているが、速すぎて目には見えない。右の表で、直流（DC：Direct Current）・交流（AC：Alternating Current）のことばと例を確認。">
@@ -817,14 +831,15 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <div id="note" hidden></div>
+<div id="gloss" hidden role="dialog" aria-label="用語の説明"></div>
 <span id="ver"></span>
 <div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
-<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><button id="glossBtn">用語</button> <span id="pg"></span> <button id="next">次へ →</button></span></nav>
 </div></div>
 
 <script>
 (()=>{
-const VER="2026-12-21e";
+const VER="2026-12-22a";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -1757,8 +1772,67 @@ window.__F.NB=NB;
   const walk=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const seen=new Set();const span=document.createElement('span');
-    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term">${map.get(m)}</span>`);
+    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term" data-w="${m}" role="button" tabindex="0">${map.get(m)}</span>`);
     t.replaceWith(...span.childNodes)}
+  // 表・たとえ・整理の枠の中の用語も、タップできるようにする（ふりがなはつけない：表の形をくずさないため）
+  const skip2=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.stat,.ckList,.drill,.nbc,.rei,.q,h2,.story,.nextq,.road');
+  const nodes2=[];document.querySelectorAll('.slide .cmp,.slide .tatoe,.slide .steps4,.slide .pts,.slide .msg').forEach(box=>{
+    const w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);while(w2.nextNode()){const t=w2.currentNode;if(t.parentElement&&!skip2(t.parentElement)&&re.test(t.nodeValue))nodes2.push(t);re.lastIndex=0}});
+  for(const t of new Set(nodes2)){const span=document.createElement('span');
+    span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term" data-w="${m}" role="button" tabindex="0">${m}</span>`);
+    t.replaceWith(...span.childNodes)}
+})();
+
+/* ---- 用語の説明（2026-12-22 つよしさん：生徒がひとりで読んでも分かるように。用語をタップすると説明の窓が出る。下のバーの「用語」で一覧） ----
+   1語に：読み・ひとことで・たとえや身近な例・式と単位・出てくるページ。ページの番号を押すとそのページへ飛ぶ */
+const GLOSS={
+ '直流':{y:'ちょくりゅう',a:'向きも大きさも変わらない電気です。',b:'乾電池、USB、スマホやパソコンの中の電気。一方通行の道のように、電流はいつも同じ向きに流れます。',c:'記号 DC（Direct Current）。グラフはまっすぐな線。',p:[3]},
+ '交流':{y:'こうりゅう',a:'向きと大きさが、周期的に入れかわる電気です。',b:'コンセントの電気。電流は進んでは止まり、逆にもどる、をくり返します（のこぎりの動き）。',c:'記号 AC（Alternating Current）。v＝V<sub>m</sub> sin ωt',p:[3,4,10]},
+ '正弦波交流':{y:'せいげんはこうりゅう',a:'波の形が sin（サイン）のグラフになる交流です。',b:'発電機のコイルを一定の速さで回すと、電圧はこの形になります。観覧車のゴンドラの高さと同じ形です。',c:'v＝V<sub>m</sub> sin θ（θ＝コイルの回った角度）',p:[4]},
+ '変圧器':{y:'へんあつき',a:'交流の電圧を上げたり下げたりする機械です。',b:'電柱の上の灰色の箱（柱上変圧器）。発電所から高い電圧で送り、家の近くで 100V に下げます。',c:'2つのコイルの巻き数の比で、電圧の比が決まります。直流には使えません。',p:[3]},
+ '磁力線':{y:'じりょくせん',a:'磁石の力の向きを表す線です。N 極から出て S 極へ入ります。',b:'磁石の上に砂鉄をまくと見える模様です。',c:'導線が磁力線を直角に横切るとき、いちばん大きな電圧が生まれます（電磁誘導）。',p:[4]},
+ '周期':{y:'しゅうき',a:'波1つ分（1回）にかかる時間です。',b:'ブランコが1往復するのにかかる時間。',c:'記号 T、単位 秒［s］。T＝1/f。50Hz なら T＝0.02 s（20 ms）。',p:[5,7]},
+ '周波数':{y:'しゅうはすう',a:'1秒間に波がくり返す回数です。',b:'ブランコが1秒間に何往復するか。東日本のコンセントは 50Hz、西日本は 60Hz。',c:'記号 f、単位 ヘルツ［Hz］。f＝1/T。',p:[5,7]},
+ '角周波数':{y:'かくしゅうはすう',a:'1秒間に回る角度です（角度はラジアンで表します）。',b:'発電機のコイル（観覧車）が1秒間にどれだけ回るか。1回転は 2π rad。',c:'記号 ω（オメガ）、単位［rad/s］。ω＝2πf。50Hz なら約 314 rad/s。',p:[6,7]},
+ '瞬時値':{y:'しゅんじち',a:'その瞬間の電圧や電流の値です。',b:'車のスピードメーターの針が、いま指している速さ。',c:'小文字の v や i で書きます。v＝V<sub>m</sub> sin ωt',p:[10]},
+ '最大値':{y:'さいだいち',a:'波のいちばん高い所の値です。',b:'スピードメーターの針がいちばん高く振れた所。コンセント 100V の最大値は約 141V。',c:'記号 V<sub>m</sub>。V<sub>m</sub>＝√2 × 実効値',p:[10,13]},
+ '実効値':{y:'じっこうち',a:'同じ熱・同じ明るさになる直流の電圧です。ふつう交流の「何ボルト」はこの値です。',b:'電気ポットでお湯を沸かすとき、同じ時間で沸かせる直流の電圧。コンセントの 100V は実効値。',c:'記号 V（大文字）。V＝V<sub>m</sub>/√2 ≒ 0.707 V<sub>m</sub>',p:[12,13]},
+ '平均値':{y:'へいきんち',a:'波の山1つ分（半周期）をならした平均の値です。',b:'1周期全部で平均すると、＋と−が打ち消し合って 0 になります。だから半周期で考えます。',c:'記号 V<sub>a</sub>。V<sub>a</sub>＝2V<sub>m</sub>/π ≒ 0.637 V<sub>m</sub>',p:[13]},
+ '位相':{y:'いそう',a:'波の山が来る時刻（角度）のずれです。',b:'輪唱で、先に歌い出した人は「進み」、あとの人は「遅れ」。',c:'角度で表します。v＝V<sub>m</sub> sin(ωt＋θ) の θ。',p:[11,18]},
+ '初位相':{y:'しょいそう',a:'時刻 t＝0 のときの角度です。',b:'θ が＋なら進み、−なら遅れ。',c:'v＝V<sub>m</sub> sin(ωt＋θ) の θ。単位はラジアン［rad］。',p:[11]},
+ 'ベクトル':{y:'',a:'大きさと向きをもつ量を、矢印で表したものです。',b:'天気予報の風の矢印（長さ＝強さ、向き＝風向き）。交流では、長さ＝大きさ、角度＝位相。',c:'2本の矢印は、つないで足します（三角形の残りの辺）。',p:[18,19]},
+ 'ベクトル図':{y:'',a:'回る矢印を、ある瞬間で止めて描いた図です。',b:'同じ周波数の交流は同じ速さで回るので、角度の差は変わりません。だから止めて考えてよいのです。',c:'矢印の長さは、ふつう実効値で描きます。',p:[18,19]},
+ '複素数':{y:'ふくそすう',a:'a＋jb の形の数です。平面の上の矢印を、1つの数で表せます。',b:'地図で「東へ a 歩、北へ b 歩」と言うのと同じ。',c:'a を実部、b を虚部といいます。大きさ √(a²＋b²)',p:[20,21,22]},
+ '虚数単位':{y:'きょすうたんい',a:'2乗すると −1 になる数です。',b:'数学では i と書きますが、電気では i は電流なので j と書きます。× j で矢印が 90° 回ります。',c:'j²＝−1。× j＝90° 進む、× (−j)＝90° 遅れる',p:[20]},
+ '実部':{y:'じつぶ',a:'複素数 a＋jb の a（j がついていない方）です。',b:'複素平面の横の位置（地図の東西）。',c:'極形式からは a＝r cos θ',p:[21]},
+ '虚部':{y:'きょぶ',a:'複素数 a＋jb の b（j がついた方の数）です。',b:'複素平面のたての位置（地図の南北）。',c:'極形式からは b＝r sin θ',p:[21]},
+ '実軸':{y:'じつじく',a:'複素平面の横の軸です。ふつうの数が並びます。',b:'地図の東西の線。',c:'',p:[21]},
+ '虚軸':{y:'きょじく',a:'複素平面のたての軸です。j のついた数が並びます。',b:'地図の南北の線。',c:'',p:[20,21]},
+ '絶対値':{y:'ぜったいち',a:'複素数を矢印で表したときの長さです。',b:'東へ 3 歩・北へ 4 歩なら、まっすぐ 5 歩の距離。',c:'|a＋jb|＝√(a²＋b²)（三平方の定理）。3＋j4 → 5',p:[21,22]},
+ '偏角':{y:'へんかく',a:'複素数を矢印で表したときの角度です。横の軸から左回りにはかります。',b:'地図で、東から北へ何度の方角か。',c:'θ＝tan<sup>−1</sup>(b/a)。電卓は SHIFT → tan（DEG モード）。3＋j4 → 約 53.1°',p:[21,22]},
+ '複素平面':{y:'ふくそへいめん',a:'横を実軸、たてを虚軸にした平面です。複素数は、この上の点（矢印）になります。',b:'地図と同じ。東＝実部、北＝虚部。',c:'',p:[20,21]},
+ '直交形式':{y:'ちょっこうけいしき',a:'複素数を a＋jb と書く書き方です。',b:'「東へ a、北へ b」と道順で言う言い方。足し算・引き算はこの形が楽です。',c:'極形式へ：r＝√(a²＋b²)、θ＝tan<sup>−1</sup>(b/a)',p:[22,23]},
+ '極形式':{y:'きょくけいしき',a:'複素数を r∠θ（大きさ r、角度 θ）と書く書き方です。',b:'「θ の方角へ、まっすぐ r 進む」と言う言い方。掛け算・割り算はこの形が楽です。',c:'直交形式へ：a＝r cos θ、b＝r sin θ',p:[22,23]},
+ '共役複素数':{y:'きょうやくふくそすう',a:'a＋jb の虚部の符号を逆にした a−jb のことです。',b:'複素平面で、横の軸について折り返した点。',c:'(a＋jb)(a−jb)＝a²＋b²（実数になる）。割り算で使います。',p:[]},
+ 'リアクタンス':{y:'',a:'コイルやコンデンサの、交流に対する「通りにくさ」です。交流での抵抗のようなものです。',b:'コイルは電流の変化をじゃまし、コンデンサは電気をためては返します。どちらも熱にはなりません。',c:'単位 Ω。X<sub>L</sub>＝2πfL（周波数が高いほど大きい）、X<sub>C</sub>＝1/(2πfC)（周波数が高いほど小さい）',p:[24,26]},
+ 'インピーダンス':{y:'',a:'交流に対する、回路全体の「通りにくさ」です。',b:'R（熱にする通りにくさ）と X（ためて返す通りにくさ）は向きが 90° ちがうので、複素数でまとめます。',c:'記号 Z、単位 Ω。Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)、|Z|＝√(R²＋X²)、I＝V/|Z|',p:[25,26,27]},
+};
+(function(){
+  const g=$('gloss');
+  function show(w){const q=GLOSS[w];if(!q)return;
+    g.innerHTML=`<button class="x" aria-label="とじる">×</button><h3>${w}${q.y?`<span class="rd">${q.y}</span>`:''}</h3><dl><dt>ひとことで</dt><dd>${q.a}</dd><dt>たとえ・例</dt><dd>${q.b}</dd>${q.c?`<dt>式・単位</dt><dd>${q.c}</dd>`:''}${q.p.length?`<dt>出てくる所</dt><dd>${q.p.map(n=>`<button class="pg" data-n="${n}">${String(n).padStart(2,'0')}枚目へ</button>`).join('')}</dd>`:''}</dl>`;
+    g.hidden=false}
+  function list(){const ks=Object.keys(GLOSS);
+    g.innerHTML=`<button class="x" aria-label="とじる">×</button><h3>用語の一覧<span class="rd">押すと説明が出ます</span></h3><div class="gl">${ks.map(k=>`<button data-w="${k}">${k}</button>`).join('')}</div>`;g.hidden=false}
+  g.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('x')){g.hidden=true;return}
+    if(b.dataset.w){show(b.dataset.w);return}
+    if(b.dataset.n){g.hidden=true;window.__go(+b.dataset.n-(SENSEI?0:1));}});
+  $('stage').addEventListener('click',e=>{const t=e.target.closest('.term');if(t&&t.dataset.w){e.stopPropagation();show(t.dataset.w);return}
+    if(!g.hidden&&!e.target.closest('#gloss,#glossBtn'))g.hidden=true});
+  $('glossBtn').onclick=e=>{e.stopPropagation();if(!g.hidden&&g.querySelector('.gl'))g.hidden=true;else list()};
+  addEventListener('keydown',e=>{if(e.key==='Escape')g.hidden=true});
+  window.__gloss={show,list,GLOSS};
 })();
 
 /* ---- 今日の流れのいまの段階（右上）と、ページの下の「次：」 ---- */
