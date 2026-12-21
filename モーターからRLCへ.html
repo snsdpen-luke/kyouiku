@@ -270,13 +270,13 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 04 ブラシ付き DC モーターの中身 -->
-<section class="slide" data-ch="1" data-next="ブラシの弱点をどうする？ モーターのなかまを見ます" data-note="いきなり最新のモーターは見せず、まず昔からある形（ブラシ付き DC モーター）から。前回のおもちゃのモーターと同じ形で、最初は外から見た立体の図が出る。絵をタップ → 2つに切れて切り口が見える → もう一度タップ → 切り口を正面から見た図（輪切りの図）になる。「立体の図へ」（左上）でもどれる。生徒が輪切りの図と実物の形を結びつけられるよう、ここは急がない。外側＝動かない磁石（固定子）、内側＝3本の歯にコイルを巻いた回転子。右の小さな図は、軸のおくにある整流子とブラシ。電池（黄色い点線）をタップすると電流が流れて回る。コイルは電流が流れると電磁石になり、歯の先が N 極・S 極になる（青・黄）。ブラシが整流子の切れ目を通るたびに、そのコイルの電流の向きが入れかわり、N・S が入れかわる → だから同じ向きに回りつづける。回転子の黄色い丸をつかんでゆっくり回すと、入れかわる瞬間が見える。部品をタップすると名前。発問：ブラシの弱点は？（こすれてすり減る・火花・音）→ 次のページでなかまを見て、6枚目でブラシをなくしたモーターへ。">
+<section class="slide" data-ch="1" data-next="ブラシの弱点をどうする？ モーターのなかまを見ます" data-note="いきなり最新のモーターは見せず、まず昔からある形（ブラシ付き DC モーター）から。前回のおもちゃのモーターと同じ形で、最初はモーターが回る原理の図（磁石の間で四角いコイル1巻きが回る。電流＝赤、磁界＝青、力＝黄。前回のフレミング左手・整流子のふりかえり）。絵をタップすると、外から見た立体の図になる。絵をタップ → 2つに切れて切り口が見える → もう一度タップ → 切り口を正面から見た図（輪切りの図）になる。「立体の図へ」（左上）でもどれる。生徒が輪切りの図と実物の形を結びつけられるよう、ここは急がない。外側＝動かない磁石（固定子）、内側＝3本の歯にコイルを巻いた回転子。右の小さな図は、軸のおくにある整流子とブラシ。電池（黄色い点線）をタップすると電流が流れて回る。コイルは電流が流れると電磁石になり、歯の先が N 極・S 極になる（青・黄）。ブラシが整流子の切れ目を通るたびに、そのコイルの電流の向きが入れかわり、N・S が入れかわる → だから同じ向きに回りつづける。回転子の黄色い丸をつかんでゆっくり回すと、入れかわる瞬間が見える。部品をタップすると名前。発問：ブラシの弱点は？（こすれてすり減る・火花・音）→ 次のページでなかまを見て、6枚目でブラシをなくしたモーターへ。">
   <span class="no">04</span>
-  <h2>まずは昔からある形：ブラシ付き DC モーター</h2>
+  <h2>回る原理から、ブラシ付き DC モーターへ</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="cut" viewBox="0 0 664 440" role="img" aria-label="ブラシ付き DC モーターを輪切りにした図。外側に磁石、内側にコイルの回転子、右に整流子とブラシ"></svg></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <p class="pt" style="font-size:19px;color:var(--sub)">まず立体の図をタップして輪切りにします。切り口の図では、電池（黄色い点線）をタップすると回ります。回転子の黄色い丸は、つかんで回せます。</p>
+      <p class="pt" style="font-size:19px;color:var(--sub)">絵をタップすると、原理 → 立体 → 輪切りの順に進みます。輪切りの図では、電池（黄色い点線）をタップすると回ります。回転子の黄色い丸は、つかんで回せます。</p>
       <p class="pt" id="cutTxt" style="min-height:4.4em;font-size:21px"></p>
       <table class="cmp" style="font-size:18px">
         <tr><th>外（動かない）</th><th>中（回る）</th><th>電流の切りかえ</th></tr>
@@ -533,7 +533,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21h";
+const VER="2026-12-21i";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -665,16 +665,20 @@ function cut3D(s,o){
   const lf=txt(g,xb+rx+gap/2+6,cy-ry-16,'切り口',{'font-size':20,fill:BLUE});
   const ar=el('path',{d:`M${xb+rx+gap/2} ${cy-ry-8}L${xb+rx*.6} ${cy-ry*.55}`,stroke:BLUE,'stroke-width':3,fill:'none'},g);
   const hit=el('rect',{x:0,y:0,width:W,height:H,fill:'#fff',opacity:0},g);
-  const back=el('g',{},s);txt(back,52,25,'立体の図へ',{'font-size':15,fill:DYEL});dashBox(back,4,5,96,30);
+  const back=el('g',{},s);txt(back,52,25,o.intro?'はじめの図へ':'立体の図へ',{'font-size':15,fill:DYEL});dashBox(back,4,5,96,30);
   const bh=el('rect',{x:0,y:0,width:104,height:40,fill:'#fff',opacity:0},back);
   s.insertBefore(back,g);
-  let st=0;
-  function set(n){st=n;g.style.display=n<2?'':'none';Rg.style.transform=n===1?`translate(${gap}px,0)`:'';
+  let st=0,gi=null;const first=o.intro?-1:0;
+  if(o.intro){gi=el('g',{},s);el('rect',{x:0,y:0,width:W,height:H,fill:'#fff'},gi);o.intro(gi,()=>st===-1&&onSlide(s));
+    txt(gi,W/2,H-14,'絵をタップ → 本物のモーターを見る',{'font-size':20,fill:DYEL});
+    grab(el('rect',{x:0,y:0,width:W,height:H,fill:'#fff',opacity:0},gi),s,{tap:()=>set(0)})}
+  function set(n){st=n;if(gi)gi.style.display=n===-1?'':'none';if(n===-1){$(o.txt).innerHTML=o.imsg;return}
+    g.style.display=n<2?'':'none';Rg.style.transform=n===1?`translate(${gap}px,0)`:'';
     ring.setAttribute('opacity',n===0?1:0);fg.style.opacity=n===1?1:0;lf.setAttribute('opacity',n===1?1:0);ar.setAttribute('opacity',n===1?1:0);
     ttl.textContent=n===0?o.title:'輪切りにしたところ';ask.textContent=n===0?'モーターをタップ → 輪切りにする':'もう一度タップ → 切り口を正面から見る';
     if(n<2)$(o.txt).innerHTML=o.msgs[n];else o.resume()}
-  grab(hit,s,{tap:()=>set(st+1)});grab(bh,s,{tap:()=>set(0)});
-  set(0);
+  grab(hit,s,{tap:()=>set(st+1)});grab(bh,s,{tap:()=>set(first)});
+  set(first);
 }
 
 /* ---- 04 ブラシ付き DC モーターの輪切り。外＝磁石（左 N・右 S）、中＝3本の歯のコイル（回転子）。
@@ -755,6 +759,46 @@ function cut3D(s,o){
     requestAnimationFrame(step)}
   paint();say();requestAnimationFrame(step);
   cut3D(s,{W:664,H:440,txt:'cutTxt',title:'外から見たブラシ付き DC モーター',resume:say,
+    imsg:'モーターが回る<b>原理</b>です（前回のふりかえり）。磁石の間のコイルに<b>電流</b>を流すと、<b>力</b>がはたらいて回ります。半回転ごとに<b>整流子</b>が電流の向きを入れかえるので、回りつづけます。',
+    intro:(G,live)=>{const g=el('g',{transform:'translate(332 222) scale(1.32) translate(-352 -205)'},G);
+      const CX=372,CY=196,d=90,r=86,pj=(x,y,z)=>[CX+x-z*.45,CY-y+z*.32],pt=(x,y,z)=>pj(x,y,z).map(v=>v.toFixed(1)).join(' ');
+      const poly=(pts,fill)=>el('path',{d:'M'+pts.map(q=>pt(...q)).join('L')+'z',fill,stroke:INK,'stroke-width':2.5,'stroke-linejoin':'round'},g);
+      const box=(x0,x1,fill,top,side)=>{const y0=-62,y1=62;poly([[x0,y1,d],[x1,y1,d],[x1,y1,-d],[x0,y1,-d]],top);poly([[x1,y0,d],[x1,y1,d],[x1,y1,-d],[x1,y0,-d]],side);poly([[x0,y0,d],[x1,y0,d],[x1,y1,d],[x0,y1,d]],fill)};
+      txt(G,332,32,'モーターが回る原理（コイル1巻き）',{'font-size':24});
+      box(-270,-178,BLUE,'#5b8fe6','#1349a8');box(178,270,YEL,'#f8dc66','#c99a00');
+      {const [x,y]=pj(-224,0,d);txt(g,x,y+12,'N',{'font-size':34,fill:'#fff'})}{const [x,y]=pj(224,0,d);txt(g,x,y+12,'S',{'font-size':34})}
+      for(const z of [-50,40]){const a=pj(-170,0,z),b=pj(170,0,z);el('path',{d:`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,stroke:BLUE,'stroke-width':3,'stroke-dasharray':'10 7',opacity:.75},g);
+        el('path',{d:`M${b[0]} ${b[1]}l-14 -7v14z`,fill:BLUE,opacity:.75},g)}
+      {const [x,y]=pj(0,0,-50);txt(g,x,y-10,'磁界',{'font-size':17,fill:BLUE})}
+      const loop=el('path',{fill:'none',stroke:'#b26a1e','stroke-width':7,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+      const mk=(col,w)=>el('path',{fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+      const arrow=(e,x1,y1,x2,y2,h)=>{const a=Math.atan2(y2-y1,x2-x1),f=(t)=>`${(x2-h*Math.cos(a+t)).toFixed(1)} ${(y2-h*Math.sin(a+t)).toFixed(1)}`;
+        e.setAttribute('d',`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${f(.5)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${f(-.5)}`)};
+      const iL=mk(RED,5),iR=mk(RED,5),fL=mk(YEL,8),fR=mk(YEL,8);
+      const tI=txt(g,0,0,'電流',{'font-size':17,fill:RED}),tF=txt(g,0,0,'力',{'font-size':20,fill:DYEL});
+      // 整流子・ブラシ・電池（手前）
+      const [kx,ky]=pj(0,0,d+56);
+      const cA=el('path',{fill:'none',stroke:'#c99a00','stroke-width':9},g),cB=el('path',{fill:'none',stroke:'#8a6a00','stroke-width':9},g);
+      el('rect',{x:kx-36,y:ky-8,width:16,height:16,fill:INK},g);el('rect',{x:kx+20,y:ky-8,width:16,height:16,fill:INK},g);
+      el('path',{d:`M${kx-36} ${ky}H${kx-70}V${ky+74}H${kx-12}M${kx+36} ${ky}H${kx+70}V${ky+74}H${kx+10}`,fill:'none',stroke:RED,'stroke-width':4},g);
+      el('line',{x1:kx-12,y1:ky+58,x2:kx-12,y2:ky+90,stroke:INK,'stroke-width':4},g);el('line',{x1:kx+8,y1:ky+66,x2:kx+8,y2:ky+82,stroke:INK,'stroke-width':8},g);
+      txt(g,kx-24,ky+54,'＋',{'font-size':16,fill:RED});txt(g,kx+80,ky+50,'整流子とブラシ',{'font-size':15,fill:SUB,'text-anchor':'start'});el('path',{d:`M${kx+78} ${ky+44}L${kx+30} ${ky+14}`,stroke:SUB,'stroke-width':1.5},g);txt(g,kx+34,ky+96,'電池',{'font-size':15,fill:SUB});
+      let th=20,last=0;
+      const arc=(a0,a1)=>{const q=a=>`${(kx+18*Math.cos(a/R2D)).toFixed(1)} ${(ky-18*Math.sin(a/R2D)).toFixed(1)}`;return `M${q(a0)}A18 18 0 0 0 ${q(a1)}`};
+      function draw(){const c=Math.cos(th/R2D),sn=Math.sin(th/R2D),ax=r*c,ay=r*sn;
+        const A1=pj(ax,ay,d),A2=pj(ax,ay,-d),B2=pj(-ax,-ay,-d),B1=pj(-ax,-ay,d),ka=pj(18*c,18*sn,d+56),kb=pj(-18*c,-18*sn,d+56);
+        loop.setAttribute('d','M'+[ka,A1,A2,B2,B1,kb].map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L'));
+        cA.setAttribute('d',arc(th-78,th+78));cB.setAttribute('d',arc(th+102,th+258));
+        // 左にある辺：電流は手前→おく、力は上。右にある辺：電流はおく→手前、力は下
+        const Lx=ax<0?[ax,ay]:[-ax,-ay],Rx=[-Lx[0],-Lx[1]];
+        const l1=pj(Lx[0],Lx[1],50),l2=pj(Lx[0],Lx[1],-40),r1=pj(Rx[0],Rx[1],-50),r2=pj(Rx[0],Rx[1],40);
+        arrow(iL,l1[0],l1[1]-12,l2[0],l2[1]-12,13);arrow(iR,r1[0],r1[1]-12,r2[0],r2[1]-12,13);
+        const lm=pj(Lx[0],Lx[1],0),rm=pj(Rx[0],Rx[1],0),k=Math.abs(c)<.12?0:1;
+        fL.setAttribute('opacity',k);fR.setAttribute('opacity',k);
+        arrow(fL,lm[0],lm[1]-8,lm[0],lm[1]-64,16);arrow(fR,rm[0],rm[1]+8,rm[0],rm[1]+64,16);
+        tI.setAttribute('x',l2[0]+8);tI.setAttribute('y',l2[1]-24);tF.setAttribute('x',lm[0]-20);tF.setAttribute('y',lm[1]-48);tF.setAttribute('opacity',k)}
+      function step(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(live()){th-=70*dt;draw()}requestAnimationFrame(step)}
+      draw();requestAnimationFrame(step)},
     msgs:['これが<b>外から見た</b>モーターです。中はどうなっているでしょう。絵をタップして、<b>輪切り</b>にしてみましょう。',
           '2つに切りました。白い面が<b>切り口</b>です。もう一度タップして、切り口を<b>正面から</b>見ましょう。'],
     face:(g,R)=>{const q=el('g',{transform:`scale(${(R/205).toFixed(3)}) translate(${-c} ${-c})`},g);
