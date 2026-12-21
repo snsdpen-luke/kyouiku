@@ -401,8 +401,8 @@ nav button:disabled{opacity:.4;cursor:default}
   <h2>直流と交流</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.35"><svg id="dcac" viewBox="0 0 600 430" role="img" aria-label="乾電池と電球の回路、発電機と電球の回路、電流のグラフ"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <table class="cmp" style="font-size:20px">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px">
+      <table class="cmp" style="font-size:18px">
         <tr><th style="width:4.2em"></th><th>直流（DC）</th><th>交流（AC）</th></tr>
         <tr><th>向き</th><td>いつも同じ</td><td><b>周期的に入れかわる</b></td></tr>
         <tr><th>大きさ</th><td>一定</td><td>たえず変わる</td></tr>
@@ -411,6 +411,7 @@ nav button:disabled{opacity:.4;cursor:default}
       </table>
       <p class="pt" style="font-size:20px">回路の<b>黄色い点線</b>をタップすると止まります。交流の電流は、どう動いている？</p>
       <div class="tatoe"><b class="tt">たとえ</b>直流は<b>一方通行の道</b>。交流は<b>のこぎり</b>：行ったり来たりしても木は切れる。電球も、向きが入れかわっても光ります。</div>
+      <p class="pt" style="font-size:18px;margin:0">家や工場が交流を使うのは、<b>変圧器</b>で電圧を上げ下げしやすいからです。発電所から高い電圧で送り、家の近くで 100V に下げています。</p>
     </div>
   </div>
 </section>
@@ -605,7 +606,8 @@ nav button:disabled{opacity:.4;cursor:default}
       <p class="pt" style="font-size:20px;color:var(--sub)">青い矢印の先の<b>黄色い丸</b>をつかんで回しましょう。</p>
       <div class="stat" id="rotTxt" style="min-height:5.2em"></div>
       <div class="pts"><div style="font-size:22px">矢印の<b>長さ</b>＝大きさ</div><div style="font-size:22px">矢印の<b>角度</b>＝位相</div></div>
-      <p class="pt" style="font-size:20px">2本は同じ速さで回るので、角度の差は変わりません。止めた図（<b>ベクトル図</b>）で考えられます。</p>
+      <p class="pt" style="font-size:19px">2本は同じ速さで回るので、角度の差は変わりません。止めた図（<b>ベクトル図</b>）で考えられます。</p>
+      <p class="pt" style="font-size:18px;border-left:5px solid var(--yel);padding-left:8px">どの瞬間も v<sub>R</sub>＋v<sub>L</sub>＝v です。でも山の来る時刻がずれているので、大きさだけを足して 60＋80 とすると合いません。</p>
     </div>
   </div>
 </section>
@@ -668,7 +670,7 @@ nav button:disabled{opacity:.4;cursor:default}
     <tr><td><b>極形式</b></td><td><b>r∠θ</b></td><td class="l">θ の向きに、長さ r</td><td class="l">a＝r cos θ<br>b＝r sin θ</td></tr>
   </table>
   <div class="tatoe" style="font-size:23px;margin-bottom:16px"><b class="tt">たとえ</b>地図の道順と同じです。「東へ 3歩、北へ 4歩」（直交形式 3＋j4）と言っても、「北東の 53.1° の向きへ、まっすぐ 5歩」（極形式 5∠53.1°）と言っても、着く場所は同じです。</div>
-  <div class="steps4" style="font-size:22px"><div><b>j のきまり</b>j²＝−1</div><div><b>× j・× (−j)</b>90° 進む・90° 遅れる</div><div><b>足し算</b>実部どうし・虚部どうし</div><div><b>電卓</b>角度は DEG（度）</div></div>
+  <div class="steps4" style="font-size:22px"><div><b>j のきまり</b>j²＝−1</div><div><b>× j・× (−j)</b>90° 進む・90° 遅れる</div><div><b>足し算</b>実部どうし・虚部どうし</div><div><b>tan<sup>−1</sup>(b/a)</b>tan がその値になる角度。電卓は SHIFT→tan（DEG）</div></div>
 </section>
 
 <section class="slide" data-part="2" data-note="例題3（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。前半は直交形式→極形式（√ と tan⁻¹）、後半は極形式→直交形式（cos と sin）。tan⁻¹(0.75)≒36.87°、sin 60°≒0.866。">
@@ -691,16 +693,17 @@ nav button:disabled{opacity:.4;cursor:default}
   <h2>R・L・C を複素数で表す</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.5"><svg id="elem" viewBox="0 0 600 430" role="img" aria-label="抵抗・コイル・コンデンサと、電流と電圧の矢印"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px">
-      <p class="pt" style="font-size:20px;color:var(--sub)">上の部品を<b>タップ</b>して切りかえましょう。</p>
-      <table class="cmp" id="elemTbl" style="font-size:20px">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px">
+      <p class="pt" style="font-size:18px;color:var(--sub)">上の部品を<b>タップ</b>して切りかえましょう。</p>
+      <table class="cmp" id="elemTbl" style="font-size:18px">
         <tr><th></th><th>電圧の向き</th><th>式</th></tr>
         <tr data-k="0"><th>R</th><td>電流と同じ</td><td>V＝RI</td></tr>
         <tr data-k="1"><th>L</th><td>90° 進む</td><td>V＝<b>j</b>X<sub>L</sub>I</td></tr>
         <tr data-k="2"><th>C</th><td>90° 遅れる</td><td>V＝<b>−j</b>X<sub>C</sub>I</td></tr>
       </table>
-      <div class="stat" id="elemTxt" style="min-height:4.6em;font-size:20px"></div>
-      <p class="pt" style="font-size:18px">X<sub>L</sub>＝ωL＝2πfL、X<sub>C</sub>＝1/ωC＝1/2πfC。リアクタンスといい、単位は Ω。</p>
+      <div class="stat" id="elemTxt" style="min-height:4.4em;font-size:18px"></div>
+      <p class="pt" style="font-size:17px;margin:0">X<sub>L</sub>＝2πfL、X<sub>C</sub>＝1/2πfC を<b>リアクタンス</b>といいます。交流での「抵抗のようなもの」で、単位は Ω。</p>
+      <p class="pt" style="font-size:17px;margin:0;border-left:5px solid var(--yel);padding-left:8px"><b>なぜ L は 90° 進む？</b> コイルは電流の変化をじゃまします。電流が 0 を通る瞬間がいちばん大きく変わるので、そこで電圧が最大。だから電圧の山は電流の山より 1/4 周期（90°）早く来ます。</p>
     </div>
   </div>
 </section>
@@ -821,7 +824,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21d";
+const VER="2026-12-21e";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
