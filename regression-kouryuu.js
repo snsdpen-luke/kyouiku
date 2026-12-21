@@ -269,6 +269,15 @@ console.log('9 用語の説明（タップで窓）');
   ok('「くわしく」を押すと補足の窓（12 枚目：√2 のわけ）', !g6.hidden && g6.textContent.includes('√2') && g6.textContent.includes('実効値'));
   g6.querySelector('.x').click(); ok('補足の窓も × でとじる', g6.hidden);
   ok('補足にまちがえやすい点（赤）がある', Object.values(M).filter(m => m[1].includes('class="red"')).length >= 10); }
+{ const w7 = open(), d7 = w7.document, S = w7.__STEPS, N1 = w7.__NB, N2 = w7.__F.NB, g7 = d7.getElementById('gloss');
+  const all = [...['r1','r2','ou'].map(k => [k, N1[k]]), ...['f1','f2','f3'].map(k => [k, N2[k]])];
+  ok('類題・応用・練習 32 問すべてに4行の途中式', all.every(([k, L]) => S[k] && S[k].length === L.length && S[k].every(w => w.length === 4)) && all.reduce((a, [, L]) => a + L.length, 0) === 32);
+  const num = x => (x.replace(/<[^>]+>/g, '').match(/−?\d+(\.\d+)?/g) || []);
+  const bad = all.flatMap(([k, L]) => L.map((q, i) => [k + (i + 1), num(q.a)[0], num(S[k][i][3])]).filter(([, a, w]) => a && !w.includes(a)));
+  ok('途中式の④の数が、答えの数と同じ', bad.length === 0, bad);
+  const c = d7.querySelector('.nbc[data-k="f2"][data-i="5"]'); c.click();
+  ok('類題をタップすると、答えと途中式の窓（4行）', c.classList.contains('show') && !g7.hidden && g7.querySelectorAll('.st4 li').length === 4 && g7.textContent.includes('√10000'));
+  c.click(); ok('もう一度タップすると答えも窓もとじる', !c.classList.contains('show') && g7.hidden); }
 console.log('7 エラー');
 setTimeout(() => {
   ok('スクリプトのエラーなし', errors.length === 0, errors);

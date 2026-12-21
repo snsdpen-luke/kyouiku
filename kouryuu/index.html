@@ -94,6 +94,13 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 #gloss .mb{font-size:20px;line-height:1.7}
 .hl{background:linear-gradient(transparent 52%,#fff36b 52%);font-weight:700}
 .red{color:#d62828;font-weight:700}
+#gloss .st4{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;font-size:20px;line-height:1.5}
+#gloss .st4 li{display:grid;grid-template-columns:140px 1fr;align-items:baseline;gap:10px;border-bottom:1px dashed #c9ced6;padding:2px 0}
+#gloss .st4 i{font-style:normal;font-weight:700;color:var(--sub);font-size:17px;white-space:nowrap}
+#gloss .st4 b{background:linear-gradient(transparent 52%,#fff36b 52%);font-weight:700}
+#gloss h3 .nbn{display:none}
+.st4{list-style:none;margin:0;padding:0}.st4 i{font-style:normal;color:var(--sub);margin-right:6px}
+.nbc .sw{font-size:14px;color:var(--sub);margin-left:10px}
 #gloss .gl{display:flex;flex-wrap:wrap;gap:8px}
 #gloss .gl button{font-size:18px;padding:6px 14px;min-height:44px;font-weight:700;color:var(--blue)}
 ruby{ruby-align:center}
@@ -844,7 +851,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-22b";
+const VER="2026-12-22c";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -1237,6 +1244,18 @@ function acSrc(g,x,y,r){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:INK,'stroke-
 })();
 
 /* ---- ノートに解く問題（類題1・類題2・応用）。答えの数 v は regression-kouryuu.js が別に計算して突き合わせる ---- */
+/* 類題・応用・練習の途中式（2026-12-22 つよしさん：計算は途中式まで見られるように。①式 ②数を入れる ③計算 ④答えと単位 の4行にそろえる） */
+const STEPS={
+r1:[['T＝1/f','T＝1/50','＝0.02','T＝0.02 s（20 ms）'],['T＝1/f','1 kHz＝1000 Hz なので T＝1/1000','＝0.001 s。ms にすると ×1000 で 1','T＝1 ms'],['f＝1/T','f＝1/0.01','＝100','f＝100 Hz'],['f＝1/T','2.5 ms＝0.0025 s なので f＝1/0.0025','＝400','f＝400 Hz'],['ω＝2πf','ω＝2×3.14×100','＝628','ω≒628 rad/s'],['f＝ω/2π、T＝1/f','f＝628/(2×3.14)＝628/6.28','f＝100、T＝1/100＝0.01','f＝100 Hz、T＝0.01 s']],
+r2:[['V＝V_m/√2','V＝100/1.414','＝70.72…','V≒70.7 V'],['V_m＝√2×V','V_m＝1.414×200','＝282.8','V_m≒283 V'],['V_m＝√2×V、V_a＝2V_m/π','V_m＝1.414×100＝141.4、V_a＝2×141.4/3.14','＝282.8/3.14＝90.06…','V_a≒90 V'],['v＝V_m sin ωt と見くらべる。V＝V_m/√2、f＝ω/2π','V_m＝200、ω＝377。V＝200/1.414、f＝377/6.28','V＝141.4…、f＝60.03…','V_m＝200 V、V≒141 V、f≒60 Hz'],['v＝V_m sin ωt','ωt＝100π×0.0025＝0.25π＝π/4（45°）','v＝100×sin 45°＝100×0.707＝70.7','v≒70.7 V'],['V_pp＝2V_m、V＝V_m/√2','V_pp＝2×50、V＝50/1.414','V_pp＝100、V＝35.36…','V_pp＝100 V、V≒35.4 V']],
+ou:[['v＝V_m sin ωt（V_m＝√2V、ω＝2πf）','V_m＝1.414×100、ω＝2×3.14×50','V_m≒141、ω≒314','v＝141 sin 314t［V］'],['V＝V_m/√2、f＝ω/2π、T＝1/f','V＝100√2/√2、f＝120π/2π','V＝100、f＝60、T＝1/60＝0.0167','100 V・60 Hz・約 16.7 ms'],['位相差＝θ1−θ2','π/6−(−π/3)','＝π/6＋2π/6＝3π/6＝π/2','π/2 rad（90°）。θ が大きい v1 が進み'],['P＝V²/R（V は実効値を使う）','P＝100²/50','＝10000/50＝200','P＝200 W（最大値 141V で計算すると 400 W になり、まちがい）']],
+f1:[['r＝√(a²＋b²)、θ＝tan⁻¹(b/a)','r＝√(3²＋4²)、θ＝tan⁻¹(4/3)','r＝√(9＋16)＝√25＝5、θ≒53.1°','5∠53.1°'],['r＝√(a²＋b²)、θ＝tan⁻¹(b/a)','r＝√(6²＋8²)、θ＝tan⁻¹(−8/6)','r＝√(36＋64)＝√100＝10、θ≒−53.1°','10∠−53.1°（実軸より下）'],['r＝√(a²＋b²)','r＝√(12²＋5²)','＝√(144＋25)＝√169＝13','r＝13'],['a＝r cos θ、b＝r sin θ','a＝10×cos 30°、b＝10×sin 30°','a＝10×0.866＝8.66、b＝10×0.5＝5','8.66＋j5'],['a＝r cos θ、b＝r sin θ','a＝5×cos 90°、b＝5×sin 90°','a＝5×0＝0、b＝5×1＝5','j5（真上の矢印）'],['j²＝−1','j³＝j²×j','＝(−1)×j','−j']],
+f2:[['Z＝R＋jX_L、|Z|＝√(R²＋X²)','Z＝6＋j8、|Z|＝√(6²＋8²)','＝√(36＋64)＝√100＝10','Z＝6＋j8 Ω、|Z|＝10 Ω'],['I＝V/|Z|','I＝100/10','＝10','I＝10 A'],['Z＝R−jX_C、|Z|＝√(R²＋X²)','Z＝40−j30、|Z|＝√(40²＋30²)','＝√(1600＋900)＝√2500＝50','Z＝40−j30 Ω、|Z|＝50 Ω'],['Z＝R＋j(X_L−X_C)、|Z|＝√(R²＋X²)','Z＝30＋j(80−40)＝30＋j40、|Z|＝√(30²＋40²)','＝√(900＋1600)＝√2500＝50','Z＝30＋j40 Ω、|Z|＝50 Ω'],['実部どうし・虚部どうしを足す','(2＋4)＋j(3＋(−1))','＝6＋j2','6＋j2'],['|Z|＝√(R²＋X_L²)、I＝V/|Z|','|Z|＝√(60²＋80²)、I＝200/|Z|','|Z|＝√(3600＋6400)＝√10000＝100、I＝200/100＝2','|Z|＝100 Ω、I＝2 A']],
+f3:[['|Z|＝√(R²＋X²)、I＝V/|Z|、V_R＝RI、V_L＝X_L I、θ＝tan⁻¹(X_L/R)','|Z|＝√(8²＋6²)、I＝100/|Z|、V_R＝8×I、V_L＝6×I、θ＝tan⁻¹(6/8)','|Z|＝10、I＝10、V_R＝80、V_L＝60、θ≒36.9°','10 Ω・10 A・80 V・60 V・約 36.9°'],['X_L＝2πfL、|Z|＝√(R²＋X_L²)、θ＝tan⁻¹(X_L/R)','X_L＝2×3.14×50×0.1、|Z|＝√(31.4²＋31.4²)','X_L＝31.4、|Z|＝31.4×1.414≒44.4、θ＝tan⁻¹(1)＝45°','X_L≒31.4 Ω、|Z|≒44.4 Ω、θ＝45°'],['I＝V/Z（割り算は、大きさは割る・角度は引く）','Z＝30＋j40＝50∠53.1°。I＝100∠0° ÷ 50∠53.1°','＝(100÷50)∠(0°−53.1°)','I＝2∠−53.1° A（電流は 53.1° 遅れる）'],['Z＝R＋j(X_L−X_C)、I＝V/|Z|','Z＝10＋j(20−20)、I＝100/|Z|','Z＝10（j の部分が消える）、I＝10','Z＝10 Ω、I＝10 A（これが次の「共振」）']]};
+const STEPN=['① 式','② 数を入れる','③ 計算','④ 答えと単位'];
+const stepSub=x=>x.replace(/([VXIZ])_([A-Za-z]+)/g,'$1<sub>$2</sub>');
+window.__STEPS=STEPS;
+const stepHtml=w=>'<ol class="st4">'+w.map((x,i)=>`<li><i>${STEPN[i]}</i><span>${i===3?'<b>'+stepSub(x)+'</b>':stepSub(x)}</span></li>`).join('')+'</ol>';
 const NB={
 r1:[
  {t:'周波数 50Hz の交流の周期 T は？',s:'T＝1/f＝1/50',a:'0.02 s（20 ms）',v:M.T(50)},
@@ -1261,7 +1280,7 @@ ou:[
  {t:'実効値 100V の交流を 50Ω の電熱線につないだ。消費電力 P は？',s:'P＝V²/R＝100²/50。実効値で計算する（最大値 141V で計算すると 2倍の 400W になってしまう）',a:'200 W',v:M.Pdc(100,50)},
 ]};
 const subn=x=>x.replace(/V_m/g,'V<sub>m</sub>').replace(/V_a/g,'V<sub>a</sub>').replace(/V_pp/g,'V<sub>pp</sub>');
-['r1','r2','ou'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q><p class="nbt"><span class="nbn">${i+1}</span>${subn(q.t)}</p><div class="sol">${subn(q.s)}<br>答え：<b>${subn(q.a)}</b></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
+['r1','r2','ou'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q data-k="${k}" data-i="${i}"><p class="nbt"><span class="nbn">${i+1}</span>${subn(q.t)}</p><div class="sol">答え：<b>${subn(q.a)}</b><span class="sw">途中式は下の窓</span></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
 window.__NB=NB;
 /* 例題：押すたびに1行ずつ出す（先生用は全部出ている） */
 document.querySelectorAll('.rei').forEach(r=>{if(SENSEI)r.querySelectorAll('.ln').forEach(x=>x.classList.add('on'))});
@@ -1352,7 +1371,7 @@ window.__QS=QS;
 {const sn=$('spNote');if(sn){const rows=[];
   rows.push(['例題1','60Hz の T と ω','T＝1/60≒0.0167 s（16.7 ms）、ω＝2×3.14×60≒377 rad/s','—']);
   rows.push(['例題2','v＝141 sin 314t','V<sub>m</sub> 141 V、V≒100 V、f＝50 Hz、T＝0.02 s、v(5ms)＝141 V','—']);
-  [['r1','類題1'],['r2','類題2'],['ou','応用1']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),subn(q.t),subn(q.a),subn(q.s)])));
+  [['r1','類題1'],['r2','類題2'],['ou','応用1']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),subn(q.t),subn(q.a),stepHtml(STEPS[k][i])])));
   sn.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>途中式</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td><span class="ans">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')+'</table>'}}
 endUpd();
 
@@ -1749,12 +1768,12 @@ f3:[
  {t:'100∠0° V の電源に Z＝30＋j40 Ω。電流 I を極形式で求めなさい。',s:'Z＝50∠53.1°。I＝100∠0° ÷ 50∠53.1°＝(100÷50)∠(0°−53.1°)（割り算は、大きさは割る・角度は引く）',a:'2∠−53.1° A（電流は 53.1° 遅れる）',v:100/M.abs(30,40),v2:-M.arg(30,40)},
  {t:'R＝10Ω、X_L＝20Ω、X_C＝20Ω の直列回路に 100V。Z と I は？',s:'Z＝10＋j(20−20)＝10（j の部分が消える）。I＝100/10',a:'Z＝10 Ω、I＝10 A。これが次の「共振」',v:100/M.abs(10,20-20)},
 ]};
-['f1','f2','f3'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q><p class="nbt"><span class="nbn">${i+1}</span>${sub(q.t)}</p><div class="sol">${sub(q.s)}<br>答え：<b>${sub(q.a)}</b></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
+['f1','f2','f3'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q data-k="${k}" data-i="${i}"><p class="nbt"><span class="nbn">${i+1}</span>${sub(q.t)}</p><div class="sol">答え：<b>${sub(q.a)}</b><span class="sw">途中式は下の窓</span></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
 window.__F.NB=NB;
 {const sn=$('spNote2');if(sn){const rows=[];
   rows.push(['例題3','4＋j3 → 極形式、20∠60° → a＋jb','5∠36.9°、10＋j17.3','r＝√(16＋9)＝5、θ＝tan<sup>−1</sup>(3/4)≒36.9°。a＝20 cos 60°＝10、b＝20 sin 60°≒17.3']);
   rows.push(['例題4','100V・R 30Ω・X<sub>L</sub> 40Ω','Z＝30＋j40 Ω、|Z|＝50 Ω、I＝2 A、V<sub>R</sub>＝60 V、V<sub>L</sub>＝80 V、θ≒53.1°','|V|＝√(60²＋80²)＝100 V']);
-  [['f1','練習'],['f2','類題3'],['f3','応用2']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),sub(q.t),sub(q.a),sub(q.s)])));
+  [['f1','練習'],['f2','類題3'],['f3','応用2']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),sub(q.t),sub(q.a),stepHtml(STEPS[k][i])])));
   sn.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>途中式</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td><span class="ans">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')+'</table>'}}
 
 })();
@@ -1834,6 +1853,7 @@ const GLOSS={
     if(b.dataset.w){show(b.dataset.w);return}
     if(b.dataset.n){g.hidden=true;window.__go(+b.dataset.n-(SENSEI?0:1));}});
   $('stage').addEventListener('click',e=>{const t=e.target.closest('.term');if(t&&t.dataset.w){e.stopPropagation();show(t.dataset.w);return}
+    const c=e.target.closest('.nbc[data-k]');if(c&&!e.target.closest('.term')){if(c.classList.contains('show')){const q=STEPS[c.dataset.k][+c.dataset.i];g.innerHTML=`<button class="x" aria-label="とじる">×</button><h3><span class="rd" style="margin:0 10px 0 0">途中式</span>${c.querySelector('.nbt').innerHTML}</h3>${stepHtml(q)}`;g.hidden=false}else g.hidden=true;return}
     if(!g.hidden&&!e.target.closest('#gloss,#glossBtn'))g.hidden=true});
   $('glossBtn').onclick=e=>{e.stopPropagation();if(!g.hidden&&g.querySelector('.gl'))g.hidden=true;else list()};
   addEventListener('keydown',e=>{if(e.key==='Escape')g.hidden=true});
