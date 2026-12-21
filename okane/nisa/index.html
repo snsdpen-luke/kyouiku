@@ -459,7 +459,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 
 <div id="list"></div>
 <script>
-const VER="2026-12-22d";
+const VER="2026-12-22e";
 // 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を3回続けて押し、暗証番号を入れると先生用）。
 // 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
 const SENSEI_ON="okane-nisa-sensei-on";
@@ -541,7 +541,7 @@ document.getElementById("bkN").onclick=()=>{bkI=Math.min(BK.length-1,bkI+1);bkDr
 document.getElementById("bkR").onclick=()=>{bkI=0;bkDraw()};bkDraw();
 
 /* ===== 04 プランシミュ ===== */
-function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,2,2.5,5,10])if(v<=m*p)return m*p;return 10*p}
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(v<=m*p)return m*p;return 10*p}
 const pM=document.getElementById("pM"),pA=document.getElementById("pA"),pY=document.getElementById("pY"),pR=document.getElementById("pR");
 function pCalc(){
   const M=+pM.value,A=+pA.value,Y=+pY.value,R=+pR.value;
