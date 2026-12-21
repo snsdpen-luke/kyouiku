@@ -461,7 +461,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 
 <div id="list"></div>
 <script>
-const VER="2026-12-22b";
+const VER="2026-12-22c";
 // 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を3回続けて押し、暗証番号を入れると先生用）。
 // 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
 const SENSEI_ON="okane-nisa-sensei-on";
@@ -695,7 +695,7 @@ function wrapTerms(sl){
   const seen=new Set();
   const walker=document.createTreeWalker(sl,NodeFilter.SHOW_TEXT,{acceptNode(n){
     const p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
-    if(p.closest("h2,svg,canvas,.q,.order,.tm,.term,.red,button.btn,output,script,.kaku .qt"))return NodeFilter.FILTER_REJECT;
+    if(p.closest("h1,h2,.cover .tag,svg,canvas,.q,.order,.tm,.term,.red,button.btn,output,script,.kaku .qt"))return NodeFilter.FILTER_REJECT;
     return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(n=>{let node=n;
