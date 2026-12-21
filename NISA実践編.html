@@ -180,9 +180,7 @@ body.sensei #vp{display:none}
 canvas.wipe{animation:wipe 1s ease-out}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){canvas.wipe,#pop.on{animation:none}}
-/* ノートの見た目（2026-12-22 つよしさんの方針：白黒の基本＋蛍光ペンのハイライト＋大事な所は赤） */
-#stage{background:#fff repeating-linear-gradient(transparent 0 35px,#e9eef4 35px 36px)}
-#stage::before{content:"";position:absolute;left:22px;top:0;bottom:0;border-left:2px solid #f3b8b8;pointer-events:none;z-index:1}
+/* 見た目（2026-12-22 つよしさんの方針：白黒シンプル・罫線などの飾りなし・要点は蛍光ペン・違う／OK は赤） */
 .slide h2 .no{color:var(--ink);border:2px solid var(--ink);border-radius:50%;display:inline-block;width:40px;height:40px;line-height:36px;text-align:center;font-size:20px}
 mark,.mk{background:linear-gradient(transparent 50%,#fff35a 50%);border-bottom:0;padding:0 2px}
 .red{color:#d62828;font-weight:700}
@@ -461,7 +459,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 
 <div id="list"></div>
 <script>
-const VER="2026-12-22c";
+const VER="2026-12-22d";
 // 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を3回続けて押し、暗証番号を入れると先生用）。
 // 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
 const SENSEI_ON="okane-nisa-sensei-on";
