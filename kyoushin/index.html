@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>電気回路α RLC 回路と共振 ～ラジオはどうやって1つの局を選ぶ？～</title>
 <!--
-  電気回路α「RLC 回路と共振」（45分・12/22 火 1限の予定）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（15枚）。
+  電気回路α「RLC 回路と共振」（45分・12/22 火 1限の予定）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（18枚。確認テスト3回つき）。
   2026-12-21 つよしさん（音声・別のチャットから）「明日は電気回路α。その続き（モーターから RLC へ）で、いよいよ RLC 回路に入る」。
   前提：12/21「モーターから RLC へ」（motor/）で R・L・C の性格（L は電流の変化、C は電圧の変化をきらう）と、交流の周波数を上げると L は流れにくく C は流れやすいことを見た。
   流れ：ラジオのダイヤル（1つの局だけが聞こえる）→ 交流の周波数と周期 → X_L＝2πfL → X_C＝1/2πfC → 3つを1つのグラフに（交わる所）
@@ -138,6 +138,18 @@ nav button:disabled{opacity:.4;cursor:default}
 .meter .mrow b{width:2.2em;text-align:center;color:var(--blue)}
 .big{font-size:30px;font-weight:700}
 .chk{display:flex;gap:10px;font-size:22px;font-weight:700}
+.ckList{flex:1;min-height:0;font-size:21px;line-height:1.5}
+.ckList .lead{margin:0 0 6px;color:var(--sub);font-size:18px}
+.ckList .card{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.ckList .qt{margin:0 0 8px;font-weight:700}
+.ckList .qt .n{color:var(--blue);margin-right:6px}
+.ckList .ch{display:flex;flex-wrap:wrap;gap:8px}
+.ckList .ch button{font:inherit;font-size:20px;min-height:50px;padding:6px 16px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.ckList .ch button.ok{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.ckList .ch button.ng{border-color:var(--sub);background:var(--soft);color:var(--sub);text-decoration:line-through}
+.ckList .ex{display:none;margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--yel-soft);font-size:18px}
+.ckList .card.done .ex{display:block}
+.ckList .mark{font-weight:700;margin-right:6px}
 /* 今日の流れのいまの段階（2026-12-21 つよしさん「断片的でなく、ストーリーで体系的に」） */
 .slide{position:relative}
 .slide>.no,.slide>.tag{align-self:flex-start}
@@ -161,9 +173,9 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 先生用だけのページ（先生モードのときだけ残す） -->
 <section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
-  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・ワークの答え</h2></div>
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・テストの答え</h2></div>
   <div class="sp">
-<p style="margin:4px 0">電気回路α・45分（12/22 火・1限の予定）。スライドは15枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。ワーク17問は14枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
+<p style="margin:4px 0">電気回路α・45分（12/22 火・1限の予定）。スライドは18枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。段階の区切りごとに短い確認テスト（05・09・14枚目、2〜3問ずつ、選ぶとすぐ○×と解説）があり、最後にまとめのワーク9問（17枚目）。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答えとワークの正解が最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。授業で大画面に映すときは「生徒用にもどる」を押してください。</p>
 
 <h2>ねらい</h2>
 <div class="box">
@@ -177,40 +189,43 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <h2>授業の流れ（1つの問いでつなぐ）</h2>
 <div class="box">
-  ① 問い：ラジオはどうやって1つの局を選ぶ？（01）→ ② 交流：前回の発電機（回生ブレーキ）が生む交流。電波もコンセントも交流（03・04）→ ③ L と C：L と C を交流につなぐと、じゃまが周波数で逆に変わる（05〜07）→ ④ RLC 直列：一列につなぐと打ち消し合い、電流の山＝共振（08〜11）→ ⑤ 答え：身近な共振、ラジオにもどって C で選局（12・13）→ まとめで問いに答える（15）。
+  ① 問い：ラジオはどうやって1つの局を選ぶ？（01）→ ② 交流：前回の発電機（回生ブレーキ）が生む交流。電波もコンセントも交流（03・04、確認テスト1＝05）→ ③ L と C：L と C を交流につなぐと、じゃまが周波数で逆に変わる（06〜08、確認テスト2＝09）→ ④ RLC 直列：一列につなぐと打ち消し合い、電流の山＝共振（10〜13、確認テスト3＝14）→ ⑤ 答え：身近な共振、ラジオにもどって C で選局（15・16）→ まとめのワーク（17）→ まとめで問いに答える（18）。
   <ul><li>各ページの右上に、いまの段階（青）を表示しています。下の「次：」を読み上げてから次へ進むと、前のページとつながります。</li></ul>
 </div>
 
 <h2>流れと時間（合計 43分）</h2>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
-<tr><td class="n">01</td><td>3</td><td>ラジオのダイヤルを回す。1つの局だけが聞こえる</td><td>中で何が変わっている？ → 言わずに13枚目へ（<span class="ans">コンデンサの C</span>）</td></tr>
+<tr><td class="n">01</td><td>3</td><td>ラジオのダイヤルを回す。1つの局だけが聞こえる</td><td>中で何が変わっている？ → 言わずに16枚目へ（<span class="ans">コンデンサの C</span>）</td></tr>
 <tr><td class="n">02</td><td>1</td><td>今日の流れ（5つの段階）とゴール</td><td>—</td></tr>
 <tr><td class="n">03</td><td>2</td><td>前回からのつながり：回す→発電機（回生ブレーキ）→交流→電波も交流。L と C の性格カード</td><td>周波数を上げると L は <span class="ans">流れにくい</span>、C は <span class="ans">流れやすい</span></td></tr>
-<tr><td class="n">04</td><td>2</td><td>交流の周波数と周期（50Hz・60Hz・100Hz の波）</td><td>50Hz の周期 → <span class="ans">1/50＝0.02 秒</span></td></tr>
-<tr><td class="n">05</td><td>3</td><td>デモ：コイルに交流。グラフの黄色い丸を動かして周波数を2倍ずつ</td><td>2倍にすると X<sub>L</sub> は → <span class="ans">2倍</span>、電流は → <span class="ans">半分</span></td></tr>
-<tr><td class="n">06</td><td>3</td><td>デモ：コンデンサに交流</td><td>2倍にすると X<sub>C</sub> は → <span class="ans">半分</span>、直流（0Hz）は → <span class="ans">流れない</span></td></tr>
-<tr><td class="n">07</td><td>3</td><td>R・X<sub>L</sub>・X<sub>C</sub> を1つのグラフに</td><td>X<sub>L</sub> と X<sub>C</sub> が交わる所 → <span class="ans">約 159Hz で等しい</span>（11枚目で使う）</td></tr>
-<tr><td class="n">08</td><td>3</td><td>RLC 直列回路。L と C の電圧の波（逆向き）</td><td>電流は → <span class="ans">どこも同じ</span>。L と C の電圧は → <span class="ans">逆向きで打ち消し合う</span></td></tr>
-<tr><td class="n">09</td><td>2</td><td>インピーダンス Z（形だけ）と3つの場合</td><td>X<sub>L</sub>＝X<sub>C</sub> のとき Z は → <span class="ans">R だけ（いちばん小さい）</span></td></tr>
-<tr><td class="n">10</td><td>4</td><td>デモ：RLC 直列。グラフの黄色い丸を動かして点を打ち、山を見つける。抵抗をタップで 10Ω⇔50Ω</td><td>電流がいちばん大きいのは → <span class="ans">約 160Hz</span>。R を大きくすると → <span class="ans">山が低く、なだらか</span></td></tr>
-<tr><td class="n">11</td><td>2</td><td>共振と共振周波数 f<sub>0</sub></td><td>L や C を大きくすると f<sub>0</sub> は → <span class="ans">低くなる</span></td></tr>
-<tr><td class="n">12</td><td>2</td><td>身近な共振（ラジオ・IC カード・ワイヤレス充電・IH）</td><td>どこで共振？ → カードの裏</td></tr>
-<tr><td class="n">13</td><td>5</td><td>選局ミッション：山の黄色い丸を動かして（C を変えて）A・B・C の3局を受信</td><td>高い周波数の局は C を → <span class="ans">小さく</span>（A 約352pF、B 約156pF、C 約88pF）</td></tr>
-<tr><td class="n">14</td><td>7</td><td>ワーク17問</td><td>下の「ワークの答え」</td></tr>
-<tr><td class="n">15</td><td>1</td><td>まとめ：流れをふりかえり、最初の問いに答える。次回（f<sub>0</sub> を数で）</td><td>—</td></tr>
+<tr><td class="n">04</td><td>1</td><td>交流の周波数と周期（50Hz・60Hz・100Hz の波）</td><td>50Hz の周期 → <span class="ans">1/50＝0.02 秒</span></td></tr>
+<tr><td class="n">05</td><td>2</td><td><b>確認テスト1</b>（交流のことば・2問）</td><td>下の表 1〜2</td></tr>
+<tr><td class="n">06</td><td>3</td><td>デモ：コイルに交流。グラフの黄色い丸を動かして周波数を2倍ずつ</td><td>2倍にすると X<sub>L</sub> は → <span class="ans">2倍</span>、電流は → <span class="ans">半分</span></td></tr>
+<tr><td class="n">07</td><td>3</td><td>デモ：コンデンサに交流</td><td>2倍にすると X<sub>C</sub> は → <span class="ans">半分</span>、直流（0Hz）は → <span class="ans">流れない</span></td></tr>
+<tr><td class="n">08</td><td>2</td><td>R・X<sub>L</sub>・X<sub>C</sub> を1つのグラフに</td><td>X<sub>L</sub> と X<sub>C</sub> が交わる所 → <span class="ans">約 159Hz で等しい</span>（13枚目で使う）</td></tr>
+<tr><td class="n">09</td><td>2</td><td><b>確認テスト2</b>（L と C のじゃま・3問）</td><td>下の表 3〜5</td></tr>
+<tr><td class="n">10</td><td>3</td><td>RLC 直列回路。L と C の電圧の波（逆向き）</td><td>電流は → <span class="ans">どこも同じ</span>。L と C の電圧は → <span class="ans">逆向きで打ち消し合う</span></td></tr>
+<tr><td class="n">11</td><td>2</td><td>インピーダンス Z（形だけ）と3つの場合</td><td>X<sub>L</sub>＝X<sub>C</sub> のとき Z は → <span class="ans">R だけ（いちばん小さい）</span></td></tr>
+<tr><td class="n">12</td><td>4</td><td>デモ：RLC 直列。グラフの黄色い丸を動かして点を打ち、山を見つける。抵抗をタップで 10Ω⇔50Ω</td><td>電流がいちばん大きいのは → <span class="ans">約 160Hz</span>。R を大きくすると → <span class="ans">山が低く、なだらか</span></td></tr>
+<tr><td class="n">13</td><td>2</td><td>共振と共振周波数 f<sub>0</sub></td><td>L や C を大きくすると f<sub>0</sub> は → <span class="ans">低くなる</span></td></tr>
+<tr><td class="n">14</td><td>2</td><td><b>確認テスト3</b>（RLC 直列と共振・3問）</td><td>下の表 6〜8</td></tr>
+<tr><td class="n">15</td><td>1</td><td>身近な共振（ラジオ・IC カード・ワイヤレス充電・IH）</td><td>どこで共振？ → カードの裏</td></tr>
+<tr><td class="n">16</td><td>5</td><td>選局ミッション：山の黄色い丸を動かして（C を変えて）A・B・C の3局を受信</td><td>高い周波数の局は C を → <span class="ans">小さく</span>（A 約352pF、B 約156pF、C 約88pF）</td></tr>
+<tr><td class="n">17</td><td>4</td><td>まとめのワーク9問</td><td>下の表 9〜17</td></tr>
+<tr><td class="n">18</td><td>1</td><td>まとめ：流れをふりかえり、最初の問いに答える。次回（f<sub>0</sub> を数で）</td><td>—</td></tr>
 </table>
-<p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 04 を口で短くし、12 はカード2枚だけにする。</p>
+<p style="color:var(--sub)">枚の番号は生徒用の番号です（先生用ではこのページが0枚目）。時間が足りないときは 04 を口で短くし、15 はカード2枚だけにする。確認テストは全員が選び終えたら、正解を口で確かめてすぐ次へ。</p>
 
-<h2>ワークの答え（14枚目・17問）</h2>
+<h2>確認テストとワークの答え（全17問）</h2>
 <div id="spWork"></div>
 
 <h2>よくあるまちがい</h2>
 <ul>
   <li><b>X<sub>L</sub> と X<sub>C</sub> の向きの取りちがえ</b>。L は周波数に比例して大きく（2πfL）、C は反比例して小さく（1/2πfC）。「L は変化がきらい → 速い変化（高い周波数）ほどじゃまが大きい」と前回の性格から考えさせる。</li>
-  <li><b>Z＝R＋X<sub>L</sub>＋X<sub>C</sub> と足してしまう</b>。L と C の電圧は逆向きなので、X<sub>L</sub>−X<sub>C</sub> と引く（08枚目の波）。</li>
+  <li><b>Z＝R＋X<sub>L</sub>＋X<sub>C</sub> と足してしまう</b>。L と C の電圧は逆向きなので、X<sub>L</sub>−X<sub>C</sub> と引く（10枚目の波）。</li>
   <li><b>共振のとき電流が0になる</b>と思う。逆で、じゃまが R だけになり、電流は<b>いちばん大きい</b>。</li>
-  <li><b>L や C を大きくすると共振周波数が高くなる</b>と思う。√LC が分母なので<b>低く</b>なる（13枚目：低い局ほど C が大きい）。</li>
+  <li><b>L や C を大きくすると共振周波数が高くなる</b>と思う。√LC が分母なので<b>低く</b>なる（16枚目：低い局ほど C が大きい）。</li>
 </ul>
 
 <h2>板書の例</h2>
@@ -227,8 +242,8 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <h2>デモの数値（すべて画面の中で計算）</h2>
 <div class="box">
-  05・06・07・08・10枚目：L＝100mH、C＝10µF、電源 10V。共振周波数 f<sub>0</sub>＝1/(2π√(0.1×0.00001))＝約 159.2Hz（X<sub>L</sub>＝X<sub>C</sub>＝100Ω）。07枚目の R は 100Ω、10枚目の R は 10Ω か 50Ω（共振で電流 1A か 0.2A）。<br>
-  01・13枚目（ラジオ）：L＝200µH、R＝20Ω。A局 600kHz・B局 900kHz・C局 1200kHz。それぞれに合う C は 約352pF・156pF・88pF。聞こえ方は「電流の大きさ÷共振のときの電流」で、0.8 以上で受信できたとする。
+  06・07・08・10・12枚目：L＝100mH、C＝10µF、電源 10V。共振周波数 f<sub>0</sub>＝1/(2π√(0.1×0.00001))＝約 159.2Hz（X<sub>L</sub>＝X<sub>C</sub>＝100Ω）。08枚目の R は 100Ω、12枚目の R は 10Ω か 50Ω（共振で電流 1A か 0.2A）。<br>
+  01・16枚目（ラジオ）：L＝200µH、R＝20Ω。A局 600kHz・B局 900kHz・C局 1200kHz。それぞれに合う C は 約352pF・156pF・88pF。聞こえ方は「電流の大きさ÷共振のときの電流」で、0.8 以上で受信できたとする。
 </div>
 
 <h2>次回へのつなぎ（案）</h2>
@@ -239,7 +254,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 01 問い：ラジオのダイヤル -->
-<section class="slide" data-note="あいさつのあと、すぐこの問い。空中にはたくさんの放送局の電波が、全部まじって飛んでいる。アンテナには全部入ってくる。なのに、ラジオはダイヤルを回すと1つの局だけが聞こえる。ダイヤルの黄色い丸をつかんで回し（目もりをタップしても動く）、聞こえる局が変わるのを見せる（間は雑音）。発問：ダイヤルを回すと、ラジオの中の何が変わっている？ 答えは言わずに残す（13枚目の選局ミッションで答え合わせ：コンデンサの C。ダイヤルにつながったバリコン＝容量を変えられるコンデンサ）。今日は、前回そろえた R・L・C を1つの回路にして、この『1つだけ選ぶ』しくみ（共振）までいく、と伝える。">
+<section class="slide" data-note="あいさつのあと、すぐこの問い。空中にはたくさんの放送局の電波が、全部まじって飛んでいる。アンテナには全部入ってくる。なのに、ラジオはダイヤルを回すと1つの局だけが聞こえる。ダイヤルの黄色い丸をつかんで回し（目もりをタップしても動く）、聞こえる局が変わるのを見せる（間は雑音）。発問：ダイヤルを回すと、ラジオの中の何が変わっている？ 答えは言わずに残す（16枚目の選局ミッションで答え合わせ：コンデンサの C。ダイヤルにつながったバリコン＝容量を変えられるコンデンサ）。今日は、前回そろえた R・L・C を1つの回路にして、この『1つだけ選ぶ』しくみ（共振）までいく、と伝える。">
   <span class="tag">電気回路α ／ RLC 回路と共振</span>
   <h2>ラジオは、どうやって1つの局を選ぶ？</h2>
   <div class="row" style="flex:1;min-height:0">
@@ -300,9 +315,15 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
+<!-- 05 確認テスト1 -->
+<section class="slide" data-note="確認テスト1（2分）。03・04枚目の内容。生徒は自分のタブで選ぶ。選ぶとすぐ○×と解説。全員が選んだら、正解を口で確かめて次へ。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">05</span><h2 style="flex:1">確認テスト1：交流のことば</h2><span id="ck1Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="ck1List" class="ckList"><p class="lead">選ぶとすぐ○×と解説が出ます（2問）。</p></div>
+</section>
+
 <!-- 05 コイルのリアクタンス -->
 <section class="slide" data-note="コイル（L＝100mH）に 10V の交流をつなぐ。グラフの黄色い丸を動かし（グラフをタップしても動く）、周波数を 50→100→200→400Hz と2倍ずつ上げ、電流計の値と点を見せる。周波数が2倍になると、電流は半分。つまり『じゃま』が2倍。交流でのコイルのじゃまを誘導性リアクタンス X_L といい、単位は抵抗と同じ Ω。X_L＝2πfL（f に比例、L に比例）。なぜ？ → コイルは電流の変化がきらい。周波数が高い＝変化が速いほど強くじゃまする（前回の性格）。グラフはまっすぐの右上がり（比例）。数の計算はしない。">
-  <span class="no">05</span>
+  <span class="no">06</span>
   <h2>コイルの交流のじゃま：X<sub>L</sub></h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="xl" viewBox="0 0 580 400" role="img" aria-label="コイルに交流をつないだ回路と、周波数とじゃまのグラフ"></svg></div>
@@ -317,7 +338,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 06 コンデンサのリアクタンス -->
 <section class="slide" data-note="コンデンサ（C＝10µF）に 10V の交流。同じく 50→100→200→400Hz。周波数が2倍になると電流は2倍、じゃまは半分。交流でのコンデンサのじゃまを容量性リアクタンス X_C、単位 Ω。X_C＝1/(2πfC)（f に反比例、C に反比例）。なぜ？ → 周波数が高いと、ためきる前に向きが入れかわるので、電荷がいつも出入りしている＝電流がたくさん流れる。発問：直流（周波数 0）をつなぎ続けると？ → ためきったら流れない（X_C がとても大きい）＝前回14枚目。グラフは右下がりの曲線（反比例）。">
-  <span class="no">06</span>
+  <span class="no">07</span>
   <h2>コンデンサの交流のじゃま：X<sub>C</sub></h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="xc" viewBox="0 0 580 400" role="img" aria-label="コンデンサに交流をつないだ回路と、周波数とじゃまのグラフ"></svg></div>
@@ -331,8 +352,8 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 07 3つを1つのグラフに -->
-<section class="slide" data-note="R（100Ω）・X_L・X_C を、周波数を横にした1つのグラフに重ねる。ボタンを順に押して1本ずつ出す。R：周波数に関係なく一定（横の線）。X_L：右上がりのまっすぐ。X_C：右下がりの曲線。発問：X_L と X_C が交わる所がある。そこでは何が等しい？ → じゃまの大きさが等しい（この L と C では 約159Hz、どちらも 100Ω）。この点が今日の主役。11枚目でもう一度出る。">
-  <span class="no">07</span>
+<section class="slide" data-note="R（100Ω）・X_L・X_C を、周波数を横にした1つのグラフに重ねる。ボタンを順に押して1本ずつ出す。R：周波数に関係なく一定（横の線）。X_L：右上がりのまっすぐ。X_C：右下がりの曲線。発問：X_L と X_C が交わる所がある。そこでは何が等しい？ → じゃまの大きさが等しい（この L と C では 約159Hz、どちらも 100Ω）。この点が今日の主役。13枚目でもう一度出る。">
+  <span class="no">08</span>
   <h2>R・X<sub>L</sub>・X<sub>C</sub> を1つのグラフに</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.5"><svg id="three" viewBox="0 0 600 420" role="img" aria-label="周波数とR、XL、XCのグラフ"></svg></div>
@@ -343,9 +364,15 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
+<!-- 09 確認テスト2 -->
+<section class="slide" data-note="確認テスト2（2分）。06〜08枚目の内容。X_L は f に比例、X_C は反比例、単位は Ω。全員が選んだら正解を口で確かめて次へ。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">09</span><h2 style="flex:1">確認テスト2：L と C のじゃま</h2><span id="ck2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="ck2List" class="ckList"><p class="lead">選ぶとすぐ○×と解説が出ます（3問）。</p></div>
+</section>
+
 <!-- 08 RLC 直列：電圧は逆向き -->
 <section class="slide" data-note="R・L・C を一列につないだのが RLC 直列回路。一本道なので電流はどこも同じ（赤い波）。その同じ電流に対して、コイルの電圧（青）とコンデンサの電圧（黄）は、いつも逆向きになる（コイルは電流より 1/4 周期先、コンデンサは 1/4 周期あと。ことばは次回）。だから2つを足すと打ち消し合い、残るのは差だけ（灰色の点線）。右の黄色い丸のつまみで周波数を変える：低い周波数では X_C が大きいので黄が大きく、高い周波数では青が大きい。『ちょうど』（約159Hz）では同じ大きさで、足すと 0。L と C が完全に打ち消し合う＝回路は R だけのようになる。">
-  <span class="no">08</span>
+  <span class="no">10</span>
   <h2>RLC 直列回路：L と C の電圧は逆向き</h2>
   <div class="row" style="flex:1;min-height:0">
     <div style="flex:1.5;display:flex;flex-direction:column;min-height:0">
@@ -361,7 +388,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 09 インピーダンス -->
 <section class="slide" data-note="回路全体の交流のじゃまをインピーダンス Z（単位 Ω）という。RLC 直列では Z＝√(R²＋(X_L−X_C)²)。形だけ見せる。ポイントは X_L と X_C が『引き算』になっていること（前の枚の打ち消し合い）。足し算ではない。カードをタップ：X_L＞X_C（周波数が高い側）→ コイルの性格が残る。X_L＜X_C（低い側）→ コンデンサの性格が残る。X_L＝X_C → 打ち消し合って Z＝R、いちばん小さい → 電流がいちばん大きい。なぜ √ と2乗なのかは次回（直角三角形の図）。">
-  <span class="no">09</span>
+  <span class="no">11</span>
   <h2>回路全体のじゃま：インピーダンス Z</h2>
   <div class="fig" style="flex:none;margin:6px 0 14px"><div class="fx" style="font-size:42px">Z ＝ √<span style="border-top:3px solid var(--ink);padding:2px 6px 0">R² ＋ ( X<sub style="color:var(--blue)">L</sub> − X<sub style="color:#8a6a00">C</sub> )²</span><span style="font-size:24px;color:var(--sub)">［Ω］</span></div></div>
   <p class="pt" style="text-align:center;font-size:24px;margin-bottom:12px">X<sub>L</sub> と X<sub>C</sub> は<b>引き算</b>。逆向きなので打ち消し合います。</p>
@@ -374,7 +401,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 10 デモ：周波数を変えて電流の山 -->
 <section class="slide" data-note="RLC 直列回路（R＝10Ω、L＝100mH、C＝10µF、電源 10V）。グラフの黄色い丸を左右に動かす（グラフをタップしても動く、10Hz きざみ）と周波数が変わり、点が残る。生徒に『電流がいちばん大きくなる周波数をさがして』と言い、山の頂上をさがさせる（約160Hz で 約1A。電球がいちばん明るい）。点がそろったら『曲線を出す』で答え合わせ。次に回路の抵抗（黄色い点線）をタップして R＝50Ω に切りかえ、山が低く、なだらかになるのを見せる（R が小さいほど、するどく1つの周波数を選べる＝ラジオに大事）。右の表の X_L と X_C が、山の頂上で同じ値になっていることに気づかせる。">
-  <span class="no">10</span>
+  <span class="no">12</span>
   <h2>デモ：周波数を変えると、電流は？</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="res" viewBox="0 0 580 430" role="img" aria-label="RLC直列回路の周波数と電流のグラフと電球"></svg></div>
@@ -388,14 +415,14 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 11 共振 -->
-<section class="slide" data-note="10枚目の山の頂上が共振。X_L＝X_C となる周波数で、L と C が打ち消し合い Z＝R（最小）、電流は最大。その周波数を共振周波数 f0 という。X_L＝X_C から f0＝1/(2π√(LC))（形だけ。導き方は次回）。この L＝100mH、C＝10µF では 約159Hz（07枚目の交わる点と同じ）。カードをタップ：L を大きくすると f0 は低く、C を大きくすると f0 も低く（√LC が分母）。R は f0 を変えない（山の高さとするどさだけ変える）。">
-  <span class="no">11</span>
+<section class="slide" data-note="12枚目の山の頂上が共振。X_L＝X_C となる周波数で、L と C が打ち消し合い Z＝R（最小）、電流は最大。その周波数を共振周波数 f0 という。X_L＝X_C から f0＝1/(2π√(LC))（形だけ。導き方は次回）。この L＝100mH、C＝10µF では 約159Hz（08枚目の交わる点と同じ）。カードをタップ：L を大きくすると f0 は低く、C を大きくすると f0 も低く（√LC が分母）。R は f0 を変えない（山の高さとするどさだけ変える）。">
+  <span class="no">13</span>
   <h2>共振：じゃまが R だけになる周波数</h2>
   <div class="row" style="flex:none;gap:18px;align-items:center;margin-bottom:12px">
     <div class="pts" style="flex:1.2"><div>X<sub>L</sub> ＝ X<sub>C</sub> → <b>Z ＝ R</b>（いちばん小さい）</div><div>→ 電流が<b>いちばん大きい</b>＝<b>共振</b></div></div>
     <div class="fx" style="flex:1;justify-content:center"><span>f<sub>0</sub></span> ＝ <span class="frac"><i>1</i><i>2π√<span style="border-top:3px solid var(--ink)">LC</span></i></span><span style="font-size:22px;color:var(--sub)">［Hz］</span></div>
   </div>
-  <p class="pt" style="font-size:24px;margin-bottom:10px">共振周波数 f<sub>0</sub>。10枚目の回路では 約 159Hz（07枚目の交わる点）。</p>
+  <p class="pt" style="font-size:24px;margin-bottom:10px">共振周波数 f<sub>0</sub>。12枚目の回路では 約 159Hz（08枚目の交わる点）。</p>
   <div class="g3">
     <div class="q" data-q><span class="d">L を<b>大きく</b>すると<br>f<sub>0</sub> は？</span><span class="a">低くなる</span><span class="hint">タップすると答え</span></div>
     <div class="q" data-q><span class="d">C を<b>大きく</b>すると<br>f<sub>0</sub> は？</span><span class="a">低くなる</span><span class="hint">タップすると答え</span></div>
@@ -403,9 +430,15 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
+<!-- 14 確認テスト3 -->
+<section class="slide" data-note="確認テスト3（2分）。10〜13枚目の内容。電流はどこも同じ、X_L＝X_C で Z＝R、その現象が共振。全員が選んだら正解を口で確かめて次へ。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">14</span><h2 style="flex:1">確認テスト3：RLC 直列と共振</h2><span id="ck3Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="ck3List" class="ckList"><p class="lead">選ぶとすぐ○×と解説が出ます（3問）。</p></div>
+</section>
+
 <!-- 12 身近な共振 -->
-<section class="slide" data-note="共振は身近なところで使われている。カードは使い道を予想させてからタップ。①ラジオ・テレビの選局：アンテナに入る全部の電波のうち、共振周波数と同じ局だけ大きな電流になる。ダイヤルで C（バリコン）を変えて f0 を合わせる（13枚目でやる）②交通系 IC カード：カードの中にコイル（アンテナ）とコンデンサ。改札の 13.56MHz に共振して、電池なしで電気を受けとって動く ③スマホのワイヤレス充電：送る側と受ける側のコイルを同じ周波数に共振させると、電気をよく伝えられる ④IH 調理器：コイルとコンデンサの共振で、コイルに大きな交流を流し、なべの底にうず電流（前回）を起こして熱くする。">
-  <span class="no">12</span>
+<section class="slide" data-note="共振は身近なところで使われている。カードは使い道を予想させてからタップ。①ラジオ・テレビの選局：アンテナに入る全部の電波のうち、共振周波数と同じ局だけ大きな電流になる。ダイヤルで C（バリコン）を変えて f0 を合わせる（16枚目でやる）②交通系 IC カード：カードの中にコイル（アンテナ）とコンデンサ。改札の 13.56MHz に共振して、電池なしで電気を受けとって動く ③スマホのワイヤレス充電：送る側と受ける側のコイルを同じ周波数に共振させると、電気をよく伝えられる ④IH 調理器：コイルとコンデンサの共振で、コイルに大きな交流を流し、なべの底にうず電流（前回）を起こして熱くする。">
+  <span class="no">15</span>
   <h2>身近な共振</h2>
   <div class="g2">
     <div class="q" data-q style="gap:4px;padding:8px 14px"><svg class="ico" id="ic1" viewBox="0 0 170 90" width="170" height="90" aria-hidden="true"></svg><span class="ni">ラジオ・テレビ</span><span class="a" style="font-size:21px;line-height:1.4">ダイヤルで C を変え、<br>聞きたい局に f<sub>0</sub> を合わせる</span><span class="hint">タップすると、どこで共振？</span></div>
@@ -417,7 +450,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 13 選局ミッション -->
 <section class="slide" data-note="1枚目のラジオの中身。コイル L（200µH）とコンデンサ C を変えられる回路。ダイヤル＝C（バリコン）。生徒に自分のタブで、グラフの山の黄色い丸を動かして（グラフのどこをタップしても山がそこへ動く。C が変わる）、近くなったら微調整の −2pF／＋2pF で A局（600kHz）・B局（900kHz）・C局（1200kHz）の3つを受信させる（聞こえ方 0.8 以上で受信）。グラフの山（共振周波数）を局の線に合わせればよい。3つそろったら、C の値をメモさせて発問：高い周波数の局ほど C は？ → 小さい（f0＝1/2π√LC）。答え：A 約352pF、B 約156pF、C 約88pF。1枚目の答え：ダイヤルで変わっていたのは C。早く終わった人は『山の幅』と局の間の関係を見る（となりの局が聞こえないのは山がするどいから）。">
-  <span class="no">13</span>
+  <span class="no">16</span>
   <h2>やってみよう：ラジオの選局</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="tune" viewBox="0 0 580 420" role="img" aria-label="ラジオの共振回路の周波数と聞こえ方のグラフ"></svg></div>
@@ -433,15 +466,15 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 14 ワーク -->
-<section class="slide" data-note="ワーク（7分）。生徒は自分のタブのこのページで解く（スクロールして17問）。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
-  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">14</span><h2 style="flex:1">ワーク：17問（7分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして17問。まちがえたら解説を読みましょう。</p></div>
+<section class="slide" data-note="まとめのワーク（4分）。生徒は自分のタブのこのページで解く（スクロールして9問）。確認テストに出なかった所を中心に。選ぶとすぐ○×と解説。終わった人は、まちがえた問題を隣の人に説明する。最後に正解数を手あげで確認。">
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">17</span><h2 style="flex:1">まとめのワーク：9問（4分）</h2><span id="wkScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="wkList"><p class="lead">選ぶとすぐ答えが出ます。下へスクロールして9問。まちがえたら解説を読みましょう。</p></div>
   <div class="wkfoot"><button id="wkAgain">はじめからやり直す</button><span id="wkAll" style="font-weight:700"></span></div>
 </section>
 
 <!-- 15 まとめ -->
 <section class="slide" data-note="まとめは流れをふりかえる形で。問い→②交流→③L と C→④RLC 直列→⑤答え。交流でのじゃま：コイル X_L＝2πfL（f が高いほど大きい）、コンデンサ X_C＝1/2πfC（f が高いほど小さい）。RLC 直列では L と C の電圧が逆向きで打ち消し合い、Z＝√(R²＋(X_L−X_C)²)。X_L＝X_C の共振周波数 f0＝1/2π√LC で Z＝R、電流最大。答え：ダイヤルで C を変えて共振周波数を局に合わせる。次回：Z と f0 を数で求める（ラジオの C を自分で計算する）。">
-  <span class="no">15</span>
+  <span class="no">18</span>
   <h2>まとめ</h2>
   <div class="fig" style="flex-direction:column;align-items:stretch;gap:10px">
     <p class="msg" style="font-size:25px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:6px 16px">問い：ラジオは、どうやって1つの局を選ぶ？</p>
@@ -463,7 +496,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21e";
+const VER="2026-12-21f";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -481,8 +514,8 @@ const M={
   Z:(R,f,L,C)=>Math.sqrt(R*R+Math.pow(2*Math.PI*f*L-1/(2*Math.PI*f*C),2)),
   f0:(L,C)=>1/(2*Math.PI*Math.sqrt(L*C)),
 };
-const DEMO={L:0.1,C:10e-6,V:10};                 // 05〜10枚目
-const RADIO={L:200e-6,R:20,ST:[{n:'A局',f:600e3},{n:'B局',f:900e3},{n:'C局',f:1200e3}],OK:0.8}; // 01・13枚目
+const DEMO={L:0.1,C:10e-6,V:10};                 // 06〜12枚目
+const RADIO={L:200e-6,R:20,ST:[{n:'A局',f:600e3},{n:'B局',f:900e3},{n:'C局',f:1200e3}],OK:0.8}; // 01・16枚目
 const loud=(Cpf,f)=>RADIO.R/M.Z(RADIO.R,f,RADIO.L,Cpf*1e-12); // 聞こえ方＝電流÷共振のときの電流
 window.__M={M,DEMO,RADIO,loud};
 
@@ -850,48 +883,59 @@ react('xl','L');react('xc','C');
   window.__tune={get C(){return C},set C(v){setC(v)},done,touchX:null};
 })();
 
-/* ---- ワーク（17問） ---- */
+/* ---- 確認テスト（3回）とまとめのワーク（2026-12-21 つよしさん「スライドの一定間隔で確認テストを」）。
+   どれも選ぶとすぐ○×と解説。先生用は正解の印と解説が最初から出る（進むのに答えはいらない） ---- */
 (()=>{
-const Q=[
- {h:'交流とリアクタンス',lead:'04〜07枚目の内容です。'},
+const QS={
+ck1:[
  {t:'1秒間に交流の波がくり返す回数を何という？',c:['周期','周波数','振幅','位相'],a:1,ex:'周波数です。単位は Hz（ヘルツ）。東日本のコンセントは 50Hz、西日本は 60Hz です。'},
  {t:'周波数 50Hz の交流の周期は？',c:['0.02 秒','0.05 秒','2 秒','50 秒'],a:0,ex:'周期 T＝1÷f＝1÷50＝0.02 秒です。'},
- {t:'交流でのコイルのじゃま（誘導性リアクタンス X_L）を表す式は？',c:['X_L＝2πfL','X_L＝1/(2πfL)','X_L＝2πfC','X_L＝L/f'],a:0,ex:'X_L＝2πfL です。周波数 f にも、インダクタンス L にも比例します。'},
+],
+ck2:[
  {t:'コイルにつなぐ交流の周波数を2倍にすると、X_L は？',c:['2倍','半分','4倍','変わらない'],a:0,ex:'X_L は f に比例するので2倍です。コイルは電流の変化がきらいなので、変化が速いほどじゃまが大きくなります。'},
  {t:'コンデンサにつなぐ交流の周波数を2倍にすると、X_C は？',c:['2倍','半分','4倍','変わらない'],a:1,ex:'X_C＝1/(2πfC) は f に反比例するので半分です。電流は2倍流れます。'},
  {t:'リアクタンスの単位は？',c:['H（ヘンリー）','F（ファラド）','Ω（オーム）','Hz（ヘルツ）'],a:2,ex:'リアクタンスは交流の「じゃまの大きさ」なので、抵抗と同じ Ω です。'},
- {t:'コンデンサに直流（周波数 0）をつなぎ続けると、電流は？',c:['ためきったあとは流れない','ずっと同じ大きさで流れる','どんどん大きくなる','向きが入れかわりながら流れる'],a:0,ex:'周波数が 0 に近づくと X_C はとても大きくなります。ためきったあとは電流が流れません（前回14枚目のグラフ）。'},
- {h:'RLC 直列回路と共振',lead:'08〜13枚目の内容です。'},
+],
+ck3:[
  {t:'RLC 直列回路で、R・L・C に流れる電流は？',c:['どれも同じ','R がいちばん大きい','L がいちばん大きい','C がいちばん大きい'],a:0,ex:'直列は一本道なので、電流はどこも同じです。'},
+ {t:'X_L＝X_C となる周波数で、インピーダンス Z は？',c:['R と同じ（いちばん小さい）','0','いちばん大きい','X_L の2倍'],a:0,ex:'X_L−X_C＝0 になるので、Z＝R だけ。いちばん小さくなります。'},
+ {t:'このように、ある周波数で電流がいちばん大きくなる現象を何という？',c:['共振','自己誘導','電磁誘導','整流'],a:0,ex:'共振です。その周波数を共振周波数 f0＝1/(2π√LC) といいます。'},
+],
+wk:[
+ {t:'交流でのコイルのじゃま（誘導性リアクタンス X_L）を表す式は？',c:['X_L＝2πfL','X_L＝1/(2πfL)','X_L＝2πfC','X_L＝L/f'],a:0,ex:'X_L＝2πfL です。周波数 f にも、インダクタンス L にも比例します。'},
+ {t:'コンデンサに直流（周波数 0）をつなぎ続けると、電流は？',c:['ためきったあとは流れない','ずっと同じ大きさで流れる','どんどん大きくなる','向きが入れかわりながら流れる'],a:0,ex:'周波数が 0 に近づくと X_C はとても大きくなります。ためきったあとは電流が流れません（前回14枚目のグラフ）。'},
  {t:'RLC 直列回路で、L の電圧と C の電圧の関係は？',c:['いつも逆向きで、打ち消し合う','いつも同じ向きで、強め合う','いつも同じ大きさ','関係はない'],a:0,ex:'同じ電流に対して、L と C の電圧はいつも逆向きです。だから足すと差だけが残ります。'},
  {t:'回路全体の交流のじゃまをまとめたものを何という？',c:['リアクタンス','インダクタンス','インピーダンス','キャパシタンス'],a:2,ex:'インピーダンス Z（単位 Ω）です。RLC 直列では Z＝√(R²＋(X_L−X_C)²)。'},
  {t:'RLC 直列回路のインピーダンス Z の式で、X_L と X_C はどうなっている？',c:['引き算（X_L−X_C）','足し算（X_L＋X_C）','かけ算（X_L×X_C）','わり算（X_L÷X_C）'],a:0,ex:'L と C は逆向きなので引き算です。Z＝√(R²＋(X_L−X_C)²)。'},
- {t:'X_L＝X_C となる周波数で、インピーダンス Z は？',c:['R と同じ（いちばん小さい）','0','いちばん大きい','X_L の2倍'],a:0,ex:'X_L−X_C＝0 になるので、Z＝R だけ。いちばん小さくなります。'},
  {t:'そのとき回路に流れる電流は？',c:['いちばん大きい','0 になる','いちばん小さい','向きが変わらない'],a:0,ex:'じゃまがいちばん小さいので、電流はいちばん大きくなります。'},
- {t:'このように、ある周波数で電流がいちばん大きくなる現象を何という？',c:['共振','自己誘導','電磁誘導','整流'],a:0,ex:'共振です。その周波数を共振周波数 f0＝1/(2π√LC) といいます。'},
  {t:'RLC 直列回路で L を大きくすると、共振周波数は？',c:['低くなる','高くなる','変わらない','0 になる'],a:0,ex:'f0＝1/(2π√LC) で、L は分母にあります。L や C を大きくすると低くなります。'},
  {t:'選局ミッションで、高い周波数の局を受信したい。C をどうする？',c:['小さくする','大きくする','0 にする','変えなくてよい'],a:0,ex:'高い周波数に合わせるには f0 を高く、つまり C を小さくします（A局 約352pF、C局 約88pF）。'},
  {t:'共振を使っていないものは？',c:['電気ストーブ（ニクロム線）','ラジオの選局','交通系 IC カード','スマホのワイヤレス充電'],a:0,ex:'電気ストーブは抵抗の熱を使うだけです。ほかの3つは、コイルとコンデンサの共振を使っています。'},
-];
-const list=document.getElementById('wkList');let no=0,total=0;
+],
+};
 const sub=s=>s.replace(/X_L/g,'X<sub>L</sub>').replace(/X_C/g,'X<sub>C</sub>').replace(/f0/g,'f<sub>0</sub>');
-for(const it of Q){
-  if(it.h){const h=document.createElement('h3');h.textContent=it.h;list.appendChild(h);if(it.lead){const p=document.createElement('p');p.className='lead';p.textContent=it.lead;list.appendChild(p)}continue}
-  no++;total++;const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<div class="body"><p class="qt"><span class="n">${no}</span>${sub(it.t)}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${sub(c)}${SENSEI&&i===it.a?'<span class="sansw">正解</span>':''}</button>`).join('')}</div><p class="ex"></p>${SENSEI?`<p style="margin:6px 0 0;font-size:17px;color:var(--sub)">解説：${sub(it.ex)}</p>`:''}</div>`;
-  d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
-    const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
-    b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
-    d.querySelector('.ex').innerHTML=`<span class="mark">${ok?'○ 正解':'× 正解は「'+sub(it.c[it.a])+'」'}</span>${sub(it.ex)}`;upd()});
-  list.appendChild(d);
+function quiz(id,Q,start,onUpd){
+  const list=document.getElementById(id+'List');
+  Q.forEach((it,k)=>{const no=start+k;const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="body"><p class="qt"><span class="n">${k+1}</span>${sub(it.t)}</p><div class="ch">${it.c.map((c,i)=>`<button data-i="${i}">${sub(c)}${SENSEI&&i===it.a?'<span class="sansw">正解</span>':''}</button>`).join('')}</div><p class="ex"></p>${SENSEI?`<p style="margin:6px 0 0;font-size:17px;color:var(--sub)">解説：${sub(it.ex)}</p>`:''}</div>`;
+    d.querySelector('.ch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||d.classList.contains('done'))return;
+      const i=+b.dataset.i,ok=i===it.a;d.classList.add('done');d.dataset.ok=ok?'1':'0';
+      b.classList.add(ok?'ok':'ng');if(!ok)d.querySelectorAll('.ch button')[it.a].classList.add('ok');
+      d.querySelector('.ex').innerHTML=`<span class="mark">${ok?'○ 正解':'× 正解は「'+sub(it.c[it.a])+'」'}</span>${sub(it.ex)}`;upd()});
+    list.appendChild(d)});
+  function upd(){const cs=[...list.querySelectorAll('.card')],done=cs.filter(c=>c.classList.contains('done')),ok=done.filter(c=>c.dataset.ok==='1').length;
+    document.getElementById(id+'Score').textContent=`正解 ${ok} / ${Q.length}`;if(onUpd)onUpd(done.length,ok)}
+  upd();
+  return ()=>{list.querySelectorAll('.card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();list.scrollTop=0};
 }
-function upd(){const cs=[...document.querySelectorAll('#wkList .card')],done=cs.filter(c=>c.classList.contains('done')),ok=done.filter(c=>c.dataset.ok==='1').length;
-  document.getElementById('wkScore').textContent=`正解 ${ok} / ${total}`;
-  document.getElementById('wkAll').textContent=done.length===total?(ok===total?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''}
-document.getElementById('wkAgain').onclick=()=>{document.querySelectorAll('#wkList .card').forEach(c=>{c.classList.remove('done');delete c.dataset.ok;c.querySelectorAll('button').forEach(b=>b.className='')});upd();document.getElementById('wkList').scrollTop=0};
-upd();
-window.__WORK=Q.filter(q=>!q.h);
-const sw=document.getElementById('spWork');if(sw)sw.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>解説</th></tr>'+Q.filter(q=>!q.h).map((q,i)=>`<tr><td class="n">${i+1}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
+let n=1;
+['ck1','ck2','ck3'].forEach(k=>{quiz(k,QS[k],n);n+=QS[k].length});
+const again=quiz('wk',QS.wk,n,(d,ok)=>{document.getElementById('wkAll').textContent=d===QS.wk.length?(ok===d?'全問正解です。':'まちがえた問題の解説を、もう一度読みましょう。'):''});
+document.getElementById('wkAgain').onclick=again;
+const ALL=[...QS.ck1,...QS.ck2,...QS.ck3,...QS.wk];
+window.__WORK=ALL;window.__QS=QS;
+const NAME=['確認テスト1','確認テスト1','確認テスト2','確認テスト2','確認テスト2','確認テスト3','確認テスト3','確認テスト3'];
+const sw=document.getElementById('spWork');if(sw)sw.innerHTML='<table><tr><th>番</th><th>どこ</th><th>問い</th><th>答え</th><th>解説</th></tr>'+ALL.map((q,i)=>`<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${NAME[i]||'ワーク'}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
 })();
 
 /* ---- 専門用語を青い太字にし、ふりがなをつける（前回と同じ）。SVG・ボタン・メモには入れない ---- */
@@ -916,21 +960,24 @@ const sw=document.getElementById('spWork');if(sw)sw.innerHTML='<table><tr><th>�
    生徒用のページ順（先生用ページは数えない） ---- */
 (function(){
   const CH=['① 問い','② 交流','③ L と C','④ RLC 直列','⑤ 答え'];
-  const ST=[0,-1,1,1,2,2,2,3,3,3,3,3,4,-1,4];
+  const ST=[0,-1,1,1,1,2,2,2,2,3,3,3,3,3,4,4,-1,4];
   const NX=[
     'ラジオに届く電波も、コンセントも「交流」です。前回の発電機をふりかえります。',
     'まず、前回の発電機が作る「交流」をふりかえります。',
     '交流を表すことば（周波数と周期）を確認します。',
+    'ここまでを、確認テストで確かめます。',
     'この交流をコイルにつなぐと、どうなりますか。',
     'コイルは周波数が高いほどじゃまが大きくなりました。コンデンサはどうでしょうか。',
     'L と C は逆の変わり方です。2つを1つのグラフでくらべます。',
-    '2本のグラフは交わります。L と C を一列につなぐと、どうなりますか。',
+    '2本のグラフは交わります。その前に、ここまでを確認テストで確かめます。',
+    'L と C を一列につなぐと、どうなりますか。',
     'L と C が打ち消し合うとき、回路全体のじゃまはどうなりますか。',
     'じゃまが R だけになる周波数で、電流が大きくなるかを確かめます。',
     '電流がいちばん大きくなる周波数には、名前があります。',
+    'ここまでを、確認テストで確かめます。',
     'この性質が、身の回りのどこで使われているかを見ます。',
     '最初の問いにもどります。ラジオのダイヤルは、何を変えていたのでしょうか。',
-    '答え：ダイヤルは C を変えていました。ワークで確かめます。',
+    '答え：ダイヤルは C を変えていました。まとめのワークで確かめます。',
     '',''];
   const ss=[...document.querySelectorAll('.slide')].filter(x=>x.id!=='spage');
   ss.forEach((sl,k)=>{

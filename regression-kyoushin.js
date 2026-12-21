@@ -109,7 +109,7 @@ ok('ボタンでなく絵をさわる（黄色い丸がある）', d.querySelect
 
 console.log('4 ワーク');
 const Q = w.__WORK;
-ok('17問', Q.length === 17, Q.length);
+ok('全17問（確認テスト 2・3・3、ワーク 9）', Q.length === 17 && w.__QS.ck1.length === 2 && w.__QS.ck2.length === 3 && w.__QS.ck3.length === 3 && w.__QS.wk.length === 9, Q.length);
 ok('正解の位置が全部同じではない（画面で並べ直さない教材なので、偏りを見る）', new Set(Q.map(q => q.a)).size >= 2);
 const qa = t => Q.find(q => q.t.includes(t));
 ok('50Hz の周期＝0.02 秒', qa('周期は').c[qa('周期は').a] === '0.02 秒' && near(1 / 50, 0.02, 1e-12));
@@ -117,37 +117,44 @@ ok('f を2倍 → X_L 2倍、X_C 半分', qa('X_L は？').c[qa('X_L は？').a]
 ok('L を大きく → f0 は低く（計算でも）', qa('L を大きく').c[qa('L を大きく').a] === '低くなる' && M.f0(0.2, 10e-6) < M.f0(0.1, 10e-6));
 ok('高い局は C を小さく（計算でも）', qa('高い周波数の局').c[qa('高い周波数の局').a] === '小さくする' && CALC.cC < CALC.cA);
 const cards = [...d.querySelectorAll('#wkList .card')];
-cards.forEach((c, i) => c.querySelectorAll('.ch button')[Q[i].a].click());
-ok('全部正解すると「正解 17 / 17」', d.getElementById('wkScore').textContent === '正解 17 / 17');
+cards.forEach((c, i) => c.querySelectorAll('.ch button')[w.__QS.wk[i].a].click());
+ok('ワーク全部正解すると「正解 9 / 9」と全問正解', d.getElementById('wkScore').textContent === '正解 9 / 9' && d.getElementById('wkAll').textContent.includes('全問正解'));
+['ck1', 'ck2', 'ck3'].forEach(k => {
+  const cs = [...d.querySelectorAll('#' + k + 'List .card')];
+  cs[0].querySelectorAll('.ch button')[(w.__QS[k][0].a + 1) % 4].click();
+  cs.slice(1).forEach((c, i) => c.querySelectorAll('.ch button')[w.__QS[k][i + 1].a].click());
+  ok(k + '：1問まちがえると × と正解、点が出る', cs[0].querySelector('.ex').textContent.includes('× 正解は') && d.getElementById(k + 'Score').textContent === `正解 ${cs.length - 1} / ${cs.length}`);
+});
+ok('確認テストは 05・09・14枚目', [4, 8, 13].every(i => d.querySelectorAll('.slide')[i].querySelector('.ckList')));
 d.getElementById('wkAgain').click();
-cards[0].querySelectorAll('.ch button')[(Q[0].a + 1) % 4].click();
+cards[0].querySelectorAll('.ch button')[(w.__QS.wk[0].a + 1) % 4].click();
 ok('まちがえると × と正解が出る', cards[0].querySelector('.ex').textContent.includes('× 正解は'));
 
 console.log('5 生徒が最初から最後まで');
 const slides = [...d.querySelectorAll('.slide')];
-ok('生徒用は15枚・先生用ページなし', slides.length === 15 && !d.getElementById('spage'), slides.length);
+ok('生徒用は18枚・先生用ページなし', slides.length === 18 && !d.getElementById('spage'), slides.length);
 w.__go(0);
 for (let k = 0; k < 20; k++) d.getElementById('next').click();
-ok('次へで最後まで進める', d.getElementById('pg').textContent === '15 / 15');
+ok('次へで最後まで進める', d.getElementById('pg').textContent === '18 / 18');
 ok('タップの答えは最初かくれている', !d.querySelector('[data-q]').classList.contains('show'));
 ok('右上の版の表示', /^版 \d{4}-\d{2}-\d{2}[a-z]$/.test(d.getElementById('ver').textContent));
 let n3 = 0; for (let k = 0; k < 3; k++) d.getElementById('ver').click(); n3 = d.getElementById('veil').classList.contains('on');
 ok('版の表示を3回押すと番号の入力欄', n3 && !!d.getElementById('pinIn'));
 
 const S = w.__STORY;
-ok('流れ：段階の表示と「次：」が15枚ぶん', S.ST.length === 15 && S.NX.length === 15);
-ok('流れ：章は①から⑤へ、もどらずに進む', S.ST.filter(x => x >= 0).every((x, i, a) => i === 0 || x >= a[i - 1]) && S.ST[0] === 0 && S.ST[12] === 4);
-ok('流れ：段階の表示13枚・「次：」13枚', d.querySelectorAll('.story').length === 13 && d.querySelectorAll('.nextq').length === 13);
-ok('流れ：まとめで最初の問いに答える', slides[14].textContent.includes('どうやって1つの局を選ぶ') && slides[14].textContent.includes('答え'));
+ok('流れ：段階の表示と「次：」が15枚ぶん', S.ST.length === 18 && S.NX.length === 18);
+ok('流れ：章は①から⑤へ、もどらずに進む', S.ST.filter(x => x >= 0).every((x, i, a) => i === 0 || x >= a[i - 1]) && S.ST[0] === 0 && S.ST[15] === 4);
+ok('流れ：段階の表示13枚・「次：」13枚', d.querySelectorAll('.story').length === 16 && d.querySelectorAll('.nextq').length === 16);
+ok('流れ：まとめで最初の問いに答える', slides[17].textContent.includes('どうやって1つの局を選ぶ') && slides[17].textContent.includes('答え'));
 ok('流れ：前回の発電機・回生ブレーキからつなぐ', slides[2].textContent.includes('回生ブレーキ') && slides[2].textContent.includes('交流'));
 console.log('6 先生用');
 const ws = open({ sensei: true }), ds = ws.document;
 const ss = [...ds.querySelectorAll('.slide')];
-ok('先生用ページがあり、16枚', !!ds.getElementById('spage') && ss.length === 16);
-ok('ワークの答えの表（17行）', ds.querySelectorAll('#spWork tr').length === 18);
+ok('先生用ページがあり、19枚', !!ds.getElementById('spage') && ss.length === 19);
+ok('確認テストとワークの答えの表（17行）', ds.querySelectorAll('#spWork tr').length === 18);
 ok('タップの答えが最初から出ている', [...ds.querySelectorAll('[data-q]')].every(q => q.classList.contains('show')));
-ok('ページへ飛べる（選択肢16）', ds.querySelectorAll('#sJump option').length === 16);
-ok('ワークに正解の印', ds.querySelectorAll('#wkList .sansw').length === 17);
+ok('ページへ飛べる（選択肢19）', ds.querySelectorAll('#sJump option').length === 19);
+ok('確認テストとワークに正解の印（17）', ds.querySelectorAll('.sansw').length === 17);
 ok('先生用ページに流れ・ねらい・まちがい・板書', ['ねらい', '流れと時間', 'よくあるまちがい', '板書の例'].every(t => ds.getElementById('spage').textContent.includes(t)));
 
 console.log('7 エラー');
