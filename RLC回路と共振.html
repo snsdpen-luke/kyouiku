@@ -337,7 +337,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 06 コンデンサのリアクタンス -->
-<section class="slide" data-note="コンデンサ（C＝10µF）に 10V の交流。同じく 50→100→200→400Hz。周波数が2倍になると電流は2倍、じゃまは半分。交流でのコンデンサのじゃまを容量性リアクタンス X_C、単位 Ω。X_C＝1/(2πfC)（f に反比例、C に反比例）。なぜ？ → 周波数が高いと、ためきる前に向きが入れかわるので、電荷がいつも出入りしている＝電流がたくさん流れる。発問：直流（周波数 0）をつなぎ続けると？ → ためきったら流れない（X_C がとても大きい）＝前回14枚目。グラフは右下がりの曲線（反比例）。">
+<section class="slide" data-note="コンデンサ（C＝10µF）に 10V の交流。同じく 50→100→200→400Hz。周波数が2倍になると電流は2倍、じゃまは半分。交流でのコンデンサのじゃまを容量性リアクタンス X_C、単位 Ω。X_C＝1/(2πfC)（f に反比例、C に反比例）。なぜ？ → 周波数が高いと、ためきる前に向きが入れかわるので、電荷がいつも出入りしている＝電流がたくさん流れる。発問：直流（周波数 0）をつなぎ続けると？ → ためきったら流れない（X_C がとても大きい）＝前回14枚目。グラフは右下がりの曲線（反比例）。右上の拡大図：極板の＋と−が交流で入れかわる（充電→放電→逆向きに充電）。電流は極板の間を通らず、出し入れで回路に流れる。周波数が高いほど速く出し入れ＝電流が大きい＝じゃまが小さい、と結びつける。">
   <span class="no">07</span>
   <h2>コンデンサの交流のじゃま：X<sub>C</sub></h2>
   <div class="row" style="flex:1;min-height:0">
@@ -347,6 +347,7 @@ nav button:disabled{opacity:.4;cursor:default}
       <div class="stat" id="xcTxt"></div>
       <div class="fx" style="font-size:36px;justify-content:center;border-color:var(--yel)"><span>X<sub>C</sub></span> ＝ <span class="frac"><i>1</i><i>2πfC</i></span><span style="font-size:22px;color:var(--sub)">［Ω］</span></div>
       <p class="pt" style="font-size:22px">容量性リアクタンス。f が<b>2倍</b>なら X<sub>C</sub> は<b>半分</b>。</p>
+      <p class="pt" style="font-size:18px;color:var(--sub)">拡大図：交流では、極板の＋と−が入れかわり続けます。周波数が高いほど出し入れが<b>速く</b>なるので、電流が<b>大きく</b>なります。</p>
     </div>
   </div>
 </section>
@@ -496,7 +497,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21f";
+const VER="2026-12-21g";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -721,7 +722,28 @@ function react(id,kind){
   txt(real,300,92,'実物',{'font-size':15,fill:SUB,'font-weight':400});
   txt(real,300,112,'上は記号',{'font-size':14,fill:SUB,'font-weight':400});
   el('circle',{cx:360,cy:85,r:26,fill:'#fff',stroke:INK,'stroke-width':3},c);txt(c,360,93,'A',{'font-size':22});
-  const amp=txt(c,400,92,'',{'font-size':22,'text-anchor':'start',fill:RED});
+  const amp=isL?txt(c,400,92,'',{'font-size':22,'text-anchor':'start',fill:RED}):txt(c,360,164,'',{'font-size':22,fill:RED});
+  // コンデンサの中のようす（拡大）：極板の＋と−が交流で入れかわる。周波数が高いほど速く出し入れ＝電流が大きい（2026-12-21 つよしさん）
+  let inner=null;
+  if(!isL){const p=el('g',{id:'capInner'},c),px=509;
+    el('rect',{x:440,y:2,width:138,height:178,rx:10,fill:'#fffdf2',stroke:CYEL,'stroke-width':2,'stroke-dasharray':'6 4'},p);
+    txt(p,px,22,'中のようす（拡大）',{'font-size':14,fill:DYEL});
+    el('path',{d:`M446 86H${px-26}M${px+26} 86H572`,stroke:INK,'stroke-width':3},p);
+    el('rect',{x:px-28,y:32,width:10,height:108,fill:'#9aa0a8'},p);el('rect',{x:px+18,y:32,width:10,height:108,fill:'#9aa0a8'},p);
+    const sg=[[],[]];for(let k=0;k<4;k++){const y=56+k*26;sg[0].push(txt(p,px-9,y,'',{'font-size':22}));sg[1].push(txt(p,px+9,y,'',{'font-size':22}))}
+    const arL=txt(p,460,78,'',{'font-size':18,fill:RED}),arR=txt(p,558,78,'',{'font-size':18,fill:RED});
+    const st=txt(p,px,158,'',{'font-size':16,fill:INK}),st2=txt(p,px,174,'',{'font-size':13,fill:SUB,'font-weight':400});
+    let ph=Math.PI/2,last=0,rate=.5;
+    function draw(){const q=Math.sin(ph),i=Math.cos(ph),n=Math.round(Math.abs(q)*4);
+      for(let k=0;k<4;k++){const on=[[],[1],[1,2],[0,1,2],[0,1,2,3]][n].includes(k);
+        const a=on?(q>0?'+':'−'):'',b=on?(q>0?'−':'+'):'';
+        sg[0][k].textContent=a;sg[0][k].setAttribute('fill',q>0?RED:BLUE);sg[1][k].textContent=b;sg[1][k].setAttribute('fill',q>0?BLUE:RED)}
+      const ar=Math.abs(i)<.15?'':(i>0?'→':'←');arL.textContent=ar;arR.textContent=ar;
+      st.textContent=Math.abs(i)<.15?'ためきった':(q*i>0?'充電中':'放電中');st2.textContent='＋と−が入れかわる'}
+    function step(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(onSlide(s)&&!RM){ph+=dt*2*Math.PI*rate;draw()}requestAnimationFrame(step)}
+    draw();requestAnimationFrame(step);
+    inner={setRate(f){rate=Math.max(.3,f/100)},state(){return{ph,rate,plus:sg[0].map(e=>e.textContent).join('')+'|'+sg[1].map(e=>e.textContent).join('')}},setPh(v){ph=v;draw()}};
+    window.__capIn=inner}
   const g=el('g',{},s),gx0=60,gx1=540,gy0=352,gy1=180,FM=450,YM=350;
   const X=f=>gx0+f/FM*(gx1-gx0),Y=v=>gy0-Math.min(v,YM)/YM*(gy0-gy1);
   axes(g,gx0,gy0,gx1,gy1,'周波数［Hz］',isL?'X_L［Ω］':'X_C［Ω］');
@@ -733,7 +755,7 @@ function react(id,kind){
   const seen=new Set();
   function set(f){const x=isL?M.XL(f,DEMO.L):M.XC(f,DEMO.C),I=DEMO.V/x;
     if(!seen.has(f)){seen.add(f);el('circle',{cx:X(f),cy:Y(x),r:6,fill:col,opacity:.6},dots)}
-    cur.setAttribute('cx',X(f));cur.setAttribute('cy',Y(x));amp.textContent=fmt(I,3)+' A';
+    cur.setAttribute('cx',X(f));cur.setAttribute('cy',Y(x));amp.textContent=fmt(I,3)+' A';if(inner)inner.setRate(f);
     $(id+'Txt').innerHTML=`周波数 <b>${f}Hz</b><br>電流 <b style="color:${RED}">${fmt(I,3)} A</b>　じゃま <b>${fmt(x,1)} Ω</b>`}
   graphTouch(s,gx0-20,gy1-20,gx1-gx0+40,gy0-gy1+40,x=>set(Math.max(10,Math.min(FM,Math.round((x-gx0)/(gx1-gx0)*FM/10)*10))));
   set(50);

@@ -69,6 +69,13 @@ w.__go(4); w.__xl(400);
 ok('05：400Hz で じゃま 251.3Ω と表示', d.getElementById('xlTxt').textContent.includes(CALC.xl400.toFixed(1)), d.getElementById('xlTxt').textContent);
 w.__xc(400);
 ok('06：400Hz で 電流 ' + CALC.ic400.toFixed(3) + 'A と表示', d.getElementById('xcTxt').textContent.includes(CALC.ic400.toFixed(3)), d.getElementById('xcTxt').textContent);
+{ const ci = w.__capIn;
+  ci.setPh(Math.PI / 2); const a = ci.state().plus; ci.setPh(-Math.PI / 2); const b = ci.state().plus;
+  ok('06：コンデンサの中の＋と−が満タンで4つずつ・半周期で入れかわる', a === '++++|−−−−' && b === '−−−−|++++', a + ' / ' + b);
+  ci.setPh(Math.PI / 4); const s1 = d.getElementById('capInner').textContent; ci.setPh(3 * Math.PI / 4); const s2 = d.getElementById('capInner').textContent;
+  ok('06：充電中・放電中の表示', s1.includes('充電中') && s2.includes('放電中'));
+  w.__xc(400); const r4 = ci.state().rate; w.__xc(50); const r05 = ci.state().rate; w.__xc(400);
+  ok('06：周波数が高いほど速く出し入れする', r4 > r05 * 7, r05 + ' → ' + r4); }
 ok('10：最初は 50Hz・電流 ' + CALC.i50.toFixed(2) + 'A', d.getElementById('resTxt').textContent.includes('50Hz') && d.getElementById('resTxt').textContent.includes(CALC.i50.toFixed(2) + ' A'), d.getElementById('resTxt').textContent);
 w.__res.setF(160);
 ok('10：160Hz で 約1.00A', d.getElementById('resTxt').textContent.includes('160Hz') && d.getElementById('resTxt').textContent.includes(CALC.i160.toFixed(2) + ' A'), d.getElementById('resTxt').textContent);
