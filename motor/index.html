@@ -322,7 +322,7 @@ nav button:disabled{opacity:.4;cursor:default}
 </section>
 
 <!-- 07 どう作る -->
-<section class="slide" data-ch="1" data-next="モーターは電気で回る。では逆に、回したら？（1枚目の LED の正体へ）" data-note="工場でモーターを作る流れ（どのメーカーでもだいたい同じ）。左の番号を1から順に押すと、右の絵が変わる。①うすい鉄板（電磁鋼板。けい素を混ぜた鉄で、厚さ 0.2〜0.5mm くらい。表面にうすい絶縁の膜）をプレスで歯の形に打ち抜く ②何百枚も重ねて鉄心にする ③巻線機でエナメル線を歯に巻く（ノズルが歯のまわりを回る。きっちり巻くほど小さく強いモーターになる）④回転子を作る（鉄心に磁石をうめこむ。誘導モーターならアルミのかご）⑤軸受け・ケースと組み立て ⑥回して、回転の速さ・電流・音・ゆれを検査。下の問い「なぜ1つの鉄のかたまりにしないで、うすい板を重ねる？」は答えを言わずに残す。11枚目で答えが出る（電磁誘導でうず電流が流れて熱くなるのを防ぐ）。">
+<section class="slide" data-ch="1" data-next="モーターは電気で回る。では逆に、回したら？（1枚目の LED の正体へ）" data-note="工場でモーターを作る流れ（どのメーカーでもだいたい同じ）。左の番号を1から順に押すと、右の絵が変わる。絵の下の小さな輪切りの図は、いまモーターのどの部分を作っているかを青で示す（①②＝固定子の鉄心、③＝固定子のコイル、④＝回転子、⑤⑥＝全体）。6枚目のブラシレスの輪切りと同じ形なので、指さして結びつける。①うすい鉄板（電磁鋼板。けい素を混ぜた鉄で、厚さ 0.2〜0.5mm くらい。表面にうすい絶縁の膜）をプレスで歯の形に打ち抜く ②何百枚も重ねて鉄心にする ③巻線機でエナメル線を歯に巻く（ノズルが歯のまわりを回る。きっちり巻くほど小さく強いモーターになる）④回転子を作る（鉄心に磁石をうめこむ。誘導モーターならアルミのかご）⑤軸受け・ケースと組み立て ⑥回して、回転の速さ・電流・音・ゆれを検査。下の問い「なぜ1つの鉄のかたまりにしないで、うすい板を重ねる？」は答えを言わずに残す。11枚目で答えが出る（電磁誘導でうず電流が流れて熱くなるのを防ぐ）。">
   <span class="no">07</span>
   <h2>モーターは、どう作る？</h2>
   <div class="row" style="flex:1;min-height:0;gap:14px">
@@ -336,7 +336,13 @@ nav button:disabled{opacity:.4;cursor:default}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;min-height:0">
       <div class="fig" style="flex:1"><svg id="mk" viewBox="0 0 520 330" role="img" aria-label="モーターを作る工程の絵"></svg></div>
-      <p class="pt" id="mkTxt" style="min-height:2.9em;font-size:22px;margin:4px 0 8px"></p>
+      <div style="display:flex;gap:12px;align-items:center;margin:4px 0 8px">
+        <svg id="mkMap" viewBox="0 0 120 120" style="width:118px;height:118px;flex:none" role="img" aria-label="モーターを輪切りにした小さな図。いま作っている部分に色がつく"></svg>
+        <div style="flex:1">
+          <p class="pt" id="mkPart" style="font-size:21px;margin:0 0 4px"></p>
+          <p class="pt" id="mkTxt" style="min-height:2.7em;font-size:21px;margin:0"></p>
+        </div>
+      </div>
     </div>
   </div>
   <div class="q" data-q style="padding:8px 14px;flex:none">
@@ -533,7 +539,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-21i";
+const VER="2026-12-21j";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b';
@@ -869,7 +875,23 @@ function cut3D(s,o){
       meter(300,180,'音・ゆれ','ふつう');
       if(t>1.5){el('rect',{x:300,y:250,width:180,height:46,rx:8,fill:BLUE},s);txt(s,390,281,'合格',{'font-size':24,fill:'#fff'})}
     }];
-  function show(i){cur=i;[...$('mkBtns').children].forEach((b,k)=>b.classList.toggle('on',k===i));$('mkTxt').innerHTML=TXT[i];anim={t:0}}
+  // 小さな輪切りの図：いま作っている部分だけ色をつける（6枚目のブラシレスと同じ形）
+  const m=$('mkMap'),mc=60,gCase=el('g',{},m),gIron=el('g',{},m),gCoil=el('g',{},m),gRot=el('g',{},m);
+  el('circle',{cx:mc,cy:mc,r:57,fill:'#fff',stroke:INK,'stroke-width':2.5},gCase);
+  const ironR=el('circle',{cx:mc,cy:mc,r:48,fill:'none',stroke:'#8a9099','stroke-width':9},gIron),ironT=[],coilR=[];
+  for(let k=0;k<6;k++){const g=el('g',{transform:`rotate(${k*60} ${mc} ${mc})`},gIron);ironT.push(el('rect',{x:mc+27,y:mc-4.5,width:18,height:9,fill:'#8a9099'},g));
+    const h=el('g',{transform:`rotate(${k*60} ${mc} ${mc})`},gCoil);coilR.push(el('rect',{x:mc+30,y:mc-9,width:12,height:18,rx:3,fill:'#e7c9a0',stroke:'#8a5a2b','stroke-width':1.5},h))}
+  el('circle',{cx:mc,cy:mc,r:22,fill:'#d0d7de',stroke:INK,'stroke-width':1.5},gRot);
+  for(let i=0;i<4;i++){const g=el('g',{transform:`rotate(${i*90+45} ${mc} ${mc})`},gRot);el('rect',{x:mc+10,y:mc-6,width:9,height:12,fill:i%2?YEL:BLUE},g)}
+  el('circle',{cx:mc,cy:mc,r:5,fill:INK},gRot);
+  const PART=[['iron','固定子の鉄心','外側の、動かない鉄の部分'],['iron','固定子の鉄心','外側の、動かない鉄の部分'],['coil','固定子のコイル','鉄心の歯に巻く電線'],
+    ['rot','回転子','まん中で回る部分'],['all','モーター全体','部品を1つにまとめる'],['all','モーター全体','できあがった物を調べる']];
+  function mark(i){const [k,name,sub]=PART[i];
+    gIron.setAttribute('opacity',k==='iron'||k==='all'?1:.25);gCoil.setAttribute('opacity',k==='coil'||k==='all'?1:.25);gRot.setAttribute('opacity',k==='rot'||k==='all'?1:.25);
+    const ic=k==='iron'?BLUE:'#8a9099';ironR.setAttribute('stroke',ic);ironT.forEach(r=>r.setAttribute('fill',ic));
+    coilR.forEach(r=>{r.setAttribute('fill',k==='coil'?BLUE:'#e7c9a0');r.setAttribute('stroke',k==='coil'?INK:'#8a5a2b')});
+    $('mkPart').innerHTML='いま作っている所：<b style="color:var(--blue)">'+name+'</b>（'+sub+'）'}
+  function show(i){cur=i;[...$('mkBtns').children].forEach((b,k)=>b.classList.toggle('on',k===i));$('mkTxt').innerHTML=TXT[i];mark(i);anim={t:0}}
   let last=0;function step(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
     if(anim&&onSlide(s)){anim.t+=dt;s.innerHTML='';D[cur](anim.t)}requestAnimationFrame(step)}
   $('mkBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.s)});
