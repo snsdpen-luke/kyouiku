@@ -262,6 +262,13 @@ console.log('9 用語の説明（タップで窓）');
 { const w5 = open({ sensei: true }), d5 = w5.document; d5.getElementById('glossBtn').click(); d5.querySelector('#gloss .gl button[data-w="周期"]').click(); d5.querySelector('#gloss .pg[data-n="5"]').click();
   ok('先生用でも「05枚目へ」で 05 へ飛ぶ', d5.getElementById('pg').textContent === '5 / 35'); }
 
+{ const w6 = open(), d6 = w6.document, M = w6.__more, sl = [...d6.querySelectorAll('.slide')];
+  const want = [4,5,6,10,11,12,18,19,20,21,24,25];
+  ok('「くわしく」は 12 ページ（04・06・10・11・12・18・20・24・25 ほか）', want.every(n => sl[n-1].querySelector('.more')) && d6.querySelectorAll('.more').length === want.length);
+  sl[11].querySelector('.more').click(); const g6 = d6.getElementById('gloss');
+  ok('「くわしく」を押すと補足の窓（12 枚目：√2 のわけ）', !g6.hidden && g6.textContent.includes('√2') && g6.textContent.includes('実効値'));
+  g6.querySelector('.x').click(); ok('補足の窓も × でとじる', g6.hidden);
+  ok('補足にまちがえやすい点（赤）がある', Object.values(M).filter(m => m[1].includes('class="red"')).length >= 10); }
 console.log('7 エラー');
 setTimeout(() => {
   ok('スクリプトのエラーなし', errors.length === 0, errors);

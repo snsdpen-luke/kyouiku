@@ -89,6 +89,11 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 #gloss .x{position:absolute;top:8px;right:10px;min-width:48px;min-height:48px;font-size:26px;line-height:1}
 #gloss .pg{font-size:17px;padding:4px 12px;min-height:40px;margin-right:8px;color:var(--blue);font-weight:700}
 #glossBtn{color:var(--blue);border-color:var(--blue)}
+.slide .more{position:absolute;top:50px;right:26px;z-index:4;font:inherit;font-size:17px;font-weight:700;color:#fff;background:var(--blue);border:0;border-radius:22px;padding:6px 16px 6px 8px;min-height:40px;cursor:pointer;box-shadow:0 2px 6px rgba(26,95,208,.35)}
+.slide .more b{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--blue);align-items:center;justify-content:center;margin-right:6px}
+#gloss .mb{font-size:20px;line-height:1.7}
+.hl{background:linear-gradient(transparent 52%,#fff36b 52%);font-weight:700}
+.red{color:#d62828;font-weight:700}
 #gloss .gl{display:flex;flex-wrap:wrap;gap:8px}
 #gloss .gl button{font-size:18px;padding:6px 14px;min-height:44px;font-weight:700;color:var(--blue)}
 ruby{ruby-align:center}
@@ -406,7 +411,7 @@ nav button:disabled{opacity:.4;cursor:default}
     <div>複素数 <b>a＋jb</b> の大きさと角度を計算できる</div>
     <div>R・L の回路の<b>インピーダンス Z</b> と電流を計算できる</div>
   </div>
-  <p class="pt" style="margin-top:8px;font-size:19px;color:var(--sub)">青い太字の用語（点線つき）をタップすると、くわしい説明が出ます。下の「用語」ボタンで一覧も見られます。</p>
+  <p class="pt" style="margin-top:8px;font-size:19px;color:var(--sub)">青い太字の用語（点線つき）をタップすると、説明が出ます。右上の「？くわしく」で、そのページの補足が読めます。下の「用語」で一覧も見られます。</p>
   <p class="pt" style="margin-top:4px;font-size:21px">今日は<b>ノートに計算する日</b>。ノートと電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
 </section>
 
@@ -839,7 +844,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-22a";
+const VER="2026-12-22b";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -1833,6 +1838,29 @@ const GLOSS={
   $('glossBtn').onclick=e=>{e.stopPropagation();if(!g.hidden&&g.querySelector('.gl'))g.hidden=true;else list()};
   addEventListener('keydown',e=>{if(e.key==='Escape')g.hidden=true});
   window.__gloss={show,list,GLOSS};
+})();
+
+/* ---- 「くわしく」（2026-12-22 つよしさん：話を聞き逃した生徒が、あとで見返して分かるように）。大事なページの右上のボタンで、補足の窓が出る ---- */
+const MORE={
+ 4:['なぜ 90° で最大、0° で 0 になる？','コイルの導線が<b>磁力線を横切る量</b>で、生まれる電圧が決まります（電磁誘導）。<br>θ＝90° のとき、導線は磁力線に<span class="hl">直角に動く</span>ので、いちばんたくさん横切り、電圧が最大です。θ＝0°・180° のときは磁力線と<span class="hl">平行に動く</span>ので横切らず、電圧は 0 です。<br>横切る量は sin θ に比例するので <b>v＝V<sub>m</sub> sin θ</b>。半回転すると導線の動く向きが逆になるので、電圧の＋と−も逆になります。<span class="red">これが交流の正体です。</span>'],
+ 5:['周期と周波数の計算のコツ','50Hz は「1秒に波が 50 個」。だから波1個にかかる時間は 1÷50＝0.02 秒。これが <b>T＝1/f</b> です。<br>逆に、波1個に 0.02 秒かかるなら、1秒には 1÷0.02＝50 個。これが <b>f＝1/T</b> です。<br><span class="red">まちがえやすい：</span>ms（ミリ秒）は先に秒に直します。20 ms＝0.02 s。kHz は Hz に直します。1 kHz＝1000 Hz。'],
+ 6:['なぜラジアンを使う？ ω＝2πf になるわけ','度（360°）は、人が決めた区切りです。ラジアンは<span class="hl">「弧の長さ ÷ 半径」</span>で決まる角度で、円の大きさに関係ありません。半径と同じ長さの弧の角が 1 rad（約 57.3°）です。<br>1周の弧の長さは 2πr なので、<b>1周＝2π rad</b>。<br>コイルは 1秒に f 回転するので、1秒に回る角度は 2π × f。だから <b>ω＝2πf</b>。<span class="red">πf や f/2π にしないこと。</span>'],
+ 10:['v＝V<sub>m</sub> sin ωt の読み方','04枚目の θ（回った角度）は、ω（1秒に回る角度）× t（秒）です。だから sin θ が <b>sin ωt</b> になります。<br>式の読み方：<span class="hl">sin の前の数＝最大値 V<sub>m</sub></span>、<span class="hl">t の前の数＝角周波数 ω</span>。<br>例：v＝141 sin 314t → V<sub>m</sub>＝141 V、ω＝314 rad/s → f＝314÷6.28＝50 Hz。<br><span class="red">注意：ωt の単位は rad。</span>電卓を RAD にするか、度に直してから sin を計算します（π/2 rad＝90°）。'],
+ 11:['進み・遅れの見分け方','グラフで、山が<span class="hl">左（早い時刻）</span>にある波が「進み」、右にある波が「遅れ」です。<br>式では v＝V<sub>m</sub> sin(ωt＋θ) の θ が＋なら進み、−なら遅れ。2つの波の位相差は θ の差です。<br>このあとすぐ使います：<span class="red">コイルの電圧は電流より 90° 進み、コンデンサの電圧は 90° 遅れます</span>（24枚目）。'],
+ 12:['なぜ √2 で割ると実効値になる？','電球の明るさ（電力）は <b>P＝V²/R</b> で、電圧の2乗で決まります。<br>交流の電圧の2乗 v² は 0〜V<sub>m</sub>² を行ったり来たりし、その平均は<span class="hl">ちょうど半分の V<sub>m</sub>²/2</span> です（下のグラフの黄色い山の平均）。<br>同じ電力になる直流の電圧 V は、V²＝V<sub>m</sub>²/2 → <b>V＝V<sub>m</sub>/√2</b>。141÷1.414≒100 V。<br><span class="red">コンセントの 100V は最大値ではなく実効値です。</span>テスターに出る値も実効値です。'],
+ 18:['なぜ矢印で考えると楽になる？','波のまま足すと、時刻ごとに計算しないといけません。<br>同じ周波数の交流は、<span class="hl">同じ速さで回る矢印</span>です。角度の差（位相差）はずっと同じなので、ある瞬間で止めた図（ベクトル図）で足し算をすれば済みます。<br>矢印の先の高さ＝瞬時値、矢印の長さ＝大きさ（ふつう実効値）、矢印の角度＝位相。<br><span class="red">大きさだけを足して 60＋80 にしてよいのは、2本が同じ向き（ずれ 0°）のときだけです。</span>'],
+ 19:['矢印の足し算は「三平方の定理」','80V の矢印を 60V の矢印の先につなぎ、はじめから終わりまでを結んだ矢印が全体です。<br>ずれが <span class="hl">90°</span> なら直角三角形なので、全体は <b>√(60²＋80²)＝√10000＝100 V</b>（3:4:5 の三角形）。<br>ずれ 0°（同じ向き）や 180°（反対向き）のときはどうなるか、黄色い丸を動かして、表の「？」を自分で確かめましょう。<br><span class="red">ずれによって、全体の大きさは変わります。60＋80 になるのは、ずれ 0° のときだけです。</span>'],
+ 20:['なぜ j をかけると 90° 回る？','1 に −1 をかけると、矢印は反対向き（180° 回る）になります。<br>それを<span class="hl">2回に分けて、半分（90°）ずつ回る数</span>がほしい。2回かけると −1 になる数、それが j です（<b>j²＝−1</b>）。だから × j は 90° 回します。<br>4回かけると1周：1 → j → −1 → −j → 1。<br><span class="red">j²＝＋1 ではありません。</span>'],
+ 21:['大きさと角度の計算（3＋j4 の場合）','横に 3、たてに 4 の直角三角形を考えます。<br>大きさ r は斜めの辺：<b>r＝√(3²＋4²)＝√25＝5</b>（三平方の定理）。<br>角度 θ は tan θ＝たて/横＝4/3 なので <b>θ＝tan<sup>−1</sup>(4/3)≒53.1°</b>。電卓：DEG にして、SHIFT → tan → 4÷3 → ＝。<br><span class="red">大きさは 3＋4＝7 ではありません。</span>'],
+ 24:['R・L・C の電圧の向き：なぜ？','<b>R（抵抗）</b>：電気を熱にするだけ。電圧と電流は<span class="hl">同じ向き</span>。<br><b>L（コイル）</b>：電流の変化をじゃまする。電流が 0 を通る瞬間（変化が最大）に電圧が最大 → 電圧は <span class="hl">90° 進む（＋j）</span>。<br><b>C（コンデンサ）</b>：電気がたまると電圧が上がる。電流が流れきったあとで電圧が最大 → 電圧は <span class="hl">90° 遅れる（−j）</span>。<br>X<sub>L</sub>＝2πfL：速く変わる（f が大きい）ほど、じゃまが大きい。X<sub>C</sub>＝1/(2πfC)：速く変わるほど、ためきる前に向きが変わるので通りやすい。'],
+ 25:['なぜ 30＋40＝70Ω にならない？','R の電圧（60V）と L の電圧（80V）は 90° ずれた矢印です。だから通りにくさも 90° ずれた矢印で表し、<b>Z＝30＋j40</b> と書きます。<br>大きさは三平方の定理で <b>|Z|＝√(30²＋40²)＝50 Ω</b>。<span class="red">× 30＋40＝70 Ω としない。</span><br>電流 I＝V/|Z|＝100/50＝2 A。電流は電圧より θ＝tan<sup>−1</sup>(40/30)≒53.1° 遅れます。<br>X を 0 にすると R だけ（Z＝30、I≒3.33 A）。X を大きくするほど電流は小さくなります。'],
+};
+(function(){
+  const g=$('gloss'),SL=[...document.querySelectorAll('.slide')].filter(x=>x.id!=='spage');
+  Object.keys(MORE).forEach(n=>{const sl=SL[n-1];if(!sl)return;const b=document.createElement('button');b.className='more';b.dataset.m=n;b.innerHTML='<b>？</b> くわしく';sl.appendChild(b)});
+  document.addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;e.stopPropagation();const m=MORE[b.dataset.m];
+    g.innerHTML=`<button class="x" aria-label="とじる">×</button><h3><span class="rd" style="margin:0 10px 0 0">くわしく</span>${m[0]}</h3><div class="mb">${m[1]}</div>`;g.hidden=false},true);
+  window.__more=MORE;
 })();
 
 /* ---- 今日の流れのいまの段階（右上）と、ページの下の「次：」 ---- */
