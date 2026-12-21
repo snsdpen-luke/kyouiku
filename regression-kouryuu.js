@@ -2,7 +2,7 @@
 //   node regression-kouryuu.js 交流の基本.html
 // 見るもの：0 禁止事項  1 計算を教材のコードを使わずにやり直して突き合わせる  2 画面の数（デモ）
 //           3 確認テストの答え  4 計算練習（正しい数で○・まちがいで×、全種類・全部の数）  5 生徒だけで最後まで  6 先生用
-//           8 第2回（複素数）の計算・デモ・テスト・計算練習・ノートの問題  7 エラー
+//           8 後半（複素数）の計算・デモ・テスト・計算練習・ノートの問題  7 エラー
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const file = process.argv[2] || '交流の基本.html';
@@ -86,27 +86,23 @@ w.__gen.set(270); ok('04：θ＝270° で 最大・向きは−', /最大/.test(
 console.log('3 確認テストの答え');
 const QS = w.__QS;
 const ans = (k, i) => QS[k][i].c[QS[k][i].a];
-ok('テスト1：交流＝向きと大きさが周期的に変わる', ans('ck1', 0).startsWith('向きと大きさ'));
-ok('テスト1：最大＝直角に横切る', ans('ck1', 1).includes('直角'));
-ok('テスト1：交流の理由＝変圧器', ans('ck1', 2).includes('変圧器'));
-ok('テスト2：100Hz の T＝0.01秒', ans('ck2', 0) === (1 / 100) + ' 秒');
-ok('テスト2：20ms の f＝50Hz', ans('ck2', 1) === Math.round(1 / 0.02) + ' Hz');
-ok('テスト2：60Hz の ω＝約377', ans('ck2', 2) === '約 ' + Math.round(CALC.w60) + ' rad/s');
-ok('テスト2：180°＝π', ans('ck2', 3) === 'π rad');
-ok('テスト3：Vm＝最大値', ans('ck3', 0) === '最大値');
-ok('テスト3：100V の最大値 約141', ans('ck3', 1) === '約 ' + Math.round(CALC.vm100) + ' V');
-ok('テスト3：200V の実効値 約141', ans('ck3', 2) === '約 ' + Math.round(CALC.rms200) + ' V');
-ok('テスト3：100 sin 314t の f 約50', ans('ck3', 3) === '約 ' + Math.round(CALC.f314) + ' Hz');
-ok('テスト3：表示は実効値', ans('ck3', 4) === '実効値');
-{ const all = [...QS.ck1, ...QS.ck2, ...QS.ck3];
+ok('確認テスト1（7問）：20ms の f＝50Hz', ans('ck3', 0) === Math.round(1 / 0.02) + ' Hz');
+ok('確認テスト1：60Hz の ω＝約377', ans('ck3', 1) === '約 ' + Math.round(CALC.w60) + ' rad/s');
+ok('確認テスト1：Vm＝最大値', ans('ck3', 2) === '最大値');
+ok('確認テスト1：100V の最大値 約141', ans('ck3', 3) === '約 ' + Math.round(CALC.vm100) + ' V');
+ok('確認テスト1：200V の実効値 約141', ans('ck3', 4) === '約 ' + Math.round(CALC.rms200) + ' V');
+ok('確認テスト1：100 sin 314t の f 約50', ans('ck3', 5) === '約 ' + Math.round(CALC.f314) + ' Hz');
+ok('確認テスト1：表示は実効値', ans('ck3', 6) === '実効値');
+ok('使わないテスト（ck1・ck2）は残っていない', !QS.ck1 && !QS.ck2 && QS.ck3.length === 7 && !d.getElementById('ck1List') && !d.getElementById('ck2List'));
+{ const all = [...QS.ck3];
   ok('どの問いも選択肢4つ・重なりなし', all.every(q => q.c.length === 4 && new Set(q.c).size === 4));
-  const first = ['ck1', 'ck2', 'ck3'].flatMap(k => [...d.getElementById(k + 'List').querySelectorAll('.card')].map((c, i) => [...c.querySelectorAll('.ch button')].findIndex(b => +b.dataset.i === QS[k][i].a)));
-  ok('画面で正解の位置が散らばる（1か所に3割以下ではない偏りなし）', new Set(first).size >= 3, first); }
-{ const card = d.getElementById('ck2List').querySelector('.card');
-  const wrong = [...card.querySelectorAll('.ch button')].find(b => +b.dataset.i !== QS.ck2[0].a); wrong.click();
-  ok('選ぶとすぐ×と正解・解説が出る', card.classList.contains('done') && card.querySelector('.ex').textContent.includes('× 正解は') && card.querySelector('.ex').textContent.includes('0.01'));
-  const c2 = d.getElementById('ck2List').querySelectorAll('.card')[1]; c2.querySelector(`.ch button[data-i="${QS.ck2[1].a}"]`).click();
-  ok('正解を選ぶと○、点数が数えられる', c2.querySelector('.ex').textContent.includes('○ 正解') && d.getElementById('ck2Score').textContent === '正解 1 / 4'); }
+  const first = ['ck3'].flatMap(k => [...d.getElementById(k + 'List').querySelectorAll('.card')].map((c, i) => [...c.querySelectorAll('.ch button')].findIndex(b => +b.dataset.i === QS[k][i].a)));
+  ok('画面で正解の位置が散らばる', new Set(first).size >= 3, first); }
+{ const card = d.getElementById('ck3List').querySelector('.card');
+  const wrong = [...card.querySelectorAll('.ch button')].find(b => +b.dataset.i !== QS.ck3[0].a); wrong.click();
+  ok('選ぶとすぐ×と正解・解説が出る', card.classList.contains('done') && card.querySelector('.ex').textContent.includes('× 正解は') && card.querySelector('.ex').textContent.includes('0.02'));
+  const c2 = d.getElementById('ck3List').querySelectorAll('.card')[1]; c2.querySelector(`.ch button[data-i="${QS.ck3[1].a}"]`).click();
+  ok('正解を選ぶと○、点数が数えられる', c2.querySelector('.ex').textContent.includes('○ 正解') && d.getElementById('ck3Score').textContent === '正解 1 / 7'); }
 
 console.log('4 計算練習');
 { const dr = w.__drill;
@@ -127,7 +123,7 @@ console.log('4 計算練習');
   ok('空のまま答え合わせ → 数を入れるように言う', d.getElementById('drRes').textContent.includes('数を入れて'));
   dr.st.forEach(s => { s.vi = 0; }); dr.go(0); const p = dr.P(); d.getElementById('drIn').value = '２０'; d.getElementById('drCheck').click();
   ok('全角の数でも答え合わせできる', d.getElementById('drRes').textContent.includes('○ 正解') && near(p.a, 20, 1e-9));
-  ok('まとめに今日の結果が出る（データから数える）', /確認テスト 1 \/ 12/.test(d.getElementById('endScore').textContent) && /計算練習 \d \/ 8/.test(d.getElementById('endScore').textContent), d.getElementById('endScore').textContent); }
+  ok('まとめに前半の結果が出る（データから数える）', /前半（交流）：確認テスト 1 \/ 7/.test(d.getElementById('endScore').textContent) && /計算練習 \d \/ 8/.test(d.getElementById('endScore').textContent), d.getElementById('endScore').textContent); }
 
 console.log('4b ノートの問題（教材のコードを使わずに答えを出す）');
 { const NB = w.__NB;
@@ -143,52 +139,51 @@ console.log('4b ノートの問題（教材のコードを使わずに答えを�
 
 console.log('5 生徒だけで最初から最後まで');
 { const w2 = open(), d2 = w2.document;
-  const n = d2.querySelectorAll('.slide').length;
-  ok('生徒用は 第1回22枚＋第2回23枚＝45枚・先生用ページなし', n === 45 && d2.querySelectorAll('.slide[data-part="1"]').length === 22 && d2.querySelectorAll('.slide[data-part="2"]').length === 23 && !d2.getElementById('spage'));
-  ok('最初は第1回の1枚目・ページ番号は回ごと', d2.getElementById('pg').textContent === '第1回 1 / 22' && d2.querySelector('#parts button.on').textContent === '第1回');
+  const sl = [...d2.querySelectorAll('.slide')], n = sl.length;
+  ok('生徒用は35枚（授業30枚＋宿題5枚）・先生用ページなし・回の切りかえなし', n === 35 && !d2.getElementById('spage') && !d2.getElementById('parts'));
+  ok('ページ番号は 1 / 35 から', d2.getElementById('pg').textContent === '1 / 35');
   let k = 0; while (!d2.getElementById('next').disabled && k < 60) { d2.getElementById('next').click(); k++; }
-  ok('「次へ」だけで最後のページまで進める', k === n - 1 && d2.querySelectorAll('.slide')[n - 1].classList.contains('on'));
-  ok('「次へ」で第1回の最後から第2回へつながり、最後は第2回 23 / 23', d2.getElementById('pg').textContent === '第2回 23 / 23');
-  ok('右上の段階（21＋22枚）と「次：」（21＋22枚）', d2.querySelectorAll('.story').length === 43 && d2.querySelectorAll('.nextq').length === 43);
-  ok('第2回の右上は第2回の章（③ 複素数）', d2.querySelectorAll('.slide[data-part="2"]')[8].querySelector('.story .now').textContent === '③ 複素数' && d2.querySelectorAll('.slide[data-part="1"]')[8].querySelector('.story .now').textContent === '③ 波の速さ');
-  { d2.querySelector('#parts button[data-p="2"]').click(); ok('右下の「第2回」で第2回の1枚目へ', d2.getElementById('pg').textContent === '第2回 1 / 23' && d2.querySelectorAll('.slide[data-part="2"]')[0].classList.contains('on') && [...d2.querySelectorAll('#dots i')].filter(i => i.style.display !== 'none').length === 23);
-    d2.querySelector('#parts button[data-p="1"]').click(); ok('「第1回」で第1回の1枚目へ', d2.getElementById('pg').textContent === '第1回 1 / 22'); }
-  ok('ノートの問題（類題6・6、応用4）が出ていて、答えは最初かくれている', d2.querySelectorAll('#r1List .nbc').length === 6 && d2.querySelectorAll('#r2List .nbc').length === 6 && d2.querySelectorAll('#ouList .nbc').length === 4 && [...d2.querySelectorAll('.nbc')].every(c => !c.classList.contains('show')));
+  ok('「次へ」だけで最後のページまで進める', k === n - 1 && sl[n - 1].classList.contains('on') && d2.getElementById('pg').textContent === '35 / 35');
+  const h = i => sl[i - 1].querySelector('h2').textContent;
+  ok('並び：01 問い1 → 16 確認テスト1 → 17 問い2 → 29 確認テスト2 → 30 まとめ → 31〜35 宿題', h(1).includes('100V') && h(16).startsWith('確認テスト1') && h(17).includes('140V') && h(29).startsWith('確認テスト2') && h(30).startsWith('まとめ') && [31, 32, 33, 34, 35].every(i => h(i).includes('宿題')), [1, 16, 17, 29, 30, 31].map(h));
+  ok('右上の段階（29枚＋宿題5枚）と「次：」（30枚）', d2.querySelectorAll('.story').length === 34 && d2.querySelectorAll('.nextq').length === 30);
+  ok('右上の章：05 は ③、20 は ④ 複素数、25 は ⑤、30 は ⑥', sl[4].querySelector('.story .now').textContent === '③ 速さと大きさ' && sl[19].querySelector('.story .now').textContent === '④ 複素数' && sl[24].querySelector('.story .now').textContent === '⑤ 回路で使う' && sl[29].querySelector('.story .now').textContent === '⑥ 答え');
+  ok('ノートの問題（類題6・6・6、応用4・4、練習6）が出ていて、答えは最初かくれている', ['r1', 'r2', 'f2', 'f1'].every(x => d2.querySelectorAll('#' + x + 'List .nbc').length === 6) && d2.querySelectorAll('#ouList .nbc').length === 4 && d2.querySelectorAll('#f3List .nbc').length === 4 && [...d2.querySelectorAll('.nbc')].every(c => !c.classList.contains('show')));
   { const c = d2.querySelector('#r1List .nbc'); c.click(); ok('ノートの問題をタップすると答えと途中式', c.classList.contains('show') && c.querySelector('.sol').textContent.includes('答え')); c.click(); }
   { const r = d2.getElementById('rei1'), b = d2.querySelector('[data-rei="rei1"]');
-    ok('例題は最初は1行も出ていない', r.querySelectorAll('.ln.on').length === 0);
+    ok('例題は最初は1行も出ていない（4つとも）', d2.querySelectorAll('.rei .ln.on').length === 0 && d2.querySelectorAll('.rei').length === 4);
     b.click(); b.click(); ok('例題：押すたびに1行ずつ', r.querySelectorAll('.ln.on').length === 2);
     for (let i = 0; i < 9; i++) b.click(); ok('例題：全部出ると「全部出ました」', r.querySelectorAll('.ln.on').length === r.querySelectorAll('.ln').length && b.textContent === '全部出ました');
     d2.querySelector('[data-rei0="rei1"]').click(); ok('例題：はじめから', r.querySelectorAll('.ln.on').length === 0); }
-  ok('どのページにも番号が順に振ってある（各回 02 から）', [1, 2].every(p => [...d2.querySelectorAll('.slide[data-part="' + p + '"] .no')].map(x => +x.textContent).join() === Array.from({ length: p === 1 ? 21 : 22 }, (_, i) => i + 2).join()));
+  ok('どのページにも番号が順に振ってある（02〜35）', [...d2.querySelectorAll('.slide .no')].map(x => +x.textContent).join() === Array.from({ length: 34 }, (_, i) => i + 2).join());
+  ok('例題・類題の名前が通し番号（例題1〜4・類題1〜3）', ['例題1', '例題2', '例題3', '例題4', '類題1', '類題2', '類題3'].every(x => sl.filter(s => s.querySelector('h2').textContent.startsWith(x)).length === 1));
   ok('答えのカードは最初かくれている', [...d2.querySelectorAll('[data-q]')].every(q => !q.classList.contains('show')));
   ok('専門用語にふりがな（周波数・実効値）', /しゅうはすう/.test(d2.body.innerHTML) && /じっこうち/.test(d2.body.innerHTML));
   ok('版の表示', /版 \d{4}-\d{2}-\d{2}[a-z]/.test(d2.getElementById('ver').textContent));
-  // 右上の版を3回で番号の入力欄
   const v = d2.getElementById('ver'); v.click(); v.click(); v.click();
   ok('版を3回押すと番号の入力欄が出る', d2.getElementById('veil').classList.contains('on') && !!d2.getElementById('pinIn')); }
 
 console.log('6 先生用');
 { const w3 = open({ sensei: true }), d3 = w3.document;
-  ok('先生用ページがあり、46枚', !!d3.getElementById('spage') && d3.querySelectorAll('.slide').length === 46);
-  ok('先生用ページに第1回と第2回の表', !!d3.getElementById('spWork2') && d3.querySelectorAll('#spWork2 tr').length === 14 && d3.querySelectorAll('#spDrill2 tr').length === 9 && d3.querySelectorAll('#spNote2 tr').length === 19);
-  ok('先生用：ノートの問題の答えの表（例題2＋16問）・例題は全部の行が出ている・ノートの答えも出ている', d3.querySelectorAll('#spNote tr').length === 19 && d3.querySelectorAll('.rei .ln:not(.on)').length === 0 && [...d3.querySelectorAll('.nbc')].every(c => c.classList.contains('show')));
-  ok('確認テストの答えの表（12問）と計算練習の答えの表（8問）', d3.querySelectorAll('#spWork tr').length === 13 && d3.querySelectorAll('#spDrill tr').length === 9);
+  ok('先生用ページがあり、36枚', !!d3.getElementById('spage') && d3.querySelectorAll('.slide').length === 36);
+  ok('先生用：流れの表は 01〜30＋宿題・合計49分（50分に入る）', /合計 49分/.test(d3.getElementById('spage').innerHTML) && d3.querySelectorAll('#spage table')[0].querySelectorAll('tr').length === 32);
+  { const mins = [...d3.querySelectorAll('#spage table')[0].querySelectorAll('tr')].slice(1).map(r => +r.children[1].textContent || 0); ok('流れの表の分を足すと49分', mins.reduce((a, b) => a + b, 0) === 49, mins); }
+  ok('先生用：ノートの問題の答えの表（例題2＋16問、例題2＋16問）・例題は全部の行が出ている・ノートの答えも出ている', d3.querySelectorAll('#spNote tr').length === 19 && d3.querySelectorAll('#spNote2 tr').length === 19 && d3.querySelectorAll('.rei .ln:not(.on)').length === 0 && [...d3.querySelectorAll('.nbc')].every(c => c.classList.contains('show')));
+  ok('確認テストの答えの表（7問・5問）と計算練習の答えの表（8問・8問）', d3.querySelectorAll('#spWork tr').length === 8 && d3.querySelectorAll('#spWork2 tr').length === 6 && d3.querySelectorAll('#spDrill tr').length === 9 && d3.querySelectorAll('#spDrill2 tr').length === 9);
+  ok('先生用ページに「第2回」が残っていない', !/第2回|第1回/.test(d3.getElementById('spage').textContent));
   ok('タップの答えが最初から出ている', [...d3.querySelectorAll('[data-q]')].every(q => q.classList.contains('show')));
-  ok('テストに正解の印（12＋13問）', d3.querySelectorAll('.sansw').length === 25);
-  ok('計算練習に答えが出ている（2回とも）', d3.getElementById('drRes').textContent.includes('先生用：答え') && d3.getElementById('dr2Res').textContent.includes('先生用：答え'));
-  ok('第2回の表の答えが最初から出ている', d3.getElementById('add0').textContent === '140 V' && d3.querySelector('#fhook').textContent.includes('100 V'));
-  const sel = d3.getElementById('sJump'); sel.value = '21'; sel.dispatchEvent(new w3.Event('change'));
-  ok('どのページへもすぐ飛べる', d3.querySelectorAll('.slide')[21].classList.contains('on'));
-  sel.value = '40'; sel.dispatchEvent(new w3.Event('change'));
-  ok('第2回のページへも飛べる・番号の名前に回', d3.querySelectorAll('.slide')[40].classList.contains('on') && sel.options[40].textContent.startsWith('第2回 18.') && d3.getElementById('pg').textContent === '第2回 18 / 23'); }
+  ok('テストに正解の印（7＋5問）', d3.querySelectorAll('.sansw').length === 12);
+  ok('計算練習に答えが出ている（2つとも）', d3.getElementById('drRes').textContent.includes('先生用：答え') && d3.getElementById('dr2Res').textContent.includes('先生用：答え'));
+  ok('後半の表の答えが最初から出ている', d3.getElementById('add0').textContent === '140 V' && d3.querySelector('#fhook').textContent.includes('100 V'));
+  const sel = d3.getElementById('sJump'); sel.value = '27'; sel.dispatchEvent(new w3.Event('change'));
+  ok('どのページへもすぐ飛べる・名前に番号', d3.querySelectorAll('.slide')[27].classList.contains('on') && sel.options[27].textContent.startsWith('27. 例題4') && d3.getElementById('pg').textContent === '27 / 35', sel.options[27].textContent); }
 
-console.log('8 第2回：複素数で交流を計算する（もと regression-fukuso.js。教材のコードを使わずに計算し直す）');
+console.log('8 後半：複素数で交流を計算する（もと regression-fukuso.js。教材のコードを使わずに計算し直す）');
 { const D = Math.PI / 180;
   const Z = Math.sqrt(30 * 30 + 40 * 40), I = 100 / Z;
   ok('回路：|Z|＝50Ω・I＝2A・V_R＝60V・V_L＝80V・θ≒53.1°', Z === 50 && I === 2 && 30 * I === 60 && 40 * I === 80 && near(Math.atan(40 / 30) / D, 53.13, 0.01));
   ok('L＝X_L/2πf≒127mH（先生用の数）', near(40 / (2 * Math.PI * 50) * 1000, 127.3, 0.1) && /約127mH/.test(html));
-  ok('14①：(3＋j4)(1＋j2)＝−5＋j10・④ 10÷(3＋j4)＝1.2−j1.6', 3 * 1 - 4 * 2 === -5 && 3 * 2 + 4 * 1 === 10 && /−5＋j10/.test(html) && near(10 * 3 / 25, 1.2, 1e-12) && /1\.2−j1\.6/.test(html));
+  ok('掛け算のページはない（50分に入れるため）', !/−5＋j10/.test(html));
   ok('例題1：4＋j3 → 5∠36.9°、20∠60° → 10＋j17.3', Math.hypot(4, 3) === 5 && (Math.atan2(3, 4) / D).toFixed(1) === '36.9' && near(20 * Math.cos(60 * D), 10, 1e-9) && (20 * Math.sin(60 * D)).toFixed(1) === '17.3' && /5∠36\.9°/.test(html) && /10＋j17\.3/.test(html));
   const w = open(), d = w.document, F = w.__F;
   const { M, CIR } = F.M;
@@ -198,25 +193,21 @@ console.log('8 第2回：複素数で交流を計算する（もと regression-f
     && near(M.sumLen(60, 80, 90), 100, 1e-9) && near(M.sumLen(60, 80, 0), 140, 1e-9) && near(M.sumLen(60, 80, 180), 20, 1e-9));
   ok('教材の回路の数が一致', CIR.Z === 50 && CIR.I === 2 && CIR.VR === 60 && CIR.VL === 80 && near(CIR.th, 53.13, 0.01));
   ok('01：全体のテスターは最初「？」→ タップで 100V', d.querySelector('#fhook').textContent.includes('？ V') && F.hook.reveal().includes('100 V'));
-  { const t = F.wav3(0); ok('03：0° では v_R 0・v_L 113・最大値 141', t.includes('vR 0 V') && t.includes('113 V（v と同じ）') && t.includes('141 V'), t); }
   { const t = F.rot(0); ok('04：差はいつも 90°', t.includes('vL の高さ 113 V') && t.includes('90°'), t); }
   ok('05：0°→140・90°→100・180°→20', F.add(0).includes('140 V') && F.add(180).includes('20 V') && F.add(90).includes('100 V'));
   { const t = F.j(2); ok('07：× j を2回 → −1', t.includes('いまの数：−1') && t.includes('j² ＝ −1'), t); }
   { const t = F.plane(3, 4); ok('08：3＋j4 → 5∠53.1°', t.includes('5∠53.1°'), t); }
-  { const t = F.csum([3, 1], [1, 3], 1); ok('13：(3＋j1)＋(1＋j3)＝4＋j4', t.includes('＝ 4 ＋ j4'), t); }
   { const t = F.elem(2); ok('15：C は 90° 遅れる・−j80V', t.includes('90° 遅れる') && t.includes('−j80 V'), t); }
   { const t = F.z(40, 1); ok('16：X_L 40 → 30＋j40・50Ω・2A', t.includes('30 ＋ j40') && t.includes('50 Ω') && t.includes('2 A') && t.includes('53.1° 遅れる'), t); }
   // 確認テスト
   const QS = F.QS, ans = (k, i) => QS[k][i].c[QS[k][i].a];
-  ok('テスト：30V と 40V（90°）→ 50V、j²＝−1、|8＋j6|＝10、20∠90°＝j20', ans('ck4', 0) === Math.hypot(30, 40) + ' V' && ans('ck5', 0) === '−1' && ans('ck5', 1) === String(Math.hypot(8, 6)) && ans('ck5', 3) === 'j20');
-  ok('テスト：4＋j4・20∠90°・V＝jX_L I・遅れる・10Ω・2A', ans('ck6', 0) === '4＋j4' && ans('ck6', 1) === '20∠90°' && ans('ck6', 2) === 'V＝jX_L I' && ans('ck6', 3).startsWith('90° 遅れる') && ans('ck6', 4) === Math.hypot(6, 8) + ' Ω' && ans('ck6', 5) === 100 / Math.hypot(30, 40) + ' A');
-  { const all = [...QS.ck4, ...QS.ck5, ...QS.ck6];
-    ok('第2回のテストは13問・選択肢4つ・重なりなし', all.length === 13 && all.every(q => q.c.length === 4 && new Set(q.c).size === 4)); }
-  { const card = d.getElementById('ck5List').querySelector('.card');
-    const wrong = [...card.querySelectorAll('.ch button')].find(b => +b.dataset.i !== QS.ck5[0].a); wrong.click();
-    ok('第2回のテスト：選ぶとすぐ×と正解', card.classList.contains('done') && card.querySelector('.ex').textContent.includes('× 正解は'));
-    const c2 = d.getElementById('ck5List').querySelectorAll('.card')[1]; c2.querySelector(`.ch button[data-i="${QS.ck5[1].a}"]`).click();
-    ok('第2回のテストの点数は第2回の欄に（第1回は変わらない）', d.getElementById('ck5Score').textContent === '正解 1 / 4' && d.getElementById('ck2Score').textContent === '正解 0 / 4'); }
+  ok('確認テスト2（5問）：4＋j4・V＝jX_L I・遅れる・10Ω・2A', QS.ck6.length === 5 && ans('ck6', 0) === '4＋j4' && ans('ck6', 1) === 'V＝jX_L I' && ans('ck6', 2).startsWith('90° 遅れる') && ans('ck6', 3) === Math.hypot(6, 8) + ' Ω' && ans('ck6', 4) === 100 / Math.hypot(30, 40) + ' A');
+  ok('使わないテスト（ck4・ck5）は残っていない', !QS.ck4 && !QS.ck5 && QS.ck6.every(q => q.c.length === 4 && new Set(q.c).size === 4));
+  { const card = d.getElementById('ck6List').querySelector('.card');
+    const wrong = [...card.querySelectorAll('.ch button')].find(b => +b.dataset.i !== QS.ck6[0].a); wrong.click();
+    ok('確認テスト2：選ぶとすぐ×と正解', card.classList.contains('done') && card.querySelector('.ex').textContent.includes('× 正解は'));
+    const c2 = d.getElementById('ck6List').querySelectorAll('.card')[1]; c2.querySelector(`.ch button[data-i="${QS.ck6[1].a}"]`).click();
+    ok('確認テスト2の点数は確認テスト2の欄に（確認テスト1は変わらない）', d.getElementById('ck6Score').textContent === '正解 1 / 5' && d.getElementById('ck3Score').textContent === '正解 0 / 7'); }
   // 計算練習
   { const dr = F.drill;
     const indep = (k, v) => [
@@ -231,26 +222,26 @@ console.log('8 第2回：複素数で交流を計算する（もと regression-f
     }));
     ok('第2回の計算練習：8種類×6通りが独立計算と一致し、○×も正しい', allOk, bad);
     dr.st.forEach(s => { s.vi = 0; s.res = null; }); dr.go(0); d.getElementById('dr2In').value = '５'; d.getElementById('dr2Check').click();
-    ok('第2回の計算練習は第2回の欄で答え合わせ（全角も可）', d.getElementById('dr2Res').textContent.includes('○ 正解') && d.getElementById('drRes').textContent.includes('電卓'));
-    ok('第2回のまとめに第2回の結果', /第2回の結果：確認テスト 1 \/ 13/.test(d.getElementById('endScore2').textContent) && /計算練習 1 \/ 8/.test(d.getElementById('endScore2').textContent), d.getElementById('endScore2').textContent);
-    ok('第1回のまとめは第1回の数のまま', /確認テスト 0 \/ 12/.test(d.getElementById('endScore').textContent), d.getElementById('endScore').textContent); }
+    ok('計算練習2は計算練習2の欄で答え合わせ（全角も可）', d.getElementById('dr2Res').textContent.includes('○ 正解') && d.getElementById('drRes').textContent.includes('電卓'));
+    ok('まとめに後半の結果', /後半（複素数）：確認テスト 1 \/ 5/.test(d.getElementById('endScore2').textContent) && /計算練習 1 \/ 8/.test(d.getElementById('endScore2').textContent), d.getElementById('endScore2').textContent);
+    ok('前半の結果は前半の数のまま', /前半（交流）：確認テスト 0 \/ 7/.test(d.getElementById('endScore').textContent), d.getElementById('endScore').textContent); }
   // ノートの問題（教材のコードを使わずに）
   { const NB = F.NB, h = Math.hypot, at = (a, b) => Math.atan2(b, a) / D;
-    const exp = { f1: [[5, 53.13], [10, -53.13], [13], [8.660, 5], [0, 5], [-1]], f2: [[10], [10], [50], [50], [6, 2], [4, 7]],
+    const exp = { f1: [[5, 53.13], [10, -53.13], [13], [8.660, 5], [0, 5], [-1]], f2: [[10], [10], [50], [50], [6, 2], [200 / Math.hypot(60, 80)]],
       f3: [[36.87], [h(31.4, 2 * Math.PI * 50 * 0.1)], [2, -53.13], [10]] };
     let good = true; const bad = [];
     for (const k of ['f1', 'f2', 'f3']) NB[k].forEach((q, i) => { const e = exp[k][i];
       if (!near(q.v, e[0], 0.01)) { good = false; bad.push([k, i, q.v, e[0]]); }
       if (e.length > 1 && !near(q.v2, e[1], 0.01)) { good = false; bad.push([k, i, 'v2', q.v2, e[1]]); } });
     ok('ノートの問題（類題1・類題2・応用 16問）の答えが独立計算と一致', good && NB.f1.length === 6 && NB.f2.length === 6 && NB.f3.length === 4, bad);
-    ok('答えの文字が数と合う（5∠53.1°・−53.1°・13・8.66＋j5・6＋j2・4＋j7・44.4・2∠−53.1°）',
-      NB.f1[0].a.includes('53.1') && NB.f1[1].a.includes('−53.1') && NB.f1[2].a === '13' && NB.f1[3].a === '8.66＋j5' && NB.f2[4].a === '6＋j2' && NB.f2[5].a === '4＋j7'
+    ok('答えの文字が数と合う（5∠53.1°・−53.1°・13・8.66＋j5・6＋j2・2A・44.4・2∠−53.1°）',
+      NB.f1[0].a.includes('53.1') && NB.f1[1].a.includes('−53.1') && NB.f1[2].a === '13' && NB.f1[3].a === '8.66＋j5' && NB.f2[4].a === '6＋j2' && NB.f2[5].a === '100 Ω、2 A' && Math.hypot(60, 80) === 100
       && NB.f3[1].a.includes(h(31.4, 31.4).toFixed(1)) && NB.f3[2].a.includes('2∠−53.1°') && near(Math.atan2(6, 8) / D, 36.87, 0.01));
-    ok('第2回のノートの問題が画面に出ていて、答えは最初かくれている', d.querySelectorAll('#f1List .nbc').length === 6 && d.querySelectorAll('#f2List .nbc').length === 6 && d.querySelectorAll('#f3List .nbc').length === 4 && [...d.querySelectorAll('#f1List .nbc')].every(c => !c.classList.contains('show')));
+    ok('後半のノートの問題が画面に出ていて、答えは最初かくれている', d.querySelectorAll('#f1List .nbc').length === 6 && d.querySelectorAll('#f2List .nbc').length === 6 && d.querySelectorAll('#f3List .nbc').length === 4 && [...d.querySelectorAll('#f1List .nbc')].every(c => !c.classList.contains('show')));
     const r = d.getElementById('rei4'), b = d.querySelector('[data-rei="rei4"]');
-    b.click(); ok('第2回の例題も押すたびに1行ずつ', r.querySelectorAll('.ln.on').length === 1 && d.getElementById('rei1').querySelectorAll('.ln.on').length === 0); }
-  ok('第2回の専門用語にふりがな（複素数・虚数単位・インピーダンス）', /ふくそすう/.test(d.body.innerHTML) && /きょすうたんい/.test(d.body.innerHTML) && d.querySelectorAll('.slide[data-part="2"] .term').length > 10);
-  ok('第2回の見た目の決まりが第1回の札に入っていない（.g2 の文字の大きさは第2回だけ）', /\.slide\[data-part="2"\] \.g2 \.q \.d/.test(html) && !/\n\.g2 \.q \.d\{font-size:30px/.test(html));
+    b.click(); ok('後半の例題も押すたびに1行ずつ', r.querySelectorAll('.ln.on').length === 1 && d.getElementById('rei1').querySelectorAll('.ln.on').length === 0); }
+  ok('後半の専門用語にふりがな（複素数・虚数単位・インピーダンス）', /ふくそすう/.test(d.body.innerHTML) && /きょすうたんい/.test(d.body.innerHTML) && d.querySelectorAll('.slide[data-part="2"] .term').length > 5);
+  ok('後半の見た目の決まりが前半に入っていない（.g2 の文字の大きさは第2回だけ）', /\.slide\[data-part="2"\] \.g2 \.q \.d/.test(html) && !/\n\.g2 \.q \.d\{font-size:30px/.test(html));
 }
 
 console.log('7 エラー');

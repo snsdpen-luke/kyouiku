@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>電気回路α 交流の基本 ～第1回 交流とは／第2回 複素数で計算～</title>
+<title>電気回路α 交流の基本 ～交流とは、から複素数で計算まで～</title>
 <!--
-  電気回路α「交流の基本」（45分×2回）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド。
-  第1回「交流とは」22枚（data-part="1"）・第2回「複素数で交流を計算する」23枚（data-part="2"）。各回に確認テスト3回・ノートに解く例題・類題・応用・計算練習。
-  2026-12-21 つよしさん「複素数の教材（fukuso/）は交流の基本と一緒に。合体させて、適切な流れ順序で」→ 1つのリンクにまとめた（版 2026-12-21c）。
+  電気回路α「交流の基本」（50分）。教室の大画面に映して先生が話し、生徒も自分のタブで同じページを開いてさわりながら受けるスライド（授業 30枚＋宿題 5枚）。
+  2026-12-21 つよしさん「複素数だけの教材（fukuso/）は消して、交流の基本の中に複素数も混ぜて、50分の授業に」→ 版 2026-12-21d。
+  2つの問い：①コンセントの100Vは、いつも100V？（01→12・30）②R に 60V、L に 80V。全体は 140V？（17→27・30）
+  data-part="1" は交流の部分、data-part="2" は複素数の部分（もと 複素数で交流を計算.html。見た目の CSS をこの属性で分けている）。
   2026-12-21 つよしさん「RLC の話は面白いが中身が難しい。まず交流とは何かから入りたい。ちゃんとした専門知識を身につけつつ、計算もできるように、スライドとシミュレーターを」。
   前提：12/21「モーターから RLC へ」（motor/）で、発電機（電磁誘導）が交流を生むことと、交流の周波数を見た。RLC と共振（kyoushin/）はこのあと。
   第1回の流れ：問い（コンセントの100Vは、いつも100V？）→ 直流と交流 → 発電機のコイルの角度と sin → なぜ交流 → 確認テスト1
@@ -221,10 +222,8 @@ nav button:disabled{opacity:.4;cursor:default}
 .slide[data-part="2"] .g2 .q .d{font-size:30px}.slide[data-part="2"] .g2 .q .a{font-size:32px}
 .slide[data-part="2"] .ckList .ch button{min-width:60px}
 .ckList.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-content:start}.ckList.two .ch button{font-size:17px;padding:4px 10px}
-.parts{display:flex;gap:6px}
-.parts button{font-size:15px;padding:4px 12px;min-height:40px;color:var(--sub)}
-.parts button.on{border:2px solid var(--blue);color:var(--blue);background:var(--blue-soft)}
 .rei .ln sub{font-size:.7em}
+.road.six{gap:4px}.road.six div{padding:6px 8px;font-size:16px}.road.six div b{font-size:17px}.road.six em{font-size:18px}
 .slide[data-part="2"] .steps4 div{font-size:22px}.slide[data-part="2"] .steps4 div b{font-size:23px}
 </style>
 </head>
@@ -233,68 +232,68 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <!-- 先生用だけのページ（先生モードのときだけ残す） -->
 <section class="slide" id="spage" data-note="先生用の確認ページです。生徒用にはありません。">
-  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">2回分の流れ・発問と答え・テストの答え</h2></div>
+  <div style="display:flex;align-items:baseline;gap:16px"><span class="no">先生用</span><h2 style="flex:1">流れ・発問と答え・テストの答え</h2></div>
   <div class="sp">
-<p style="margin:4px 0"><b>この教材は2回分です（45分×2）。</b>第1回「交流とは」22枚・第2回「複素数で交流を計算する」23枚。生徒は同じリンクを開き、右下の「第1回」「第2回」で切りかえます（第1回の最後で「次へ」を押しても第2回に進みます）。2回とも「ペンを動かして計算する日」です。下に、第1回 → 第2回 の順に書いてあります。</p>
-<table><tr><th>回</th><th>題</th><th>中身</th><th>確認テスト・ノート</th></tr><tr><td class="n">第1回</td><td>交流とは</td><td>直流と交流・発電機と sin・周期・周波数・角周波数・瞬時値・位相・実効値・平均値</td><td>確認テスト 12問・例題2・類題12・応用4・計算練習8</td></tr><tr><td class="n">第2回</td><td>複素数で交流を計算する</td><td>回る矢印・× j で 90°・複素平面・直交形式と極形式・足し算・掛け算・R・L・C・インピーダンス</td><td>確認テスト 13問・例題2・類題12・応用4・計算練習8</td></tr></table>
-<h2 style="font-size:24px;border-left-color:var(--yel)">第1回　交流とは</h2>
-<p style="margin:4px 0">電気回路α・45分。<b>この日は「ペンを動かして計算する日」</b>。スライドは22枚。大画面に映し、生徒も自分のタブで開いてさわりながら受けます。章ごとに「たとえ」（黄色の枠）と「整理」のページ（09・16枚目、ノートに写す）。計算は 例題（1行ずつ出してノートに書く：10・17枚目）→ 類題（ノートに解いてタップで答え：11・18枚目）→ 応用（19枚目、早く終わった人・宿題）。章の終わりごとに確認テスト（06・12・20枚目）、21枚目は数を入れる計算練習8問。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答え・確認テストの正解・計算練習の答えが最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。大画面に映すときは「生徒用にもどる」を押してください。</p>
+<p style="margin:4px 0"><b>電気回路α・50分。この日は「ペンを動かして計算する日」。</b>交流とは何かから始めて、位相のずれた交流を複素数で計算するところまで、2つの問いでつなぎます。授業で使うのは 01〜30枚目、31〜35枚目は早く終わった人・宿題の練習です（同じリンクで家でも解けます）。例題は1行ずつ出してノートに書く（08・14・23・27枚目）、類題はノートに解いてタップで答え（09・15・28枚目）。確認テストは 16・29枚目。下のバーの「ページ」で、どのページへも飛べます。先生用では、タップの答え・テストの正解・計算練習の答えが最初から出ています。デモは絵を直接さわって動かします（黄色い丸＝つかんで動かす、黄色い点線＝タップ）。メモは「メモ」ボタンか N キー。大画面に映すときは「生徒用にもどる」を押してください。</p>
 
 <h2>ねらい</h2>
 <div class="box">
-  <b>交流とは何かを、発電機のしくみ（コイルの角度と sin）から説明でき、周期・周波数・角周波数、瞬時値の式 v＝V<sub>m</sub> sin ωt、最大値・実効値・平均値を計算できる。</b>
+  <b>交流とは何かを発電機のしくみから説明でき、周期・周波数・角周波数・実効値を計算できる。位相のずれた交流を複素数 a＋jb で表し、R・L の回路のインピーダンスと電流を計算できる。</b>
   <ul>
-    <li>前回（モーターから RLC へ）：発電機は電磁誘導で交流を生む。交流の周波数。今回はその交流を「ことば」と「数」で表す。</li>
-    <li>覚える名前：直流（DC）・交流（AC）・正弦波交流、周期 T［s］・周波数 f［Hz］・角周波数 ω［rad/s］・弧度法（rad）、瞬時値 v・最大値 V<sub>m</sub>・ピークピーク値・位相・初位相、実効値 V・平均値 V<sub>a</sub></li>
-    <li>計算：T＝1/f、ω＝2πf、v＝V<sub>m</sub> sin(ωt＋θ)、V＝V<sub>m</sub>/√2、V<sub>a</sub>＝2V<sub>m</sub>/π</li>
-    <li>入れない：交流での R・L・C（リアクタンス）と共振（次回以降。<a href="../kyoushin/" target="_blank">kyoushin/</a>）、ベクトル図、複素数（第2回）</li>
+    <li>前回（モーターから RLC へ）：発電機は電磁誘導で交流を生む。</li>
+    <li>覚える名前：直流・交流・正弦波交流、周期 T・周波数 f・角周波数 ω、瞬時値・最大値・位相・実効値・平均値、ベクトル、複素数・虚数単位 j・実部・虚部・複素平面、直交形式・極形式、リアクタンス X<sub>L</sub>・X<sub>C</sub>、インピーダンス Z</li>
+    <li>計算：T＝1/f、ω＝2πf、V＝V<sub>m</sub>/√2、|a＋jb|＝√(a²＋b²)、θ＝tan<sup>−1</sup>(b/a)、Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)、I＝V/|Z|</li>
+    <li>入れない（今日は口で触れるだけ・宿題）：なぜ交流か（変圧器・送電）、複素数の掛け算・割り算、共振（次回 <a href="../kyoushin/" target="_blank">kyoushin/</a>）</li>
   </ul>
 </div>
 
-<h2>授業の流れ（1つの問いでつなぐ）</h2>
-<div class="box">
-  ① 問い：コンセントの「100V」は、いつも 100V？（01）→ ② 直流と交流（03〜05、確認テスト1＝06）→ ③ 波の速さ：周期・周波数・角周波数 → 整理 → 例題1 → 類題1（07〜11、確認テスト2＝12）→ ④ 式と大きさ：瞬時値・位相・実効値 → 整理 → 例題2 → 類題2 → 応用（13〜19、確認テスト3＝20）→ ⑤ 答えと練習（21・22）。
-  <ul><li>各ページの右上にいまの段階（青）。下の「次：」を読み上げてから次へ。</li><li>ノートの書き方は全部同じ「①式 ②数を入れる ③計算 ④単位」。例題は1行出すたびに生徒も書く。</li></ul>
-</div>
-
-<h2>流れと時間（合計 41分。応用と計算練習は早く終わった人・宿題）</h2>
+<h2>流れと時間（合計 49分。31〜35枚目は宿題）</h2>
 <table>
 <tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
-<tr><td class="n">01</td><td>2</td><td>乾電池とコンセントをタップして、電圧のグラフ（オシロスコープ）をくらべる</td><td>コンセントの 100V は、いつも 100V？ → 言わずに15枚目・22枚目へ（<span class="ans">いいえ。最大 約141V〜−141V を行ったり来たり</span>）</td></tr>
-<tr><td class="n">02</td><td>1</td><td>今日の流れと、できるようになること。電卓とノートを用意</td><td>—</td></tr>
-<tr><td class="n">03</td><td>2</td><td>直流と交流：電流（赤い点）の動き。表。たとえ＝のこぎり</td><td>交流で電球の明るさは？ → <span class="ans">細かく変わっている（1秒に100回、速すぎて見えない）</span></td></tr>
-<tr><td class="n">04</td><td>3</td><td>発電機：コイルの黄色い丸をつかんで回す。角度 θ と電圧のグラフ。たとえ＝観覧車</td><td>最大は → <span class="ans">θ＝90°（直角に横切る）</span>、0 は → <span class="ans">0°・180°</span>。だから v＝V<sub>m</sub> sin θ</td></tr>
-<tr><td class="n">05</td><td>1</td><td>なぜ世の中は交流？（4枚のカード）</td><td>いちばんの理由 → <span class="ans">変圧器で電圧を簡単に変えられる</span></td></tr>
-<tr><td class="n">06</td><td>2</td><td><b>確認テスト1</b>（3問）</td><td>下の表 1〜3</td></tr>
-<tr><td class="n">07</td><td>2</td><td>周期と周波数：黄色い丸で周波数を変え、0.1 秒の中の波を数える。たとえ＝ブランコ</td><td>50Hz の周期 → <span class="ans">0.02 秒</span></td></tr>
-<tr><td class="n">08</td><td>2</td><td>角周波数：円の黄色い丸を回して、度とラジアン。ω＝2πf。たとえ＝観覧車</td><td>1回転は → <span class="ans">2π rad</span></td></tr>
-<tr><td class="n">09</td><td>1</td><td><b>整理</b>：T・f・ω の表と、計算の4つの手順（式・数・計算・単位）。ノートに写す</td><td>—</td></tr>
-<tr><td class="n">10</td><td>2</td><td><b>例題1</b>：60Hz の T と ω（1行ずつ出してノートに書く）</td><td><span class="ans">0.0167 s・377 rad/s</span></td></tr>
-<tr><td class="n">11</td><td>4</td><td><b>類題1</b>：ノートに6問（解けたらタップ）</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">12</td><td>2</td><td><b>確認テスト2</b>（4問・計算）</td><td>下の表 4〜7</td></tr>
-<tr><td class="n">13</td><td>2</td><td>瞬時値の式：時刻 t と最大値を動かす。たとえ＝スピードメーター</td><td>t＝5ms（1/4 周期）で v は → <span class="ans">最大値</span></td></tr>
-<tr><td class="n">14</td><td>1</td><td>位相：青い波をずらす。たとえ＝輪唱（時間がなければ次回へ）</td><td>山が左にあるのは → <span class="ans">進み</span></td></tr>
-<tr><td class="n">15</td><td>3</td><td>実効値：交流（最大 141V）と直流の電球を同じ明るさに。たとえ＝電気ポット</td><td>同じ明るさの直流は → <span class="ans">約 100V</span>＝実効値</td></tr>
-<tr><td class="n">16</td><td>2</td><td><b>整理</b>：最大値から ÷√2・×2/π・×2 の図。ノートに写す</td><td>コンセントの最大値 <span class="ans">約141V</span>、ピークピーク <span class="ans">約283V</span>、平均値 <span class="ans">約90V</span></td></tr>
-<tr><td class="n">17</td><td>2</td><td><b>例題2</b>：v＝141 sin 314t を読む（1行ずつ）</td><td>V<sub>m</sub> 141V・V 約100V・f 50Hz・T 0.02s・v(5ms) 141V</td></tr>
-<tr><td class="n">18</td><td>4</td><td><b>類題2</b>：ノートに6問</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">19</td><td>—</td><td><b>応用</b>：ノートに4問（早く終わった人・宿題）</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">20</td><td>2</td><td><b>確認テスト3</b>（5問）</td><td>下の表 8〜12</td></tr>
-<tr><td class="n">21</td><td>—</td><td>計算練習8問（数を入れて答え合わせ。「別の数で」で何度でも。宿題にも）</td><td>下の表「計算練習」</td></tr>
-<tr><td class="n">22</td><td>1</td><td>まとめ：今日の式の表。問いに答える。次回は交流で R・L・C</td><td>—</td></tr>
+<tr><td class="n">01</td><td>2</td><td>問い1：乾電池とコンセントをタップして、電圧のグラフをくらべる</td><td>コンセントの 100V は、いつも 100V？ → 言わずに12枚目・30枚目へ</td></tr>
+<tr><td class="n">02</td><td>1</td><td>今日の流れ。ノートと電卓（DEG）</td><td>—</td></tr>
+<tr><td class="n">03</td><td>2</td><td>直流と交流：電流（赤い点）の動き。たとえ＝のこぎり。なぜ交流か（変圧器）は口で一言</td><td>交流で電球の明るさは？ → <span class="ans">細かく変わっている</span></td></tr>
+<tr><td class="n">04</td><td>2</td><td>発電機：コイルの黄色い丸を回す。角度と sin。たとえ＝観覧車</td><td>最大は → <span class="ans">θ＝90°</span>。v＝V<sub>m</sub> sin θ</td></tr>
+<tr><td class="n">05</td><td>1</td><td>周期と周波数。たとえ＝ブランコ</td><td>50Hz の周期 → <span class="ans">0.02 秒</span></td></tr>
+<tr><td class="n">06</td><td>2</td><td>角周波数：度とラジアン。ω＝2πf</td><td>1回転は → <span class="ans">2π rad</span></td></tr>
+<tr><td class="n">07</td><td>1</td><td><b>整理</b>：T・f・ω の表と計算の4つの手順。ノートに写す</td><td>—</td></tr>
+<tr><td class="n">08</td><td>2</td><td><b>例題1</b>：60Hz の T と ω（1行ずつ）</td><td><span class="ans">0.0167 s・377 rad/s</span></td></tr>
+<tr><td class="n">09</td><td>2</td><td><b>類題1</b>：①〜③をノートに（④〜⑥は宿題でもよい）</td><td>下の表</td></tr>
+<tr><td class="n">10</td><td>2</td><td>瞬時値の式 v＝V<sub>m</sub> sin ωt。たとえ＝スピードメーター</td><td>t＝5ms で v は → <span class="ans">最大値</span></td></tr>
+<tr><td class="n">11</td><td>1</td><td>位相：青い波をずらす。たとえ＝輪唱。<b>後半の複素数の土台</b></td><td>山が左は → <span class="ans">進み</span></td></tr>
+<tr><td class="n">12</td><td>2</td><td>実効値：電球の明るさをそろえる。たとえ＝電気ポット</td><td>同じ明るさの直流は → <span class="ans">約 100V</span>＝実効値</td></tr>
+<tr><td class="n">13</td><td>1</td><td><b>整理</b>：最大値から ÷√2・×2/π・×2。ノートに写す</td><td>最大値 <span class="ans">約141V</span></td></tr>
+<tr><td class="n">14</td><td>2</td><td><b>例題2</b>：v＝141 sin 314t を読む（1行ずつ）</td><td>V<sub>m</sub> 141・V 100・f 50・T 0.02</td></tr>
+<tr><td class="n">15</td><td>2</td><td><b>類題2</b>：①〜③をノートに</td><td>下の表</td></tr>
+<tr><td class="n">16</td><td>2</td><td><b>確認テスト1</b>（7問）</td><td>下の表</td></tr>
+<tr><td class="n">17</td><td>1</td><td>問い2：R に 60V、L に 80V。全体のテスターをタップ</td><td>全体は → <span class="ans">100V（140V にならない）</span>。なぜかは後で</td></tr>
+<tr><td class="n">18</td><td>2</td><td>回る矢印：矢印の先を回すと高さが波になる（04 の発電機と同じ）</td><td>2本の角度の差は → <span class="ans">いつも 90°</span></td></tr>
+<tr><td class="n">19</td><td>1</td><td>矢印の足し算：80V の矢印の向きを変える</td><td>90° → <span class="ans">100V</span>（0° なら 140V）</td></tr>
+<tr><td class="n">20</td><td>1</td><td>j：「× j」をタップすると 90° 回る</td><td>2回で → <span class="ans">−1</span>。j²＝−1</td></tr>
+<tr><td class="n">21</td><td>2</td><td>複素平面：点を動かして a＋jb と大きさ・角度</td><td>3＋j4 → <span class="ans">5、53.1°</span></td></tr>
+<tr><td class="n">22</td><td>1</td><td><b>整理</b>：直交形式と極形式・直す式・j と足し算のきまり。たとえ＝地図の道順</td><td>—</td></tr>
+<tr><td class="n">23</td><td>2</td><td><b>例題3</b>：4＋j3 → 極形式、20∠60° → a＋jb（1行ずつ）</td><td><span class="ans">5∠36.9°・10＋j17.3</span></td></tr>
+<tr><td class="n">24</td><td>2</td><td>R・L・C をタップ：電流（赤）と電圧（青）の向き</td><td>L → <span class="ans">＋j（90° 進む）</span>、C → <span class="ans">−j</span></td></tr>
+<tr><td class="n">25</td><td>2</td><td>インピーダンス：X を動かす。L と C の切りかえ</td><td>X<sub>L</sub>＝40Ω → <span class="ans">Z＝30＋j40、50Ω、2A</span></td></tr>
+<tr><td class="n">26</td><td>1</td><td><b>整理</b>：R・L・C と Z の式。たとえ＝通りにくさ</td><td>—</td></tr>
+<tr><td class="n">27</td><td>2</td><td><b>例題4</b>：問い2の回路を1行ずつ計算</td><td>50Ω・2A・60V・80V・53.1°・<span class="ans">|V|＝100V</span></td></tr>
+<tr><td class="n">28</td><td>2</td><td><b>類題3</b>：①〜④をノートに</td><td>下の表</td></tr>
+<tr><td class="n">29</td><td>2</td><td><b>確認テスト2</b>（5問）</td><td>下の表</td></tr>
+<tr><td class="n">30</td><td>1</td><td>まとめ：2つの問いに答える。次回は共振</td><td>—</td></tr>
+<tr><td class="n">31〜35</td><td>—</td><td>宿題・早く終わった人：応用1（交流）・複素数の練習6問・応用2（回路）・計算練習1・2（数を入れて答え合わせ）</td><td>下の表</td></tr>
 </table>
-<p style="color:var(--sub)">枚の番号は各回の中の番号です（画面右上の番号と同じ）。時間が足りないときは 05 を口で短くし、14（位相）は次回の最初にまわす。19 の応用と 21 の計算練習は宿題にもできます（同じリンクで家でも解けます）。</p>
+<p style="color:var(--sub)">時間が足りないときは、11（位相）を短くし、類題は①だけ解かせて残りを宿題に。後半を急ぐときは 20 と 21 を続けて1分ずつ。</p>
 
-<h2>確認テストの答え（全12問）</h2>
+<h2>確認テスト1の答え（7問）</h2>
 <div id="spWork"></div>
 
-<h2>ノートの問題の答えと途中式（例題・類題・応用）</h2>
+<h2>交流の部分：ノートの問題の答えと途中式（例題1・2、類題1・2、応用1）</h2>
 <div id="spNote"></div>
 
-<h2>計算練習の答え（最初の数）</h2>
+<h2>計算練習1の答え（最初の数）</h2>
 <div id="spDrill"></div>
 
-<h2>よくあるまちがい</h2>
+<h2>よくあるまちがい（交流）</h2>
 <ul>
   <li><b>周期と周波数の取りちがえ</b>。T＝1/f。「1秒に何回」が f、「1回に何秒」が T。単位（Hz と s）で確かめさせる。</li>
   <li><b>ω を 2πf ではなく πf や f/2π にする</b>。「1回転＝2π rad、それを1秒に f 回」と円の絵で言わせる。</li>
@@ -303,7 +302,7 @@ nav button:disabled{opacity:.4;cursor:default}
   <li><b>「100V」を最大値だと思う</b>。電気器具やテスターの交流の値は、ことわりがなければ実効値。</li>
 </ul>
 
-<h2>板書の例</h2>
+<h2>板書の例（前半）</h2>
 <div class="box">
   交流の基本 ～コンセントの100Vは、いつも100V？～<br>
   ・直流（DC）：向きも大きさも一定。交流（AC）：向きと大きさが周期的に変わる。発電機のコイル → v＝V<sub>m</sub> sin θ（正弦波交流）<br>
@@ -314,74 +313,22 @@ nav button:disabled{opacity:.4;cursor:default}
   ・コンセント 100V は実効値 → 最大値 約141V
 </div>
 
-<h2>デモの数値（すべて画面の中で計算）</h2>
+<h2>デモの数値（前半）</h2>
 <div class="box">
-  01・13・15・16枚目：実効値 100V（最大値 100√2＝約141.4V）、50Hz（13枚目はタップで 60Hz）。15枚目の電球は 100Ω（交流の平均電力＝V<sub>m</sub>²/2R＝100W、直流 100V でも 100W）。<br>
+  01・10・12・13枚目：実効値 100V（最大値 100√2＝約141.4V）、50Hz（10枚目はタップで 60Hz）。12枚目の電球は 100Ω（交流の平均電力＝V<sub>m</sub>²/2R＝100W、直流 100V でも 100W）。<br>
   動きは見やすいように、本当の速さよりずっとゆっくりです（01・03 はとてもゆっくり）。
 </div>
 
-<h2>第2回へのつなぎ</h2>
-<div class="box">
-  第2回で、位相のずれた交流を複素数で計算する（下）。そのあと <a href="../kyoushin/" target="_blank">RLC 回路と共振</a> でラジオの選局へ。
-</div>
-
-<h2 style="font-size:24px;border-left-color:var(--yel);margin-top:34px">第2回　複素数で交流を計算する</h2>
-<h2>第2回 ねらい</h2>
-<div class="box">
-  <b>交流の電圧・電流を「回る矢印」として考え、それを複素数 a＋jb で表して、足し算・掛け算と、R・L・C の回路の計算（インピーダンス Z＝R＋jX）ができる。</b>
-  <ul>
-    <li>第1回：v＝V<sub>m</sub> sin(ωt＋θ)、位相（進み・遅れ）、実効値。今回は「位相がずれた交流どうしの計算」を、複素数でできるようにする。</li>
-    <li>覚える名前：ベクトル（回る矢印）、複素数・虚数単位 j（j²＝−1）、実部・虚部、複素平面（実軸・虚軸）、絶対値（大きさ）・偏角（角度）、直交形式 a＋jb・極形式 r∠θ、共役複素数、リアクタンス X<sub>L</sub>＝ωL・X<sub>C</sub>＝1/ωC、インピーダンス Z</li>
-    <li>計算：|Z|＝√(a²＋b²)、θ＝tan<sup>−1</sup>(b/a)、a＝r cos θ・b＝r sin θ、足し算は実部どうし・虚部どうし、掛け算は大きさを掛けて角度を足す、Z＝R＋jX<sub>L</sub>、Z＝R−jX<sub>C</sub>、I＝V/|Z|</li>
-    <li>入れない：RLC 直列の共振（次回以降。<a href="../kyoushin/" target="_blank">kyoushin/</a>）、並列回路、電力（有効電力・無効電力・力率）、オイラーの公式</li>
-  </ul>
-</div>
-
-<h2>第2回 授業の流れ（1つの問いでつなぐ）</h2>
-<div class="box">
-  ① 問い：100V のコンセントに R と L をつなぐと、R に 60V・L に 80V。足すと 140V？（01）→ ② 回る矢印：波を重ねると山の時刻がずれている。交流は回る矢印で表せ、足し算は矢印の足し算（03〜05、確認テスト1＝06）→ ③ 複素数：×j で 90° 回る。複素平面 → 整理 → 例題1 → 類題1（07〜11、確認テスト2＝12）、足し算・掛け算（13・14）→ ④ 回路で使う：R・L・C、インピーダンス Z → 整理 → 例題2 → 類題2 → 応用（15〜20、確認テスト3＝21）→ ⑤ 答えと練習（22・23）。
-  <ul><li>各ページの右上に、いまの段階（青）。下の「次：」を読み上げてから次へ。</li><li>ノートの書き方は第1回と同じ「①式 ②数を入れる ③計算 ④単位」。例題は1行出すたびに生徒も書く。</li></ul>
-</div>
-
-<h2>第2回 流れと時間（合計 41分。応用と計算練習は早く終わった人・宿題）</h2>
-<table>
-<tr><th>枚</th><th>分</th><th>中身</th><th>発問と答え</th></tr>
-<tr><td class="n">01</td><td>2</td><td>コンセント・抵抗・コイル・3つのテスター。全体のテスターの「？」をタップ</td><td>R に 60V、L に 80V。全体は？ → 予想させてからタップ（<span class="ans">100V。140V にならない</span>）。なぜかは最後に</td></tr>
-<tr><td class="n">02</td><td>1</td><td>今日の流れと、できるようになること。ノートと電卓（DEG）</td><td>—</td></tr>
-<tr><td class="n">03</td><td>1</td><td>v<sub>R</sub>・v<sub>L</sub>・v の3つの波。黄色い丸で時刻を動かす</td><td>最大値をそのまま足せない理由 → <span class="ans">山の時刻（位相）がずれている</span></td></tr>
-<tr><td class="n">04</td><td>2</td><td>回る矢印：矢印の先の黄色い丸を回す。高さが波になる</td><td>2本の角度の差は → <span class="ans">いつも 90°</span>。だから止めた図（ベクトル図）で考えてよい</td></tr>
-<tr><td class="n">05</td><td>2</td><td>矢印の足し算：80V の矢印の向きを変える</td><td>ずれ 0° → <span class="ans">140V</span>、90° → <span class="ans">100V</span>、180° → <span class="ans">20V</span></td></tr>
-<tr><td class="n">06</td><td>2</td><td><b>確認テスト1</b>（3問）</td><td>下の表 1〜3</td></tr>
-<tr><td class="n">07</td><td>2</td><td>j：「× j」をタップすると矢印が 90° 回る</td><td>j を2回掛けると → <span class="ans">−1（180°）</span>。だから j²＝−1</td></tr>
-<tr><td class="n">08</td><td>2</td><td>複素平面：点をつかんで動かす。a＋jb と大きさ・角度</td><td>3＋j4 の大きさ → <span class="ans">5</span>、角度 → <span class="ans">約 53.1°</span></td></tr>
-<tr><td class="n">09</td><td>1</td><td><b>整理</b>：直交形式と極形式の表、直す式、j のきまり。たとえ＝地図の道順。ノートに写す</td><td>—</td></tr>
-<tr><td class="n">10</td><td>2</td><td><b>例題1</b>：4＋j3 → 極形式、20∠60° → a＋jb（1行ずつ出してノートに書く）</td><td><span class="ans">5∠36.9°・10＋j17.3</span></td></tr>
-<tr><td class="n">11</td><td>4</td><td><b>類題1</b>：ノートに6問（解けたらタップ）</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">12</td><td>2</td><td><b>確認テスト2</b>（4問）</td><td>下の表 4〜7</td></tr>
-<tr><td class="n">13</td><td>2</td><td>足し算・引き算：2本の矢印の先をつかむ</td><td>(3＋j1)＋(1＋j3) → <span class="ans">4＋j4</span>（実部どうし・虚部どうし）</td></tr>
-<tr><td class="n">14</td><td>2</td><td>掛け算・割り算（4枚のカード。④割り算は時間がなければ宿題）</td><td>大きさは<span class="ans">掛ける</span>、角度は<span class="ans">足す</span></td></tr>
-<tr><td class="n">15</td><td>2</td><td>R・L・C をタップ：電流の矢印（赤）と電圧の矢印（青）</td><td>L → <span class="ans">90° 進む（×j）</span>、C → <span class="ans">90° 遅れる（×(−j)）</span></td></tr>
-<tr><td class="n">16</td><td>2</td><td>インピーダンス：X の黄色い丸を動かす。L と C の切りかえ</td><td>X<sub>L</sub>＝40Ω で → <span class="ans">Z＝30＋j40、|Z|＝50Ω、I＝2A</span></td></tr>
-<tr><td class="n">17</td><td>1</td><td><b>整理</b>：R・L・C の表と Z の式。たとえ＝通りにくさ。ノートに写す</td><td>—</td></tr>
-<tr><td class="n">18</td><td>3</td><td><b>例題2</b>：最初の回路を1行ずつ計算</td><td>Z＝30＋j40・|Z| 50Ω・I 2A・V<sub>R</sub> 60V・V<sub>L</sub> 80V・θ 53.1°・|V| 100V</td></tr>
-<tr><td class="n">19</td><td>4</td><td><b>類題2</b>：ノートに6問</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">20</td><td>—</td><td><b>応用</b>：ノートに4問（早く終わった人・宿題）</td><td>下の表「ノートの問題」</td></tr>
-<tr><td class="n">21</td><td>2</td><td><b>確認テスト3</b>（6問）</td><td>下の表 8〜13</td></tr>
-<tr><td class="n">22</td><td>—</td><td>計算練習8問（数を入れて答え合わせ。「別の数で」で何度でも。宿題にも）</td><td>下の表「計算練習」</td></tr>
-<tr><td class="n">23</td><td>1</td><td>まとめ：問いに答える。次は RLC と共振</td><td>—</td></tr>
-</table>
-<p style="color:var(--sub)">時間が足りないときは 03 を短くし、14 の割り算（共役複素数）は宿題に。20 の応用と 22 の計算練習は宿題にもできます（同じリンクで家でも解けます）。</p>
-
-<h2>第2回 確認テストの答え（全13問）</h2>
+<h2>確認テスト2の答え（5問）</h2>
 <div id="spWork2"></div>
 
-<h2>第2回 ノートの問題の答えと途中式（例題・類題・応用）</h2>
+<h2>複素数の部分：ノートの問題の答えと途中式（例題3・4、類題3、練習、応用2）</h2>
 <div id="spNote2"></div>
 
-<h2>第2回 計算練習の答え（最初の数）</h2>
+<h2>計算練習2の答え（最初の数）</h2>
 <div id="spDrill2"></div>
 
-<h2>第2回 よくあるまちがい</h2>
+<h2>よくあるまちがい（複素数）</h2>
 <ul>
   <li><b>交流の電圧を、大きさだけで足す</b>（60＋80＝140）。位相がずれていれば、矢印（複素数）で足す。</li>
   <li><b>j² を ＋1 にする</b>。「× j は 90° 回す。2回で 180°＝反対向き＝−1」と矢印で言わせる。</li>
@@ -391,9 +338,9 @@ nav button:disabled{opacity:.4;cursor:default}
   <li><b>コンデンサの Z を ＋jX<sub>C</sub> にする</b>。C は電圧が 90° 遅れる → −jX<sub>C</sub>（＝1/(jωC)）。</li>
 </ul>
 
-<h2>第2回 板書の例</h2>
+<h2>板書の例（後半）</h2>
 <div class="box">
-  交流の基本 第2回　複素数で交流を計算する ～60V＋80V が 100V？～<br>
+  （後半）60V＋80V が 100V？<br>
   ・位相がずれた交流は、大きさだけで足せない → 回る矢印（ベクトル）で足す<br>
   ・虚数単位 j：j²＝−1。× j ＝ 90° 進める（左回り）。電気では i は電流なので j<br>
   ・複素数 Ż＝a＋jb（直交形式）＝ r∠θ（極形式）。r＝√(a²＋b²)、θ＝tan<sup>−1</sup>(b/a)、a＝r cos θ、b＝r sin θ<br>
@@ -402,23 +349,22 @@ nav button:disabled{opacity:.4;cursor:default}
   ・Z＝R＋jX、|Z|＝√(R²＋X²)、I＝V/|Z|。例：30＋j40 → 50Ω → 2A → V<sub>R</sub>＝60V・V<sub>L</sub>＝80V → 60＋j80 の大きさ 100V
 </div>
 
-<h2>第2回 デモの数値</h2>
+<h2>デモの数値（後半）</h2>
 <div class="box">
-  01・03・04・05・16・18枚目：電源 100V（実効値）・50Hz、R＝30Ω、X<sub>L</sub>＝40Ω（L＝約127mH）、I＝2A、V<sub>R</sub>＝60V、V<sub>L</sub>＝80V。<br>
-  03・04 の波は最大値（実効値×√2）で描いています（v<sub>R</sub> 約85V、v<sub>L</sub> 約113V、v 約141V）。止めた矢印（ベクトル図）の長さは、ふつう実効値で描きます（05・15・16）。<br>
-  15枚目：I＝2A、R＝30Ω、X<sub>L</sub>＝X<sub>C</sub>＝40Ω。
+  17・18・19・25・27枚目：電源 100V（実効値）・50Hz、R＝30Ω、X<sub>L</sub>＝40Ω（L＝約127mH）、I＝2A、V<sub>R</sub>＝60V、V<sub>L</sub>＝80V。<br>
+  18枚目の波は最大値（実効値×√2）で描いています。止めた矢印（ベクトル図）の長さは、ふつう実効値で描きます（19・24・25）。<br>
+  24枚目：I＝2A、R＝30Ω、X<sub>L</sub>＝X<sub>C</sub>＝40Ω。
 </div>
 
-<h2>第2回のあと（案）</h2>
+<h2>次回へのつなぎ（案）</h2>
 <div class="box">
   次回は <a href="../kyoushin/" target="_blank">RLC 回路と共振</a>。Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>) で、X<sub>L</sub>＝X<sub>C</sub> のとき j の部分が消えて |Z|＝R（いちばん小さい）→ 電流の山＝共振。
 </div>
 </div>
 </section>
 
-<!-- 01 問い -->
-<section class="slide" data-part="1" data-note="あいさつのあと、すぐこの問い。乾電池とコンセントを黄色い点線をタップして切りかえ、下のオシロスコープ（電圧を時間で見る機械）の線をくらべる。乾電池は 1.5V のまっすぐな線。コンセントは波。右の『いまの電圧』が、＋141V から −141V まで変わる（本当は 1 秒に 50 回。ここでは約 1/100 の速さ）。発問：コンセントの 100V は、いつも 100V？ → 答えは言わない。15枚目の電球の実験と、最後の 22枚目で答え合わせ。今日は『交流とは何か』と、交流を数で表して計算できるところまでいく、と伝える。">
-  <span class="tag">交流の基本　第1回</span>
+<section class="slide" data-part="1" data-note="あいさつのあと、すぐこの問い。乾電池とコンセントを黄色い点線をタップして切りかえ、下のオシロスコープ（電圧を時間で見る機械）の線をくらべる。乾電池は 1.5V のまっすぐな線。コンセントは波。右の『いまの電圧』が、＋141V から −141V まで変わる（本当は 1 秒に 50 回。ここでは約 1/100 の速さ）。発問：コンセントの 100V は、いつも 100V？ → 答えは言わない。12枚目の電球の実験と、30枚目のまとめで答え合わせ。今日は『交流とは何か』から、位相のずれた交流を複素数で計算するところまでいく、と伝える。">
+  <span class="tag">交流の基本</span>
   <h2>コンセントの「100V」は、いつも 100V？</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.35"><svg id="hook" viewBox="0 0 560 430" role="img" aria-label="乾電池とコンセント、電圧のグラフ"></svg></div>
@@ -430,27 +376,26 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 02 今日の流れ -->
-<section class="slide" data-part="1" data-note="今日は1本の話。最初の問い（コンセントの100Vは、いつも100V？）に、最後に答える。そのために ②直流と交流のちがいと、発電機が交流を生むしくみ ③波の速さを表す数（周期・周波数・角周波数）④波の形を表す式と、大きさの表し方（最大値・実効値）⑤答えと計算練習。右上にいまの段階が出る。今日は「ペンを動かして計算する日」。ノートと関数電卓（またはスマホの電卓）を用意させる。色：電圧の波＝青、電流＝赤。">
+<section class="slide" data-part="1" data-note="今日は1本の話。2つの問いに答える。①コンセントの100Vは、いつも100V？ → ②交流とは（発電機）→ ③速さと大きさ（周期・周波数・角周波数・実効値）→ 問い2：R に 60V、L に 80V。全体は 140V？ → ④複素数（回る矢印・j）→ ⑤回路で使う（Z）→ ⑥答え。右上にいまの段階が出る。今日は「ペンを動かして計算する日」。ノートと関数電卓（角度は DEG）を用意させる。色：電圧＝青、電流＝赤。">
   <span class="no">02</span>
   <h2>今日の流れ</h2>
-  <div class="road">
-    <div class="q0"><b>① 問い</b>コンセントの 100V は、いつも 100V？</div><em>→</em>
-    <div><b>② 直流と交流</b>向きが入れかわる電気。発電機のしくみ</div><em>→</em>
-    <div><b>③ 波の速さ</b>周期・周波数・角周波数</div><em>→</em>
-    <div><b>④ 式と大きさ</b>v＝V<sub>m</sub> sin ωt、最大値・実効値</div><em>→</em>
-    <div class="q0"><b>⑤ 答えと練習</b>問いに答え、計算練習</div>
+  <div class="road six">
+    <div class="q0"><b>① 問い</b>100V は、いつも 100V？ 60V＋80V＝140V？</div><em>→</em>
+    <div><b>② 交流とは</b>向きが入れかわる電気。発電機</div><em>→</em>
+    <div><b>③ 速さと大きさ</b>周期・周波数・ω・実効値</div><em>→</em>
+    <div><b>④ 複素数</b>回る矢印を a＋jb で計算</div><em>→</em>
+    <div><b>⑤ 回路で使う</b>R・L・C とインピーダンス Z</div><em>→</em>
+    <div class="q0"><b>⑥ 答え</b>2つの問いに答える</div>
   </div>
   <p class="pt" style="font-size:24px;margin:0 0 8px">今日、できるようになること</p>
   <div class="pts">
-    <div>交流とは何かを、<b>発電機のしくみ</b>から説明できる</div>
-    <div><b>周期・周波数・角周波数</b>を計算できる</div>
-    <div>式 <b>v＝V<sub>m</sub> sin ωt</b> を読み、<b>最大値・実効値</b>を計算できる</div>
+    <div><b>周期・周波数・角周波数</b>、<b>最大値・実効値</b>を計算できる</div>
+    <div>複素数 <b>a＋jb</b> の大きさと角度を計算できる</div>
+    <div>R・L の回路の<b>インピーダンス Z</b> と電流を計算できる</div>
   </div>
   <p class="pt" style="margin-top:10px;font-size:21px">今日は<b>ノートに計算する日</b>。ノートと電卓を用意しましょう。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
 </section>
 
-<!-- 03 直流と交流 -->
 <section class="slide" data-part="1" data-note="左は乾電池と電球（直流）、右は発電機と電球（交流）。赤い点は電流の向きと速さ（ここでは電流の向き＝赤い点の進む向き）。直流はいつも同じ向き・同じ速さ。交流は、進んでは止まり、逆にもどる。下のグラフは電流を時間で見たもの。直流はまっすぐ、交流は波（＋が右回り、−が左回り）。黄色い点線をタップすると止まる（もう一度で動く）。発問：交流の電球の明るさは？ → 電流が 0 になる瞬間は暗い。本当は 1 秒に 100 回明るさが変わっているが、速すぎて目には見えない。右の表で、直流（DC：Direct Current）・交流（AC：Alternating Current）のことばと例を確認。">
   <span class="no">03</span>
   <h2>直流と交流</h2>
@@ -470,7 +415,6 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 04 発電機 -->
 <section class="slide" data-part="1" data-note="前回の発電機を真横から見た図。N と S の磁石の間でコイル（ここでは1巻きの四角いコイルを真横から見ている。左右の丸が導線の切り口）が回る。コイルの黄色い丸をつかんで回す（右のグラフをさわっても角度が変わる）。導線が磁力線を直角に横切るとき（θ＝90°、270°）電圧がいちばん大きい。磁力線と平行に動くとき（θ＝0°、180°）は横切らないので 0。半回転ごとに向きが逆。グラフにすると、この形を sin（サイン）という：v＝V_m sin θ。だから発電所の交流は『正弦波交流』。sin は数学で習った（三角比）。90° で 1、180° で 0、270° で −1。">
   <span class="no">04</span>
   <h2>交流は、どうやって生まれる？</h2>
@@ -486,27 +430,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 05 なぜ交流 -->
-<section class="slide" data-part="1" data-note="なぜ世の中（家・工場・送電）は交流なのか。予想させてからタップ。①発電機は回すと、そのまま交流を生む（04枚目）②変圧器（2つのコイル）で電圧を簡単に上げ下げできる。いちばん大きな理由。③発電所から高い電圧（50万V など）で送ると、同じ電力でも電流が小さくなり、送電線で熱になってむだになる電力（I²R）が小さい。家の近くの柱上変圧器で 100V に下げる ④東日本 50Hz・西日本 60Hz：明治時代に東京はドイツ製、大阪はアメリカ製の発電機を入れたのが始まり。いまも静岡県の富士川〜新潟県の糸魚川あたりが境目。補足：スマホやパソコンの中は直流。AC アダプター（充電器）で交流を直流にしている。">
-  <span class="no">05</span>
-  <h2>なぜ、家や工場の電気は交流？</h2>
-  <div class="g2">
-    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg id="ic1" viewBox="0 0 170 80" width="170" height="80" aria-hidden="true"></svg><span class="ni">発電機</span><span class="a" style="font-size:21px;line-height:1.4">回すと、そのまま<br>交流が生まれる</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg id="ic2" viewBox="0 0 170 80" width="170" height="80" aria-hidden="true"></svg><span class="ni">変圧器</span><span class="a" style="font-size:21px;line-height:1.4">2つのコイルで、電圧を<br>簡単に上げ下げできる</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg id="ic3" viewBox="0 0 170 80" width="170" height="80" aria-hidden="true"></svg><span class="ni">送電線</span><span class="a" style="font-size:21px;line-height:1.4">高い電圧で送ると電流が小さく、<br>熱になるむだが少ない</span><span class="hint">タップすると答え</span></div>
-    <div class="q" data-q style="gap:4px;padding:8px 14px"><svg id="ic4" viewBox="0 0 170 80" width="170" height="80" aria-hidden="true"></svg><span class="ni">50Hz と 60Hz</span><span class="a" style="font-size:21px;line-height:1.4">東日本 50Hz・西日本 60Hz<br>（明治時代の発電機のちがい）</span><span class="hint">タップすると答え</span></div>
-  </div>
-</section>
-
-<!-- 06 確認テスト1 -->
-<section class="slide" data-part="1" data-note="確認テスト1（2分）。03〜05枚目の内容。生徒は自分のタブで選ぶ。選ぶとすぐ○×と解説。全員が選んだら、正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">06</span><h2 style="flex:1">確認テスト1：直流と交流</h2><span id="ck1Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="ck1List" class="ckList"><p class="lead">選ぶとすぐ○×と解説が出ます（3問）。</p></div>
-</section>
-
-<!-- 07 周期と周波数 -->
 <section class="slide" data-part="1" data-note="交流の波の速さを表す2つのことば。周期 T［s］＝波1つ分（1回）にかかる時間。周波数 f［Hz］＝1秒に波がくり返す回数。黄色い丸で周波数を変え、横 0.1 秒の中の波の数を数えさせる。50Hz なら 0.1 秒で 5 個 → 1 秒で 50 個。黄色い帯が1周期。T＝1/f、f＝1/T。50Hz → 0.02 秒（20ms）、60Hz → 約 0.0167 秒（16.7ms）。周波数が高い＝波が細かい＝変化が速い。単位 ms（ミリ秒）＝1/1000 秒も確認。">
-  <span class="no">07</span>
+  <span class="no">05</span>
   <h2>周期と周波数</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.4"><svg id="wave" viewBox="0 0 560 360" role="img" aria-label="周波数を変えた交流の波のグラフ"></svg></div>
@@ -520,9 +445,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 08 角周波数 -->
 <section class="slide" data-part="1" data-note="発電機のコイルは回っている。だから交流の速さは『1秒に何度回るか』でも表せる。電気では角度を度ではなくラジアン（rad、弧度法）で表す。円の黄色い丸を回して見せる：半径と同じ長さの弧の角が 1 rad（約 57.3°）。半回転 180°＝π rad、1回転 360°＝2π rad。1秒に f 回転するので、1秒に回る角度は 2πf rad。これを角周波数 ω（オメガ）［rad/s］という。50Hz → ω＝2π×50＝100π≒314 rad/s。60Hz → 120π≒377 rad/s。次の式 v＝V_m sin ωt の ω。">
-  <span class="no">08</span>
+  <span class="no">06</span>
   <h2>角周波数 ω：1秒に回る角度</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.1"><svg id="omega" viewBox="0 0 440 420" role="img" aria-label="円と回る半径。角度を度とラジアンで表す"></svg></div>
@@ -537,9 +461,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 整理③ -->
 <section class="slide" data-part="1" data-note="ここで一度、ノートに整理させる（1分）。表をそのまま写させる。たとえ（ブランコ・観覧車）も1行で書かせる。計算の4つの手順はこのあとの全部の計算で使う：①式を書く ②数を入れる ③計算する ④単位をつける。単位の直し方（ms→s、kHz→Hz）がいちばんのつまずき。">
-  <span class="no">09</span>
+  <span class="no">07</span>
   <h2>整理：波の速さの3つの量（ノートに写そう）</h2>
   <table class="cmp" style="font-size:24px;margin-bottom:16px">
     <tr><th>量</th><th>記号・単位</th><th>式</th><th>意味（たとえ）</th></tr>
@@ -552,9 +475,8 @@ nav button:disabled{opacity:.4;cursor:default}
   <p class="pt" style="font-size:21px;margin-top:12px">単位の直し方：<b>1 ms＝0.001 s</b>（ミリ＝1/1000）　<b>1 kHz＝1000 Hz</b>（キロ＝1000倍）　π≒3.14</p>
 </section>
 
-<!-- 例題1 -->
 <section class="slide" data-part="1" data-note="例題1（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。③の『計算する』は電卓。最後に単位。ω は 2×3.14×60 で 376.8、約 377。">
-  <span class="no">10</span>
+  <span class="no">08</span>
   <h2>例題1：ノートにこう書く</h2>
   <p class="prob">周波数 60Hz の交流の、周期 T と角周波数 ω を求めなさい。</p>
   <div class="rei" id="rei1">
@@ -568,22 +490,14 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="reibtn"><button data-rei="rei1">次の1行を見る</button><button class="s" data-rei0="rei1">はじめから</button></div>
 </section>
 
-<!-- 類題1 -->
-<section class="slide" data-part="1" data-note="類題1（4分）。ノートに4つの手順で解かせる。解けたらカードをタップして答えと途中式を確かめる。終わった人は隣の人の式を見て、手順がそろっているかを確かめる。">
-  <span class="no">11</span>
+<section class="slide" data-part="1" data-note="類題1（2分。①〜③を授業で、④〜⑥は宿題でもよい）。ノートに4つの手順で解かせる。解けたらカードをタップして答えと途中式を確かめる。終わった人は隣の人の式を見て、手順がそろっているかを確かめる。">
+  <span class="no">09</span>
   <h2>類題1：ノートに解こう（6問）</h2>
   <div class="nbg" id="r1List"></div>
 </section>
 
-<!-- 10 確認テスト2 -->
-<section class="slide" data-part="1" data-note="確認テスト2（2分）。07〜09枚目。計算は電卓で。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">12</span><h2 style="flex:1">確認テスト2：波の速さ</h2><span id="ck2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="ck2List" class="ckList" style="font-size:20px"><p class="lead">選ぶとすぐ○×と解説が出ます（4問）。</p></div>
-</section>
-
-<!-- 11 瞬時値の式 -->
 <section class="slide" data-part="1" data-note="04枚目の v＝V_m sin θ の θ は、回った角度。1秒に ω 回るので、t 秒後の角度は θ＝ωt。だから交流の式は v＝V_m sin ωt。v（小文字）はその瞬間の値＝瞬時値、V_m は最大値。グラフの下の黄色い丸で時刻 t を、山の黄色い丸で最大値を変え、右の計算の流れを読ませる。t＝5ms（1/4 周期）で ωt＝π/2（90°）、sin＝1、v＝V_m。t＝10ms で 0、t＝15ms で −V_m。山から谷までの差がピークピーク値（2V_m）。50Hz⇔60Hz はグラフ右上の点線をタップ。電卓は RAD（ラジアン）モードで、または度に直して sin。">
-  <span class="no">13</span>
+  <span class="no">10</span>
   <h2>交流の式：v ＝ V<sub>m</sub> sin ωt</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="inst" viewBox="0 0 600 420" role="img" aria-label="交流の電圧のグラフと、時刻と最大値のつまみ"></svg></div>
@@ -596,9 +510,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 12 位相 -->
 <section class="slide" data-part="1" data-note="同じ周波数の2つの交流でも、山の来る時刻がずれることがある。このずれを位相（位相差）という。灰色が v1＝V_m sin ωt、青が v2＝V_m sin(ωt＋θ)。青い波の山の黄色い丸を左右に動かす。青の山が左（早い時刻）にあると『進んでいる』（θ が＋）、右にあると『遅れている』（θ が−）。山がそろうと『同相』。θ（初位相）は rad で書く：45°＝π/4、90°＝π/2。次回、コイルでは電流が電圧より 90° 遅れ、コンデンサでは 90° 進む、という話で使う。時間がなければ次回の最初にまわしてよい。">
-  <span class="no">14</span>
+  <span class="no">11</span>
   <h2>位相：山の来る時刻のずれ</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.45"><svg id="phase" viewBox="0 0 600 380" role="img" aria-label="2つの交流の波と位相のずれ"></svg></div>
@@ -612,9 +525,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 13 実効値 -->
 <section class="slide" data-part="1" data-note="1枚目の問いの答えに近づく実験。左の電球には最大値 141V の交流（コンセント）、右の電球には直流。どちらも 100Ω の電球。右の黄色い丸で直流の電圧を変え、2つの電球の明るさ（電力）をそろえさせる。下のグラフ：交流の電力は 0W〜200W を行ったり来たり（黄色）。平均は 100W（青い点線）。直流の電力（赤い線）が 100W になるのは直流 100V のとき。つまり『最大値 141V の交流』は『直流 100V』と同じ仕事（熱・明るさ）をする。この直流の電圧を交流の実効値という。V＝V_m/√2≒0.707V_m。コンセントの 100V は実効値。">
-  <span class="no">15</span>
+  <span class="no">12</span>
   <h2>実効値：同じ明るさになる直流の電圧</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.5"><svg id="rms" viewBox="0 0 600 430" role="img" aria-label="交流と直流の電球、電力のグラフ"></svg></div>
@@ -628,9 +540,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 整理④ 大きさの表し方 -->
 <section class="slide" data-part="1" data-note="整理（2分）。ノートに右の図を写させる。まん中は最大値 V_m。そこから ÷√2 で実効値、×2/π で平均値、×2 でピークピーク値。実効値から最大値へもどるときは ×√2。ことわりがなければ交流の電圧・電流は実効値（電気器具・テスター）。平均値は半周期の平均（1周期では＋と−で 0）。カードはコンセント 100V（実効値）で計算させてからタップ。">
-  <span class="no">16</span>
+  <span class="no">13</span>
   <h2>整理：交流の大きさの表し方（ノートに写そう）</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1"><svg id="size" viewBox="0 0 520 400" role="img" aria-label="最大値・実効値・平均値・ピークピーク値のグラフ"></svg></div>
@@ -646,9 +557,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 例題2 -->
 <section class="slide" data-part="1" data-note="例題2（2分）。教科書・考査でいちばんよく出る形：式から値を読む。1行ずつ出し、生徒もノートに同じ行を書く。①で v＝V_m sin ωt と見くらべるのがコツ（sin の前が最大値、t の前が角周波数）。⑤は t＝0.005 を入れる：ωt＝314×0.005＝1.57 rad＝90°（π/2）、sin 90°＝1。">
-  <span class="no">17</span>
+  <span class="no">14</span>
   <h2>例題2：式を読む</h2>
   <p class="prob">v ＝ 141 sin 314t［V］の交流の、最大値・実効値・周波数・周期と、t＝5ms の瞬時値を求めなさい。</p>
   <div class="rei" id="rei2">
@@ -661,58 +571,19 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="reibtn"><button data-rei="rei2">次の1行を見る</button><button class="s" data-rei0="rei2">はじめから</button></div>
 </section>
 
-<!-- 類題2 -->
-<section class="slide" data-part="1" data-note="類題2（4分）。ノートに解かせ、解けたらタップで答えと途中式。電卓で √2＝1.414、π＝3.14。瞬時値（⑤）は度に直してから sin（関数電卓は DEG）、または RAD モードでそのまま。">
-  <span class="no">18</span>
+<section class="slide" data-part="1" data-note="類題2（2分。①〜③を授業で、④〜⑥は宿題でもよい）。ノートに解かせ、解けたらタップで答えと途中式。電卓で √2＝1.414、π＝3.14。瞬時値（⑤）は度に直してから sin（関数電卓は DEG）、または RAD モードでそのまま。">
+  <span class="no">15</span>
   <h2>類題2：ノートに解こう（6問）</h2>
   <div class="nbg" id="r2List"></div>
 </section>
 
-<!-- 応用 -->
-<section class="slide" data-part="1" data-note="応用（早く終わった人・宿題）。①は逆向き（値から式を作る）。②は √2 をそのまま読む。③は位相差（π/6 と −π/3 の差＝π/2）。④は実効値を使う理由：電力の計算は実効値でそのまま P＝V²/R。最大値で計算すると2倍になってしまう。">
-  <span class="no">19</span>
-  <h2>応用：ノートに挑戦（4問）</h2>
-  <div class="nbg two" id="ouList"></div>
+<section class="slide" data-part="1" data-note="確認テスト1（2分）。05〜15枚目（速さと大きさ）。全員が選んだら正解を口で確かめて次へ。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">16</span><h2 style="flex:1">確認テスト1：速さと大きさ</h2><span id="ck3Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div id="ck3List" class="ckList tight two" style="font-size:18px;overflow:auto"></div>
 </section>
 
-<!-- 16 確認テスト3 -->
-<section class="slide" data-part="1" data-note="確認テスト3（2分）。11〜15枚目。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">20</span><h2 style="flex:1">確認テスト3：式と大きさ</h2><span id="ck3Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="ck3List" class="ckList tight" style="font-size:19px;overflow:auto"></div>
-</section>
-
-<!-- 17 計算練習 -->
-<section class="slide" data-part="1" data-note="計算練習（5分）。生徒は自分のタブで、電卓を使って数を入れ『答え合わせ』。合っていれば青、ちがえば解き方が出る。8問の種類：周期・周波数・角周波数・ω から f・実効値・最大値・平均値・瞬時値。『別の数で』を押すと、同じ種類で数が変わる（何度でも練習できる）。答えは有効数字3けたくらいで合っていれば正解（2% まで）。早く終わった人は『別の数で』。宿題にもできる。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">21</span><h2 style="flex:1">計算練習：8問</h2><span id="drScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div class="drill">
-    <div class="drnav" id="drNav"></div>
-    <div class="drq" id="drQ"></div>
-    <div class="drin"><input id="drIn" type="text" inputmode="decimal" autocomplete="off" aria-label="答え"><span id="drUnit"></span><button id="drCheck" class="y">答え合わせ</button><button id="drNext">次の問題 →</button><button id="drNew">別の数で</button></div>
-    <div class="drres" id="drRes">電卓で計算して、数だけを入れましょう（単位は右に出ています）。</div>
-  </div>
-</section>
-
-<!-- 18 まとめ -->
-<section class="slide" data-part="1" data-note="まとめは流れをふりかえる形で。答え：コンセントの 100V は実効値。電圧は ＋141V〜−141V を 1秒に 50 回（西日本は 60 回）くり返していて、いつも 100V ではない。100V とは『同じ熱・明るさになる直流の電圧』。第2回：位相のずれた交流の計算（回る矢印と複素数、R・L・C とインピーダンス）。同じリンクの右下「第2回」から。">
-  <span class="no">22</span>
-  <h2>まとめ</h2>
-  <div class="fig" style="flex-direction:column;align-items:stretch;gap:10px">
-    <p class="msg" style="font-size:25px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:6px 16px">問い：コンセントの「100V」は、いつも 100V？</p>
-    <table class="cmp" style="font-size:21px">
-      <tr><th>② 直流と交流</th><td class="l">交流＝向きと大きさが周期的に変わる電気（のこぎり）。発電機で <b>v＝V<sub>m</sub> sin θ</b></td></tr>
-      <tr><th>③ 波の速さ</th><td class="l"><b>T＝1/f</b>　<b>f＝1/T</b>　<b>ω＝2πf</b>　（50Hz → T＝0.02s、ω≒314 rad/s）</td></tr>
-      <tr><th>④ 式と大きさ</th><td class="l"><b>v＝V<sub>m</sub> sin(ωt＋θ)</b>　実効値 <b>V＝V<sub>m</sub>/√2</b>　平均値 <b>V<sub>a</sub>＝2V<sub>m</sub>/π</b>　ピークピーク 2V<sub>m</sub></td></tr>
-    </table>
-    <p class="msg" style="font-size:23px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 16px">⑤ 答え：いいえ。電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
-    <p class="pt" style="font-size:21px;color:var(--sub)" id="endScore"></p>
-    <p class="pt" style="font-size:21px;color:var(--sub)">第2回：R に 60V、L に 80V。全体は何 V？ 位相のずれた交流を、複素数で計算します。</p>
-  </div>
-</section>
-
-<!-- ==================== 第2回：複素数で交流を計算する ==================== -->
-<!-- 01 問い -->
-<section class="slide" data-part="2" data-note="あいさつのあと、すぐこの問い。100V のコンセントに、抵抗 R とコイル L を直列につないだ回路。テスターで測ると R に 60V、L に 80V。では全体（コンセント）は？ 生徒に予想させる（140V と言う生徒が多い）。下のテスターの『？』をタップすると 100V。電源は 100V なのだから当然だが、60＋80＝140 にならない。なぜか？ → 今日の最後に、複素数で答える。前回の『位相』がヒント、とだけ言う。">
-  <span class="tag">交流の基本　第2回</span>
+<section class="slide" data-part="2" data-note="2つ目の問い（1分）。100V のコンセントに、抵抗 R とコイル L を直列につないだ回路。テスターで測ると R に 60V、L に 80V。では全体（コンセント）は？ 生徒に予想させる（140V と言う生徒が多い）。下のテスターの『？』をタップすると 100V。電源は 100V なのだから当然だが、60＋80＝140 にならない。なぜか？ → 30枚目のまとめで、複素数で答える。11枚目の『位相』がヒント、とだけ言う。">
+  <span class="no">17</span>
   <h2>60V ＋ 80V ＝ 140V？</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.35"><svg id="fhook" viewBox="0 0 560 430" role="img" aria-label="コンセントに抵抗とコイルをつないだ回路と、3つのテスター"></svg></div>
@@ -720,48 +591,13 @@ nav button:disabled{opacity:.4;cursor:default}
       <p class="pt" style="font-size:23px">100V のコンセントに、<b>抵抗 R</b> と<b>コイル L</b> をつなぎました。テスターで測ると、R に 60V、L に 80V。</p>
       <p class="pt" style="font-size:21px;color:var(--sub)">全体は何 V でしょう。予想してから、下のテスターの<b>黄色い点線</b>をタップしましょう。</p>
       <div class="stat" id="fhookTxt" style="font-size:22px;min-height:3.4em"></div>
-      <p class="pt" style="font-size:22px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 12px">なぜ 140V にならない？<br><span style="font-size:19px">今日の最後に、複素数を使って答えます。</span></p>
+      <p class="pt" style="font-size:22px;border-left:6px solid var(--yel);background:var(--yel-soft);border-radius:6px;padding:6px 12px">なぜ 140V にならない？<br><span style="font-size:19px">このあと、複素数を使って答えます。</span></p>
     </div>
   </div>
 </section>
 
-<!-- 02 今日の流れ -->
-<section class="slide" data-part="2" data-note="今日は1本の話。最初の問い（60V＋80V が 100V？）に、最後に答える。そのために ②位相のずれた交流を『回る矢印』で表す ③矢印を数で計算する道具＝複素数 ④R・L・C の回路を複素数で計算する ⑤答えと計算練習。右上にいまの段階が出る。今日も「ペンを動かして計算する日」。ノートと関数電卓（DEG＝度のモード）を用意させる。計算の4つの手順（式・数・計算・単位）は第1回と同じ。色：電圧＝青、電流＝赤、さわる所＝黄。">
-  <span class="no">02</span>
-  <h2>今日の流れ</h2>
-  <div class="road">
-    <div class="q0"><b>① 問い</b>60V＋80V が 100V？</div><em>→</em>
-    <div><b>② 回る矢印</b>交流を矢印で表し、矢印で足す</div><em>→</em>
-    <div><b>③ 複素数</b>矢印を a＋jb という数で計算する</div><em>→</em>
-    <div><b>④ 回路で使う</b>R・L・C とインピーダンス Z</div><em>→</em>
-    <div class="q0"><b>⑤ 答えと練習</b>問いに答え、計算練習</div>
-  </div>
-  <p class="pt" style="font-size:24px;margin:0 0 8px">今日、できるようになること</p>
-  <div class="pts">
-    <div>位相がずれた交流を、<b>矢印（ベクトル）</b>で足せる</div>
-    <div>複素数 <b>a＋jb</b> の大きさ・角度・足し算・掛け算ができる</div>
-    <div>R・L の回路の<b>インピーダンス Z</b> と電流を計算できる</div>
-  </div>
-  <p class="pt" style="margin-top:10px;font-size:21px">電卓を用意しましょう（角度は DEG＝度）。<span style="font-size:19px;color:var(--sub);margin-left:14px">図の色：<span style="color:#1a5fd0;font-weight:700">電圧＝青</span>　<span style="color:#d62828;font-weight:700">電流＝赤</span>　<span style="color:#8a6a00;font-weight:700">さわる所＝黄</span></span></p>
-</section>
-
-<!-- 03 波で見る -->
-<section class="slide" data-part="2" data-note="01 の回路の電圧を波で見る。青＝抵抗の電圧 v_R、黄土色＝コイルの電圧 v_L、黒＝全体 v。前回の『位相』：コイルの電圧は 90° 進んでいる（山が左＝早い時刻）。グラフの下の黄色い丸（またはグラフのどこか）をさわって時刻を動かす。どの瞬間も v_R＋v_L＝v（瞬時値は足し算で合う）。でも山の来る時刻がちがうので、最大値は 85＋113＝198 にならず、141（実効値に直すと 100V）。発問：140 にならないのはなぜ？ → 山の時刻（位相）がずれているから。">
-  <span class="no">03</span>
-  <h2>波で見ると、山の時刻がずれている</h2>
-  <div class="row" style="flex:1;min-height:0">
-    <div class="fig" style="flex:1.7"><svg id="wav3" viewBox="0 0 600 430" role="img" aria-label="抵抗の電圧、コイルの電圧、全体の電圧の3つの波"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <p class="pt" style="font-size:20px;color:var(--sub)">グラフの下の<b>黄色い丸</b>を動かして、その瞬間の値を見ましょう。</p>
-      <div class="stat" id="wav3Txt" style="min-height:6.6em"></div>
-      <p class="pt" style="font-size:21px">その瞬間の値は足し算で合います。でも<b>山の来る時刻（位相）</b>がずれているので、大きさだけを足すと合いません。</p>
-    </div>
-  </div>
-</section>
-
-<!-- 04 回る矢印 -->
-<section class="slide" data-part="2" data-note="第1回の 04枚目（発電機のコイルの角度と sin）を思い出させる。回る矢印の先の高さが、そのまま sin の波になる。青い矢印（v_R）の先の黄色い丸をつかんで回す（右のグラフをさわっても動く。左下の点線で自動で回る）。黄土色の矢印（v_L）は、いつも 90° 先を回る。2本は同じ速さ（同じ周波数）で回るので、角度の差はずっと同じ。だから、ある瞬間で止めた図（ベクトル図）で考えてよい。矢印の長さ＝大きさ、矢印の角度＝位相。止めた図では、長さを実効値で描くのがふつう（最大値÷√2）。">
-  <span class="no">04</span>
+<section class="slide" data-part="2" data-note="04枚目（発電機のコイルの角度と sin）を思い出させる。回る矢印の先の高さが、そのまま sin の波になる。青い矢印（v_R）の先の黄色い丸をつかんで回す（右のグラフをさわっても動く。左下の点線で自動で回る）。黄土色の矢印（v_L）は、いつも 90° 先を回る。2本は同じ速さ（同じ周波数）で回るので、角度の差はずっと同じ。だから、ある瞬間で止めた図（ベクトル図）で考えてよい。矢印の長さ＝大きさ、矢印の角度＝位相。止めた図では、長さを実効値で描くのがふつう（最大値÷√2）。">
+  <span class="no">18</span>
   <h2>交流は「回る矢印」で表せる</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.7"><svg id="rot" viewBox="0 0 620 430" role="img" aria-label="回る2本の矢印と、その高さの波"></svg></div>
@@ -774,9 +610,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 05 矢印の足し算 -->
 <section class="slide" data-part="2" data-note="止めた矢印（ベクトル図）で足し算。60V の矢印（青）の先に、80V の矢印（黄土色）をつなぐ。全体は、はじめから終わりまでの黒い矢印。黄色い丸をつかんで、80V の矢印の向き（60V とのずれ）を変える。ずれ 0°（同じ向き）なら 140V、90° なら 100V（直角三角形 3:4:5）、180°（反対）なら 20V。01 の回路は R と L で 90° ずれているので 100V。この矢印を『数』で計算できれば便利 → 複素数。">
-  <span class="no">05</span>
+  <span class="no">19</span>
   <h2>矢印で足すと、100V になる</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.7"><svg id="add" viewBox="0 0 640 430" role="img" aria-label="60V と 80V の矢印の足し算"></svg></div>
@@ -793,15 +628,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 06 確認テスト1 -->
-<section class="slide" data-part="2" data-note="確認テスト1（2分）。03〜05枚目。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">06</span><h2 style="flex:1">確認テスト1：回る矢印</h2><span id="ck4Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="ck4List" class="ckList"></div>
-</section>
-
-<!-- 07 j -->
 <section class="slide" data-part="2" data-note="矢印を数で計算する道具が複素数。まず『90° 回す』を数で表す。右の『× j』をタップするたびに、矢印が 90° 左回り（進む向き）に回る。1 → j → −1 → −j → 1。j を2回掛けると 180° 回って反対向き＝−1。だから j×j＝j²＝−1。数学では i と書くが、電気では i は電流に使うので j を使う（虚数単位）。『× (−j)』は 90° 右回り（遅れる向き）。1/j＝−j もここで（j で割る＝90° もどす）。">
-  <span class="no">07</span>
+  <span class="no">20</span>
   <h2>「× j」は、矢印を 90° 回す</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.6"><svg id="jrot" viewBox="0 0 620 430" role="img" aria-label="j を掛けるたびに 90 度回る矢印"></svg></div>
@@ -814,9 +642,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 08 複素平面 -->
 <section class="slide" data-part="2" data-note="横を実軸（ふつうの数）、縦を虚軸（j の数）にした平面＝複素平面。点 a＋jb は、原点からの矢印と同じ。黄色い丸をつかんで動かす（グラフのどこをタップしてもそこへ動く）。a を実部、b を虚部という。大きさ（絶対値）は三平方の定理で √(a²＋b²)、角度（偏角）は tan⁻¹(b/a)。3＋j4 → 大きさ 5、角度 約53.1°。大きさと角度で書く形 r∠θ を極形式、a＋jb を直交形式という。もどすときは a＝r cos θ、b＝r sin θ。">
-  <span class="no">08</span>
+  <span class="no">21</span>
   <h2>複素数 a＋jb は、平面の上の矢印</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.4"><svg id="cplane" viewBox="0 0 470 430" role="img" aria-label="複素平面の上の点と矢印"></svg></div>
@@ -832,9 +659,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 09 整理A -->
 <section class="slide" data-part="2" data-note="ここで一度、ノートに整理させる（1分）。表をそのまま写させる。たとえ（地図の道順）も1行で書かせる。計算は第1回と同じ4つの手順：①式 ②数を入れる ③計算 ④単位。角度は関数電卓を DEG（度）にしてから tan⁻¹。a が負のときは 180° を足す（今回の問題は a が正だけ）。">
-  <span class="no">09</span>
+  <span class="no">22</span>
   <h2>整理：複素数の2つの書き方（ノートに写そう）</h2>
   <table class="cmp" style="font-size:26px;margin-bottom:16px">
     <tr><th>書き方</th><th>形</th><th>意味</th><th>相手の形へ直す式</th></tr>
@@ -842,13 +668,12 @@ nav button:disabled{opacity:.4;cursor:default}
     <tr><td><b>極形式</b></td><td><b>r∠θ</b></td><td class="l">θ の向きに、長さ r</td><td class="l">a＝r cos θ<br>b＝r sin θ</td></tr>
   </table>
   <div class="tatoe" style="font-size:23px;margin-bottom:16px"><b class="tt">たとえ</b>地図の道順と同じです。「東へ 3歩、北へ 4歩」（直交形式 3＋j4）と言っても、「北東の 53.1° の向きへ、まっすぐ 5歩」（極形式 5∠53.1°）と言っても、着く場所は同じです。</div>
-  <div class="steps4" style="font-size:22px"><div><b>j のきまり</b>j²＝−1</div><div><b>× j</b>90° 左回り（進む）</div><div><b>× (−j)</b>90° 右回り（遅れる）</div><div><b>電卓</b>角度は DEG（度）</div></div>
+  <div class="steps4" style="font-size:22px"><div><b>j のきまり</b>j²＝−1</div><div><b>× j・× (−j)</b>90° 進む・90° 遅れる</div><div><b>足し算</b>実部どうし・虚部どうし</div><div><b>電卓</b>角度は DEG（度）</div></div>
 </section>
 
-<!-- 10 例題1 -->
-<section class="slide" data-part="2" data-note="例題1（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。前半は直交形式→極形式（√ と tan⁻¹）、後半は極形式→直交形式（cos と sin）。tan⁻¹(0.75)≒36.87°、sin 60°≒0.866。">
-  <span class="no">10</span>
-  <h2>例題1：ノートにこう書く</h2>
+<section class="slide" data-part="2" data-note="例題3（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。前半は直交形式→極形式（√ と tan⁻¹）、後半は極形式→直交形式（cos と sin）。tan⁻¹(0.75)≒36.87°、sin 60°≒0.866。">
+  <span class="no">23</span>
+  <h2>例題3：複素数をノートに書く</h2>
   <p class="prob">(1) 4＋j3 を極形式 r∠θ に直しなさい。　(2) 20∠60° を a＋jb に直しなさい。</p>
   <div class="rei" id="rei3">
     <div class="ln"><i>(1) ① 式</i>r ＝ √(a²＋b²)、θ ＝ tan<sup>−1</sup>(b/a)</div>
@@ -861,48 +686,8 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="reibtn"><button data-rei="rei3">次の1行を見る</button><button class="s" data-rei0="rei3">はじめから</button></div>
 </section>
 
-<!-- 11 類題1 -->
-<section class="slide" data-part="2" data-note="類題1（4分）。ノートに4つの手順で解かせる。解けたらカードをタップして答えと途中式を確かめる。②は虚部が負＝実軸より下＝角度が負。④は真上。⑤ j³＝j²×j。終わった人は隣の人の式を見て、手順がそろっているかを確かめる。">
-  <span class="no">11</span>
-  <h2>類題1：ノートに解こう（6問）</h2>
-  <div class="nbg" id="f1List"></div>
-</section>
-
-<!-- 10 確認テスト2 -->
-<section class="slide" data-part="2" data-note="確認テスト2（2分）。07〜11枚目。計算は電卓で。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">12</span><h2 style="flex:1">確認テスト2：複素数</h2><span id="ck5Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
-  <div id="ck5List" class="ckList tight"></div>
-</section>
-
-<!-- 11 足し算 -->
-<section class="slide" data-part="2" data-note="複素数の足し算は、05 の矢印の足し算と同じ。A（青）と B（黄土色）の先の黄色い丸をつかんで動かす。A の先に B をつなぐと、全体（黒）が A＋B。計算は、実部どうし・虚部どうしを足すだけ：(a＋jb)＋(c＋jd)＝(a＋c)＋j(b＋d)。右下の点線『A−B』をタップすると引き算（B を反対向きにして足す）。">
-  <span class="no">13</span>
-  <h2>足し算は、実部どうし・虚部どうし</h2>
-  <div class="row" style="flex:1;min-height:0">
-    <div class="fig" style="flex:1.6"><svg id="csum" viewBox="0 0 620 430" role="img" aria-label="2つの複素数の矢印の足し算"></svg></div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px">
-      <p class="pt" style="font-size:20px;color:var(--sub)">A と B の<b>黄色い丸</b>をつかんで動かしましょう。</p>
-      <div class="stat" id="sumTxt" style="min-height:5.4em;font-size:22px"></div>
-      <div class="fx" style="font-size:24px;justify-content:center;border-color:var(--blue);white-space:normal">(a＋jb)＋(c＋jd)<br>＝(a＋c)＋j(b＋d)</div>
-    </div>
-  </div>
-</section>
-
-<!-- 12 掛け算・割り算 -->
-<section class="slide" data-part="2" data-note="掛け算・割り算（2分）。①直交形式のまま展開して、j²＝−1 にする。②極形式なら『大きさは掛ける、角度は足す』。× j は 1∠90° を掛けること＝90° 回す（07 とつながる）。③割り算は『大きさは割る、角度は引く』。④直交形式の割り算は、分母の共役複素数（虚部の符号を逆にしたもの）を上と下に掛けて、分母を実数にする。時間がなければ④は宿題（応用の③で使う）。">
-  <span class="no">14</span>
-  <h2>掛け算は、矢印を「回して、のばす」</h2>
-  <div class="g2">
-    <div class="q" data-q><span class="d">① (3＋j4)(1＋j2)</span><span class="a">−5＋j10</span><span class="st" data-a>3＋j6＋j4＋j²8 ＝ 3＋j10−8</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">② 10∠30° × 2∠60°</span><span class="a">20∠90°</span><span class="st" data-a>大きさは掛ける（10×2）、角度は足す（30°＋60°）</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">③ 10∠60° ÷ 2∠30°</span><span class="a">5∠30°</span><span class="st" data-a>大きさは割る（10÷2）、角度は引く（60°−30°）</span><span class="hint">考えてからタップ</span></div>
-    <div class="q" data-q><span class="d">④ 10 ÷ (3＋j4)</span><span class="a">1.2−j1.6</span><span class="st" data-a>上下に共役複素数 3−j4 を掛ける：10(3−j4)÷(9＋16)</span><span class="hint">考えてからタップ</span></div>
-  </div>
-</section>
-
-<!-- 13 R・L・C -->
-<section class="slide" data-part="2" data-note="いよいよ回路。電流 I（赤）を基準（右向き・角度 0°）にして、電圧の矢印（青）がどちらを向くか。上の部品をタップして切りかえる。抵抗：電圧と電流は同じ向き（V＝RI）。コイル：電圧は 90° 進む → j を掛ける（V＝jX_L I、X_L＝ωL＝2πfL：誘導リアクタンス）。コンデンサ：電圧は 90° 遅れる → −j を掛ける（V＝−jX_C I、X_C＝1/ωC：容量リアクタンス）。前回の位相の話（コイルは電流が遅れる＝電圧が進む）。リアクタンスは交流での『抵抗のようなもの』で、単位は Ω。">
-  <span class="no">15</span>
+<section class="slide" data-part="2" data-note="いよいよ回路。電流 I（赤）を基準（右向き・角度 0°）にして、電圧の矢印（青）がどちらを向くか。上の部品をタップして切りかえる。抵抗：電圧と電流は同じ向き（V＝RI）。コイル：電圧は 90° 進む → j を掛ける（V＝jX_L I、X_L＝ωL＝2πfL：誘導リアクタンス）。コンデンサ：電圧は 90° 遅れる → −j を掛ける（V＝−jX_C I、X_C＝1/ωC：容量リアクタンス）。11枚目の位相の話（コイルは電流が遅れる＝電圧が進む）。リアクタンスは交流での『抵抗のようなもの』で、単位は Ω。">
+  <span class="no">24</span>
   <h2>R・L・C を複素数で表す</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.5"><svg id="elem" viewBox="0 0 600 430" role="img" aria-label="抵抗・コイル・コンデンサと、電流と電圧の矢印"></svg></div>
@@ -920,9 +705,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 14 インピーダンス -->
 <section class="slide" data-part="2" data-note="R と L の直列。電流 I は共通なので、V＝RI＋jX_L I＝(R＋jX_L)I。この R＋jX を インピーダンス Z（交流での抵抗のようなもの、単位 Ω）という。下の黄色い丸で X を変える。電源は 100V のまま。X_L＝40Ω のとき Z＝30＋j40、|Z|＝50Ω、I＝100÷50＝2A、V_R＝60V、V_L＝80V（01 の回路）。右上の点線で L と C を切りかえ：C なら Z＝R−jX_C で、電圧の矢印は下向き。X を 0 にすると R だけ（I＝3.33A）。">
-  <span class="no">16</span>
+  <span class="no">25</span>
   <h2>インピーダンス Z ＝ R ＋ jX</h2>
   <div class="row" style="flex:1;min-height:0">
     <div class="fig" style="flex:1.55"><svg id="zdia" viewBox="0 0 640 450" role="img" aria-label="R と L の直列回路と、電圧の矢印"></svg></div>
@@ -934,9 +718,8 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 17 整理B -->
 <section class="slide" data-part="2" data-note="整理（1分）。ノートに表を写させる。R はそのまま、L は ＋j、C は −j。直列なら足すだけ：Z＝R＋j(X_L−X_C)。大きさは直角三角形の斜めの辺。たとえ（通りにくさ）も1行で。3:4:5（30・40・50、60・80・100）の三角形は何度も出るので覚えさせる。">
-  <span class="no">17</span>
+  <span class="no">26</span>
   <h2>整理：R・L・C と Z（ノートに写そう）</h2>
   <table class="cmp" style="font-size:25px;margin-bottom:14px">
     <tr><th>部品</th><th>複素数で</th><th>大きさ［Ω］</th><th>電圧の向き（電流に対して）</th></tr>
@@ -948,10 +731,9 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="tatoe" style="font-size:22px"><b class="tt">たとえ</b>インピーダンスは、交流にとっての「通りにくさ」です。R は電気を熱にする通りにくさ、X は電気をためて返す通りにくさ。2つは向きが 90° ちがうので、合わせた通りにくさは直角三角形の斜めの辺 √(R²＋X²) になります（30 と 40 なら 50）。</div>
 </section>
 
-<!-- 18 例題2 -->
-<section class="slide" data-part="2" data-note="例題2（3分）。01 の回路を計算する。1行出すごとに生徒もノートに書く。⑥ のたしかめで V＝60＋j80、大きさ 100V。これが最初の問いの答え（140V にならない）。θ は電圧に対して電流が遅れる角度。">
-  <span class="no">18</span>
-  <h2>例題2：最初の回路をノートに計算する</h2>
+<section class="slide" data-part="2" data-note="例題4（2分）。01 の回路を計算する。1行出すごとに生徒もノートに書く。⑥ のたしかめで V＝60＋j80、大きさ 100V。これが最初の問いの答え（140V にならない）。θ は電圧に対して電流が遅れる角度。">
+  <span class="no">27</span>
+  <h2>例題4：問い2の回路をノートに計算する</h2>
   <p class="prob">100V の交流に、R＝30Ω と X<sub>L</sub>＝40Ω を直列につないだ。Z・|Z|・I・V<sub>R</sub>・V<sub>L</sub>・θ を求めなさい。</p>
   <div class="rei" id="rei4">
     <div class="ln"><i>① Z</i>Z ＝ R＋jX<sub>L</sub> ＝ <b>30＋j40 Ω</b></div>
@@ -964,29 +746,65 @@ nav button:disabled{opacity:.4;cursor:default}
   <div class="reibtn"><button data-rei="rei4">次の1行を見る</button><button class="s" data-rei0="rei4">はじめから</button></div>
 </section>
 
-<!-- 19 類題2 -->
-<section class="slide" data-part="2" data-note="類題2（4分）。ノートに解かせ、解けたらタップで答えと途中式。③ は C なので −j。④ は L と C の両方：j の部分は X_L−X_C。⑤⑥ は計算そのものの練習（実部どうし・虚部どうし、展開して j²＝−1）。">
-  <span class="no">19</span>
-  <h2>類題2：ノートに解こう（6問）</h2>
+<section class="slide" data-part="2" data-note="類題3（2分。①〜④を授業で、⑤⑥は宿題でもよい）。ノートに解かせ、解けたらタップで答えと途中式。③ は C なので −j。④ は L と C の両方：j の部分は X_L−X_C。⑤ は足し算（実部どうし・虚部どうし）、⑥ は 3:4:5 の三角形（60・80・100）。">
+  <span class="no">28</span>
+  <h2>類題3：ノートに解こう（6問）</h2>
   <div class="nbg" id="f2List"></div>
 </section>
 
-<!-- 20 応用 -->
-<section class="slide" data-part="2" data-note="応用（早く終わった人・宿題）。①は例題2と同じ手順を全部。②は X_L を L と f から出す（2πfL）。R と X が同じなら 45°。③は極形式の割り算（大きさは割る、角度は引く）。電流の角度が負＝電流が遅れる。④は X_L＝X_C で j の部分が消える → |Z| が R だけになり、電流がいちばん大きい。これが次の『共振』。">
-  <span class="no">20</span>
-  <h2>応用：ノートに挑戦（4問）</h2>
-  <div class="nbg two" id="f3List"></div>
-</section>
-
-<!-- 16 確認テスト3 -->
-<section class="slide" data-part="2" data-note="確認テスト3（2分）。13〜20枚目。全員が選んだら正解を口で確かめて次へ。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">21</span><h2 style="flex:1">確認テスト3：計算と回路</h2><span id="ck6Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+<section class="slide" data-part="2" data-note="確認テスト2（2分）。17〜28枚目（複素数と回路）。全員が選んだら正解を口で確かめて次へ。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">29</span><h2 style="flex:1">確認テスト2：複素数と回路</h2><span id="ck6Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
   <div id="ck6List" class="ckList tight two" style="font-size:18px;overflow:auto"></div>
 </section>
 
-<!-- 17 計算練習 -->
-<section class="slide" data-part="2" data-note="計算練習（早く終わった人・宿題）。生徒は自分のタブで、電卓を使って数を入れ『答え合わせ』。合っていれば青、ちがえば解き方が出る。8問の種類：大きさ・角度・実部・虚部・足し算の大きさ・掛け算の実部・|Z|・電流。『別の数で』を押すと、同じ種類で数が変わる（何度でも練習できる）。答えは有効数字3けたくらいで合っていれば正解（2% まで）。マイナスの答えは − をつけて入れる。宿題にもできる。">
-  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">22</span><h2 style="flex:1">計算練習：8問</h2><span id="dr2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+<section class="slide" data-part="2" data-note="まとめ（1分）。2つの問いに答える。①コンセントの 100V は実効値（最大値 約141V を 1秒に 50回くり返す）。②R の電圧と L の電圧は 90° ずれているので、矢印（複素数）で足して V＝60＋j80、大きさ 100V。次回：R・L・C を全部つなぐと Z＝R＋j(X_L−X_C)。j の部分が 0 になると共振（ラジオ）。31枚目からは、早く終わった人と宿題の練習。">
+  <span class="no">30</span>
+  <h2>まとめ：2つの問いの答え</h2>
+  <div class="fig" style="flex-direction:column;align-items:stretch;gap:8px">
+    <p class="msg" style="font-size:22px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:4px 14px">問い1：コンセントの「100V」は、いつも 100V？</p>
+    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px">いいえ。電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
+    <p class="msg" style="font-size:22px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:4px 14px">問い2：R に 60V、L に 80V。全体は 140V？</p>
+    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px">いいえ。L の電圧は R より 90° 進んでいるので <b>V＝60＋j80</b>。大きさは <b>√(60²＋80²)＝100V</b> です。</p>
+    <table class="cmp" style="font-size:19px">
+      <tr><th>速さ</th><td class="l"><b>T＝1/f</b>　<b>ω＝2πf</b></td><th>大きさ</th><td class="l"><b>V＝V<sub>m</sub>/√2</b>　V<sub>a</sub>＝2V<sub>m</sub>/π</td></tr>
+      <tr><th>複素数</th><td class="l"><b>j²＝−1</b>　<b>|a＋jb|＝√(a²＋b²)</b></td><th>回路</th><td class="l"><b>Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)</b>　<b>I＝V/|Z|</b></td></tr>
+    </table>
+    <p class="pt" style="font-size:18px;color:var(--sub);margin:0" id="endScore"></p>
+    <p class="pt" style="font-size:18px;color:var(--sub);margin:0" id="endScore2"></p>
+    <p class="pt" style="font-size:19px;color:var(--sub);margin:0">次回：R・L・C を全部つなぐと Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)。j の部分が 0 になると？</p>
+  </div>
+</section>
+
+<section class="slide" data-part="1" data-note="応用1（早く終わった人・宿題。授業ではとばす）。①は逆向き（値から式を作る）。②は √2 をそのまま読む。③は位相差（π/6 と −π/3 の差＝π/2）。④は実効値を使う理由：電力の計算は実効値でそのまま P＝V²/R。最大値で計算すると2倍になってしまう。">
+  <span class="no">31</span>
+  <h2>応用1（宿題）：交流の式と大きさ（4問）</h2>
+  <div class="nbg two" id="ouList"></div>
+</section>
+
+<section class="slide" data-part="2" data-note="複素数の練習（早く終わった人・宿題。授業ではとばす）。ノートに4つの手順で解かせる。解けたらカードをタップして答えと途中式を確かめる。②は虚部が負＝実軸より下＝角度が負。④は真上。⑤ j³＝j²×j。終わった人は隣の人の式を見て、手順がそろっているかを確かめる。">
+  <span class="no">32</span>
+  <h2>練習（宿題）：複素数の大きさと角度（6問）</h2>
+  <div class="nbg" id="f1List"></div>
+</section>
+
+<section class="slide" data-part="2" data-note="応用2（早く終わった人・宿題。授業ではとばす）。①は例題2と同じ手順を全部。②は X_L を L と f から出す（2πfL）。R と X が同じなら 45°。③は極形式の割り算（大きさは割る、角度は引く。答えの途中式で説明している）。電流の角度が負＝電流が遅れる。④は X_L＝X_C で j の部分が消える → |Z| が R だけになり、電流がいちばん大きい。これが次の『共振』。">
+  <span class="no">33</span>
+  <h2>応用2（宿題）：回路（4問）</h2>
+  <div class="nbg two" id="f3List"></div>
+</section>
+
+<section class="slide" data-part="1" data-note="計算練習1（早く終わった人・宿題。授業ではとばす）。生徒は自分のタブで、電卓を使って数を入れ『答え合わせ』。合っていれば青、ちがえば解き方が出る。8問の種類：周期・周波数・角周波数・ω から f・実効値・最大値・平均値・瞬時値。『別の数で』を押すと、同じ種類で数が変わる（何度でも練習できる）。答えは有効数字3けたくらいで合っていれば正解（2% まで）。早く終わった人は『別の数で』。宿題にもできる。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">34</span><h2 style="flex:1">計算練習1（宿題）：交流（8問）</h2><span id="drScore" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
+  <div class="drill">
+    <div class="drnav" id="drNav"></div>
+    <div class="drq" id="drQ"></div>
+    <div class="drin"><input id="drIn" type="text" inputmode="decimal" autocomplete="off" aria-label="答え"><span id="drUnit"></span><button id="drCheck" class="y">答え合わせ</button><button id="drNext">次の問題 →</button><button id="drNew">別の数で</button></div>
+    <div class="drres" id="drRes">電卓で計算して、数だけを入れましょう（単位は右に出ています）。</div>
+  </div>
+</section>
+
+<section class="slide" data-part="2" data-note="計算練習2（早く終わった人・宿題。授業ではとばす）。生徒は自分のタブで、電卓を使って数を入れ『答え合わせ』。合っていれば青、ちがえば解き方が出る。8問の種類：大きさ・角度・実部・虚部・足し算の大きさ・掛け算の実部・|Z|・電流。『別の数で』を押すと、同じ種類で数が変わる（何度でも練習できる）。答えは有効数字3けたくらいで合っていれば正解（2% まで）。マイナスの答えは − をつけて入れる。宿題にもできる。">
+  <div style="display:flex;align-items:baseline;gap:16px;margin-top:26px"><span class="no">35</span><h2 style="flex:1">計算練習2（宿題）：複素数と回路（8問）</h2><span id="dr2Score" style="font-size:24px;font-weight:700;color:var(--blue)"></span></div>
   <div class="drill">
     <div class="drnav" id="dr2Nav"></div>
     <div class="drq" id="dr2Q"></div>
@@ -995,32 +813,15 @@ nav button:disabled{opacity:.4;cursor:default}
   </div>
 </section>
 
-<!-- 18 まとめ -->
-<section class="slide" data-part="2" data-note="まとめは流れをふりかえる形で。答え：R の電圧と L の電圧は 90° ずれているので、大きさだけでは足せない。複素数で V＝60＋j80、大きさ √(60²＋80²)＝100V。次回：RLC 直列では Z＝R＋j(X_L−X_C)。X_L と X_C が打ち消し合うと？ → 共振とラジオ。">
-  <span class="no">23</span>
-  <h2>まとめ</h2>
-  <div class="fig" style="flex-direction:column;align-items:stretch;gap:10px">
-    <p class="msg" style="font-size:25px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:6px 16px">問い：R に 60V、L に 80V。全体は 140V？</p>
-    <div class="pts">
-      <div style="font-size:23px">② 交流は<b>回る矢印</b>。位相がずれた交流は、矢印で足す</div>
-      <div style="font-size:23px">③ <b>j²＝−1</b>、× j で 90° 回る。a＋jb の大きさ <b>√(a²＋b²)</b>、足し算は実部・虚部どうし</div>
-      <div style="font-size:23px">④ R → R、L → <b>jX<sub>L</sub></b>、C → <b>−jX<sub>C</sub></b>。<b>Z＝R＋jX</b>、I＝V÷|Z|</div>
-    </div>
-    <p class="msg" style="font-size:23px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:6px 16px">⑤ 答え：いいえ。L の電圧は R より 90° 進んでいるので、<b>V＝60＋j80</b>。大きさは <b>√(60²＋80²)＝100V</b> です。</p>
-    <p class="pt" style="font-size:21px;color:var(--sub)" id="endScore2"></p>
-    <p class="pt" style="font-size:21px;color:var(--sub)">次回：R・L・C を全部つなぐと Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)。j の部分が 0 になると？</p>
-  </div>
-</section>
-
 <div id="note" hidden></div>
 <span id="ver"></span>
 <div id="veil"><div class="box2"><div id="mMsg"></div><div class="bt"><button id="mNo">やめる</button><button id="mYes" class="y">入る</button></div></div></div>
-<nav><button id="prev">← 前へ</button><div class="parts" id="parts" aria-label="回の切りかえ"></div><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
+<nav><button id="prev">← 前へ</button><div id="sbar" hidden></div><div class="dots" id="dots"></div><span><span id="pg"></span> <button id="next">次へ →</button></span></nav>
 </div></div>
 
 <script>
 (()=>{
-const VER="2026-12-21c";
+const VER="2026-12-21d";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -1262,19 +1063,6 @@ function acSrc(g,x,y,r){el('circle',{cx:x,cy:y,r,fill:'#fff',stroke:INK,'stroke-
   window.__gen={set:d=>set(d*PI/180)};
 })();
 
-/* ---- 05 アイコン ---- */
-(function(){
-  const g1=$('ic1');acSrc(g1,50,40,26);el('path',{d:'M90 40h20',stroke:INK,'stroke-width':3},g1);el('path',{d:pathOf(40,u=>115+u*50,u=>40-18*Math.sin(2*PI*u*1.5)),fill:'none',stroke:BLUE,'stroke-width':3},g1);
-  const g2=$('ic2');el('rect',{x:55,y:10,width:60,height:60,rx:4,fill:'none',stroke:SUB,'stroke-width':8},g2);
-  for(let k=0;k<4;k++){el('path',{d:`M47 ${18+k*12}h16`,stroke:BLUE,'stroke-width':4},g2);el('path',{d:`M107 ${16+k*8}h16`,stroke:BLUE,'stroke-width':3},g2);el('path',{d:`M107 ${48+k*5}h16`,stroke:BLUE,'stroke-width':2},g2)}
-  txt(g2,25,46,'高',{'font-size':18});txt(g2,148,46,'低',{'font-size':18});
-  const g3=$('ic3');[30,140].forEach(x=>{el('path',{d:`M${x} 76L${x+10} 10L${x+20} 76M${x+2} 30h16M${x-4} 20h28`,fill:'none',stroke:INK,'stroke-width':3},g3)});
-  el('path',{d:'M26 20Q95 48 168 20',fill:'none',stroke:BLUE,'stroke-width':2.5},g3);
-  const g4=$('ic4');el('path',{d:'M30 70Q40 40 70 38Q90 20 110 30Q140 10 150 20',fill:'none',stroke:INK,'stroke-width':3},g4);
-  el('line',{x1:92,y1:8,x2:92,y2:78,stroke:CYEL,'stroke-width':3,'stroke-dasharray':'5 4'},g4);
-  txt(g4,48,24,'60Hz',{'font-size':16,fill:SUB});txt(g4,135,62,'50Hz',{'font-size':16,fill:SUB});
-})();
-
 /* ---- 07 周期と周波数 ---- */
 (function(){
   const s=$('wave'),X0=50,X1=530,Y0=180,H=110,TW=0.1;let f=50;
@@ -1470,18 +1258,9 @@ document.querySelectorAll('[data-rei0]').forEach(b=>b.addEventListener('click',(
 
 /* ---- 確認テスト（3回）。選ぶとすぐ○×と解説。先生用は正解の印と解説が最初から出る ---- */
 const QS={
-ck1:[
- {t:'交流の説明として正しいものは？',c:['向きと大きさが周期的に変わる','向きも大きさもいつも一定','向きは一定で、大きさだけ変わる','大きさは一定で、向きだけときどき変わる'],a:0,ex:'交流は向きと大きさが周期的に変わります。電池のように向きも大きさも一定なのは直流です。'},
- {t:'発電機のコイルで、電圧がいちばん大きくなるのは？',c:['導線が磁力線を直角に横切るとき','導線が磁力線と平行に動くとき','コイルが磁石にいちばん近いとき','コイルが止まっているとき'],a:0,ex:'磁力線を直角に横切るとき（θ＝90°）に最大、平行に動くとき（θ＝0°・180°）は 0 です。だから v＝V_m sin θ の形になります。'},
- {t:'発電所から家まで、交流で送るいちばんの理由は？',c:['変圧器で電圧を簡単に変えられるから','交流のほうが電線を速く進むから','交流は電池にためやすいから','交流は向きが変わらず安全だから'],a:0,ex:'変圧器で高い電圧にして送ると電流が小さくなり、送電線で熱になるむだ（I²R）が小さくなります。家の近くで 100V に下げます。'},
-],
-ck2:[
- {t:'周波数 100Hz の交流の周期 T は？',c:['0.01 秒','0.1 秒','100 秒','0.001 秒'],a:0,ex:'T＝1÷f＝1÷100＝0.01 秒（10ms）です。'},
+ck3:[
  {t:'周期 20ms の交流の周波数 f は？',c:['50 Hz','20 Hz','500 Hz','0.05 Hz'],a:0,ex:'20ms＝0.02 秒。f＝1÷0.02＝50 Hz です。ms を秒に直してから計算します。'},
  {t:'60Hz の交流の角周波数 ω は？',c:['約 377 rad/s','約 60 rad/s','約 188 rad/s','約 9.5 rad/s'],a:0,ex:'ω＝2πf＝2×3.14×60≒377 rad/s。188 は π×60（2 を忘れた）、9.5 は 60÷2π（逆にした）です。'},
- {t:'180° は何 rad？',c:['π rad','2π rad','π/2 rad','180 rad'],a:0,ex:'1回転 360°＝2π rad なので、半回転 180°＝π rad です。'},
-],
-ck3:[
  {t:'v＝V_m sin ωt の V_m を何という？',c:['最大値','実効値','瞬時値','平均値'],a:0,ex:'V_m は最大値（山の高さ）。v はその瞬間の値で、瞬時値といいます。'},
  {t:'コンセントの 100V（実効値）の最大値は？',c:['約 141 V','約 71 V','100 V','約 200 V'],a:0,ex:'V_m＝√2×V＝1.414×100≒141 V です。71V は 100÷√2（逆にした）です。'},
  {t:'最大値 200V の交流の実効値は？',c:['約 141 V','約 283 V','100 V','約 127 V'],a:0,ex:'V＝V_m÷√2＝200÷1.414≒141 V。127V は平均値（2×200÷π）です。'},
@@ -1540,27 +1319,27 @@ const judge=(x,a)=>Math.abs(x-a)<=Math.max(Math.abs(a)*0.02,0.05);
 })();
 function endUpd(){const e=$('endScore');if(!e)return;let ok=0,n=0;['ck1','ck2','ck3'].forEach(k=>{const l=$(k+'List');if(!l)return;const cs=l.querySelectorAll('.card');n+=cs.length;cs.forEach(c=>{if(c.dataset.ok==='1')ok++})});
   const dn=$('drNav')?[...$('drNav').children].filter(x=>x.classList.contains('ok')).length:0;
-  e.textContent=`今日の結果：確認テスト ${ok} / ${n}　計算練習 ${dn} / ${DR.length}`}
-['ck1','ck2','ck3'].forEach(k=>quiz(k,QS[k]));
-const ALL=[...QS.ck1,...QS.ck2,...QS.ck3];
+  e.textContent=`前半（交流）：確認テスト ${ok} / ${n}　計算練習 ${dn} / ${DR.length}`}
+['ck3'].forEach(k=>quiz(k,QS[k]));
+const ALL=[...QS.ck3];
 window.__QS=QS;
-{const NAME=k=>k<3?'確認テスト1':k<7?'確認テスト2':'確認テスト3';
+{const NAME=k=>'確認テスト1';
  const sw=$('spWork');if(sw)sw.innerHTML='<table><tr><th>番</th><th>どこ</th><th>問い</th><th>答え</th><th>解説</th></tr>'+ALL.map((q,i)=>`<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${NAME(i)}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
  const sd=$('spDrill');if(sd)sd.innerHTML='<table><tr><th>番</th><th>種類</th><th>問い（最初の数）</th><th>答え</th><th>解き方</th></tr>'+DR.map((d,i)=>{const p=d.mk(d.vals[0]);return `<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${d.k}</td><td>${p.q}</td><td><span class="ans">${r3(p.a)} ${p.u}</span></td><td>${p.how}</td></tr>`}).join('')+'</table><p>「別の数で」を押すと、同じ種類で数が変わります（各6通り）。答えは 2% まで合っていれば正解にしています。</p>';}
 {const sn=$('spNote');if(sn){const rows=[];
   rows.push(['例題1','60Hz の T と ω','T＝1/60≒0.0167 s（16.7 ms）、ω＝2×3.14×60≒377 rad/s','—']);
   rows.push(['例題2','v＝141 sin 314t','V<sub>m</sub> 141 V、V≒100 V、f＝50 Hz、T＝0.02 s、v(5ms)＝141 V','—']);
-  [['r1','類題1'],['r2','類題2'],['ou','応用']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),subn(q.t),subn(q.a),subn(q.s)])));
+  [['r1','類題1'],['r2','類題2'],['ou','応用1']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),subn(q.t),subn(q.a),subn(q.s)])));
   sn.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>途中式</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td><span class="ans">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')+'</table>'}}
 endUpd();
 
 
-/* ==== 第2回：複素数で交流を計算する（もと 複素数で交流を計算.html。名前がぶつからないように、この中だけで使う） ==== */
+/* ==== 後半：複素数で交流を計算する（もと 複素数で交流を計算.html。名前がぶつからないように、この中だけで使う） ==== */
 window.__F={};
 (function(){
 function setT(t,s){t.textContent='';String(s).split(/_([A-Za-z])/).forEach((p,i)=>{if(!p)return;if(i%2){const b=el('tspan',{'baseline-shift':'sub','font-size':'70%'},t);b.textContent=p;el('tspan',{'font-size':'100%'},t)}else{const q=el('tspan',{},t);q.textContent=p}})}
 const txt=(parent,x,y,s,opt={})=>{const t=el('text',Object.assign({x,y,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:INK},opt),parent);setT(t,s);return t};
-/* ---- 計算（この教材の数はすべてここから。regression-fukuso.js が別に計算し直して突き合わせる） ---- */
+/* ---- 計算（この教材の数はすべてここから。regression-kouryuu.js の 8 が別に計算し直して突き合わせる） ---- */
 const M={
   abs:(a,b)=>Math.hypot(a,b),                      // 大きさ（絶対値）
   arg:(a,b)=>Math.atan2(b,a)*180/PI,               // 角度（偏角）［度］
@@ -1668,30 +1447,6 @@ function cstr(a,b){ // a＋jb を文字に（a・b は丸めた数）
   grab(hit,s,{tap:()=>{shown=!shown;draw()}});
   draw();
   window.__F.hook={reveal(){shown=true;draw();return $('fhookTxt').textContent}};
-})();
-
-/* ---- 03 3つの波：v_R＋v_L＝v ---- */
-(function(){
-  const s=$('wav3');const X0=60,X1=580,Y0=205,K=1.05,DEG=540;
-  const xp=d=>X0+d/DEG*(X1-X0);
-  [90,180,270,360,450,540].forEach(d=>{el('line',{x1:xp(d),y1:Y0-160,x2:xp(d),y2:Y0+160,stroke:'#eef1f4','stroke-width':1.5},s);txt(s,xp(d),Y0+182,d+'°',{'font-size':13,fill:SUB,'font-weight':400})});
-  axes(s,X0,Y0,X1,Y0-165,'角度 ωt →','電圧［V］',Y0+200);
-  const W=[{nm:'v_R',vm:CIR.VR*S2,ph:0,col:BLUE,w:3},{nm:'v_L',vm:CIR.VL*S2,ph:90,col:DYEL,w:3},{nm:'v',vm:CIR.V*S2,ph:CIR.th,col:INK,w:4.5}];
-  W.forEach(c=>el('path',{d:pathOf(270,u=>X0+u*(X1-X0),u=>Y0-K*c.vm*Math.sin((u*DEG+c.ph)*PI/180)),fill:'none',stroke:c.col,'stroke-width':c.w},s));
-  // 凡例
-  [['v_R（抵抗）',BLUE],['v_L（コイル）',DYEL],['v（全体）',INK]].forEach(([t,c],k)=>{el('line',{x1:330+k*0,y1:22+k*22,x2:356,y2:22+k*22,stroke:c,'stroke-width':4},s);txt(s,362,28+k*22,t,{'font-size':16,'text-anchor':'start',fill:c})});
-  const vl=el('line',{y1:Y0-165,y2:Y0+165,stroke:YEL,'stroke-width':3},s);
-  const dots=W.map(c=>el('circle',{r:7,fill:c.col,stroke:'#fff','stroke-width':2},s));
-  const kn=knobDot(s,14);kn.setAttribute('cy',Y0+165);
-  let deg=60;
-  function set(d){deg=Math.max(0,Math.min(DEG,Math.round(d/5)*5));const x=xp(deg);vl.setAttribute('x1',x);vl.setAttribute('x2',x);kn.setAttribute('cx',x);
-    const val=W.map(c=>c.vm*Math.sin((deg+c.ph)*PI/180));W.forEach((c,k)=>{dots[k].setAttribute('cx',x);dots[k].setAttribute('cy',Y0-K*val[k])});
-    const a=Math.round(val[0]),b=Math.round(val[1]);
-    $('wav3Txt').innerHTML=`ωt＝${deg}° の瞬間：<br>v<sub>R</sub> ${sg(a)} V ＋ v<sub>L</sub> ${sg(b)} V ＝ <b>${sg(a+b)} V</b>（v と同じ）<br>最大値：${Math.round(W[0].vm)}＋${Math.round(W[1].vm)}＝${Math.round(W[0].vm+W[1].vm)} ではなく <b>${Math.round(W[2].vm)} V</b>`;
-    return $('wav3Txt').textContent}
-  graphTouch(s,X0,Y0-170,X1-X0,350,q=>set((q.x-X0)/(X1-X0)*DEG));
-  s.appendChild(kn);grab(kn,s,{move:q=>set((q.x-X0)/(X1-X0)*DEG)});
-  set(deg);window.__F.wav3=set;
 })();
 
 /* ---- 04 回る矢印 ---- */
@@ -1803,34 +1558,6 @@ function cstr(a,b){ // a＋jb を文字に（a・b は丸めた数）
   set(a,b);window.__F.plane=(x,y)=>set(x,y);
 })();
 
-/* ---- 11 足し算・引き算 ---- */
-(function(){
-  const s=$('csum');const cx=215,cy=215,U=24,N=8;
-  cgrid(s,cx,cy,U,N);
-  const pg=el('path',{fill:'none',stroke:LINE,'stroke-width':2,'stroke-dasharray':'5 5'},s);
-  const aA=arrow(s,BLUE,5),aB=arrow(s,DYEL,5),aB2=arrow(s,DYEL,3,'6 5'),aS=arrow(s,INK,6);
-  const lA=txt(s,0,0,'A',{'font-size':20,fill:BLUE}),lB=txt(s,0,0,'B',{'font-size':20,fill:DYEL}),lS=txt(s,0,0,'',{'font-size':20,fill:INK});
-  const kA=knobDot(s,14),kB=knobDot(s,14);
-  const bx1=dashBox(s,450,300,150,50),bx2=dashBox(s,450,362,150,50);
-  txt(s,525,334,'A ＋ B',{'font-size':22,fill:DYEL});txt(s,525,396,'A − B',{'font-size':22,fill:DYEL});
-  let A=[3,1],B=[1,3],op=1;
-  const cl=v=>Math.max(-4,Math.min(4,Math.round(v)));
-  function set(a,b,o){if(a)A=[cl(a[0]),cl(a[1])];if(b)B=[cl(b[0]),cl(b[1])];if(o)op=o;
-    const P=([x,y])=>[cx+x*U,cy-y*U];const Bq=[op*B[0],op*B[1]],S=[A[0]+Bq[0],A[1]+Bq[1]];
-    const [ax,ay]=P(A),[bx,by]=P(B),[sx,sy]=P(S);
-    aA(cx,cy,ax,ay);aB(cx,cy,bx,by);aB2(ax,ay,sx,sy);aS(cx,cy,sx,sy);
-    kA.setAttribute('cx',ax);kA.setAttribute('cy',ay);kB.setAttribute('cx',bx);kB.setAttribute('cy',by);
-    lA.setAttribute('x',ax+16);lA.setAttribute('y',ay-12);lB.setAttribute('x',bx+16);lB.setAttribute('y',by-12);
-    lS.textContent=op>0?'A＋B':'A−B';lS.setAttribute('x',sx+28);lS.setAttribute('y',sy-14);
-    bx1.setAttribute('stroke-dasharray',op>0?'':'8 6');bx2.setAttribute('stroke-dasharray',op<0?'':'8 6');
-    const os=op>0?'＋':'−';
-    $('sumTxt').innerHTML=`A＝${cstr(A[0],A[1])}、B＝${cstr(B[0],B[1])}<br>A${os}B＝(${sg(A[0])}${os}${B[0]<0?'('+sg(B[0])+')':B[0]})＋j(${sg(A[1])}${os}${B[1]<0?'('+sg(B[1])+')':B[1]})<br>＝ <b>${cstr(S[0],S[1])}</b>`;
-    return $('sumTxt').textContent}
-  grab(kA,s,{move:q=>set([(q.x-cx)/U,(cy-q.y)/U])});grab(kB,s,{move:q=>set(null,[(q.x-cx)/U,(cy-q.y)/U])});
-  [[300,1],[362,-1]].forEach(([y,o])=>{const h=el('rect',{x:450,y,width:150,height:50,fill:'#fff',opacity:0},s);grab(h,s,{tap:()=>set(null,null,o)})});
-  set();window.__F.csum=set;
-})();
-
 /* ---- 13 R・L・C：電流（赤）を基準に、電圧（青）の向き ---- */
 (function(){
   const s=$('elem');let k=1;
@@ -1902,20 +1629,8 @@ function cstr(a,b){ // a＋jb を文字に（a・b は丸めた数）
 
 /* ---- 確認テスト（3回）。選ぶとすぐ○×と解説。先生用は正解の印と解説が最初から出る ---- */
 const QS={
-ck4:[
- {t:'90° ずれた 30V と 40V の交流（実効値）を足すと、全体の大きさは？',c:['50 V','70 V','10 V','35 V'],a:0,ex:'矢印が直角なので √(30²＋40²)＝50 V。70V は大きさだけを足した、まちがいの考え方です。'},
- {t:'交流を表す矢印（ベクトル）で、矢印の長さが表すものは？',c:['大きさ（電圧・電流の値）','周波数','時刻','位相'],a:0,ex:'長さが大きさ、角度が位相を表します。ふつう長さは実効値で描きます。'},
- {t:'同じ周波数の2つの交流を、止めた矢印の図で考えてよい理由は？',c:['同じ速さで回るので、角度の差が変わらないから','交流はいつも止まっているから','矢印の長さがいつも同じだから','周波数がちがうから'],a:0,ex:'同じ周波数なら2本の矢印は同じ速さで回り、角度の差（位相差）はずっと同じです。'},
-],
-ck5:[
- {t:'j² はいくつ？',c:['−1','1','j','−j'],a:0,ex:'× j で 90°、2回で 180° 回って反対向き。だから j²＝−1 です。'},
- {t:'8＋j6 の大きさは？',c:['10','14','2','100'],a:0,ex:'√(8²＋6²)＝√100＝10。14 は 8＋6 を足しただけ、100 は √ を忘れたものです。'},
- {t:'ある矢印に j を掛けると、矢印はどうなる？',c:['90° 左回り（進む向き）に回る','90° 右回り（遅れる向き）に回る','長さが2倍になる','反対向き（180°）になる'],a:0,ex:'× j は 1∠90° を掛けることで、90° 進む向き（左回り）に回します。反対向きになるのは j²＝−1 を掛けたときです。'},
- {t:'20∠90° を a＋jb の形にすると？',c:['j20','20','−j20','20＋j20'],a:0,ex:'90° は真上（虚軸の上）。a＝20 cos 90°＝0、b＝20 sin 90°＝20 なので j20 です。'},
-],
 ck6:[
  {t:'(3＋j1)＋(1＋j3) は？',c:['4＋j4','3＋j3','4＋j3','j8'],a:0,ex:'実部どうし 3＋1＝4、虚部どうし 1＋3＝4 で 4＋j4 です。'},
- {t:'10∠30° × 2∠60° は？',c:['20∠90°','20∠1800°','12∠90°','5∠30°'],a:0,ex:'掛け算は、大きさは掛ける（10×2＝20）、角度は足す（30°＋60°＝90°）。5∠30° は割り算の答えです。'},
  {t:'コイル（リアクタンス X_L）の電圧を、電流 I を使って複素数で表すと？',c:['V＝jX_L I','V＝−jX_L I','V＝X_L I（j はつかない）','V＝I÷(jX_L)'],a:0,ex:'コイルの電圧は電流より 90° 進むので、j を掛けて V＝jX_L I（X_L＝ωL）です。'},
  {t:'コンデンサの電圧は、電流に対してどうなる？',c:['90° 遅れる（−j）','90° 進む（＋j）','同じ向き','180° 反対'],a:0,ex:'コンデンサは電圧が 90° 遅れるので V＝−jX_C I（X_C＝1/ωC）です。'},
  {t:'R＝6Ω、X_L＝8Ω の直列回路のインピーダンスの大きさ |Z| は？',c:['10 Ω','14 Ω','2 Ω','48 Ω'],a:0,ex:'Z＝6＋j8、|Z|＝√(6²＋8²)＝10 Ω。14 は大きさだけを足したもの、48 は掛けたものです。'},
@@ -1977,11 +1692,11 @@ const judge=(x,a)=>Math.abs(x-a)<=Math.max(Math.abs(a)*0.02,0.05);
 })();
 function endUpd(){const e=$('endScore2');if(!e)return;let ok=0,n=0;['ck4','ck5','ck6'].forEach(k=>{const l=$(k+'List');if(!l)return;const cs=l.querySelectorAll('.card');n+=cs.length;cs.forEach(c=>{if(c.dataset.ok==='1')ok++})});
   const dn=$('dr2Nav')?[...$('dr2Nav').children].filter(x=>x.classList.contains('ok')).length:0;
-  e.textContent=`第2回の結果：確認テスト ${ok} / ${n}　計算練習 ${dn} / ${DR.length}`}
-['ck4','ck5','ck6'].forEach(k=>quiz(k,QS[k]));
-const ALL=[...QS.ck4,...QS.ck5,...QS.ck6];
+  e.textContent=`後半（複素数）：確認テスト ${ok} / ${n}　計算練習 ${dn} / ${DR.length}`}
+['ck6'].forEach(k=>quiz(k,QS[k]));
+const ALL=[...QS.ck6];
 window.__F.QS=QS;
-{const NAME=k=>k<3?'第2回 確認テスト1':k<7?'第2回 確認テスト2':'第2回 確認テスト3';
+{const NAME=k=>'確認テスト2';
  const sw=$('spWork2');if(sw)sw.innerHTML='<table><tr><th>番</th><th>どこ</th><th>問い</th><th>答え</th><th>解説</th></tr>'+ALL.map((q,i)=>`<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${NAME(i)}</td><td>${sub(q.t)}</td><td><span class="ans">${sub(q.c[q.a])}</span></td><td>${sub(q.ex)}</td></tr>`).join('')+'</table>';
  const sd=$('spDrill2');if(sd)sd.innerHTML='<table><tr><th>番</th><th>種類</th><th>問い（最初の数）</th><th>答え</th><th>解き方</th></tr>'+DR.map((d,i)=>{const p=d.mk(d.vals[0]);return `<tr><td class="n">${i+1}</td><td style="white-space:nowrap">${d.k}</td><td>${p.q}</td><td><span class="ans">${r3(p.a)} ${p.u}</span></td><td>${p.how}</td></tr>`}).join('')+'</table><p>「別の数で」を押すと、同じ種類で数が変わります（各6通り）。答えは 2% まで合っていれば正解にしています。</p>';}
 endUpd();
@@ -2003,7 +1718,7 @@ f2:[
  {t:'R＝40Ω、X_C＝30Ω の直列回路の Z と |Z| は？',s:'C は −j。Z＝40−j30。|Z|＝√(40²＋30²)＝√2500',a:'40−j30 Ω、50 Ω',v:M.abs(40,-30)},
  {t:'R＝30Ω、X_L＝80Ω、X_C＝40Ω の直列回路の Z と |Z| は？',s:'Z＝30＋j(80−40)＝30＋j40。|Z|＝√(30²＋40²)',a:'30＋j40 Ω、50 Ω',v:M.abs(30,80-40)},
  {t:'(2＋j3)＋(4−j1) は？',s:'実部 2＋4＝6、虚部 3＋(−1)＝2',a:'6＋j2',v:M.add(2,3,4,-1)[0],v2:M.add(2,3,4,-1)[1]},
- {t:'(2＋j1)(3＋j2) は？',s:'2×3＋j4＋j3＋j²2＝6＋j7−2',a:'4＋j7',v:M.mul(2,1,3,2)[0],v2:M.mul(2,1,3,2)[1]},
+ {t:'R＝60Ω、X_L＝80Ω の直列回路に 200V。|Z| と I は？',s:'|Z|＝√(60²＋80²)＝√10000＝100。I＝V/|Z|＝200/100',a:'100 Ω、2 A',v:200/M.abs(60,80)},
 ],
 f3:[
  {t:'R＝8Ω、X_L＝6Ω の直列回路に 100V。|Z|・I・V_R・V_L・θ は？',s:'|Z|＝√(8²＋6²)＝10。I＝100/10＝10。V_R＝8×10、V_L＝6×10。θ＝tan<sup>−1</sup>(6/8)',a:'10 Ω・10 A・80 V・60 V・約 36.9°',v:M.arg(8,6)},
@@ -2014,9 +1729,9 @@ f3:[
 ['f1','f2','f3'].forEach(k=>{const l=$(k+'List');if(!l)return;l.innerHTML=NB[k].map((q,i)=>`<div class="nbc" data-q><p class="nbt"><span class="nbn">${i+1}</span>${sub(q.t)}</p><div class="sol">${sub(q.s)}<br>答え：<b>${sub(q.a)}</b></div><span class="hint">ノートに解いてからタップ</span></div>`).join('')});
 window.__F.NB=NB;
 {const sn=$('spNote2');if(sn){const rows=[];
-  rows.push(['例題1','4＋j3 → 極形式、20∠60° → a＋jb','5∠36.9°、10＋j17.3','r＝√(16＋9)＝5、θ＝tan<sup>−1</sup>(3/4)≒36.9°。a＝20 cos 60°＝10、b＝20 sin 60°≒17.3']);
-  rows.push(['例題2','100V・R 30Ω・X<sub>L</sub> 40Ω','Z＝30＋j40 Ω、|Z|＝50 Ω、I＝2 A、V<sub>R</sub>＝60 V、V<sub>L</sub>＝80 V、θ≒53.1°','|V|＝√(60²＋80²)＝100 V']);
-  [['f1','類題1'],['f2','類題2'],['f3','応用']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),sub(q.t),sub(q.a),sub(q.s)])));
+  rows.push(['例題3','4＋j3 → 極形式、20∠60° → a＋jb','5∠36.9°、10＋j17.3','r＝√(16＋9)＝5、θ＝tan<sup>−1</sup>(3/4)≒36.9°。a＝20 cos 60°＝10、b＝20 sin 60°≒17.3']);
+  rows.push(['例題4','100V・R 30Ω・X<sub>L</sub> 40Ω','Z＝30＋j40 Ω、|Z|＝50 Ω、I＝2 A、V<sub>R</sub>＝60 V、V<sub>L</sub>＝80 V、θ≒53.1°','|V|＝√(60²＋80²)＝100 V']);
+  [['f1','練習'],['f2','類題3'],['f3','応用2']].forEach(([k,n])=>NB[k].forEach((q,i)=>rows.push([n+'-'+(i+1),sub(q.t),sub(q.a),sub(q.s)])));
   sn.innerHTML='<table><tr><th>番</th><th>問い</th><th>答え</th><th>途中式</th></tr>'+rows.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td><span class="ans">${r[2]}</span></td><td>${r[3]}</td></tr>`).join('')+'</table>'}}
 
 })();
@@ -2035,7 +1750,7 @@ window.__F.NB=NB;
   ];
   const map=new Map(TERMS);
   const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
-  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.tag,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq,.nbc,.rei,.prob,.tatoe,.steps4');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.tag,#endScore,#endScore2,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq,.nbc,.rei,.prob,.tatoe,.steps4');
   const walk=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const seen=new Set();const span=document.createElement('span');
@@ -2043,67 +1758,55 @@ window.__F.NB=NB;
     t.replaceWith(...span.childNodes)}
 })();
 
-/* ---- 今日の流れのいまの段階（右上）と、ページの下の「次：」。第1回と第2回で別の流れ ---- */
+/* ---- 今日の流れのいまの段階（右上）と、ページの下の「次：」 ---- */
 (function(){
-  const CH1=['① 問い','② 直流と交流','③ 波の速さ','④ 式と大きさ','⑤ 答えと練習'];
-  const CH2=['① 問い','② 回る矢印','③ 複素数','④ 回路で使う','⑤ 答えと練習'];
-  const ST1=[0,-1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4];
-  const ST2=[0,-1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4];
-  const NX1=[
+  const CH=['① 問い','② 交流とは','③ 速さと大きさ','④ 複素数','⑤ 回路で使う','⑥ 答え'];
+  const ST=[0,-1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,5,-1,-1,-1,-1,-1];
+  const NX=[
     'まず、乾電池（直流）とコンセント（交流）のちがいから始めます。',
     '直流と交流は、電流の動き方がどうちがうでしょうか。',
     '交流は、発電機の中でどうやって生まれるのでしょうか。',
-    '発電機から交流が生まれました。では、なぜ世の中は交流を使うのでしょうか。',
-    'ここまでを、確認テストで確かめます。',
     '交流の波の「速さ」を、数で表してみます。',
     '発電機は回っています。回る速さでも表せます。',
     '3つの量を、ノートに整理します。',
     '整理した式で、計算の書き方を見ます。',
     '同じ書き方で、自分で解いてみましょう。',
-    'ここまでを、確認テストで確かめます。',
     '速さが分かりました。次は、波の形を式で表します。',
     '同じ形の波でも、山の来る時刻がずれることがあります。',
     'いつも変わる電圧の「大きさ」は、何で表せばよいでしょうか。',
     '大きさの表し方を、ノートに整理します。',
     '整理した式で、交流の式を読んでみましょう。',
     '同じ書き方で、自分で解いてみましょう。',
-    '時間のある人は、応用に挑戦します。',
     'ここまでを、確認テストで確かめます。',
-    '数を入れて、計算の練習をします。',
-    '最初の問いに答えます。',
-    ''];
-  const NX2=[
-    'まず、R と L の電圧を波で見て、なぜ 140V にならないかを探します。',
-    'R の電圧と L の電圧を、波で重ねてみます。',
-    '山の時刻がずれた波は、回る矢印で考えると分かりやすくなります。',
+    '問い1の答えが見えてきました。次は、位相のずれた交流を足すと？という問いです。',
+    '山の時刻がずれた交流は、回る矢印で考えます。',
     '矢印になった電圧を、足してみましょう。',
-    'ここまでを、確認テストで確かめます。',
     '矢印を「数」で計算するために、複素数を使います。最初は「90° 回す」を数にします。',
     'j を使うと、平面の上のどんな矢印も数で表せます。',
     '2つの書き方を、ノートに整理します。',
     '整理した式で、計算の書き方を見ます。',
-    '同じ書き方で、自分で解いてみましょう。',
-    'ここまでを、確認テストで確かめます。',
-    '複素数の足し算は、矢印の足し算です。',
-    '掛け算と割り算は、矢印を「回して、のばす」計算です。',
     'いよいよ、R・L・C を複素数で表します。',
     'R と L をつなぐと、全体はどうなるでしょうか。',
     'R・L・C と Z の式を、ノートに整理します。',
-    '最初の回路を、ノートに計算してみましょう。',
+    '問い2の回路を、ノートに計算してみましょう。',
     '同じ書き方で、自分で解いてみましょう。',
-    '時間のある人は、応用に挑戦します。',
     'ここまでを、確認テストで確かめます。',
-    '自分の手で計算できるか、練習します。',
-    '最初の問いに答えます。',
-    ''];
-  const put=(ss,CH,ST,NX)=>ss.forEach((sl,k)=>{
+    '2つの問いに答えます。',
+    'このあとは、早く終わった人と宿題の練習です。',
+    '',
+    '',
+    '',
+    '',
+    '',
+  ];
+  const ss=[...document.querySelectorAll('.slide')].filter(x=>x.id!=='spage');
+  ss.forEach((sl,k)=>{
     if(ST[k]>=0){const d=document.createElement('div');d.className='story';d.setAttribute('aria-label','今日の流れの、いまの段階');
       d.innerHTML=CH.map((c,i)=>`<span class="${i<ST[k]?'past':i===ST[k]?'now':''}">${c}</span>`).join('');sl.appendChild(d)}
+    else if(k>=30){const d=document.createElement('div');d.className='story';d.innerHTML='<span class="now">宿題・早く終わった人</span>';sl.appendChild(d)}
     if(NX[k]){const p=document.createElement('p');p.className='nextq';p.innerHTML='<i>次：</i>'+NX[k];sl.appendChild(p)}
   });
-  put([...document.querySelectorAll('.slide[data-part="1"]')],CH1,ST1,NX1);
-  put([...document.querySelectorAll('.slide[data-part="2"]')],CH2,ST2,NX2);
-  window.__STORY={CH:CH1,ST:ST1,NX:NX1,CH2,ST2,NX2};
+  window.__STORY={CH,ST,NX};
 })();
 
 /* ---- タップで答え ---- */
@@ -2115,18 +1818,13 @@ const fit=()=>{const s=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.s
 addEventListener('resize',fit);fit();
 $('ver').textContent='版 '+VER;
 let cur=0;
-const part=s=>s.dataset.part||'0';
-const PS={'1':slides.filter(s=>part(s)==='1'),'2':slides.filter(s=>part(s)==='2')};
-$('dots').innerHTML=slides.map(s=>'<i data-p="'+part(s)+'"></i>').join('');
+$('dots').innerHTML=slides.map(()=>'<i></i>').join('');
 const dots=[...$('dots').children];
-$('parts').innerHTML='<button data-p="1">第1回</button><button data-p="2">第2回</button>';
-$('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(slides.indexOf(PS[b.dataset.p][0]))});
+const SL=slides.filter(s=>s.id!=='spage');
 function go(i){cur=Math.max(0,Math.min(slides.length-1,i));
-  const p=part(slides[cur]),L=PS[p];
   slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
-  dots.forEach((d,k)=>{d.classList.toggle('on',k===cur);d.style.display=d.dataset.p===p?'':'none'});
-  [...$('parts').children].forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-  $('pg').textContent=L?('第'+p+'回 '+(L.indexOf(slides[cur])+1)+' / '+L.length):'';
+  dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  $('pg').textContent=slides[cur].id==='spage'?'':(SL.indexOf(slides[cur])+1)+' / '+SL.length;
   $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
   $('note').textContent=slides[cur].dataset.note;if(SENSEI)$('sJump').value=cur}
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
@@ -2137,7 +1835,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
   if(e.key==='n'||e.key==='N')$('note').hidden=!$('note').hidden});
 if(SENSEI){const b=$('sbar');b.hidden=false;$('dots').style.display='none';
-  b.innerHTML='<b>先生用</b><select id="sJump" aria-label="ページへ">'+slides.map((x,k)=>{const p=part(x);return '<option value="'+k+'">'+(p==='0'?'先生用：流れと答え':'第'+p+'回 '+String(PS[p].indexOf(x)+1).padStart(2,'0')+'. '+(x.querySelector('h2')||{}).textContent)+'</option>'}).join('')+'</select><button id="sNote">メモ</button><button id="sBack">生徒用にもどる</button>';
+  b.innerHTML='<b>先生用</b><select id="sJump" aria-label="ページへ">'+slides.map((x,k)=>'<option value="'+k+'">'+(x.id==='spage'?'先生用：流れと答え':String(SL.indexOf(x)+1).padStart(2,'0')+'. '+(x.querySelector('h2')||{}).textContent)+'</option>').join('')+'</select><button id="sNote">メモ</button><button id="sBack">生徒用にもどる</button>';
   $('sJump').onchange=e=>go(+e.target.value);$('sNote').onclick=()=>{$('note').hidden=!$('note').hidden};$('sBack').onclick=()=>senseiSet(false);
 }else{let n=0,t0=0;$('ver').addEventListener('click',()=>{const t=Date.now();n=t-t0<1500?n+1:1;t0=t;if(n<3)return;n=0;
   ask('番号を入れてください。<br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off">',async()=>{
