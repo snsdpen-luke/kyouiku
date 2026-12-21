@@ -278,6 +278,8 @@ console.log('9 用語の説明（タップで窓）');
   const c = d7.querySelector('.nbc[data-k="f2"][data-i="5"]'); c.click();
   ok('類題をタップすると、答えと途中式の窓（4行）', c.classList.contains('show') && !g7.hidden && g7.querySelectorAll('.st4 li').length === 4 && g7.textContent.includes('√10000'));
   c.click(); ok('もう一度タップすると答えも窓もとじる', !c.classList.contains('show') && g7.hidden); }
+{ const d8 = open().document, sl = [...d8.querySelectorAll('.slide')];
+  ok('整理ページに ✗／○ の赤い強調（07・13・26）', [7,13,26].every(n => sl[n-1].querySelector('.okng .ng') && sl[n-1].querySelector('.okng .okm'))); }
 console.log('7 エラー');
 setTimeout(() => {
   ok('スクリプトのエラーなし', errors.length === 0, errors);

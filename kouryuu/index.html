@@ -101,6 +101,11 @@ h2{margin:2px 0 12px;font-size:40px;line-height:1.3}
 #gloss h3 .nbn{display:none}
 .st4{list-style:none;margin:0;padding:0}.st4 i{font-style:normal;color:var(--sub);margin-right:6px}
 .nbc .sw{font-size:14px;color:var(--sub);margin-left:10px}
+.okng{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.okng p{margin:0;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;font-size:19px;line-height:1.4;border-left:6px solid #d62828;padding:2px 12px}
+.okng .ng{color:#d62828;text-decoration:line-through;text-decoration-color:#d62828;font-weight:700}
+.okng .okm{font-weight:700;background:linear-gradient(transparent 55%,#fff36b 55%)}
+.okng .okm i{font-style:normal;color:#d62828;font-weight:900}
 #gloss .gl{display:flex;flex-wrap:wrap;gap:8px}
 #gloss .gl button{font-size:18px;padding:6px 14px;min-height:44px;font-weight:700;color:var(--blue)}
 ruby{ruby-align:center}
@@ -500,6 +505,7 @@ nav button:disabled{opacity:.4;cursor:default}
   <p class="pt" style="font-size:22px;margin:0 0 6px">計算は、いつもこの4つの手順で</p>
   <div class="steps4"><div><b>① 式を書く</b>T＝1/f</div><div><b>② 数を入れる</b>T＝1/50</div><div><b>③ 計算する</b>＝0.02</div><div><b>④ 単位をつける</b>0.02 s</div></div>
   <p class="pt" style="font-size:21px;margin-top:12px">単位の直し方：<b>1 ms＝0.001 s</b>（ミリ＝1/1000）　<b>1 kHz＝1000 Hz</b>（キロ＝1000倍）　π≒3.14</p>
+  <div class="okng"><p><span class="ng">✗ 20 ms のまま T＝20 で計算</span><span class="okm"><i>○</i> 0.02 s に直してから計算</span></p><p><span class="ng">✗ ω＝πf、ω＝f/2π</span><span class="okm"><i>○</i> ω＝2πf（1周＝2π rad）</span></p></div>
 </section>
 
 <section class="slide" data-part="1" data-note="例題1（2分）。ノートの書き方の見本。黄色い点線のボタンを押すたびに1行ずつ出る。1行出すごとに、生徒にも同じ行をノートに書かせる。③の『計算する』は電卓。最後に単位。ω は 2×3.14×60 で 376.8、約 377。">
@@ -580,6 +586,7 @@ nav button:disabled{opacity:.4;cursor:default}
         <div class="q" data-q style="padding:6px"><span class="d" style="font-size:19px">ピークピーク</span><span class="a" style="font-size:22px">約 283V</span><span class="hint">タップ</span></div>
         <div class="q" data-q style="padding:6px"><span class="d" style="font-size:19px">平均値</span><span class="a" style="font-size:22px">約 90V</span><span class="hint">タップ</span></div>
       </div>
+      <div class="okng"><p><span class="ng">✗ 実効値＝最大値÷2</span><span class="okm"><i>○</i> 実効値＝最大値÷√2（×0.707）</span></p></div>
     </div>
   </div>
 </section>
@@ -758,6 +765,7 @@ nav button:disabled{opacity:.4;cursor:default}
   </table>
   <div class="steps4" style="margin-bottom:14px;font-size:22px"><div><b>直列の Z</b>Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)</div><div><b>大きさ</b>|Z|＝√(R²＋X²)</div><div><b>電流</b>I＝V/|Z|</div><div><b>ずれ</b>θ＝tan<sup>−1</sup>(X/R)</div></div>
   <div class="tatoe" style="font-size:22px"><b class="tt">たとえ</b>インピーダンスは、交流にとっての「通りにくさ」です。R は電気を熱にする通りにくさ、X は電気をためて返す通りにくさ。2つは向きが 90° ちがうので、合わせた通りにくさは直角三角形の斜めの辺 √(R²＋X²) になります（30 と 40 なら 50）。</div>
+  <div class="okng"><p><span class="ng">✗ |Z|＝R＋X（30＋40＝70）</span><span class="okm"><i>○</i> |Z|＝√(R²＋X²)（＝50）</span></p><p><span class="ng">✗ C も ＋j</span><span class="okm"><i>○</i> C は −j（90° 遅れる）</span></p></div>
 </section>
 
 <section class="slide" data-part="2" data-note="例題4（2分）。01 の回路を計算する。1行出すごとに生徒もノートに書く。⑥ のたしかめで V＝60＋j80、大きさ 100V。これが最初の問いの答え（140V にならない）。θ は電圧に対して電流が遅れる角度。">
@@ -791,9 +799,9 @@ nav button:disabled{opacity:.4;cursor:default}
   <h2>まとめ：2つの問いの答え</h2>
   <div class="fig" style="flex-direction:column;align-items:stretch;gap:8px">
     <p class="msg" style="font-size:22px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:4px 14px">問い1：コンセントの「100V」は、いつも 100V？</p>
-    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px">いいえ。電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
+    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px"><span class="red">いいえ。</span>電圧は <b>＋141V〜−141V</b> を1秒に50回（60回）くり返しています。「100V」は、同じ明るさになる直流の電圧＝<b>実効値</b>です。</p>
     <p class="msg" style="font-size:22px;border-left:8px solid var(--yel);background:var(--yel-soft);border-radius:8px;padding:4px 14px">問い2：R に 60V、L に 80V。全体は 140V？</p>
-    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px">いいえ。L の電圧は R より 90° 進んでいるので <b>V＝60＋j80</b>。大きさは <b>√(60²＋80²)＝100V</b> です。</p>
+    <p class="msg" style="font-size:21px;border-left:8px solid var(--blue);background:var(--blue-soft);border-radius:8px;padding:4px 14px"><span class="red">いいえ。</span>L の電圧は R より 90° 進んでいるので <b>V＝60＋j80</b>。大きさは <b>√(60²＋80²)＝100V</b> です。</p>
     <table class="cmp" style="font-size:19px">
       <tr><th>速さ</th><td class="l"><b>T＝1/f</b>　<b>ω＝2πf</b></td><th>大きさ</th><td class="l"><b>V＝V<sub>m</sub>/√2</b>　V<sub>a</sub>＝2V<sub>m</sub>/π</td></tr>
       <tr><th>複素数</th><td class="l"><b>j²＝−1</b>　<b>|a＋jb|＝√(a²＋b²)</b></td><th>回路</th><td class="l"><b>Z＝R＋j(X<sub>L</sub>−X<sub>C</sub>)</b>　<b>I＝V/|Z|</b></td></tr>
@@ -851,7 +859,7 @@ nav button:disabled{opacity:.4;cursor:default}
 
 <script>
 (()=>{
-const VER="2026-12-22c";
+const VER="2026-12-22d";
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RED='#d62828',BLUE='#1a5fd0',YEL='#f2c200',DYEL='#8a6a00',CYEL='#c99a00',INK='#26292e',GRAY='#b8c0c9',LINE='#d0d7de',SUB='#5d636b',SOFT='#f5f7f9';
@@ -1792,14 +1800,14 @@ window.__F.NB=NB;
   ];
   const map=new Map(TERMS);
   const re=new RegExp(TERMS.map(t=>t[0]).join('|'),'g');
-  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.tag,#endScore,#endScore2,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq,.nbc,.rei,.prob,.tatoe,.steps4');
+  const skip=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.tag,#endScore,#endScore2,.okng,.stat,.fx,.road,.story,.nextq,.ckList,.drill,.cmp,.q,h2,.eq,.nbc,.rei,.prob,.tatoe,.steps4');
   const walk=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT);
   const nodes=[];while(walk.nextNode()){const t=walk.currentNode;if(t.parentElement&&!skip(t.parentElement)&&re.test(t.nodeValue))nodes.push(t);re.lastIndex=0}
   for(const t of nodes){const seen=new Set();const span=document.createElement('span');
     span.innerHTML=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(re,m=>`<span class="term" data-w="${m}" role="button" tabindex="0">${map.get(m)}</span>`);
     t.replaceWith(...span.childNodes)}
   // 表・たとえ・整理の枠の中の用語も、タップできるようにする（ふりがなはつけない：表の形をくずさないため）
-  const skip2=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.stat,.ckList,.drill,.nbc,.rei,.q,h2,.story,.nextq,.road');
+  const skip2=n=>n.closest('svg,button,rt,ruby,script,style,#note,nav,.term,#spage,.okng,.stat,.ckList,.drill,.nbc,.rei,.q,h2,.story,.nextq,.road');
   const nodes2=[];document.querySelectorAll('.slide .cmp,.slide .tatoe,.slide .steps4,.slide .pts,.slide .msg').forEach(box=>{
     const w2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);while(w2.nextNode()){const t=w2.currentNode;if(t.parentElement&&!skip2(t.parentElement)&&re.test(t.nodeValue))nodes2.push(t);re.lastIndex=0}});
   for(const t of new Set(nodes2)){const span=document.createElement('span');
