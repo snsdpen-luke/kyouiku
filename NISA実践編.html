@@ -159,6 +159,43 @@ body.sensei #vp{display:none}
 #pinBox .in{background:#fff;border-radius:12px;padding:20px 24px;font-size:20px;min-width:320px}
 #pinBox input{font:inherit;font-size:24px;width:10em;margin:10px 0;padding:6px 8px}
 #ver{cursor:default;user-select:none}
+.slide{position:relative}
+.tools{position:absolute;right:30px;bottom:4px;display:flex;gap:6px;z-index:2}
+.tools .btn{font-size:15px;padding:5px 10px;background:#fff}
+.slide{padding-bottom:44px}
+.tm{color:inherit;border-bottom:2px dotted var(--blue);cursor:pointer;background:linear-gradient(transparent 70%,rgba(36,87,197,.12) 70%)}
+.tm::after{content:"?";display:inline-block;font-size:.6em;font-weight:700;color:#fff;background:var(--blue);border-radius:50%;width:1.25em;height:1.25em;line-height:1.25em;text-align:center;margin-left:2px;vertical-align:super}
+.tm:focus{outline:2px solid var(--yel)}
+.tmx{border-bottom:2px dotted var(--blue);color:var(--blue)}
+#pop{display:none;position:absolute;left:70px;right:70px;top:50px;bottom:76px;background:#fff;border:3px solid var(--ink);border-radius:14px;z-index:8;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#pop.on{display:flex;animation:popin .18s ease-out}
+@keyframes popin{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+#pop .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid var(--ink);font-size:22px;gap:10px}
+#popT{background:linear-gradient(transparent 55%,#fff35a 55%)}
+#popB{overflow:auto;padding:10px 22px 18px;font-size:19px;line-height:1.65}
+#popB h3{font-size:20px;margin:12px 0 4px;color:var(--ink);display:inline-block;background:linear-gradient(transparent 60%,#fff35a 60%)}
+#popB p{margin:4px 0 8px}
+.calc{background:var(--panel);border-left:5px solid var(--ink);padding:8px 12px;border-radius:0 8px 8px 0;font-variant-numeric:tabular-nums}
+.calc b{color:#d62828}
+canvas.wipe{animation:wipe 1s ease-out}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){canvas.wipe,#pop.on{animation:none}}
+/* ノートの見た目（2026-12-22 つよしさんの方針：白黒の基本＋蛍光ペンのハイライト＋大事な所は赤） */
+#stage{background:#fff repeating-linear-gradient(transparent 0 35px,#e9eef4 35px 36px)}
+#stage::before{content:"";position:absolute;left:22px;top:0;bottom:0;border-left:2px solid #f3b8b8;pointer-events:none;z-index:1}
+.slide h2 .no{color:var(--ink);border:2px solid var(--ink);border-radius:50%;display:inline-block;width:40px;height:40px;line-height:36px;text-align:center;font-size:20px}
+mark,.mk{background:linear-gradient(transparent 50%,#fff35a 50%);border-bottom:0;padding:0 2px}
+.red{color:#d62828;font-weight:700}
+.redline{text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:3px;text-underline-offset:4px}
+.box,.tbl td,.tbl th,.q,.kaku{background-color:rgba(255,255,255,.94)}
+.box.b{background:#f2f6fd}.box.y{background:#fffbe0}
+b.k{color:#d62828}
+.res .v{color:#d62828}
+.q .opts button.ok::after{content:"　○ 正解";color:#d62828;font-weight:700}
+.q .opts button.ng::after{content:"　× ちがう";color:#d62828}
+.q .opts button.ng{background:#fff;border-color:#f3b8b8;text-decoration:line-through;text-decoration-color:#d62828}
+.fail button .h::before{content:"× ";color:#d62828}
+.howto{position:absolute;left:40px;bottom:6px;font-size:14px;color:var(--sub);z-index:1;pointer-events:none}
 .leg i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle}
 </style>
 </head>
@@ -204,16 +241,16 @@ body.sensei #vp{display:none}
   </div>
   <table class="tbl" style="margin-top:10px;font-size:20px">
     <tr><th style="width:24%"></th><th>貯金（預金）</th><th>投資（株・投資信託）</th></tr>
-    <tr class="rv" data-r="1"><th>入れたお金（元本）</th><td><b class="k">減らない</b>（預金保険で1,000万円まで守られる）</td><td><b>減ることもある</b>（元本割れ）</td></tr>
+    <tr class="rv" data-r="1"><th>入れたお金（元本）</th><td><b class="k">減らない</b>（預金保険で1,000万円まで守られる）</td><td><span class="red redline">減ることもある</span>（元本割れ）</td></tr>
     <tr class="rv" data-r="2"><th>ふえ方</th><td>普通預金で年0.4%くらい（例）</td><td>決まっていない。長い目で見ると年3〜5%くらいを目安に考える人が多い</td></tr>
-    <tr class="rv" data-r="3"><th>物価が上がると</th><td>数字は減らないが、<b>買える物は減る</b></td><td>会社の売り物も値上がりするので、ついていきやすい</td></tr>
+    <tr class="rv" data-r="3"><th>物価が上がると</th><td>数字は減らないが、<span class="red redline">買える物は減る</span></td><td>会社の売り物も値上がりするので、ついていきやすい</td></tr>
     <tr class="rv" data-r="4"><th>向いているお金</th><td>すぐ使う・急な出費のお金</td><td>10年以上使わないお金</td></tr>
   </table>
   <p style="margin-top:8px"><button class="btn p rvb">見せる</button></p>
 </section>
 
 <!-- B 将来の差 -->
-<section class="slide" data-note="（6分）この授業の入口。同じお金を「貯金だけ」と「投資（つみたて）」で続けたら、将来どれだけ差が出るか。
+<section class="slide" data-calc="sa" data-note="（6分）この授業の入口。同じお金を「貯金だけ」と「投資（つみたて）」で続けたら、将来どれだけ差が出るか。
 グラフをタップすると、その年の数が下に出る（縦の線が動く）。まず先生が「月1万円・40年・年3%」：元本480万円 → 預金 約512万円、投資 約917万円。差は約400万円。年5%なら約1,483万円。
 次に「物価で直す」をオン（物価が毎年2%上がるとして、今のお金の価値に直す）：40年後、預金は今の価値で約232万円＝入れた480万円の半分以下の買う力。投資（年3%）は約415万円。「通帳の数字は増えても、買える物は減る」。
 帯（うすい青）＝年利が±2%ずれたときの幅。投資は毎年でこぼこしながら進み、年利は決まっていない。預金の利息には税金（20.315%）を引いて計算。投資は NISA（税金0円）として計算 → 「この税金0円の入れ物が今日の主役」と予告。
@@ -227,10 +264,10 @@ body.sensei #vp{display:none}
       <p style="margin:4px 0"><button class="btn" id="sInf">物価で直す（年2%）：オフ</button></p>
       <table class="tbl" style="margin-top:6px">
         <tr><th id="sAt"></th><th>金額</th></tr>
-        <tr><th>入れたお金</th><td class="n" id="sP"></td></tr>
+        <tr><th id="sPL">入れたお金</th><td class="n" id="sP"></td></tr>
         <tr><th>貯金（普通預金 0.4%）</th><td class="n" id="sD"></td></tr>
         <tr><th>投資（つみたて）</th><td class="n res"><span class="v" id="sI"></span></td></tr>
-        <tr><th>差</th><td class="n res" id="sG"></td></tr>
+        <tr><th><span class="mk">差</span></th><td class="n res red" id="sG"></td></tr>
       </table>
     </div>
     <div>
@@ -242,7 +279,7 @@ body.sensei #vp{display:none}
 </section>
 
 <!-- 01 なぜインデックス -->
-<section class="slide" data-note="（4分）インデックスファンドとは何か、と、前回の結論「インデックスファンドがよい」の理由を3つだけ確かめる。「見せる」を押すたびに1つずつ出る。出す前に「なぜだと思う？」と1〜2人に聞く。
+<section class="slide" data-calc="fee" data-note="（4分）インデックスファンドとは何か、と、前回の結論「インデックスファンドがよい」の理由を3つだけ確かめる。「見せる」を押すたびに1つずつ出る。出す前に「なぜだと思う？」と1〜2人に聞く。
 ① プロに勝てない：SPIVA（S&P ダウ・ジョーンズ・インデックス社の調査、2025年末）で、アメリカの大型株のアクティブファンドの79%が、2025年の1年間で S&P500 に負けた。期間が長いほど負ける割合は高くなる傾向。
 ② 手数料が安い：信託報酬（持っている間ずっと引かれる手数料）。下の数は月1万円・年5%（仮）・30年で、0.1%と1.1%を比べたもの。
 ③ 分けて持てる：1本で世界の数千社に分けて持てる。1社がつぶれても全体への影響は小さい。
@@ -264,7 +301,7 @@ body.sensei #vp{display:none}
 </section>
 
 <!-- 02 税金 -->
-<section class="slide" data-note="（4分）利益には税金がかかる。ふつうの口座（特定口座・一般口座）で利益が出て売ると、利益に20.315%（所得税15%＋復興特別所得税0.315%＋住民税5%）。
+<section class="slide" data-calc="tax" data-note="（4分）利益には税金がかかる。ふつうの口座（特定口座・一般口座）で利益が出て売ると、利益に20.315%（所得税15%＋復興特別所得税0.315%＋住民税5%）。
 スライダーで利益を動かす。例：利益100万円 → 税金20万3,150円。「約2割を国と市にわたす」と言いかえる。
 最後に「見せる」で問いを出す：「税金がかからない方法は、ないのか？」→ 次のページ。">
   <h2><span class="no">02</span>利益が出たら、税金がかかる</h2>
@@ -279,7 +316,7 @@ body.sensei #vp{display:none}
       <p class="sm sub">税率 20.315%＝所得税15%＋復興特別所得税0.315%＋住民税5%</p>
     </div>
     <div>
-      <div class="box"><h3>ふつうの口座で投資すると</h3><p>投資信託や株を売って<b>利益</b>（もうけ）が出たら、そのおよそ<b>2割</b>が税金です。配当（会社が配るもうけ）にも同じ税金がかかります。</p></div>
+      <div class="box"><h3>ふつうの口座で投資すると</h3><p>投資信託や株を売って<b>利益</b>（もうけ）が出たら、そのおよそ<span class="red">2割</span>が税金です。配当（会社が配るもうけ）にも同じ税金がかかります。</p></div>
       <div class="box y rv" data-r="1" style="margin-top:12px"><h3>考えよう</h3><p style="font-size:22px">税金がかからない方法は、ないのでしょうか？</p></div>
       <p style="margin-top:12px"><button class="btn p rvb">見せる</button></p>
     </div>
@@ -306,7 +343,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 </section>
 
 <!-- 04 プランシミュ -->
-<section class="slide" data-note="（8分）この授業の中心。自分のNISAプラン。
+<section class="slide" data-calc="plan" data-note="（8分）この授業の中心。自分のNISAプラン。
 まず先生が「月1万円・20歳から・30年・年3%」を見せる：元本360万円 → 約579万円。ふつうの口座で最後に全部売ると、利益約219万円に税金約44万円。NISAならその分が手元に残る。
 次に生徒に数字を言わせて動かす：「月3万円にしたら？」「年数を40年にしたら？」「年0%（増えなかった）なら？」→ 利益がなければ税金もないので、NISAの得もない。NISA は「増やす魔法」ではなく「増えた分を守る入れ物」。
 月10万円を超えると、つみたて投資枠（年120万円）だけでは入らない（成長投資枠も使えば年360万円まで）。元本が1,800万円を超えた分は、ふつうの口座に入れたとして計算している。
@@ -322,7 +359,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
         <tr><th>入れたお金（元本）</th><td class="n" id="pP"></td></tr>
         <tr><th><span id="pEndAge"></span>のとき</th><td class="n res"><span class="v" id="pV"></span></td></tr>
         <tr><th>ふつうの口座なら税金</th><td class="n" id="pT"></td></tr>
-        <tr><th>NISA で守れたお金</th><td class="n res"><span class="v" id="pS"></span></td></tr>
+        <tr><th><span class="mk">NISA で守れたお金</span></th><td class="n res"><span class="v" id="pS"></span></td></tr>
       </table>
     </div>
     <div>
@@ -373,7 +410,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
     <button data-f="1"><span class="h">下がったので、慌てて売る</span><span class="a">売った時点で損が<b>確定</b>します。2020年のコロナ・ショックでは、世界の株が1か月ほどで約3割下がり、その年のうちに元の水準まで戻りました。つみたてなら、安いときに多く買えます。</span><span class="t">押して理由を見る</span></button>
     <button data-f="2"><span class="h">手数料を見ないで選ぶ</span><span class="a">信託報酬は、持っている間ずっと引かれます。0.1% と 1.1% で、月1万円・30年なら差は <b id="i7Fee"></b>（年5%と仮定）。</span><span class="t">押して理由を見る</span></button>
     <button data-f="3"><span class="h">「毎月お金がもらえる」に飛びつく</span><span class="a">毎月分配型は、増えた分を外に出すので<b>複利が効きにくく</b>なります。元本を払い戻しているだけのこともあります。NISA では、どちらの枠でも買えません。</span><span class="t">押して理由を見る</span></button>
-    <button data-f="4"><span class="h">NISA の枠をかんちがいする</span><span class="a">使わなかった枠は、<b>翌年にくり越せません</b>。また、NISA で出た損は、ほかの口座の利益と差し引きできません。NISA は「元本保証」ではありません。</span><span class="t">押して理由を見る</span></button>
+    <button data-f="4"><span class="h">NISA の枠をかんちがいする</span><span class="a">使わなかった枠は、<b>翌年にくり越せません</b>。また、NISA で出た損は、ほかの口座の利益と差し引きできません。<span class="red redline">NISA は「元本保証」ではありません。</span></span><span class="t">押して理由を見る</span></button>
   </div>
 </section>
 
@@ -414,7 +451,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
   <div class="kaku"><div class="qt">友だちが「NISA は国がやっているから、損しないんでしょ？」と言っています。今日学んだことを使って、正しく説明しなさい（3〜4文）。</div><p>使う言葉：口座（入れ物）・元本割れ・税金・インデックスファンド</p></div>
   <div class="cols3" style="margin-top:8px">
     <div class="box b"><h3>何を買う</h3><p>低コストのインデックスファンドを、長くつみたてる</p></div>
-    <div class="box y"><h3>どこで買う</h3><p>NISA 口座。増えた分に税金がかからない</p></div>
+    <div class="box y"><h3>どこで買う</h3><p>NISA 口座。増えた分に税金がかからない。<span class="red">でも元本保証ではない</span></p></div>
     <div class="box"><h3>どう守る</h3><p>生活防衛資金が先。パスキーと通知。下がっても慌てない</p></div>
   </div>
   <p class="warn">特定の会社や商品をすすめるものではありません。困ったら：金融庁 金融サービス利用者相談室、消費者ホットライン 188。</p>
@@ -424,7 +461,7 @@ NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）。"
 
 <div id="list"></div>
 <script>
-const VER="2026-12-22a";
+const VER="2026-12-22b";
 // 先生用（2026-12-18 つよしさんの決まり：リンクは1つ。右上の版の表示を3回続けて押し、暗証番号を入れると先生用）。
 // 暗証番号は他の教材（巨大なAmazon・模擬テスト）と同じ。コードにはハッシュ（PBKDF2）だけを置く。本当の鍵ではない。
 const SENSEI_ON="okane-nisa-sensei-on";
@@ -551,7 +588,7 @@ function sCalc(){
   const P=y=>M*12*y,D=y=>dep[y]/k(y),I=y=>inv[y]/k(y),LO=y=>lo[y]/k(y),HI=y=>hi[y]/k(y);
   const y=sAtY;
   document.getElementById("sAt").textContent=y+"年後"+(sInfOn?"（今の価値）":"");
-  document.getElementById("sP").textContent=man(P(y));document.getElementById("sD").textContent=man(D(y));document.getElementById("sI").textContent=man(I(y));document.getElementById("sG").textContent=man(I(y)-D(y));
+  document.getElementById("sP").textContent=man(P(y));document.getElementById("sPL").textContent=sInfOn?"入れたお金（通帳の数字）":"入れたお金";document.getElementById("sD").textContent=man(D(y));document.getElementById("sI").textContent=man(I(y));document.getElementById("sG").textContent=man(I(y)-D(y));
   document.getElementById("sMsg").textContent=sInfOn?`物価が毎年2%上がると：${y}年後の貯金は、通帳では ${man(dep[y])} でも、今のお金に直すと ${man(D(y))} の買う力しかありません（入れたのは ${man(P(y))}）。`:"うすい青の帯：年利が±2%ずれたときの幅。投資は毎年でこぼこしながら進みます。";
   const cv=document.getElementById("sCv"),c=cv.getContext("2d"),W=cv.width,H=cv.height,Lm=62,B=28,T=12,Rm=12;
   const maxY=niceMax(Math.max(I(Y),D(Y),P(Y))*1.2);
@@ -595,7 +632,7 @@ let cur=0;
 const dots=document.getElementById("dots");
 dots.innerHTML=slides.map(()=>`<i></i>`).join("");
 [...dots.children].forEach((d,k)=>d.onclick=()=>show(k));
-function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";document.getElementById("pg").textContent=(cur+1)+" / "+slides.length}
+function show(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle("on",k===cur));[...dots.children].forEach((d,k)=>d.classList.toggle("on",k===cur));document.getElementById("note").textContent=slides[cur].dataset.note||"";document.getElementById("pg").textContent=(cur+1)+" / "+slides.length;const pp=document.getElementById("pop");if(pp)pp.classList.remove("on");slides[cur].querySelectorAll("canvas").forEach(cv=>{cv.classList.remove("wipe");void cv.offsetWidth;cv.classList.add("wipe")})}
 document.getElementById("prev").onclick=()=>show(cur-1);
 document.getElementById("next").onclick=()=>show(cur+1);
 if(IS_SENSEI){document.getElementById("nbtn").onclick=()=>document.getElementById("note").classList.toggle("on");
@@ -616,6 +653,131 @@ document.getElementById("tstop").onclick=()=>{if(tId)clearInterval(tId);tId=0;tm
 function fit(){const vp=document.getElementById("vp");const k=Math.min(vp.clientWidth/1024,vp.clientHeight/768);stage.style.transform=`translate(-50%,-50%) scale(${k})`}
 addEventListener("resize",fit);fit();show((+(location.hash.match(/^#p(\d+)/)||[])[1]||1)-1);
 
+
+/* ===== 説明なしでも分かるしくみ（2026-12-22 つよしさんの方針）：用語をタップ・計算の途中式・もっと詳しく・動くグラフ ===== */
+const TERMS={
+ "貯金":["貯金（預金）","銀行などにお金を預けておくこと。銀行は預かったお金を会社や家を買う人に貸し、その利息の一部を預けた人に払います。いつでも引き出せて、入れたお金（元本）は減りません。"],
+ "預金保険":["預金保険","銀行がつぶれても、1つの銀行につき1人、元本1,000万円とその利息までは国のしくみで守られる制度。普通預金・定期預金などが対象です。投資信託や株は対象外です。"],
+ "元本割れ":["元本割れ","入れたお金（元本）より、今の価値が少なくなっていること。投資では、値段が下がれば起こります。売らずに持っている間は「まだ確定していない損」で、売った時点で損が確定します。"],
+ "元本":["元本（がんぽん）","自分が入れたお金そのもの。たとえば月1万円を10年つみたてたら、元本は1万円×12か月×10年＝120万円です。増えた分（利益）は元本に入りません。"],
+ "利息":["利息","お金を貸したり預けたりしたお礼として受け取るお金。預金の利息にも20.315%の税金がかかり、通帳には税金を引いたあとの額が入ります。"],
+ "配当":["配当","会社がもうけの一部を、株を持っている人（株主）に配るお金。配当をまた同じ投資に入れ直すと（再投資）、増えた分がまた増える複利になります。"],
+ "投資信託":["投資信託","みんなから集めたお金を、専門の会社（運用会社）がまとめて、たくさんの株や債券に分けて買う商品。1本買うだけで、何百・何千の会社に少しずつお金を出したことになります。"],
+ "インデックスファンド":["インデックスファンド","指数（市場全体の平均点のような数字。例：日経平均、S&P500、全世界株式）と同じ動きをめざす投資信託。指数に入っている会社をそのまま全部少しずつ買うので、選ぶ手間がなく、手数料が安くなります。"],
+ "アクティブファンド":["アクティブファンド","運用会社のプロが「これから上がりそう」と考える会社を選んで買う投資信託。指数より多くもうけることをめざしますが、調べる人の費用がかかるので手数料が高めです。"],
+ "指数":["指数（インデックス）","たくさんの会社の株価をまとめて1つの数にしたもの。市場全体の「平均点」のように使います。日経平均株価（日本の225社）、S&P500（アメリカの約500社）、全世界株式（世界の数千社）など。"],
+ "S&P500":["S&P500","アメリカの代表的な大きな会社 約500社の株価をまとめた指数。Apple や Microsoft なども入っています。"],
+ "信託報酬":["信託報酬","投資信託を持っている間、毎日少しずつ引かれ続ける手数料。年率で書かれます（例：年0.1%）。成績がよくても悪くても引かれるので、低いほど手元に残ります。NISA でもかかります。"],
+ "分散":["分散","お金をたくさんの会社・国・時期に分けて投資すること。1社がつぶれても全体への影響が小さくなります。毎月少しずつ買う「つみたて」は、時期の分散です。"],
+ "複利":["複利","増えた分（利息や利益）も元手に加えて、次はその合計に利率がかかること。増えた分がまた増えるので、長く続けるほど増え方が大きくなります。反対に、最初の元本にだけ利率がかかるのが単利です。"],
+ "年利":["年利","1年でどれだけ増えるかの割合。年3%なら、100万円が1年で103万円になるペース。投資の年利は決まっておらず、この教材の数は「仮に」の数です。"],
+ "インフレ":["インフレ（物価の上昇）","物やサービスの値段が、全体として上がり続けること。物価が年2%上がると、同じ1万円で買える物が毎年少しずつ減ります。日本では2022年ごろから毎年2〜3%前後の上昇が続いています（総務省 消費者物価指数）。"],
+ "物価":["物価","いろいろな物やサービスの値段をまとめて見たもの。物価が上がること＝インフレ。"],
+ "NISA":["NISA（ニーサ）","少額投資非課税制度。国がつくった「投資の利益に税金がかからない口座」。2024年から今の形です。口座（入れ物）の名前で、商品の名前ではありません。中身が値下がりすれば、NISA でも損をします。"],
+ "つみたて投資枠":["つみたて投資枠","NISA の枠の1つ。1年に120万円まで。買えるのは、金融庁が決めた条件（長期・分散・手数料が低い）を満たす投資信託だけで、毎月などの積み立てで買います。"],
+ "成長投資枠":["成長投資枠","NISA の枠の1つ。1年に240万円まで（一生では1,200万円まで）。株や投資信託を、好きなときに買えます。毎月分配型や、値動きをとても大きくした商品（高レバレッジ型）などは買えません。"],
+ "非課税":["非課税","税金がかからないこと。NISA では、利益（値上がりの分・配当）に20.315%の税金がかかりません。"],
+ "特定口座":["特定口座（源泉徴収あり）","NISA ではない、ふつうの証券口座の1つ。「源泉徴収あり」を選ぶと、利益が出たとき証券会社が税金を計算して代わりに払ってくれるので、自分で確定申告をしなくてすみます。"],
+ "毎月分配型":["毎月分配型","毎月、分配金というお金を配る投資信託。増えた分を外に出すので複利が効きにくく、増えていないのに元本の一部を払い戻していること（特別分配金）もあります。NISA では買えません。"],
+ "生活防衛資金":["生活防衛資金","病気・失業・急な出費に備えて、投資とは別に預金で置いておくお金。生活費の3〜6か月分が目安。これがあると、値下がり中の投資を売らずにすみます。"],
+ "パスキー":["パスキー","パスワードの代わりに、スマホの指紋・顔認証・画面ロックでログインするしくみ。本物のサイトとだけ結びついているので、偽サイト（フィッシング）では使えません。"],
+ "多要素認証":["多要素認証","パスワードに加えて、スマホに届く番号や指紋など、別の種類の確認を組み合わせてログインすること。パスワードが盗まれても、それだけでは入れません。"],
+ "フィッシング":["フィッシング","本物そっくりのメールやSMS、偽サイトで、IDやパスワードを入力させて盗む手口。メールやSMSのリンクからはログインせず、自分で公式アプリやブックマークから入るのが基本です。"],
+ "証券会社":["証券会社","株や投資信託を売り買いする窓口になる会社。口座（証券口座）を開いて使います。この教材では、特定の会社はすすめません。"],
+ "こどもNISA":["こどもNISA","2027年1月に始まる、0〜17歳のための NISA。年60万円・上限600万円。つみたてで投資信託だけを買えます。親などが口座を管理し、12歳から条件つきで引き出せます。18歳になると大人の NISA に移ります。"],
+ "損益通算":["損益通算","ある口座の損と、別の口座の利益を差し引きして、税金を少なくすること。NISA で出た損は、ほかの口座の利益と差し引きできません。"],
+ "相場操縦":["相場操縦","わざと大量に売り買いして、株の値段を不自然に動かすこと。法律で禁止されています。2025年の口座乗っ取りでは、犯人が他人の口座でこれをしました。"],
+ "税金":["利益にかかる税金（20.315%）","投資の利益や配当、預金の利息には、所得税15%＋復興特別所得税0.315%（15%×2.1%）＋住民税5%＝20.315% がかかります。NISA 口座の中の利益には、かかりません。"]
+};
+const TERM_KEYS=Object.keys(TERMS).sort((a,b)=>b.length-a.length);
+/* 各ページで、それぞれの用語の最初の1回だけをタップできる言葉にする */
+function wrapTerms(sl){
+  const seen=new Set();
+  const walker=document.createTreeWalker(sl,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    const p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
+    if(p.closest("h2,svg,canvas,.q,.order,.tm,.term,.red,button.btn,output,script,.kaku .qt"))return NodeFilter.FILTER_REJECT;
+    return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{let node=n;
+    for(;;){let best=null;
+      for(const k of TERM_KEYS){if(seen.has(TERMS[k][0]))continue;const i=node.nodeValue.indexOf(k);if(i>=0&&(best==null||i<best.i))best={i,k}}
+      if(!best)break;
+      // 「元本」が「元本割れ」の一部のときは長いほうが先に選ばれる（長い順に並べてある）
+      seen.add(TERMS[best.k][0]);
+      const after=node.splitText(best.i);const rest=after.splitText(best.k.length);
+      const sp=document.createElement("span");sp.className="tm";sp.dataset.t=best.k;sp.textContent=best.k;sp.tabIndex=0;sp.setAttribute("role","button");
+      after.replaceWith(sp);node=rest;
+    }});
+}
+document.querySelectorAll(".slide").forEach(wrapTerms);
+/* .term の札（例：インデックスファンド）も押せるように */
+document.querySelectorAll(".term").forEach(e=>{const k=TERM_KEYS.find(k=>e.textContent.includes(k));if(k){e.classList.add("tm");e.dataset.t=k;e.tabIndex=0}});
+
+/* 小窓（用語・途中式・もっと詳しく） */
+stage.insertAdjacentHTML("beforeend",`<div id="pop" role="dialog" aria-modal="true"><div class="ph"><b id="popT"></b><button id="popX" class="btn" aria-label="とじる">とじる ✕</button></div><div id="popB"></div></div>`);
+const pop=document.getElementById("pop");
+function openPop(t,html){document.getElementById("popT").textContent=t;document.getElementById("popB").innerHTML=html;pop.classList.add("on");document.getElementById("popB").scrollTop=0}
+document.getElementById("popX").onclick=()=>pop.classList.remove("on");
+stage.addEventListener("click",e=>{const t=e.target.closest(".tm");if(!t)return;e.stopPropagation();e.preventDefault();const d=TERMS[t.dataset.t];openPop(d[0],`<p>${esc(d[1])}</p><p class="sm sub">ほかの用語も、青い点線の言葉を押すと説明が出ます。</p>`)},true);
+stage.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("tm"))e.target.click();if(e.key==="Escape")pop.classList.remove("on")});
+
+/* ページごとの「もっと詳しく」と「計算の途中式」 */
+const f1=v=>(Math.round(v*1000)/1000).toLocaleString("ja-JP");
+function growTable(M,R,Y,label){ // 途中の年を表で見せる
+  const r=Math.pow(1+R/100,1/12)-1;let v=0;const rows=[];
+  for(let m=1;m<=Y*12;m++){const before=v;v=v*(1+r)+M;if(m<=3)rows.push([m+"か月目",yen(before),yen(before*r),yen(M),yen(v)]);if(m%12===0&&(m/12===1||m/12===5||m/12===10||m/12===Y||m/12%10===0))rows.push([m/12+"年目の終わり","","","",yen(v)])}
+  const uniq=[];rows.forEach(r=>{if(!uniq.some(u=>u[0]===r[0]))uniq.push(r)});
+  return `<table class="tbl" style="font-size:16px"><tr><th>${label}</th><th>前の残高</th><th>ふえた分（前の残高×月の利率）</th><th>つみたて</th><th>新しい残高</th></tr>${uniq.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join("")}</table>`;
+}
+const CALC={
+ sa(){const M=+sMi.value,Y=sAtY||+sYi.value,Yall=+sYi.value;const rd=DEP*(1-TAX);const dep=grow(M,rd,Yall)[Y],inv=grow(M,sR,Yall)[Y];const mr=Math.pow(1+sR/100,1/12)-1;
+  return `<h3>① 入れたお金（元本）</h3><p class="calc">${yen(M)} × 12か月 × ${Y}年 ＝ <b>${yen(M*12*Y)}</b></p>
+  <h3>② 貯金（普通預金 年${DEP}%）</h3><p class="calc">利息には税金20.315%がかかるので、手元に入る利率は<br>${DEP}% × (1 − 0.20315) ＝ <b>${f1(rd)}%</b>（1年あたり）</p>
+  <h3>③ 投資（年${sR}% と仮定・NISA で税金0円）</h3><p class="calc">1年で${sR}%増えるペースを、1か月の利率に直す：<br>(1 + ${sR/100})<sup>1/12</sup> − 1 ＝ <b>${f1(mr*100)}%</b>（1か月あたり）<br>毎月：新しい残高 ＝ 前の残高 × (1 + 月の利率) ＋ ${yen(M)}</p>
+  ${growTable(M,sR,Y,"投資")}
+  <p class="calc">${Y}年後：貯金 <b>${yen(dep)}</b>、投資 <b>${yen(inv)}</b>、差 <b>${yen(inv-dep)}</b></p>
+  <h3>④ 物価で直す（オンのとき）</h3><p class="calc">物価が毎年2%上がると、${Y}年後の物の値段は 1.02<sup>${Y}</sup> ＝ <b>${f1(Math.pow(1.02,Y))}倍</b>。<br>今の価値 ＝ 通帳の金額 ÷ ${f1(Math.pow(1.02,Y))}<br>貯金：${yen(dep)} ÷ ${f1(Math.pow(1.02,Y))} ＝ <b>${yen(dep/Math.pow(1.02,Y))}</b></p>`},
+ fee(){const a=grow(10000,4.9,30)[30],b=grow(10000,3.9,30)[30];return `<p>運用で年5%増えると仮定し、そこから信託報酬を引いた率で毎月つみたてを計算します（月1万円・30年）。</p>
+  <p class="calc">信託報酬 0.1%：5% − 0.1% ＝ 年4.9% で計算 → <b>${yen(a)}</b><br>信託報酬 1.1%：5% − 1.1% ＝ 年3.9% で計算 → <b>${yen(b)}</b><br>差：${yen(a)} − ${yen(b)} ＝ <b>${yen(a-b)}</b></p>
+  <p>入れたお金はどちらも 1万円×12×30 ＝ 360万円。たった1%の差でも、毎年引かれた分が増えるはずだった分（複利）ごと失われるので、30年で大きな差になります。</p>`},
+ tax(){const p=+tP.value,t=Math.floor(p*TAX);return `<p class="calc">税率：所得税 15% ＋ 復興特別所得税 0.315%（＝15% × 2.1%）＋ 住民税 5% ＝ <b>20.315%</b></p>
+  <p class="calc">税金 ＝ 利益 × 0.20315<br>＝ ${yen(p)} × 0.20315 ＝ <b>${yen(t)}</b>（1円未満は切り捨て）<br>手元に残る ＝ ${yen(p)} − ${yen(t)} ＝ <b>${yen(p-t)}</b></p>
+  <p class="calc">NISA 口座なら：税金 0円、手元に残る ${yen(p)}</p><p class="sm sub">実際の計算は、所得税と住民税を別々に計算して切り捨てるので、1円ほどずれることがあります。</p>`},
+ plan(){const M=+pM.value,Y=+pY.value,R=+pR.value,A=+pA.value,e=plan(M,R,Y)[Y];const prof=e.V-e.P;
+  return `<h3>① 元本</h3><p class="calc">${yen(M)} × 12か月 × ${Y}年 ＝ <b>${yen(M*12*Y)}</b>${e.P>LIFE?"（そのうち NISA に入るのは一生の枠の1,800万円まで）":""}</p>
+  <h3>② ${A+Y}歳のときの金額（年${R}% と仮定）</h3><p class="calc">月の利率 ＝ (1 + ${R/100})<sup>1/12</sup> − 1 ＝ ${f1((Math.pow(1+R/100,1/12)-1)*100)}%<br>毎月：新しい残高 ＝ 前の残高 × (1 + 月の利率) ＋ ${yen(M)}</p>${growTable(M,R,Y,"NISA")}
+  <h3>③ ふつうの口座だったら</h3><p class="calc">利益 ＝ ${yen(e.V)} − ${yen(e.P)} ＝ ${yen(prof)}<br>税金 ＝ ${yen(prof)} × 0.20315 ＝ <b>${yen(e.tax)}</b>（最後に全部売ったとして）</p>
+  <h3>④ NISA で守れたお金</h3><p class="calc">NISA の中の利益には税金0円 → 守れたお金 ＝ <b>${yen(e.tax-e.taxReal)}</b>${e.taxReal>0?`<br>（1,800万円を超えてふつうの口座に入れた分には、税金 ${yen(e.taxReal)} がかかる）`:""}</p>
+  <h3>⑤ 枠を使い切るまで</h3><p class="calc">1,800万円 ÷（${yen(M)} × 12）＝ ${f1(LIFE/(M*12))}年</p>`}
+};
+const MORE=[
+ null,
+ `<h3>銀行は、なぜ利息を払えるの？</h3><p>みんなが預けたお金を、銀行は会社や家を買う人（住宅ローン）に貸して、預金より高い利息をもらっています。その差（利ざや）が銀行のもうけで、その一部が預金の利息になります。</p><h3>投資は、なぜ増えることがあるの？</h3><p>株を持つと、その会社の持ち主の一部になります。会社が新しい商品を作って売り上げを伸ばすと、会社の価値が上がって株の値段も上がり、もうけの一部が配当として配られます。世界の会社全体は、長い目で見ると成長してきました。ただし、毎年上がるとは限りません。</p><h3>どちらがよい、ではない</h3><p>すぐ使うお金・急な出費のお金（生活防衛資金）は貯金。10年以上使わないお金は投資を考える。役わりで分けます。</p>`,
+ `<h3>グラフの読み方</h3><p>横は年数、たては金額です。青＝投資、黄＝貯金、灰色＝入れたお金（元本）。グラフを押すと、その年の数が左の表に出ます。</p><h3>うすい青の帯は？</h3><p>投資の年利は決まっていません。帯は「年利が2%低かったら」「2%高かったら」の幅です。実際には、ある年は−20%、次の年は＋25%のように、でこぼこしながら進みます。</p><h3>「物価で直す」は何をしている？</h3><p>物価が毎年2%上がると、40年後には物の値段が約2.2倍になります。通帳の数字が同じでも買える物は減るので、今のお金の価値に直して比べています。貯金の線は、物価の上がり方に追いつけず、今の価値では入れたお金より少なくなっていきます。</p><h3>なぜ投資のほうが増えるの？（複利）</h3><p>増えた分も次の年の元手になるからです。最初の数年は差が小さく、10年、20年とたつほど差が大きく開きます。早く始めて長く続けるほど効きます。</p>`,
+ `<h3>インデックスファンドの中身</h3><p>たとえば「全世界株式」のインデックスファンドは、世界の約3,000社の株を、会社の大きさに合わせて少しずつ持っています。1万円買うと、その1万円が3,000社に分かれて入るイメージです。</p><h3>なぜプロが平均に負けるの？</h3><p>① プロ全体を合わせると市場の平均そのものになるので、手数料の分だけ平均より下になりやすい。② 去年勝ったプロが今年も勝つとは限らず、勝ち続ける人を前もって選ぶのは難しい。</p><h3>注意</h3><p>インデックスファンドも、市場全体が下がれば一緒に下がります。「元本が守られる」わけではありません。</p>`,
+ `<h3>税金はどこへ？</h3><p>所得税と復興特別所得税は国へ、住民税は住んでいる都道府県と市区町村へ納められ、学校や道路、医療などに使われます。</p><h3>自分で払うの？</h3><p>ふつうの口座のうち「特定口座（源泉徴収あり）」なら、売ったときに証券会社が自動で引いて納めてくれます。</p><h3>配当にも</h3><p>会社から配当を受け取ったときも、同じ20.315%が引かれます。預金の利息も同じです。</p>`,
+ `<h3>なぜ国は税金をとらない口座をつくったの？</h3><p>預金にたまったままのお金を、会社の成長に回してもらい、一人ひとりが老後などに備えて資産を育てられるようにするためです。</p><h3>大事な決まり</h3><p>・NISA 口座は1人1つの金融機関だけ（年ごとに変更できる）<br>・その年に使わなかった枠は、翌年にくり越せない<br>・非課税で持てる期間は無期限<br>・売ると、買ったときの金額の分だけ翌年に枠がもどる（利益の分は数えない）</p><h3>NISA は商品の名前ではない</h3><p>NISA は「入れ物（口座）」です。何を入れるか（どの投資信託か）は自分で選びます。</p>`,
+ `<h3>このシミュレーターの約束</h3><p>・毎月の終わりにつみたて、年利を1か月の利率に直して毎月ふやす<br>・年利は「仮に」の数（実際は毎年でこぼこ）<br>・ふつうの口座の税金は、最後に全部売ったとして利益×20.315%<br>・元本が1,800万円を超えた分は、ふつうの口座に入れたとして計算</p><h3>試してみよう</h3><p>① 年0%にすると、NISA の得はどうなる？ ② 月1万円で、20歳から始めた人と30歳から始めた人（年数を10年減らす）を比べると？ ③ 月10万円を超えるとどうなる？</p><p>「計算を見る」を押すと、今の数での途中式が出ます。</p>`,
+ `<h3>なぜ「1月1日」なの？</h3><p>NISA の口座は、その年の1月1日の年齢で決まります。法律では、誕生日の前の日が終わったときに1つ年をとるので、1月1日生まれの人は前の年の12月31日に18歳になります。4月1日生まれが早い学年に入るのと同じ理由です。</p><h3>18歳になる前は？</h3><p>2027年1月から、こどもNISA（0〜17歳）が始まります。18歳になると、大人の NISA に自動で移ります。</p>`,
+ `<h3>それぞれの順番の理由</h3><p>① 生活防衛資金が先：急にお金が要ったとき、値下がり中の投資を売らずにすむ。<br>② マイナンバーカード：口座を開くとき本人確認に使う。<br>③ 証券会社を比べる：手数料・商品の数・パスキーなどの守り。<br>④ 口座を開く：特定口座（源泉徴収あり）と NISA 口座をいっしょに。<br>⑤ お金を入れる前に守りの設定：乗っ取りはお金が入ってから狙われる。<br>⑥ 少額からつみたて：毎月自動で買うので、迷わない。<br>⑦ 年1回の見直し：毎日見ると、下がったときに売りたくなる。</p>`,
+ `<h3>① の数字のくわしい話</h3><p>2020年2月から3月、新型コロナの広がりで世界の株（全世界株式の指数）は約3割下がりました。そのあと各国の対策で持ち直し、その年のうちに下がる前の水準まで戻りました。このとき慌てて売った人は損が確定し、続けた人は安い値段で多く買えていました。ただし、いつも短い期間で戻るとは限りません（2008年のリーマン・ショックでは、戻るまで数年かかりました）。</p><h3>② の計算</h3><p>「インデックスとは」のページ（03）の「計算を見る」で、途中式が見られます。</p>`,
+ `<h3>口座が乗っ取られると何が起きた？（2025年）</h3><p>犯人は偽サイトなどで ID・パスワードを盗み、本人の口座の株を勝手に売って、取引の少ない海外の株を大量に買わせ、値段をつり上げました（相場操縦）。お金を引き出すのではなく「勝手に売り買い」するので、出金先を固定していても被害が出ました。</p><h3>だから最初に設定する</h3><p>パスキー（偽サイトでは使えない）、ログインや取引の通知（すぐ気づける）、リンクからログインしない（偽サイトに入らない）。</p>`,
+ null,null,
+ `<h3>記述のヒント</h3><p>① NISA は「何」の名前？（商品？ 口座？）② 中身の値段が下がったら？ ③ NISA の得は何？ ④ だから中身は何を選ぶとよい？ の順に書くと、まとまります。</p>`
+];
+document.querySelectorAll(".slide").forEach((sl,i)=>{
+  const h=sl.querySelector("h2");if(!h)return;
+  const box=document.createElement("div");box.className="tools";
+  if(MORE[i])box.insertAdjacentHTML("beforeend",`<button class="btn" data-more="${i}">＋ もっと詳しく</button>`);
+  const c=sl.dataset.calc;if(c)box.insertAdjacentHTML("beforeend",`<button class="btn" data-calc="${c}">計算を見る</button>`);
+  if(box.children.length)h.after(box);
+});
+stage.addEventListener("click",e=>{const m=e.target.closest("button[data-more]");if(m){const sl=m.closest(".slide");openPop("もっと詳しく："+sl.querySelector("h2").textContent.replace(/^\d+/,""),MORE[+m.dataset.more])}
+  const c=e.target.closest("button[data-calc]");if(c)openPop("計算の途中式",CALC[c.dataset.calc]())});
+
+/* 使い方の案内（どのページにも） */
+slides.forEach(sl=>{if(sl.classList.contains("cover"))return;sl.insertAdjacentHTML("beforeend",'<div class="howto"><span class="tmx">青い点線の言葉</span>を押すと説明が出ます。「＋ もっと詳しく」「計算を見る」も押せます</div>')});
+
 /* ===== 先生用の一覧（sensei.html） ===== */
 function renderList(){
   document.body.classList.add("sensei");document.getElementById("vp").style.display="none";
@@ -627,6 +789,7 @@ function renderList(){
 <h1>NISA 実践編　先生用</h1>
 <p><button class="btn p" id="lBack">スライドにもどる</button></p><div class="ver">版 ${VER}　／　先生用は、スライドの右上の版の表示を3回押して番号を入れると開きます（リンクは生徒と同じ1つ）。先生用では、下のバーの「メモ N」で各ページのメモ、「答え一覧」でこのページ。<code>#p4</code> のように付けるとそのページから開く。／　前回の教材：<a href="../">18歳からのお金と投資シミュレーター</a></div>
 
+<div class="bx">生徒が先生の説明なしでも見返せるように：青い点線の言葉（34語）を押すと説明、各ページ右下の「＋ もっと詳しく」で補足、シミュレーターのページの「計算を見る」で今の数の途中式が出ます。</div>
 <h2>ひと目で：50分の進め方</h2>
 <table><tr><th>時間</th><th>ページ</th><th>すること</th></tr>
 <tr><td>0〜1分</td><td>表紙</td><td>注意書き（勧誘ではない・元本割れあり）。今日は「どの口座で・どう始めるか」</td></tr>
